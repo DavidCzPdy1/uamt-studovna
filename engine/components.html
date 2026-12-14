@@ -19,19 +19,33 @@
 .cmp-note code{font-size:13px}
 details.cmp-src{background:none;border:0;margin:4px 0}
 details.cmp-src>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--acc2);padding:6px 0}
-.top-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
-.top-bar a.back{font-weight:600;color:var(--acc2);text-decoration:none}
-.top-bar .theme-btn{margin-left:auto}
+.cmp-page{display:grid;grid-template-columns:260px minmax(0,1fr)}
+.cside{position:sticky;top:0;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px 12px 10px;background:var(--pan2);border-right:1px solid var(--line)}
+.cside a.back{align-self:flex-start;font:600 14px/1 Inter,sans-serif;color:var(--acc2);text-decoration:none;padding:6px 4px}
+.cside .brand{font-size:13px;align-self:flex-start}
+.cside-t{font:600 20px/1.2 "Source Serif 4",Georgia,serif;margin:-2px 0 4px}
+.cside nav.sec{position:relative;top:auto;flex:1;min-height:0;flex-direction:column;gap:1px;overflow-x:hidden;overflow-y:auto;padding:0;border:0;background:none;scrollbar-width:thin}
+.cside nav.sec a{white-space:normal;padding:8px 10px;border-left:3px solid transparent;border-radius:0 7px 7px 0;font-weight:500}
+.cside nav.sec a.on{box-shadow:none;border-left-color:var(--acc);font-weight:700}
+.cside nav.sec .sec-search{margin:0 0 8px}
+.cside-f{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:900px){.cmp-page{display:block}.cside{position:static;height:auto}.cside nav.sec{flex-direction:row;overflow-x:auto;overflow-y:hidden}.cside nav.sec a{white-space:nowrap}}
 #top h1{margin:.2em 0 .3em}
 </style>
 </head>
-<body>
-<div class="top-bar"><a class="back" href="../index.html">← Předměty</a><span class="brand"><i></i><b>UAMT studovna:</b><span>konvence a komponenty</span></span><button type="button" class="theme-btn" data-theme-toggle></button></div>
+<body class="cmp-page">
+<aside class="cside" aria-label="Konvence a komponenty">
+<a class="back" href="../index.html">← Předměty</a>
+<span class="brand"><i></i><b>UAMT studovna:</b></span>
+<div class="cside-t">Konvence a komponenty</div>
+<nav class="sec" aria-label="Kapitoly"><a href="#top">Úvod</a><a href="#zasady">Zásady</a><a href="#matematika">Matematika</a><a href="#boxy">Boxy</a><a href="#kod">Kód</a><a href="#obrazky">Obrázky</a><a href="#schemata">Schémata</a><a href="#grafy">Grafy</a><a href="#simulace">Simulace a 3D</a><a href="#dalsi">Další</a></nav>
+<div class="cside-f"><button type="button" class="theme-btn" data-theme-toggle></button><button type="button" class="theme-btn" data-fs-toggle></button></div>
+</aside>
+<div class="cmain">
 <header id="top" class="band" style="padding-bottom:12px"><div class="in">
 <h1>Jak psát obsah, aby vypadal všude stejně</h1>
 <p style="font-size:18px;max-width:72ch">Živé ukázky všech komponent pro příručky a drill: matematika, kód, obrázky, schémata, grafy z teorie řízení, simulace a 3D. Pod každou ukázkou je kód ke zkopírování. Vyzkoušej i přepínač světlého a tmavého režimu.</p>
 </div></header>
-<nav class="sec" aria-label="Kapitoly"><a href="#zasady">Zásady</a><a href="#matematika">Matematika</a><a href="#boxy">Boxy</a><a href="#kod">Kód</a><a href="#obrazky">Obrázky</a><a href="#schemata">Schémata</a><a href="#grafy">Grafy</a><a href="#simulace">Simulace a 3D</a><a href="#dalsi">Další</a></nav>
 <section id="zasady" class="band"><div class="in"><h2>Zásady pro všechny předměty</h2>
 <p>Tahle stránka je <b>závazný vzor</b>. Než do příručky nebo drillu přidáš vzorec, graf, kód, obrázek nebo simulaci, najdi tu odpovídající komponentu a zkopíruj ukázku. Díky tomu vypadají všechny předměty stejně, fungují ve světlém i tmavém režimu a slovníček nesahá tam, kam nemá.</p>
 <table class="formulas"><thead><tr><th>Oblast</th><th>Konvence</th></tr></thead><tbody>
@@ -40,6 +54,8 @@ details.cmp-src>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(
 <tr><td>Osy grafů</td><td>„veličina [jednotka]“ – <code>t [s]</code>, <code>ω [rad/s]</code>, <code>|G| [dB]</code>, <code>φ [°]</code>. Frekvence na log ose.</td></tr>
 <tr><td>Proměnné</td><td>Kurzívou (v KaTeXu samo), vektory tučně <code>\vb{x}</code>, matice tučně kolmo <code>\mat{A}</code>, imaginární jednotka <code>\j</code>, Eulerovo číslo <code>\e</code>.</td></tr>
 <tr><td>Barvy</td><td>Jen tokeny (<code>var(--ink)</code>, <code>var(--acc)</code>, <code>var(--c1)</code> … <code>var(--c6)</code>). Žádné pevné <code>#hex</code> v obsahu – rozbije to tmavý režim.</td></tr>
+<tr><td>Paleta</td><td>Společná pro celou studovnu: červená VUT, modrá FEKT, namodrale černý tmavý režim (výchozí). Předmět smí v <code>subject.js</code> změnit jen akcenty.</td></tr>
+<tr><td>Navigace</td><td>Kapitoly = odkazy v <code>nav.sec</code> na <code>id</code> sekcí; úvodní <code>&lt;header id="top"&gt;</code> se v levém panelu sám stane „Úvodem“. Ovládání režimu a celé obrazovky přes <code>data-theme-toggle</code> / <code>data-fs-toggle</code>.</td></tr>
 <tr><td>Souřadnice</td><td>Pravotočivé, osa <i>x</i> červená, <i>y</i> zelená, <i>z</i> modrá (RGB = XYZ). V 3D je <i>z</i> nahoru.</td></tr>
 <tr><td>Obrázky</td><td>Jen vlastní nebo s licencí, která to dovoluje (CC BY, CC0) – vždy se zdrojem. Žádné snímky ze skript a slajdů.</td></tr>
 <tr><td>Jazyk</td><td>Česky, odborné termíny i v angličtině v závorce při prvním výskytu: přenos (transfer function).</td></tr>
@@ -300,6 +316,7 @@ Studovna.view3d(document.getElementById(&#x27;v1&#x27;), {
 </ul>
 </div></section>
 <footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Pravidla jsou shrnutá i v CONTRIBUTING.md v kapitole „Konvence obsahu“. Knihovny: KaTeX (MIT), highlight.js (BSD-3-Clause), viz engine/vendor/README.txt.</p></div></footer>
+</div>
 <script src="content.js"></script>
 <script src="plot.js"></script>
 <script src="sim.js"></script>

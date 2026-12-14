@@ -15,7 +15,7 @@
        style: {c:'ink'|'mut'|'acc'|'acc2'|'c1'…'c6'|'x'|'y'|'z', w:width, fill, dash:[…], size, align}
 
    Studovna.view3d(el, spec) – 3D view rotated by mouse / finger (z axis up)
-     spec = { controls, draw(g, p, state, t), init, step (optional animation), view:{az, el, dist},
+     spec = { controls, draw(g, p, state, t), init, step (optional animation), view:{az, el, zoom, dist (perspective)},
               grid: floor size (0 = none), axes: world axis length }
      g: line(a,b,st), poly([…]), point(a,st), frame(T, length, label), box(T, sx,sy,sz, st),
         cyl(T, r, h, st), arrow(a,b,st), text(a,str,st)        (points = [x,y,z], T = 4×4 matrix)
@@ -127,11 +127,11 @@ const M={I:()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
 S.m3=M;
 
 /* ---------- 3D ---------- */
-S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&spec.view.az!=null?spec.view.az:-35,el:spec.view&&spec.view.el!=null?spec.view.el:22,dist:spec.view&&spec.view.dist||4};
+S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&spec.view.az!=null?spec.view.az:-35,el:spec.view&&spec.view.el!=null?spec.view.el:22,dist:spec.view&&spec.view.dist||4,zoom:spec.view&&spec.view.zoom||1};
  let cam={...v0},prims=[],tgt=spec.target||[0,0,0];A.resetView=()=>{cam={...v0};A.paint()};
  const proj=p=>{const az=M.deg(cam.az),el=M.deg(cam.el),x=p[0]-tgt[0],y=p[1]-tgt[1],z=p[2]-tgt[2];
   const x1=x*Math.cos(az)-y*Math.sin(az),y1=x*Math.sin(az)+y*Math.cos(az);/* y1 = depth before the elevation rotation */
-  const d=y1*Math.cos(el)-z*Math.sin(el),up=y1*Math.sin(el)+z*Math.cos(el),dep=cam.dist+d,f=Math.min(A.W,A.H)*.9/Math.max(.1,dep)*cam.dist/2.2;
+  const d=y1*Math.cos(el)-z*Math.sin(el),up=y1*Math.sin(el)+z*Math.cos(el),dep=cam.dist+d,f=Math.min(A.W,A.H)*.9/2.2*cam.zoom*cam.dist/Math.max(.1,dep);/* zoom scales the image; dist only sets the (mild) perspective */
   return [A.W/2+x1*f,A.H/2-up*f,dep]};
  const push=(kind,pts,o={})=>{const P=pts.map(proj);if(P.some(q=>q[2]<=.05))return;prims.push({kind,P,o,z:P.reduce((s,q)=>s+q[2],0)/P.length+(o.bias||0)})};
  const g={line:(a,b,o)=>push('l',[a,b],o),poly:(pts,o)=>push('p',pts,o),point:(a,o)=>push('d',[a],o),text:(a,s,o={})=>push('t',[a],{...o,s,bias:-.01}),
@@ -157,12 +157,12 @@ S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&
  const cv=A.cv,pts=new Map();let pinch=0;
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){cam.dist=Math.min(20,Math.max(1,cam.dist*pinch/d))}pinch=d}
-  else{cam.az-=(e.clientX-pr[0])*.4;cam.el=Math.max(-89,Math.min(89,cam.el+(e.clientY-pr[1])*.4))}A.paint()});
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){cam.zoom=Math.min(6,Math.max(.25,cam.zoom*d/pinch))}pinch=d}
+  else{/* grab-and-turn: the side facing you follows the pointer */cam.az+=(e.clientX-pr[0])*.4;cam.el=Math.max(-89,Math.min(89,cam.el+(e.clientY-pr[1])*.4))}A.paint()});
  const up=e=>{pts.delete(e.pointerId);pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
- cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.min(20,Math.max(1,cam.dist*(e.deltaY>0?1.1:1/1.1)));A.paint()},{passive:false});
+ cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=Math.min(6,Math.max(.25,cam.zoom*(e.deltaY>0?1/1.1:1.1)));A.paint()},{passive:false});
  cv.addEventListener('dblclick',()=>A.resetView());
- cv.addEventListener('keydown',e=>{const k={ArrowLeft:[5,0],ArrowRight:[-5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(k){e.preventDefault();cam.az+=k[0];cam.el=Math.max(-89,Math.min(89,cam.el+k[1]));A.paint()}
-  else if(e.key==='+'||e.key==='-'){cam.dist*=e.key==='+'?1/1.1:1.1;A.paint()}});
+ cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(k){e.preventDefault();cam.az+=k[0];cam.el=Math.max(-89,Math.min(89,cam.el+k[1]));A.paint()}
+  else if(e.key==='+'||e.key==='-'){cam.zoom=Math.min(6,Math.max(.25,cam.zoom*(e.key==='+'?1.1:1/1.1)));A.paint()}});
  A.init();return A};
 })();
