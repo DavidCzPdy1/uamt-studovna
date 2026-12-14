@@ -10,13 +10,11 @@ Studovna.defineSubject({
     note: 'Neznalost penza = 0 bodů.'
   },
   tags: ['magisterské studium', 'automatizace'],
-  // Custom MPC-AUP palette (the guide's original look). Subjects without `colors` use the default VUT red.
+  // MPC-AUP accents (the guide's original look); neutral tones are the shared defaults.
   colors: {
     acc:  ['#e3120b', '#ff5a4f'],   // subject red
     acc2: ['#2e6f8e', '#7fb6d1'],   // steel blue
-    onAcc: ['#ffffff', '#10191e'], onAcc2: ['#ffffff', '#10191e'],
-    bg:   ['#ffffff', '#10191e'], ink: ['#121212', '#e8eef1'], mut: ['#55626b', '#9fb0ba'],
-    pan:  ['#e3ecf0', '#182831'], pan2: ['#f3f7f9', '#14222a'], line: ['#c3d0d6', '#2c3e48']
+    onAcc2: ['#ffffff', '#10191e']
   },
   updated: '2026-12'
 });

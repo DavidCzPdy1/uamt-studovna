@@ -3,14 +3,15 @@
    VUT red (Pantone 185 C, #E4002B) and FEKT blue (Pantone 293 C, #003DA5).
    --acc  = main subject accent (VUT red by default)
    --acc2 = second accent (FEKT blue by default); a subject may override them in subject.js (colors).
+   Neutral tones (bg, ink, mut, pan, pan2, line) are the shared bluish-black palette, originally from MPC-AUP.
    --red / --sl are the original names used in content; they point to the accents. */
 :root{color-scheme:dark;
---bg:light-dark(#ffffff,#0e1014);--ink:light-dark(#111111,#eceef2);--mut:light-dark(#5a5f6b,#a3a9b7);
---pan:light-dark(#e9eef8,#1a1e27);--pan2:light-dark(#f5f7fc,#14171e);--line:light-dark(#cbd3e2,#2d3342);
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mut:light-dark(#55626b,#9fb0ba);
+--pan:light-dark(#e3ecf0,#182831);--pan2:light-dark(#f3f7f9,#14222a);--line:light-dark(#c3d0d6,#2c3e48);
 --ok:light-dark(#16794a,#5fd08f);--okb:light-dark(#e3f4ea,#15382a);--bad:light-dark(#fde3e6,#3f1a20);--hi:light-dark(#fff1c2,#4a3f12);
 --vut:#e4002b;--fekt:#003da5;
 --acc:light-dark(#e4002b,#f0263f);--acc2:light-dark(#003da5,#3f74ea);
---on-acc:#fff;--on-acc2:#fff;
+--on-acc:light-dark(#fff,#10191e);--on-acc2:#fff;
 --red:var(--acc);--sl:var(--acc2)}
 /* data series colours (plots, simulations) – the same for every subject so plots read the same everywhere */
 :root{--c1:light-dark(#1f5fd1,#6c9cff);--c2:light-dark(#d4142a,#ff6b6b);--c3:light-dark(#18854a,#4fd08a);
@@ -31,3 +32,7 @@
 .brand b{background:var(--fekt);color:#fff;padding:.4em .55em;font-weight:700}
 .brand span{border:2px solid var(--ink);border-left:0;color:var(--ink);padding:calc(.4em - 2px) .55em;font-weight:600;text-transform:none;letter-spacing:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* short notice at the bottom of the page (Studovna.toast) */
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 24px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font:14px/1.4 Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.on{opacity:1}
+.theme-btn svg{width:18px;height:18px}
