@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPC-AUP příprava ke zkoušce</title>
-<meta name="claude:search" content="Interaktivní studijní příručka k předmětu Automatizace průmyslu (MPC-AUP): pyramida řízení podniku, P&ID diagramy a značení dle ISA-5.1, elektrická schémata, dávkové řízení ISA-88, MES/MOM a ISA-95, Business a Manufacturing Intelligence s OEE, PLM a digitální továrna, databáze. Každé téma má velkou ideu, rozklikávací detaily, interaktivní diagramy, kalkulačky a kartičky na opakování; zkratky a odborné pojmy ukážou po najetí myší krátkou definici. Vypadá jako přehledný novinový výklad s červenými a modrošedými akcenty.">
+<meta name="claude:search" content="Interaktivní studijní příručka k předmětu Automatizace průmyslu (MPC-AUP): pyramida řízení podniku, P&ID diagramy a značení dle ISA-5.1, elektrická schémata, dávkové řízení ISA-88, MES/MOM a ISA-95, Business a Manufacturing Intelligence s OEE, PLM a digitální továrna, databáze. Každé téma má hlavní myšlenku, rozklikávací detaily, interaktivní diagramy, kalkulačky a kartičky na opakování; zkratky a odborné pojmy ukážou po najetí myší krátkou definici. Vypadá jako přehledný novinový výklad s červenými a modrošedými akcenty.">
 <link rel="stylesheet" href="../../engine/tokens.css">
 <link rel="stylesheet" href="../../engine/guide.css">
 <link rel="stylesheet" href="../../engine/content.css">
@@ -36,7 +36,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <h1>Od snímače až po ERP</h1>
 <div class="hero">
 <div>
-<p style="font-size:18px">Klikni na úroveň pyramidy vpravo a uvidíš, které téma předmětu k ní patří. Každá kapitola níže začíná <b>velkou ideou</b> (k čemu, proč, z čeho se skládá) a detaily jsou schované v rozbalovacích blocích <b>+</b>. Červená tečka v menu = obsahuje <b>penzum</b>.</p>
+<p style="font-size:18px">Klikni na úroveň pyramidy vpravo a uvidíš, které téma předmětu k ní patří. Každá kapitola níže začíná <b>hlavní myšlenkou</b> (k čemu, proč, z čeho se skládá) a detaily jsou schované v rozbalovacích blocích <b>+</b>. Červená tečka v menu = obsahuje <b>penzum</b>.</p>
 <div class="warn"><b>Zkouška:</b> písemná, max 70 b, minimum 35 b. <b>Když neodpovíš uspokojivě otázku z penza, celá zkouška je za 0 bodů.</b> Penzum je proto vypsané hned pod tímto blokem jako checklist.</div>
 <p class="src">Zdroje: vyhláška 2025/26, otázky ke zkoušce 2026, skripta MAUP 2015 (část 2: S95, S88), slajdy ISA-88 (2026), slajdy Databáze, Virtuální zprovoznění, skripta MPC-AUP 2025 (laboratoře, P&ID dle ISA-5.1). Kde podklady téma nepokrývají (OEE, BI, PLM, standardizace signálů, MESA-11), je doplněno ze standardní literatury a označeno.</p>
 </div>
@@ -103,7 +103,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: vyhláška (penzum), slajdy ISA-88 (typy procesů), skripta 2015 kap. 5.3; signály a elektro prvky doplněny ze standardní literatury</span></div>
 <h2>Základy: pyramida, typy procesů, signály a elektrické prvky</h2>
 
-<div class="big"><b class="k">Velká idea.</b> Výrobní podnik se řídí ve vrstvách. Dole se měří a spíná v milisekundách, nahoře se plánuje na týdny. Každá vrstva má svůj systém (snímač → PLC → SCADA → MES → ERP) a mezi vrstvami tečou data nahoru (co se stalo) a příkazy dolů (co se má udělat). Celý předmět je o tom, jak tyto vrstvy navrhnout, popsat standardem a propojit.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Výrobní podnik se řídí ve vrstvách. Dole se měří a spíná v milisekundách, nahoře se plánuje na týdny. Každá vrstva má svůj systém (snímač → PLC → SCADA → MES → ERP) a mezi vrstvami tečou data nahoru (co se stalo) a příkazy dolů (co se má udělat). Celý předmět je o tom, jak tyto vrstvy navrhnout, popsat standardem a propojit.</div>
 
 <h3 id="pyramida">Pyramida řízení výrobního podniku (CIM / ISA-95)</h3>
 <p>Číslování podle ISA-95 je L0–L4. Starší CIM pyramida v českých skriptech má často 5 úrovní číslovaných 1–5 (technologie, řízení, dispečerská, MES, ERP). Obsah je stejný, jen pozor na čísla.</p>
@@ -131,7 +131,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <p>Klíčová vlastnost dávky: na <b>stejném zařízení jiný produkt</b> jen změnou receptury (parametrů a sledu operací), ne přeprogramováním PLC. Proto S88.</p></div></details>
 
 <h3 id="signaly">Standardní rozhraní a standardizace veličin</h3>
-<div class="big"><b class="k">Velká idea.</b> Snímač převede fyzikální veličinu na <b>unifikovaný signál</b> (nejčastěji 4–20 mA). PLC ho převede AD převodníkem na <b>celé číslo</b> (raw). Program pak číslo přepočítá zpět na fyzikální jednotky. Převodu na unifikovaný/normovaný rozsah se říká <b>standardizace (normování)</b>, zpětnému převodu na °C, m, bar <b>destandardizace (škálování)</b>. U výstupu (např. výkon ohřevu 0–100 %) je to obráceně.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Snímač převede fyzikální veličinu na <b>unifikovaný signál</b> (nejčastěji 4–20 mA). PLC ho převede AD převodníkem na <b>celé číslo</b> (raw). Program pak číslo přepočítá zpět na fyzikální jednotky. Převodu na unifikovaný/normovaný rozsah se říká <b>standardizace (normování)</b>, zpětnému převodu na °C, m, bar <b>destandardizace (škálování)</b>. U výstupu (např. výkon ohřevu 0–100 %) je to obráceně.</div>
 <div class="g2">
 <div class="card"><h4>Unifikované signály a rozhraní</h4>
 <table class="stack"><thead><tr><th>Typ</th><th>Signál</th><th>Poznámka</th></tr></thead><tbody>
@@ -199,7 +199,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="in">
 <div class="sh"><span class="req">Penzum</span><span class="src">Zdroj: skripta MPC-AUP 2025 kap. 5.3 (ANSI/ISA-5.1-2009), standard ISA-5.1 (doplňkový PDF)</span></div>
 <h2>P&amp;ID: technologie a měření na jednom výkresu</h2>
-<div class="big"><b class="k">Velká idea.</b> <b>P&amp;ID</b> (Piping and Instrumentation Diagram, P+I schéma) ukazuje <b>co teče kudy</b> (potrubí, nádrže, čerpadla, ventily) a <b>co se kde měří a čím se řídí</b> (měřicí body v bublinách s písmenným kódem). Je to společný jazyk technologa, projektanta MaR a programátora: z P&amp;ID vznikne seznam I/O, elektrické schéma i program. Norma: <b>ANSI/ISA-5.1</b>.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>P&amp;ID</b> (Piping and Instrumentation Diagram, P+I schéma) ukazuje <b>co teče kudy</b> (potrubí, nádrže, čerpadla, ventily) a <b>co se kde měří a čím se řídí</b> (měřicí body v bublinách s písmenným kódem). Je to společný jazyk technologa, projektanta MaR a programátora: z P&amp;ID vznikne seznam I/O, elektrické schéma i program. Norma: <b>ANSI/ISA-5.1</b>.</div>
 <div class="g3">
 <div class="card"><h4>Z čeho se skládá</h4><ol><li><b>Technologické zařízení</b> – nádrže, čerpadla, výměníky, míchadla</li><li><b>Potrubí a armatury</b> – ventily, směr toku</li><li><b>Měřicí body / instrumentace</b> – bubliny s kódem a číslem smyčky</li><li><b>Signálové vazby</b> – elektrické, pneumatické, softwarové</li></ol></div>
 <div class="card"><h4>Proč</h4><ul><li>jednoznačný popis technologie pro všechny profese</li><li>podklad pro výběr instrumentace a seznam I/O</li><li>dokumentace pro provoz, údržbu a bezpečnostní analýzy</li></ul></div>
@@ -311,7 +311,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="in">
 <div class="sh"><span class="req">Penzum</span><span class="src">Zdroj: skripta MPC-AUP 2025 kap. 8 (QElectroTech, provázané symboly); zvyklosti a značení doplněny z ČSN EN 60617 / EN 81346</span></div>
 <h2>Elektrické schéma: jak je technologie skutečně zapojená</h2>
-<div class="big"><b class="k">Velká idea.</b> Elektrické (obvodové, „liniové“) schéma kreslí každý obvod jako <b>proudovou dráhu</b> mezi dvěma napájecími sběrnicemi. Jedna součástka se může objevit na více místech (cívka stykače v ovládacím obvodu, jeho kontakty v silovém) a spojuje je jen <b>stejné označení</b> (-KM1) a <b>křížový odkaz</b> (list/sloupec). Ze schématu montér zapojí rozvaděč a programátor získá <b>tabulku I/O</b>.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Elektrické (obvodové, „liniové“) schéma kreslí každý obvod jako <b>proudovou dráhu</b> mezi dvěma napájecími sběrnicemi. Jedna součástka se může objevit na více místech (cívka stykače v ovládacím obvodu, jeho kontakty v silovém) a spojuje je jen <b>stejné označení</b> (-KM1) a <b>křížový odkaz</b> (list/sloupec). Ze schématu montér zapojí rozvaděč a programátor získá <b>tabulku I/O</b>.</div>
 <div class="g2">
 <div class="card"><h4>Z čeho se skládá dokumentace</h4><ol><li><b>Silová (hlavní) část</b> – přívod 3×400 V, jištění, stykače, motory, měniče</li><li><b>Ovládací (řídicí) část</b> – 24 V DC, PLC vstupy/výstupy, relé, cívky, tlačítka</li><li><b>Měřicí obvody</b> – snímače 4–20 mA, 0–10 V do analogových karet</li><li><b>Svorkovnice, kabely, seznam I/O</b>, kusovník, titulní list</li></ol></div>
 <div class="card"><h4>Ustálené zvyklosti kreslení</h4><ul><li>napájení <b>nahoře</b> (L1, L2, L3 / +24 V), návrat <b>dole</b> (N, PE / 0 V), dráhy svisle, číslované sloupce</li><li>kontakty a přístroje kreslíme v <b>klidovém stavu</b>: bez napětí, bez působení síly</li><li>silová a ovládací část odděleně, často na samostatných listech</li><li>každý prvek má označení <code>-KM1</code>, svorky <code>-X1:3</code>, odkazy mezi listy (číslo listu – sloupec)</li><li>pod cívkou se píše tabulka, kde jsou její kontakty (křížové odkazy)</li></ul></div>
@@ -401,7 +401,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="in">
 <div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: slajdy ANSI/ISA-88 (2026), skripta MAUP 2015 kap. 6, skripta MPC-AUP 2025 kap. 3</span></div>
 <h2>ISA-88 (S88): dávkové řízení oddělí recepturu od zařízení</h2>
-<div class="big"><b class="k">Velká idea.</b> V dávkové výrobě chci na <b>stejném zařízení</b> vyrábět <b>různé produkty</b>. Místo psaní nového PLC programu pro každý produkt naprogramuji PLC jen jako sadu <b>schopností zařízení</b> (napouštěj, míchej, ohřívej…) a <b>co a v jakém pořadí</b> se dělá, popíše <b>receptura</b>, kterou vykonává nadřazený batch systém. Technolog píše recepturu, programátor logiku zařízení, a nemusí jeden znát detaily druhého. Standard k tomu dává <b>3 modely</b> a <b>jednotnou terminologii</b>.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> V dávkové výrobě chci na <b>stejném zařízení</b> vyrábět <b>různé produkty</b>. Místo psaní nového PLC programu pro každý produkt naprogramuji PLC jen jako sadu <b>schopností zařízení</b> (napouštěj, míchej, ohřívej…) a <b>co a v jakém pořadí</b> se dělá, popíše <b>receptura</b>, kterou vykonává nadřazený batch systém. Technolog píše recepturu, programátor logiku zařízení, a nemusí jeden znát detaily druhého. Standard k tomu dává <b>3 modely</b> a <b>jednotnou terminologii</b>.</div>
 <div class="g3">
 <div class="card"><h4>Proč vznikl</h4><p>Bez S88: programy netransparentní pro technologa i zákazníka, omezená opakovatelnost, každá změna = zásah programátora, přenos obrovského množství procesních znalostí z technologa na programátora, drahé a pomalé programování.</p><p class="src">Historie: 1988 první pokusy, 1995 norma ISA, 2010 současná podoba (IEC 61512).</p></div>
 <div class="card"><h4>Přínosy</h4><ul class="pros"><li><b>modularita a opakované použití</b> – jednou napsaný modul (např. filtrační systém tanku) použiji všude</li><li><b>lepší komunikace</b> – stejné pojmy pro projektanta, dodavatele, zákazníka</li><li>paralelní práce týmů, každý zná jen „svou vrstvu“</li><li>„best practices“, nástroje dodavatelů, nižší cena</li></ul></div>
@@ -531,7 +531,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="in">
 <div class="sh"><span class="req">Penzum: funkce MES, pilíře MOM, výrobní pilíř</span><span class="src">Zdroje: skripta MAUP 2015 kap. 5.1.9–5.3; 11 funkcí MES (MESA) a ERP doplněno z literatury</span></div>
 <h2>MES, MOM a ISA-95: most mezi kanceláří a výrobou</h2>
-<div class="big"><b class="k">Velká idea.</b> ERP ví, <b>co</b> a <b>kdy</b> se má vyrobit (objednávky, týdenní plán). PLC ví, jak otevřít ventil. Mezi nimi je díra: kdo rozvrhne zakázky na stroje, přidělí lidi a materiál, sleduje co se reálně vyrobilo, z jaké šarže, s jakou kvalitou? To dělá <b>MES/MOM</b> (úroveň L3). <b>ISA-95</b> definuje modely a terminologii, aby si úroveň 3 a 4 rozuměly a mohly si automaticky vyměňovat data (XML/B2MML).</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> ERP ví, <b>co</b> a <b>kdy</b> se má vyrobit (objednávky, týdenní plán). PLC ví, jak otevřít ventil. Mezi nimi je díra: kdo rozvrhne zakázky na stroje, přidělí lidi a materiál, sleduje co se reálně vyrobilo, z jaké šarže, s jakou kvalitou? To dělá <b>MES/MOM</b> (úroveň L3). <b>ISA-95</b> definuje modely a terminologii, aby si úroveň 3 a 4 rozuměly a mohly si automaticky vyměňovat data (XML/B2MML).</div>
 
 <h3 id="erp">ERP: podnikový systém (L4)</h3>
 <div class="g2">
@@ -692,7 +692,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="in">
 <div class="sh"><span class="noreq">Mimo penzum, ale ve zkouškových otázkách</span><span class="src">Podklady téma téměř nepokrývají (OLTP/OLAP jen ve slajdech Databáze) – doplněno ze standardní literatury</span></div>
 <h2>Business a Manufacturing Intelligence: z dat rozhodnutí</h2>
-<div class="big"><b class="k">Velká idea.</b> Transakční systémy (ERP, MES) jsou stavěné na rychlý <b>zápis</b> jednotlivých událostí. Pro rozhodování ale potřebuji <b>číst a agregovat</b> roky historie z mnoha pohledů. Proto se data přes <b>ETL</b> kopírují do <b>datového skladu</b>, uspořádají do <b>hvězdy</b> faktů a dimenzí a analyzují jako <b>OLAP kostka</b>. Výsledkem jsou <b>KPI</b> (OEE, MTBF…) na dashboardech a skorekartách.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Transakční systémy (ERP, MES) jsou stavěné na rychlý <b>zápis</b> jednotlivých událostí. Pro rozhodování ale potřebuji <b>číst a agregovat</b> roky historie z mnoha pohledů. Proto se data přes <b>ETL</b> kopírují do <b>datového skladu</b>, uspořádají do <b>hvězdy</b> faktů a dimenzí a analyzují jako <b>OLAP kostka</b>. Výsledkem jsou <b>KPI</b> (OEE, MTBF…) na dashboardech a skorekartách.</div>
 <div class="g2">
 <div class="card"><h4>Business Intelligence (BI)</h4><p>Procesy, technologie a nástroje, které převádějí <b>podniková data</b> (ERP, CRM, finance) na informace pro <b>manažerské rozhodování</b>: reporting, OLAP analýzy, dashboardy, plánování.</p></div>
 <div class="card"><h4>Manufacturing Intelligence (MI)</h4><p>BI aplikovaná na <b>výrobní data</b> (MES, SCADA, historian): výkonnost strojů a linek v (téměř) reálném čase, OEE, příčiny prostojů, kvalita, spotřeba energie. Propojuje výrobní a podniková data, typicky na úrovni L3.</p></div>
@@ -786,7 +786,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="in">
 <div class="sh"><span class="noreq">Mimo penzum, ale ve zkouškových otázkách</span><span class="src">Zdroje: slajdy Virtuální zprovoznění (2023), skripta 2015 (PLM jako zdroj definice výrobku); životní cyklus a PLM doplněny z literatury</span></div>
 <h2>PLM, digitální továrna a virtuální zprovoznění</h2>
-<div class="big"><b class="k">Velká idea.</b> Výrobek žije od nápadu po recyklaci. <b>PLM</b> drží všechna data o něm na jednom místě (verze, kusovníky, změny), aby všichni pracovali se stejnou pravdou. <b>Digitální továrna</b> pak výrobu výrobku naplánuje a odsimuluje virtuálně, protože <b>chyba nalezená pozdě stojí řádově víc</b> (pravidlo 1:10:100). <b>Virtuální zprovoznění</b> odladí PLC program proti simulačnímu modelu dřív, než existuje stroj.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Výrobek žije od nápadu po recyklaci. <b>PLM</b> drží všechna data o něm na jednom místě (verze, kusovníky, změny), aby všichni pracovali se stejnou pravdou. <b>Digitální továrna</b> pak výrobu výrobku naplánuje a odsimuluje virtuálně, protože <b>chyba nalezená pozdě stojí řádově víc</b> (pravidlo 1:10:100). <b>Virtuální zprovoznění</b> odladí PLC program proti simulačnímu modelu dřív, než existuje stroj.</div>
 <h3>Životní cyklus výrobku</h3>
 <div class="steps">
 <div><b>1 Koncepce</b>potřeba trhu, požadavky, studie proveditelnosti</div>
@@ -839,7 +839,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="in">
 <div class="sh"><span class="noreq">Mimo penzum, ale ve zkouškových otázkách</span><span class="src">Zdroj: slajdy Databázové systémy (2025)</span></div>
 <h2>Databáze: SŘBD, ER diagram a normální formy</h2>
-<div class="big"><b class="k">Velká idea.</b> Dřív si každý program ukládal data do vlastních souborů: duplicity, nekonzistence, každá změna struktury = přepsat programy. <b>SŘBD</b> (DBMS) se postaví mezi aplikace a disk, hlídá integritu, souběh a transakce a dává <b>datovou nezávislost</b>. Data navrhujeme ve 3 krocích (konceptuální → logický → fyzický model) a <b>normalizací</b> odstraníme redundanci.</div>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Dřív si každý program ukládal data do vlastních souborů: duplicity, nekonzistence, každá změna struktury = přepsat programy. <b>SŘBD</b> (DBMS) se postaví mezi aplikace a disk, hlídá integritu, souběh a transakce a dává <b>datovou nezávislost</b>. Data navrhujeme ve 3 krocích (konceptuální → logický → fyzický model) a <b>normalizací</b> odstraníme redundanci.</div>
 <div class="g3">
 <div class="card"><h4>SŘBD (DBMS)</h4><p>Specializovaný software pro efektivní a bezpečný provoz databáze: prostředník mezi aplikacemi a daty na disku. Garantuje správnost dat, víceuživatelský přístup, odstíní programátora od práce se soubory, optimalizuje dotazy, zotavuje z chyb (rollback, žurnál).</p></div>
 <div class="card"><h4>Jazyky SQL</h4><ul><li><b>DDL</b> – definice struktur: <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></li><li><b>DML/DQL</b> – data: <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></li><li><b>DCL</b> – práva: <code>GRANT</code>, <code>REVOKE</code></li><li><b>TCL</b> – transakce: <code>COMMIT</code>, <code>ROLLBACK</code></li></ul></div>
