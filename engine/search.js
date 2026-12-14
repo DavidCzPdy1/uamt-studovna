@@ -106,9 +106,9 @@ function pick(i){const x=res[i];if(!x)return;dlg.close();const r=x.r;
 S.openSearch=()=>{ui();recs=build();inp.value=lastQ;if(!dlg.open)dlg.showModal();inp.focus();inp.select();run()};
 S.onMessage('search',()=>{try{window.focus()}catch(e){}S.openSearch()});
 
-/* search button at the start of the contents ribbon */
+/* search button at the start of the contents ribbon; inside the subject frame the frame header has its own */
 const nav=D.querySelector('nav.sec');
-if(nav&&!nav.querySelector('.sec-search')){const b=D.createElement('button');b.type='button';b.className='sec-search';b.setAttribute('aria-label','Hledat ('+S.searchKey+')');
+if(nav&&!S.inFrame&&!nav.querySelector('.sec-search')){const b=D.createElement('button');b.type='button';b.className='sec-search';b.setAttribute('aria-label','Hledat ('+S.searchKey+')');
  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Hledat</span><kbd>${S.searchKey}</kbd>`;
  b.addEventListener('click',S.openSearch);nav.prepend(b)}
 })();
