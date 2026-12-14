@@ -60,11 +60,6 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 .fc .q{font:600 17px/1.3 "Source Serif 4",serif}.fc .a{display:none;font-size:15px;border-top:1px solid var(--line);padding-top:8px}.fc.open .a{display:block}
 .fc .b{display:flex;gap:6px;margin-top:auto}.fc .b button{flex:1;font-size:14px;min-height:40px;padding:8px}
 
-/* --- glossary --- */
-.gl{text-decoration:underline dotted 1px;text-decoration-color:color-mix(in srgb,var(--sl) 55%,transparent);text-underline-offset:3px;cursor:help}
-.gl:hover{text-decoration-color:var(--sl)}
-#glTip{position:fixed;z-index:50;max-width:min(300px,calc(100vw - 24px));background:var(--ink);color:var(--bg);font:13px/1.4 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
-#glTip.on{opacity:1}#glTip b{font-weight:700}
 /* --- link target highlight --- */
 .hlx{animation:hlx 2.6s ease-out}@keyframes hlx{0%,40%{background-color:var(--hi)}100%{background-color:transparent}}
 /* --- ribbon: current section --- */

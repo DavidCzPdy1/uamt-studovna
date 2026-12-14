@@ -145,3 +145,9 @@ svg.wave .dg-lbl{font:12px Inter,system-ui,sans-serif;font-style:normal}
 .sim-ctl label.chk{display:flex;gap:8px}
 .sim-ctl input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--acc2)}
 .sim .pl{margin:8px 0 0}
+
+/* ---------- glossary (engine/glossary.js) – shared by guide and drill ---------- */
+.gl{text-decoration:underline dotted 1px;text-decoration-color:color-mix(in srgb,var(--sl) 55%,transparent);text-underline-offset:3px;cursor:help}
+.gl:hover{text-decoration-color:var(--sl)}
+#glTip{position:fixed;z-index:50;max-width:min(300px,calc(100vw - 24px));background:var(--ink);color:var(--bg);font:13px/1.4 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
+#glTip.on{opacity:1}#glTip b{font-weight:700}
