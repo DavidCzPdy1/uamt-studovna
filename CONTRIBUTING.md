@@ -36,14 +36,16 @@ Studovna.defineSubject({
   - `'required'` – povinné minimum, penzum (kapitoly s penzem označ `data-req="1"` a vyplň `required` v `guide.js`);
   - `'topics'` – vyučující dal jen přibližné okruhy (sekci penza v příručce přejmenuj na „Okruhy ke zkoušce“, nebo ji vynech);
   - `'summary'` – rozsah není nijak určen, příručka je souhrn látky (sekci penza vynech, kapitoly označ `data-req="0"`).
-- **`colors`** jsou nepovinné a výchozí stav (bez nich) je doporučený: červená VUT (`--acc`, hlavní zvýraznění) a modrá FEKT (`--acc2`, odkazy a tlačítka). Barva je buď jedna (`'#e4002b'`), nebo dvojice `[světlý režim, tmavý režim]`. Klíče: `acc`, `acc2`, `onAcc`, `onAcc2` (barva textu na akcentu), `bg`, `ink`, `mut`, `pan`, `pan2`, `line` (neutrální tóny). Celou vlastní paletu má MPC-AUP (`subjects/mpc-aup/subject.js`). Ověř, že je text v obou režimech čitelný.
+- **`colors`** jsou nepovinné a výchozí stav (bez nich) je doporučený: červená VUT (`--acc`, hlavní zvýraznění) a modrá FEKT (`--acc2`, odkazy a tlačítka). Barva je buď jedna (`'#e4002b'`), nebo dvojice `[světlý režim, tmavý režim]`. Klíče: `acc`, `acc2`, `onAcc`, `onAcc2` (barva textu na akcentu), `bg`, `ink`, `mut`, `pan`, `pan2`, `line` (neutrální tóny). Neutrální tóny (namodrale černá v tmavém režimu) jsou společné a předmět je běžně nemění; vlastní akcenty má jako vzor MPC-AUP (`subjects/mpc-aup/subject.js`). Ověř, že je text v obou režimech čitelný.
 - **`texMacros`** (nepovinné) – vlastní makra pro vzorce, např. `{ '\\Kp': 'K_\\mathrm{p}' }`.
 
 ## Vzhled a režimy
 
-- Celá studovna drží barvy VUT / FEKT z `engine/tokens.css`. Oficiální logo do repozitáře nedávej – jde o studentský projekt.
-- Výchozí je **tmavý režim**, přepínač (sluníčko / měsíc) je v rohu stránky. Volba platí pro všechny předměty a stránky (`localStorage` klíč `studovna:theme`).
-- Stránka si tlačítko vytvoří sama; vlastní tlačítko kamkoli stačí označit `data-theme-toggle`.
+- Celá studovna drží barvy VUT / FEKT a namodrale černé neutrální tóny z `engine/tokens.css`. Oficiální logo do repozitáře nedávej – jde o studentský projekt.
+- Výchozí je **tmavý režim**. Přepínač (sluníčko / měsíc) a celá obrazovka jsou na rozcestníku vpravo nahoře, v okně předmětu a na stránce komponent dole v levém panelu. Volba režimu platí pro všechny předměty a stránky (`localStorage` klíč `studovna:theme`).
+- Tlačítko kamkoli stačí označit `data-theme-toggle` (režim) nebo `data-fs-toggle` (celá obrazovka) – ikonku a funkci doplní `engine/core.js`. Stránka bez přepínače si ho vytvoří sama vpravo dole.
+- Předmět se z rozcestníku otevírá na stejné stránce (`index.html#<id>`), aby celá obrazovka vydržela návrat na výběr; `subject.html?p=<id>` funguje i samostatně.
+- Levý panel (okno předmětu, stránka komponent) a vodorovná lišta (samostatná příručka) se plní ze seznamu kapitol `nav.sec` – ručně se nic nepíše.
 - Typ stránky určuje `<html data-page="hub|shell|guide|drill|check|components">` – podle něj se skládá titulek.
 
 ## Konvence obsahu: vzorce, grafy, kód, obrázky, simulace
@@ -77,9 +79,10 @@ Každá kapitola má stejnou kostru (viz šablona):
 
 - `<section id="…" class="band" data-req="1|0">` – `data-req="1"` když kapitola obsahuje penzum;
 - řádek s odznakem `<span class="req">Penzum</span>` (nebo `noreq` pro „mimo penzum“) a **zdroji**;
-- horní lišta s obsahem (`nav.sec`) sama zvýrazňuje kapitolu, ve které čtenář právě je; odkazy v ní musí mířit na `id` sekcí;
+- úvodní hlavička `<header id="top">` – v panelu se z ní sama stane položka „Úvod“;
+- seznam kapitol `nav.sec` (odkazy na `id` sekcí, `class="reql"` = kapitola s penzem) se ve studovně sám přenese do levého panelu a zvýrazňuje kapitolu, ve které čtenář právě je; v samostatně otevřené příručce je to vodorovná lišta;
 - `<h2>` jako tvrzení („ISA-88: dávkové řízení oddělí recepturu od zařízení“), ne jen název tématu;
-- blok **Velká idea** (`.big`) – 2 až 4 věty: k čemu, proč, jak to funguje;
+- blok **Hlavní myšlenka** (`.big`) – 2 až 4 věty: k čemu, proč, jak to funguje;
 - karty **Z čeho se skládá / Proč / Výhody a nevýhody** (`.g3 .card`, seznamy `.pros` a `.cons`);
 - detaily, definice a odvození do `<details>` – stránka má jít přečíst „nahrubo“ a rozkliknout jen to potřebné.
 
@@ -155,4 +158,4 @@ Do repozitáře **nedávej** skripta, slajdy ani jiné cizí materiály (PDF, ko
 
 - Musí fungovat pro všechny předměty – po změně projdi `engine/check.html` a studovnu každého předmětu.
 - Neměň klíče úložiště (`studovna:<id>:…`) a tvar uložených dat bez převodu starých dat – uživatelé by přišli o pokrok.
-- Neměň zprávy mezi studovnou a stránkami (`studovna: 'goto' | 'open' | 'tab' | 'theme'`) bez úpravy obou stran.
+- Neměň zprávy mezi studovnou a stránkami (`studovna: 'goto' | 'open' | 'search' | 'theme' | 'toc' | 'tocActive' | 'topics' | 'topic'`, mezi rozcestníkem a předmětem `'home' | 'title' | 'fs' | 'fsState'`) bez úpravy obou stran.

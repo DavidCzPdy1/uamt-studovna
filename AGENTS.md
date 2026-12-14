@@ -50,7 +50,7 @@ Zeptej se najednou, jen na to, co chybí:
 ### 4. Postup
 1. **Založ předmět:** `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (zkopíruje šablonu, doplní id/kód/název, zapíše do registru). Vyplň `subject.js` (`exam`, `description`, `tags`).
 2. **Osnova – a schválení uživatelem, než začneš psát obsah.** Z podkladů navrhni kapitoly, jejich kotvy (`id`, ASCII, krátké) a co je penzum. Kotvy používá penzum, otázky ke zkoušce i drill – později se nemění.
-3. **Příručka** `guide.html`: kapitolu po kapitole podle kostry v CONTRIBUTING (velká idea, karty, detaily v `<details>`, zdroje). Nav lišta = seznam kapitol.
+3. **Příručka** `guide.html`: kapitolu po kapitole podle kostry v CONTRIBUTING (hlavní myšlenka, karty, detaily v `<details>`, zdroje). Seznam kapitol `nav.sec` se sám zobrazí v levém panelu studovny (spolu s „Úvodem“ z `<header id="top">`) – nic dalšího se nedoplňuje.
 4. **Data** `guide.js`: `required` (penzum), `exam` (otázky ke zkoušce), `cardTopics` + `cards` – vše odkazuje na existující kotvy.
 5. **Slovníček** `glossary.js`: zkratky a pojmy z textu (klíč = přesný tvar v textu, pro jiné pády další klíč).
 6. **Drill** `questions.js`: `topics()`, `sections()` (názvy kotev) a generátory přes `add(téma, penzum, váha, kotva, fn)`.
@@ -60,9 +60,10 @@ Zeptej se najednou, jen na to, co chybí:
 
 **Obsah**
 - Nadpis kapitoly jako **tvrzení** („ISA-88 oddělí recepturu od zařízení“), ne jen název tématu.
-- Každá kapitola začíná **velkou ideou** (2–4 věty: k čemu, proč, jak). Detaily do `<details>` – stránka se má dát přečíst „nahrubo“.
+- Každá kapitola začíná **hlavní myšlenkou** (2–4 věty: k čemu, proč, jak). Detaily do `<details>` – stránka se má dát přečíst „nahrubo“.
 - **Vlastními slovy.** Žádné kopírování textu, slajdů ani obrázků z podkladů (autorská práva). Zdroje uváděj jménem v řádku se zdroji; co je doplněné mimo podklady, označ.
 - Penzum označuj vždy (`data-req="1"`, odznak `req`) – student podle toho třídí.
+- Barvy: výchozí paleta je společná (červená VUT, modrá FEKT, namodrale černá). Předmět mění nanejvýš akcenty v `subject.js`, neutrální tóny ne.
 - Vzorce, grafy, kód, obrázky, schémata, simulace **jen přes komponenty** z `engine/components.html`. Žádné vlastní knihovny, žádné pevné barvy (`#hex`) v obsahu, jen tokeny (`var(--acc)`…).
 - Typografie: desetinná čárka, jednotky kolmo s mezerou, osy grafů „veličina [jednotka]“.
 
@@ -80,7 +81,7 @@ Zeptej se najednou, jen na to, co chybí:
 
 ## Hotovo = všechno tohle platí
 - [ ] `python -m http.server 8000` → `http://localhost:8000/engine/check.html?p=<id>`: **všechno zelené** (otázky, kotvy, vzorce, obrázky, kód).
-- [ ] Studovna `subject.html?p=<id>`: příručka i drill fungují, odkaz z drillu „Výklad v příručce“ vede na správné místo, hledání (Ctrl+K) najde kapitoly.
+- [ ] Studovna `subject.html?p=<id>`: příručka i drill fungují, odkaz z drillu „Výklad v příručce“ vede na správné místo, hledání (Ctrl+K) najde kapitoly, levý panel ukazuje kapitoly (v drillu témata).
 - [ ] Světlý i tmavý režim čitelné, úzké okno (mobil) použitelné.
 - [ ] Předmět je na rozcestníku se správným štítkem rozsahu zkoušky.
 - [ ] Žádné soubory z `materials/`, PDF ani cizí obrázky v commitu.
