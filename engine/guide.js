@@ -43,14 +43,20 @@ $$('#qf button')[0].classList.add('on');cards();
 /* contents ribbon: highlight the section you are in and scroll it into view */
 {const nav=document.querySelector('nav.sec');if(nav){
  const L=[...nav.querySelectorAll('a[href^="#"]')].map(a=>[a,document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))]).filter(x=>x[1]);
- let cur=null,raf=0;
- const upd=()=>{raf=0;if(!L.length)return;const off=nav.getBoundingClientRect().bottom+24;let act=null;
+ let cur=null,raf=0;const INTRO=document.getElementById('top');/* page header = „Úvod“ in the side panel */
+ const upd=()=>{raf=0;if(!L.length)return;const vert=getComputedStyle(nav).flexDirection==='column',off=vert?90:nav.getBoundingClientRect().bottom+24;let act=null;
   for(const [a,el] of L){if(el.getBoundingClientRect().top<=off)act=a}
   const last=L[L.length-1];if(innerHeight+scrollY>=document.documentElement.scrollHeight-4&&last[1].getBoundingClientRect().top<innerHeight)act=last[0];
   if(act===cur)return;if(cur){cur.classList.remove('on');cur.removeAttribute('aria-current')}cur=act;
+  if(act)S.post('tocActive',{a:decodeURIComponent(act.getAttribute('href').slice(1))});else if(INTRO)S.post('tocActive',{a:'top'});
   if(act){act.classList.add('on');act.setAttribute('aria-current','location');const r=act.getBoundingClientRect(),n=nav.getBoundingClientRect();
-   if(r.left<n.left+8||r.right>n.right-8)nav.scrollTo({left:act.offsetLeft-(n.width-r.width)/2,behavior:'smooth'})}};
- addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);S.afterLoad(upd);upd()}}
+   /* keep the active link visible: vertical side list (components page) or horizontal ribbon */
+   if(vert){if(r.top<n.top+8||r.bottom>n.bottom-8)nav.scrollTo({top:act.offsetTop-(n.height-r.height)/2,behavior:'smooth'})}
+   else if(r.left<n.left+8||r.right>n.right-8)nav.scrollTo({left:act.offsetLeft-(n.width-r.width)/2,behavior:'smooth'})}};
+ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);S.afterLoad(upd);upd();
+ /* inside the subject frame the chapter list lives in the frame's side panel */
+ const toc=()=>{S.post('toc',{items:(INTRO?[{a:'top',t:'Úvod',req:false}]:[]).concat(L.map(([a])=>({a:decodeURIComponent(a.getAttribute('href').slice(1)),t:a.textContent.trim(),req:a.classList.contains('reql')}))),cur:cur?decodeURIComponent(cur.getAttribute('href').slice(1)):(INTRO?'top':'')})};
+ S.onMessage('toc',toc);toc()}}
 
 /* jump to an anchor: open the details block holding the target and briefly highlight it */
 const go=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el)return;

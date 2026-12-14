@@ -9,88 +9,142 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{flex:none;display:flex;align-items:center;gap:12px;padding:6px max(1.5vw,10px);background:var(--pan);border-bottom:1px solid var(--line);min-height:52px;flex-wrap:wrap}
-header h1{display:flex;align-items:center;gap:10px;margin:0 6px 0 0;min-width:0}
-header h1 .brand{font-size:13px}
-header h1 #name{font:600 20px/1.1 "Source Serif 4",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.home{font:600 14px/1 Inter,sans-serif;color:var(--sl);text-decoration:none;padding:10px 6px;border-radius:6px}
-.home:hover{background:var(--bg)}
-.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
-.seg button{font:600 15px/1 Inter,sans-serif;min-height:38px;padding:8px 16px;border:0;border-radius:7px;background:transparent;color:var(--ink);cursor:pointer}
-.seg button[aria-selected=true]{background:var(--sl);color:var(--on-acc2)}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;display:grid;grid-template-columns:272px minmax(0,1fr);overflow:hidden}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* --- side panel --- */
+#side{display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px 12px 10px;background:var(--pan2);border-right:1px solid var(--line)}
+.home{align-self:flex-start;font:600 14px/1 Inter,sans-serif;color:var(--acc2);text-decoration:none;padding:6px 4px;border-radius:6px}
+.home:hover{background:var(--pan)}
+#side .brand{font-size:13px;align-self:flex-start}
+#name{font:600 20px/1.2 "Source Serif 4",Georgia,serif;margin:-4px 0 0;overflow-wrap:anywhere}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{font:600 15px/1 Inter,sans-serif;min-height:38px;border:0;border-radius:7px;background:transparent;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--acc2);color:var(--on-acc2)}
 .seg button:not([aria-selected=true]):hover{background:var(--pan)}
-.keys{font-size:13px;color:var(--mut)}
-.sp{flex:1}
-.fs{font:600 14px/1 Inter,sans-serif;min-height:38px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.fs:hover{border-color:var(--sl)}
-button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-@media(max-width:620px){.keys{display:none}header h1 #name{font-size:17px}}
-@media(max-width:460px){header h1 .brand{display:none}}
-main{flex:1;position:relative}
+#srchBtn{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
+#srchBtn:hover{border-color:var(--acc2);color:var(--ink)}
+#srchBtn kbd{margin-left:auto;font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--mut)}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lh{display:flex;align-items:center;gap:8px;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:2px 4px -4px}
+.lh button{margin-left:auto;text-transform:none;letter-spacing:0;font:600 12.5px Inter,sans-serif;border:1px solid var(--line);border-radius:99px;background:var(--bg);padding:3px 9px;cursor:pointer;color:var(--ink)}
+.lh button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+#list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 -4px;padding:0 4px}
+#list a,#list button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;text-decoration:none;color:var(--ink);font:500 14.5px/1.3 Inter,sans-serif;padding:8px 10px;border:0;border-left:3px solid transparent;border-radius:0 7px 7px 0;background:none;cursor:pointer}
+#list a:hover,#list button:hover{background:var(--pan)}
+#list a.on{background:var(--pan);border-left-color:var(--acc);font-weight:700}
+#list .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);flex:none;margin-left:auto}
+#list button .ck{width:16px;height:16px;border:1.5px solid var(--mut);border-radius:4px;flex:none;display:grid;place-items:center}
+#list button[aria-pressed=true] .ck{background:var(--acc2);border-color:var(--acc2)}
+#list button[aria-pressed=true] .ck::after{content:"";width:8px;height:4px;border:2px solid var(--on-acc2);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+#list button .pc{margin-left:auto;font:600 12px ui-monospace,Consolas,monospace;color:var(--mut)}
+#list .all{color:var(--mut);font-weight:600}
+.foot{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.ibtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;padding:0}
+.ibtn:hover{border-color:var(--acc2)}
+.ibtn svg{width:18px;height:18px}
+/* --- content --- */
+main{position:relative;min-width:0}
 main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 main iframe[aria-hidden=true]{visibility:hidden;pointer-events:none}
 #err{padding:40px max(4vw,16px);font-size:17px}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 24px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
-#toast.on{opacity:1}
+/* --- mobile: top bar + drawer --- */
+#mbar,#scrim{display:none}
+@media(max-width:900px){
+ body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ #mbar{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--pan2);border-bottom:1px solid var(--line)}
+ #mbar .t{flex:1;min-width:0;font:600 16px/1.2 "Source Serif 4",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #side{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.35)}
+ body.menu #side{transform:none}
+ body.menu #scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45)}
+}
 </style>
 <script src="engine/core.js"></script>
 </head>
 <body>
-<header>
+<div id="mbar">
+<button type="button" class="ibtn" id="menuBtn" aria-label="Kapitoly a nastavení" aria-controls="side" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<span class="t" id="mName">Předmět</span>
+<button type="button" class="ibtn" id="mSrch" aria-label="Hledat v příručce"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+</div>
+<aside id="side" aria-label="Předmět">
 <a class="home" href="index.html" title="Všechny předměty">← Předměty</a>
-<h1><a class="brand" href="index.html" title="Všechny předměty"><i></i><b>UAMT studovna:</b></a><span id="name">Předmět</span></h1>
+<a class="brand" href="index.html" title="Všechny předměty"><i></i><b>UAMT studovna:</b></a>
+<h1 id="name">Předmět</h1>
 <div class="seg" role="tablist" aria-label="Část studovny">
 <button type="button" role="tab" id="tGuide" aria-controls="fGuide" aria-selected="true">Příručka</button>
 <button type="button" role="tab" id="tDrill" aria-controls="fDrill" aria-selected="false">Drill</button>
 </div>
-<span class="keys">Alt+1 / Alt+2 přepíná</span>
-<span class="sp"></span>
-<button type="button" class="theme-btn" id="srchBtn" aria-label="Hledat v příručce"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
-<button type="button" class="theme-btn" data-theme-toggle></button>
-<button type="button" class="fs" id="fs">Celá obrazovka</button>
-</header>
+<button type="button" id="srchBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Hledat<kbd id="srchKey">Ctrl K</kbd></button>
+<div class="lh" id="lh"></div>
+<nav id="list" aria-labelledby="lh"></nav>
+<div class="foot">
+<button type="button" class="ibtn" data-theme-toggle></button>
+<button type="button" class="ibtn" data-fs-toggle></button>
+</div>
+</aside>
+<div id="scrim"></div>
 <main id="main">
 <iframe id="fGuide" title="Studijní příručka" role="tabpanel" aria-labelledby="tGuide"></iframe>
 <iframe id="fDrill" title="Drill – procvičování" role="tabpanel" aria-labelledby="tDrill" aria-hidden="true"></iframe>
 </main>
-<div id="toast" role="status" aria-live="polite"></div>
 <script>
 {
 const S=Studovna,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const F={guide:$('#fGuide'),drill:$('#fDrill')},T={guide:$('#tGuide'),drill:$('#tDrill')};
 const ready={guide:false,drill:false},pend=[];
+const MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);$('#srchKey').textContent=MAC?'⌘K':'Ctrl K';
 function fail(msg){$('#main').innerHTML='<p id="err"></p>';$('#err').textContent=msg+' ';const a=document.createElement('a');a.href='index.html';a.textContent='Zpět na rozcestník';$('#err').appendChild(a)}
 if(!S.subject){fail('Chybí předmět v adrese (…/subject.html?p=id-predmetu).')}
-else S.load(['subjects/'+S.subject+'/subject.js'],()=>fail('Předmět „'+S.subject+'“ neexistuje.'),()=>{const m=S.meta;if(!m)return;$('#name').textContent=m.name;$('#name').title=m.code+' · '+m.name});
+else S.load(['subjects/'+S.subject+'/subject.js'],()=>fail('Předmět „'+S.subject+'“ neexistuje.'),()=>{const m=S.meta;if(!m)return;$('#name').textContent=m.name;$('#name').title=m.code+' · '+m.name;$('#mName').textContent=m.name});
+/* opened inside the hub: going back closes this view instead of loading the hub again */
+if(S.inFrame)document.querySelectorAll('.home,.brand').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();S.post('home')}));
+S.onMessage('search',()=>S.openSearch&&S.openSearch());
+/* mobile drawer */
+const menu=o=>{document.body.classList.toggle('menu',o);$('#menuBtn').setAttribute('aria-expanded',o)};
+$('#menuBtn').addEventListener('click',()=>menu(!document.body.classList.contains('menu')));
+$('#scrim').addEventListener('click',()=>menu(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu'))menu(false)});
+const narrow=()=>matchMedia('(max-width:900px)').matches;
 if(S.subject){
 let tab=S.store.get('tab','guide');if(tab!=='drill')tab='guide';
 F.guide.src='subjects/'+S.subject+'/guide.html';
 F.drill.src='engine/drill.html?p='+encodeURIComponent(S.subject);
+/* side list: chapters (guide) or topics (drill) */
+let toc={items:[],cur:''},tops=null;
+function drawList(){const L=$('#list'),H=$('#lh');
+ if(tab==='guide'){H.innerHTML='Kapitoly';
+  L.innerHTML=toc.items.map(x=>`<a href="#${esc(x.a)}" data-a="${esc(x.a)}"${x.a===toc.cur?' class="on" aria-current="location"':''}><span>${esc(x.t)}</span>${x.req?'<span class="dot" title="obsahuje penzum"></span>':''}</a>`).join('')}
+ else{H.innerHTML=`Témata drillu${tops?`<button type="button" data-c="req" aria-pressed="${tops.req}" title="Jen otázky z penza">Jen penzum</button>`:''}`;
+  L.innerHTML=tops?`<button type="button" class="all" data-c="all">Vybrat vše</button>`+tops.items.map(x=>`<button type="button" data-c="${esc(x.k)}" aria-pressed="${x.on}"><span class="ck"></span><span>${esc(x.t)}</span><span class="pc" title="${x.ok} z ${x.n} správně">${x.n?Math.round(100*x.ok/x.n)+' %':'–'}</span></button>`).join(''):''}}
+function markCur(){const L=$('#list');if(tab!=='guide')return;L.querySelectorAll('a').forEach(a=>{const on=a.dataset.a===toc.cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')});
+ const a=L.querySelector('a.on');if(a){const r=a.getBoundingClientRect(),l=L.getBoundingClientRect();if(r.top<l.top||r.bottom>l.bottom)a.scrollIntoView({block:'nearest'})}}
+$('#list').addEventListener('click',e=>{const a=e.target.closest('a[data-a]'),b=e.target.closest('button[data-c]');
+ if(a){e.preventDefault();toc.cur=a.dataset.a;markCur();send('guide',{studovna:'goto',a:a.dataset.a});if(narrow())menu(false);try{F.guide.contentWindow.focus()}catch(_){}}
+ if(b)send('drill',{studovna:'topic',c:b.dataset.c})});
+$('#lh').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)send('drill',{studovna:'topic',c:b.dataset.c})});
 function show(t,focus){tab=t;for(const k of ['guide','drill']){const on=k===t;F[k].setAttribute('aria-hidden',on?'false':'true');T[k].setAttribute('aria-selected',on?'true':'false');F[k].tabIndex=on?0:-1}
- S.store.set('tab',t);if(focus!==false)try{F[t].contentWindow.focus()}catch(e){}}
+ S.store.set('tab',t);drawList();markCur();if(focus!==false)try{F[t].contentWindow.focus()}catch(e){}}
 function send(k,msg){if(ready[k])F[k].contentWindow.postMessage(msg,'*');else pend.push([k,msg])}
 const theme=()=>({studovna:'theme',v:document.documentElement.dataset.theme||''});
-for(const k of ['guide','drill'])F[k].addEventListener('load',()=>{ready[k]=true;for(let i=pend.length-1;i>=0;i--)if(pend[i][0]===k){F[k].contentWindow.postMessage(pend[i][1],'*');pend.splice(i,1)}send(k,theme())});
+for(const k of ['guide','drill'])F[k].addEventListener('load',()=>{ready[k]=true;for(let i=pend.length-1;i>=0;i--)if(pend[i][0]===k){F[k].contentWindow.postMessage(pend[i][1],'*');pend.splice(i,1)}send(k,theme());send(k,{studovna:k==='guide'?'toc':'topics'})});
 T.guide.addEventListener('click',()=>show('guide'));T.drill.addEventListener('click',()=>show('drill'));
 $('.seg').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const t=tab==='guide'?'drill':'guide';show(t,false);T[t].focus()}});
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||typeof d.studovna!=='string')return;
  if(e.source!==F.guide.contentWindow&&e.source!==F.drill.contentWindow)return;
- if(d.studovna==='tab'&&(d.t==='guide'||d.t==='drill'))show(d.t);
  if(d.studovna==='open'){show('guide');if(d.a)send('guide',{studovna:'goto',a:String(d.a)})}
- if(d.studovna==='search')S.openSearch()});
+ if(d.studovna==='search')S.openSearch();
+ if(d.studovna==='toc'&&e.source===F.guide.contentWindow&&Array.isArray(d.items)){toc={items:d.items.map(x=>({a:String(x.a),t:String(x.t),req:!!x.req})),cur:String(d.cur||'')};if(tab==='guide')drawList()}
+ if(d.studovna==='tocActive'&&e.source===F.guide.contentWindow){toc.cur=String(d.a||'');markCur()}
+ if(d.studovna==='topics'&&e.source===F.drill.contentWindow&&Array.isArray(d.items)){tops={req:!!d.req,items:d.items.map(x=>({k:String(x.k),t:String(x.t),on:!!x.on,ok:+x.ok||0,n:+x.n||0}))};if(tab==='drill')drawList()}});
 /* search lives in the guide: switch to it and forward */
-S.openSearch=()=>{show('guide');try{F.guide.contentWindow.focus()}catch(e){}send('guide',{studovna:'search'})};
-$('#srchBtn').addEventListener('click',()=>S.openSearch());
-$('#srchBtn').title='Hledat v příručce ('+(/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘K':'Ctrl+K')+')';
-addEventListener('keydown',e=>{if(e.altKey&&(e.key==='1'||e.key==='2')){e.preventDefault();show(e.key==='1'?'guide':'drill')}});
+S.openSearch=()=>{menu(false);show('guide');try{F.guide.contentWindow.focus()}catch(e){}send('guide',{studovna:'search'})};
+$('#srchBtn').addEventListener('click',()=>S.openSearch());$('#mSrch').addEventListener('click',()=>S.openSearch());
+$('#srchBtn').title='Hledat v příručce ('+(MAC?'⌘K':'Ctrl+K')+')';
 new MutationObserver(()=>{for(const k of ['guide','drill'])send(k,theme())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 show(tab,false);
 }
-let tt=null;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),5000)}
-const fsBtn=$('#fs');const fsUpd=()=>{fsBtn.textContent=document.fullscreenElement?'Ukončit celou obrazovku':'Celá obrazovka'};
-document.addEventListener('fullscreenchange',fsUpd);
-fsBtn.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{if(!document.documentElement.requestFullscreen)throw 0;await document.documentElement.requestFullscreen()}}catch(e){toast('Prohlížeč celou obrazovku nepovolil. Stiskni F11 (na Macu Ctrl+Cmd+F).')}fsUpd()});
 }
 </script>
 </body>

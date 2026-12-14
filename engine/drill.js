@@ -72,12 +72,17 @@ $('#check').addEventListener('click',check);$('#show').addEventListener('click',
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const tag=e.target.tagName;
  if(e.key==='Enter'){if(tag==='BUTTON'&&e.target.id!=='next'&&!e.target.classList.contains('opt'))return;if(tag==='SELECT')return;e.preventDefault();done?nextQ():check();return}
  if(tag==='INPUT'||tag==='SELECT')return;if(/^[1-9]$/.test(e.key)&&cur&&(cur.type==='single'||cur.type==='multi')){toggle(+e.key-1)}});
-function stats(){$('#sOk').textContent=st.ok;$('#sN').textContent=st.n;$('#sP').textContent=st.n?Math.round(100*st.ok/st.n)+' %':'–';$('#sStreak').textContent=st.streak;$('#sQ').textContent=queue.length;
+function stats(){$('#sOk').textContent=st.ok;$('#sN').textContent=st.n;$('#sP').textContent=st.n?Math.round(100*st.ok/st.n)+' %':'–';$('#sStreak').textContent=st.streak;$('#sQ').textContent=queue.length;publish();
  $('#tstat').innerHTML=Object.keys(TOP).map(t=>{const p=st.per[t]||{ok:0,n:0},pc=p.n?p.ok/p.n:0;return `<div class="tb"><span>${esc(TOP[t])}</span><span><i style="width:${pc*100}%;background:${pc<.6?'var(--red)':'var(--sl)'}"></i></span><span>${p.n?Math.round(pc*100)+' %':'–'} (${p.ok}/${p.n})</span></div>`}).join('')+`<p style="font-size:13px;color:var(--mut)">V generátoru je ${G.length} typů otázek; konkrétní položky, čísla a pořadí odpovědí se pokaždé losují.</p>`}
-function chips(){$('#chips').innerHTML=`<button type="button" data-c="all">Vše</button>`+Object.entries(TOP).map(([k,v])=>`<button type="button" data-c="${k}" class="${topics.has(k)?'on':''}" aria-pressed="${topics.has(k)}">${esc(v)}</button>`).join('')+`<button type="button" data-c="req" class="req ${reqOnly?'on':''}" aria-pressed="${reqOnly}">Jen penzum</button>`}
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
+function chips(){$('#chips').innerHTML=`<button type="button" data-c="all">Vše</button>`+Object.entries(TOP).map(([k,v])=>`<button type="button" data-c="${k}" class="${topics.has(k)?'on':''}" aria-pressed="${topics.has(k)}">${esc(v)}</button>`).join('')+`<button type="button" data-c="req" class="req ${reqOnly?'on':''}" aria-pressed="${reqOnly}">Jen penzum</button>`;publish()}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickTopic(b.dataset.c)});
+/* topic filter: 'all' | 'req' | topic key; also driven from the frame's side panel */
+function pickTopic(c){if(c!=='all'&&c!=='req'&&!TOP[c])return;
  if(c==='all'){topics=new Set(Object.keys(TOP));reqOnly=false}else if(c==='req'){reqOnly=!reqOnly}else{if(topics.size===Object.keys(TOP).length){topics=new Set([c])}else{topics.has(c)?topics.delete(c):topics.add(c);if(!topics.size)topics=new Set(Object.keys(TOP))}}
- save();chips();if(!cur||!topics.has(cur.t)||(reqOnly&&!cur.req)||done)nextQ()});
+ save();chips();if(!cur||!topics.has(cur.t)||(reqOnly&&!cur.req)||done)nextQ()}
+Studovna.onMessage('topic',d=>pickTopic(String(d.c)));
+function publish(){if(!Studovna.inFrame)return;Studovna.post('topics',{all:topics.size===Object.keys(TOP).length,req:reqOnly,items:Object.entries(TOP).map(([k,v])=>{const p=st.per[k]||{ok:0,n:0};return {k,t:v,on:topics.has(k),ok:p.ok,n:p.n}})})}
+Studovna.onMessage('topics',publish);
 $('#reset').addEventListener('click',()=>{st={ok:0,n:0,streak:0,per:{}};queue=[];save();stats()});
 /* ===== subject frame: remember the question in progress ===== */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="'+GUIDE+'"]');if(!a||!Studovna.inFrame)return;e.preventDefault();Studovna.post('open',{a:(a.getAttribute('href').split('#')[1]||'')})});

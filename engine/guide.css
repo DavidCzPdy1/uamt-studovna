@@ -89,3 +89,5 @@ dialog.srch::backdrop{background:rgba(0,0,0,.55)}
 .srch-ft{display:flex;gap:16px;padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
 .srch-ft kbd{margin-right:3px}
 @media(max-width:600px){.srch-ft{display:none}dialog.srch{margin-top:4vh}}
+/* --- inside the subject frame: chapters are in the frame's side panel --- */
+html.in-frame nav.sec{display:none}
