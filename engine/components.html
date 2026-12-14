@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<!-- Live component examples. Update this page whenever a component in engine/ changes. -->
+<html lang="cs" data-page="components">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAMT studovna: konvence a komponenty</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="content.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="core.js"></script>
+<style>
+.cmp{border-top:1px solid var(--line);padding:22px 0 6px}
+.cmp h3{font-size:20px;margin:0 0 10px}
+.cmp-demo{background:var(--bg);margin:0 0 8px}
+.cmp-note{font-size:14.5px;color:var(--mut)}
+.cmp-note code{font-size:13px}
+details.cmp-src{background:none;border:0;margin:4px 0}
+details.cmp-src>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--acc2);padding:6px 0}
+.top-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.top-bar a.back{font-weight:600;color:var(--acc2);text-decoration:none}
+.top-bar .theme-btn{margin-left:auto}
+#top h1{margin:.2em 0 .3em}
+</style>
+</head>
+<body>
+<div class="top-bar"><a class="back" href="../index.html">← Předměty</a><span class="brand"><i></i><b>UAMT studovna:</b><span>konvence a komponenty</span></span><button type="button" class="theme-btn" data-theme-toggle></button></div>
+<header id="top" class="band" style="padding-bottom:12px"><div class="in">
+<h1>Jak psát obsah, aby vypadal všude stejně</h1>
+<p style="font-size:18px;max-width:72ch">Živé ukázky všech komponent pro příručky a drill: matematika, kód, obrázky, schémata, grafy z teorie řízení, simulace a 3D. Pod každou ukázkou je kód ke zkopírování. Vyzkoušej i přepínač světlého a tmavého režimu.</p>
+</div></header>
+<nav class="sec" aria-label="Kapitoly"><a href="#zasady">Zásady</a><a href="#matematika">Matematika</a><a href="#boxy">Boxy</a><a href="#kod">Kód</a><a href="#obrazky">Obrázky</a><a href="#schemata">Schémata</a><a href="#grafy">Grafy</a><a href="#simulace">Simulace a 3D</a><a href="#dalsi">Další</a></nav>
+<section id="zasady" class="band"><div class="in"><h2>Zásady pro všechny předměty</h2>
+<p>Tahle stránka je <b>závazný vzor</b>. Než do příručky nebo drillu přidáš vzorec, graf, kód, obrázek nebo simulaci, najdi tu odpovídající komponentu a zkopíruj ukázku. Díky tomu vypadají všechny předměty stejně, fungují ve světlém i tmavém režimu a slovníček nesahá tam, kam nemá.</p>
+<table class="formulas"><thead><tr><th>Oblast</th><th>Konvence</th></tr></thead><tbody>
+<tr><td>Čísla</td><td>Desetinná <b>čárka</b> (0,5 s), mezera mezi číslem a jednotkou (10 kΩ), znaménko minus „−“, krát „·“. Ve vzorcích čárka jako <code>0{,}5</code>.</td></tr>
+<tr><td>Jednotky</td><td>SI, kolmo (nekurzívou): <code>\unit{rad/s}</code>. Úhly ve stupních jen pro fázi a natočení kloubů ve výkladu, ve výpočtech radiány.</td></tr>
+<tr><td>Osy grafů</td><td>„veličina [jednotka]“ – <code>t [s]</code>, <code>ω [rad/s]</code>, <code>|G| [dB]</code>, <code>φ [°]</code>. Frekvence na log ose.</td></tr>
+<tr><td>Proměnné</td><td>Kurzívou (v KaTeXu samo), vektory tučně <code>\vb{x}</code>, matice tučně kolmo <code>\mat{A}</code>, imaginární jednotka <code>\j</code>, Eulerovo číslo <code>\e</code>.</td></tr>
+<tr><td>Barvy</td><td>Jen tokeny (<code>var(--ink)</code>, <code>var(--acc)</code>, <code>var(--c1)</code> … <code>var(--c6)</code>). Žádné pevné <code>#hex</code> v obsahu – rozbije to tmavý režim.</td></tr>
+<tr><td>Souřadnice</td><td>Pravotočivé, osa <i>x</i> červená, <i>y</i> zelená, <i>z</i> modrá (RGB = XYZ). V 3D je <i>z</i> nahoru.</td></tr>
+<tr><td>Obrázky</td><td>Jen vlastní nebo s licencí, která to dovoluje (CC BY, CC0) – vždy se zdrojem. Žádné snímky ze skript a slajdů.</td></tr>
+<tr><td>Jazyk</td><td>Česky, odborné termíny i v angličtině v závorce při prvním výskytu: přenos (transfer function).</td></tr>
+</tbody></table>
+<div class="box note"><p>Komponenty se načítají samy: stačí, aby stránka měla <code>content.css</code> a na konci <code>&lt;body&gt;</code> skripty <code>content.js</code>, <code>plot.js</code>, <code>sim.js</code> – <b>před</b> slovníčkem. Šablona předmětu to už má. KaTeX a zvýraznění kódu se stáhnou jen na stránkách, které je opravdu použijí.</p></div>
+</div></section><section id="matematika" class="band"><div class="in"><h2>Matematika</h2><p>Sazba přes KaTeX (podmnožina LaTeXu). V HTML příručky se píše přímo do textu, oddělovače jsou <code>\( … \)</code> v řádku a <code>\[ … \]</code> na samostatném řádku. Jednodolarové <code>$ … $</code> se schválně <b>nepoužívá</b> (koliduje s cenami a kódem).</p><div class="cmp"><h3>Vzorec v řádku a na samostatném řádku</h3><div class="cmp-demo"><p>Přenos systému druhého řádu je \( G(s) = \dfrac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2} \), kde \(\zeta\) je poměrné tlumení.</p>
+\[ M_p = \e^{-\pi\zeta/\sqrt{1-\zeta^2}} \cdot 100 \unit{\%} \tag{1} \]</div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;p&gt;Přenos systému druhého řádu je \( G(s) = \dfrac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2} \), kde \(\zeta\) je poměrné tlumení.&lt;/p&gt;
+\[ M_p = \e^{-\pi\zeta/\sqrt{1-\zeta^2}} \cdot 100 \unit{\%} \tag{1} \]</code></pre></details></div><div class="cmp"><h3>Odvození na více řádků (zarovnání)</h3><div class="cmp-demo">\[ \begin{aligned}
+ \Lap\{\dot x(t)\} &= s X(s) - x(0) \\
+ m s^2 X(s) + b s X(s) + k X(s) &= F(s) \\
+ G(s) = \frac{X(s)}{F(s)} &= \frac{1}{m s^2 + b s + k}
+\end{aligned} \]</div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">\[ \begin{aligned}
+ \Lap\{\dot x(t)\} &amp;= s X(s) - x(0) \\
+ m s^2 X(s) + b s X(s) + k X(s) &amp;= F(s) \\
+ G(s) = \frac{X(s)}{F(s)} &amp;= \frac{1}{m s^2 + b s + k}
+\end{aligned} \]</code></pre></details></div><div class="cmp"><h3>Matice, vektory, stavový popis</h3><div class="cmp-demo">\[ \dot{\vb{x}} = \mat{A}\vb{x} + \mat{B}u, \qquad
+   \mat{A} = \begin{bmatrix} 0 & 1 \\ -\frac{k}{m} & -\frac{b}{m} \end{bmatrix}, \quad
+   \vb{x} = \begin{bmatrix} x \\ \dot x \end{bmatrix} \]</div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">\[ \dot{\vb{x}} = \mat{A}\vb{x} + \mat{B}u, \qquad
+   \mat{A} = \begin{bmatrix} 0 &amp; 1 \\ -\frac{k}{m} &amp; -\frac{b}{m} \end{bmatrix}, \quad
+   \vb{x} = \begin{bmatrix} x \\ \dot x \end{bmatrix} \]</code></pre></details></div><div class="cmp"><h3>Chemie (mhchem) a jednotky</h3><div class="cmp-demo"><p>\( \ce{2H2 + O2 -> 2H2O} \), tlak \( p = 101{,}3 \unit{kPa} \), útlum \( -20 \dB/\text{dek} \).</p></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;p&gt;\( \ce{2H2 + O2 -&gt; 2H2O} \), tlak \( p = 101{,}3 \unit{kPa} \), útlum \( -20 \dB/\text{dek} \).&lt;/p&gt;</code></pre></details></div><div class="cmp"><h3>Společná makra</h3><div class="cmp-demo"><table class="formulas"><thead><tr><th>Zápis</th><th>Výsledek</th><th>Použití</th></tr></thead><tbody>
+<tr><td><code>\j \e \dd</code></td><td>\( \j\ \e\ \dd t \)</td><td>imaginární jednotka, Eulerovo číslo, diferenciál (kolmo)</td></tr>
+<tr><td><code>\Lap \Ztr \Fou</code></td><td>\( \Lap\{f\}\ \Ztr\{f\}\ \Fou\{f\} \)</td><td>Laplaceova, Z a Fourierova transformace</td></tr>
+<tr><td><code>\vb{x} \mat{A} \T</code></td><td>\( \vb{x}\ \mat{A}\T \)</td><td>vektor, matice, transpozice</td></tr>
+<tr><td><code>\tg \cotg \arctg \sgn</code></td><td>\( \tg\varphi\ \arctg x\ \sgn x \)</td><td>české názvy funkcí</td></tr>
+<tr><td><code>\unit{m/s} \dB</code></td><td>\( 5\unit{m/s},\ 20\dB \)</td><td>jednotky kolmo s mezerou</td></tr>
+<tr><td><code>\abs{x} \norm{x}</code></td><td>\( \abs{x}\ \norm{\vb{x}} \)</td><td>absolutní hodnota, norma</td></tr>
+<tr><td><code>\R \C \N \Z</code></td><td>\( \R\ \C\ \N\ \Z \)</td><td>číselné obory</td></tr>
+</tbody></table></div><p class="cmp-note">Vlastní makra předmětu patří do <code>subject.js</code>: <code>texMacros: { "\\Kp": "K_\\mathrm{p}" }</code>.</p></div><div class="cmp"><h3>Tabulka vzorců</h3><div class="cmp-demo"><table class="formulas"><thead><tr><th>Vzorec</th><th>Význam</th><th>Jednotka</th></tr></thead><tbody>
+<tr><td>\( \omega_d = \omega_n\sqrt{1-\zeta^2} \)</td><td>tlumená vlastní frekvence</td><td class="u">rad/s</td></tr>
+<tr><td>\( t_p = \pi / \omega_d \)</td><td>doba do prvního maxima</td><td class="u">s</td></tr>
+<tr><td>\( t_{s,2\%} \approx 4 / (\zeta\omega_n) \)</td><td>doba regulace (±2 %)</td><td class="u">s</td></tr>
+</tbody></table></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;table class=&quot;formulas&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Vzorec&lt;/th&gt;&lt;th&gt;Význam&lt;/th&gt;&lt;th&gt;Jednotka&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;\( \omega_d = \omega_n\sqrt{1-\zeta^2} \)&lt;/td&gt;&lt;td&gt;tlumená vlastní frekvence&lt;/td&gt;&lt;td class=&quot;u&quot;&gt;rad/s&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;\( t_p = \pi / \omega_d \)&lt;/td&gt;&lt;td&gt;doba do prvního maxima&lt;/td&gt;&lt;td class=&quot;u&quot;&gt;s&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;\( t_{s,2\%} \approx 4 / (\zeta\omega_n) \)&lt;/td&gt;&lt;td&gt;doba regulace (±2 %)&lt;/td&gt;&lt;td class=&quot;u&quot;&gt;s&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;</code></pre></details></div><div class="cmp"><h3>V drillu a v JavaScriptu</h3><p class="cmp-note">Drill vysází matematiku i grafy sám (otázku, možnosti, obrázek i řešení). Matematika nejde do pravé strany otázek „přiřaď“ – je v rozbalovacím seznamu. <code>engine/check.html</code> hlásí chyby v zápisu vzorců v otázkách i v příručce.</p><pre><code class="language-javascript">// questions.js – double the backslashes in a plain JS string (&#x27;\\(x\\)&#x27;),
+// single ones are enough in String.raw`…`. Numbers in formulas via texn() (decimal comma).
+add(&#x27;tema&#x27;, 0, 3, &#x27;druhy-rad&#x27;, () =&gt; {
+  const z = pick([0.2, 0.4, 0.7]);
+  return NU(String.raw`Systém má poměrné tlumení \( \zeta = ${texn(z)} \). Jaký je překmit odezvy na skok?`,
+    Math.exp(-Math.PI * z / Math.sqrt(1 - z * z)) * 100, 1, &#x27;%&#x27;,
+    String.raw`\( M_p = \e^{-\pi\zeta/\sqrt{1-\zeta^2}} \)`,
+    { fig: plotFig(&#x27;step&#x27;, &#x27;1&#x27;, `1 ${2 * z} 1`) });      // plot for the question
+});</code></pre></div></div></section><section id="boxy" class="band"><div class="in"><h2>Boxy, odvození, struktura textu</h2><p>Pro text, který má jasnou roli. Nadpis boxu se doplní sám, upřesnění dej do <code>data-t</code>.</p><div class="cmp"><h3>Definice, věta, příklad</h3><div class="cmp-demo"><div class="box def" data-t="BIBO stabilita"><p>Systém je BIBO stabilní, když na každý omezený vstup odpoví omezeným výstupem.</p></div>
+<div class="box theorem" data-t="Hurwitz"><p>Lineární spojitý systém je asymptoticky stabilní, právě když všechny póly leží v levé polorovině, \( \operatorname{Re} p_i < 0 \).</p></div>
+<div class="box example"><p>\( G(s) = \frac{1}{s+2} \) má pól \( p = -2 \), je tedy stabilní.</p></div></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div class=&quot;box def&quot; data-t=&quot;BIBO stabilita&quot;&gt;&lt;p&gt;Systém je BIBO stabilní, když na každý omezený vstup odpoví omezeným výstupem.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;box theorem&quot; data-t=&quot;Hurwitz&quot;&gt;&lt;p&gt;Lineární spojitý systém je asymptoticky stabilní, právě když všechny póly leží v levé polorovině, \( \operatorname{Re} p_i &lt; 0 \).&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;box example&quot;&gt;&lt;p&gt;\( G(s) = \frac{1}{s+2} \) má pól \( p = -2 \), je tedy stabilní.&lt;/p&gt;&lt;/div&gt;</code></pre></details></div><div class="cmp"><h3>Pozor, tip, poznámka</h3><div class="cmp-demo"><div class="box warning"><p>Integrátor \( \frac{1}{s} \) není asymptoticky stabilní – odezva na skok roste nade všechny meze.</p></div>
+<div class="box tip"><p>Při ručním kreslení Bodeho diagramu začni asymptotami.</p></div>
+<div class="box note"><p>U PLC se časovače typu TON počítají v násobcích periody cyklu.</p></div></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div class=&quot;box warning&quot;&gt;&lt;p&gt;Integrátor \( \frac{1}{s} \) není asymptoticky stabilní – odezva na skok roste nade všechny meze.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;box tip&quot;&gt;&lt;p&gt;Při ručním kreslení Bodeho diagramu začni asymptotami.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;box note&quot;&gt;&lt;p&gt;U PLC se časovače typu TON počítají v násobcích periody cyklu.&lt;/p&gt;&lt;/div&gt;</code></pre></details></div><div class="cmp"><h3>Odvození krok za krokem (sbalené)</h3><div class="cmp-demo"><details class="deriv"><summary>Odvození doby do prvního maxima</summary>
+<ol class="steps">
+<li>Odezva na skok: \( h(t) = 1 - \frac{\e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}} \sin(\omega_d t + \varphi) \).</li>
+<li>Maximum je tam, kde \( \dot h(t) = 0 \), tedy \( \sin(\omega_d t) = 0 \).</li>
+<li>První nenulové řešení: \( t_p = \pi / \omega_d \).</li>
+</ol></details></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;details class=&quot;deriv&quot;&gt;&lt;summary&gt;Odvození doby do prvního maxima&lt;/summary&gt;
+&lt;ol class=&quot;steps&quot;&gt;
+&lt;li&gt;Odezva na skok: \( h(t) = 1 - \frac{\e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}} \sin(\omega_d t + \varphi) \).&lt;/li&gt;
+&lt;li&gt;Maximum je tam, kde \( \dot h(t) = 0 \), tedy \( \sin(\omega_d t) = 0 \).&lt;/li&gt;
+&lt;li&gt;První nenulové řešení: \( t_p = \pi / \omega_d \).&lt;/li&gt;
+&lt;/ol&gt;&lt;/details&gt;</code></pre></details></div></div></section><section id="kod" class="band"><div class="in"><h2>Kód</h2><p>Vždy <code>&lt;pre&gt;&lt;code class="language-…"&gt;</code>, jazyk se neodhaduje. Volitelně <code>data-file</code> s názvem souboru. Zvýraznění i tlačítko Kopírovat se doplní samo. V HTML nahraď <code>&lt;</code> za <code>&amp;lt;</code> a <code>&amp;</code> za <code>&amp;amp;</code>.</p><p>Jazyky: <code>c</code>, <code>cpp</code>, <code>csharp</code>, <code>python</code>, <code>matlab</code>, <code>st</code> (Structured Text IEC 61131-3), <code>vhdl</code>, <code>verilog</code>, <code>arduino</code>, <code>armasm</code>, <code>x86asm</code>, <code>bash</code>, <code>json</code>, <code>sql</code>, <code>latex</code>, <code>plaintext</code> a další z výchozí sady highlight.js.</p><div class="cmp"><h3>C – diskrétní PI regulátor</h3><div class="cmp-demo"><pre><code class="language-c" data-file="pi.c">typedef struct { float kp, ki, ts, integ, umin, umax; } pi_t;
+
+float pi_step(pi_t *r, float w, float y) {
+    float e = w - y;
+    float u = r-&gt;kp * e + r-&gt;integ;
+    if (u &gt; r-&gt;umin &amp;&amp; u &lt; r-&gt;umax)      /* anti-windup: integrate only outside saturation */
+        r-&gt;integ += r-&gt;ki * r-&gt;ts * e;
+    return u &lt; r-&gt;umin ? r-&gt;umin : (u &gt; r-&gt;umax ? r-&gt;umax : u);
+}</code></pre></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;pre&gt;&lt;code class=&quot;language-c&quot; data-file=&quot;pi.c&quot;&gt;typedef struct { float kp, ki, ts, integ, umin, umax; } pi_t;
+
+float pi_step(pi_t *r, float w, float y) {
+    float e = w - y;
+    float u = r-&amp;gt;kp * e + r-&amp;gt;integ;
+    if (u &amp;gt; r-&amp;gt;umin &amp;amp;&amp;amp; u &amp;lt; r-&amp;gt;umax)      /* anti-windup: integrate only outside saturation */
+        r-&amp;gt;integ += r-&amp;gt;ki * r-&amp;gt;ts * e;
+    return u &amp;lt; r-&amp;gt;umin ? r-&amp;gt;umin : (u &amp;gt; r-&amp;gt;umax ? r-&amp;gt;umax : u);
+}&lt;/code&gt;&lt;/pre&gt;</code></pre></details></div><div class="cmp"><h3>Python, MATLAB</h3><div class="cmp-demo"><pre><code class="language-python" data-file="odezva.py">import control as ct
+G = ct.tf([1], [1, 0.6, 1])
+t, y = ct.step_response(G)
+print(f"překmit: {ct.step_info(G)['Overshoot']:.1f} %")</code></pre>
+<pre><code class="language-matlab">G = tf(1, [1 0.6 1]);
+step(G); grid on
+margin(feedback(10*tf(1,[1 1 0]), 1))</code></pre></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;pre&gt;&lt;code class=&quot;language-python&quot; data-file=&quot;odezva.py&quot;&gt;import control as ct
+G = ct.tf([1], [1, 0.6, 1])
+t, y = ct.step_response(G)
+print(f&quot;překmit: {ct.step_info(G)[&#x27;Overshoot&#x27;]:.1f} %&quot;)&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code class=&quot;language-matlab&quot;&gt;G = tf(1, [1 0.6 1]);
+step(G); grid on
+margin(feedback(10*tf(1,[1 1 0]), 1))&lt;/code&gt;&lt;/pre&gt;</code></pre></details></div><div class="cmp"><h3>C++ a C#</h3><div class="cmp-demo"><pre><code class="language-cpp">template &lt;typename T&gt;
+T clamp(T x, T lo, T hi) { return std::min(std::max(x, lo), hi); }</code></pre>
+<pre><code class="language-csharp">public record Measurement(DateTime Time, double Value);
+var avg = data.Where(m =&gt; m.Value &gt; 0).Average(m =&gt; m.Value);</code></pre></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;pre&gt;&lt;code class=&quot;language-cpp&quot;&gt;template &amp;lt;typename T&amp;gt;
+T clamp(T x, T lo, T hi) { return std::min(std::max(x, lo), hi); }&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code class=&quot;language-csharp&quot;&gt;public record Measurement(DateTime Time, double Value);
+var avg = data.Where(m =&amp;gt; m.Value &amp;gt; 0).Average(m =&amp;gt; m.Value);&lt;/code&gt;&lt;/pre&gt;</code></pre></details></div><div class="cmp"><h3>PLC – Structured Text (IEC 61131-3)</h3><div class="cmp-demo"><pre><code class="language-st" data-file="Plneni.st">PROGRAM Plneni
+VAR
+    Start AT %IX0.0 : BOOL;
+    Ventil AT %QX0.0 : BOOL;
+    tPlneni : TON;   (* zpožděné vypnutí *)
+END_VAR
+tPlneni(IN := Start, PT := T#5s);
+Ventil := Start AND NOT tPlneni.Q;
+END_PROGRAM</code></pre></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;pre&gt;&lt;code class=&quot;language-st&quot; data-file=&quot;Plneni.st&quot;&gt;PROGRAM Plneni
+VAR
+    Start AT %IX0.0 : BOOL;
+    Ventil AT %QX0.0 : BOOL;
+    tPlneni : TON;   (* zpožděné vypnutí *)
+END_VAR
+tPlneni(IN := Start, PT := T#5s);
+Ventil := Start AND NOT tPlneni.Q;
+END_PROGRAM&lt;/code&gt;&lt;/pre&gt;</code></pre></details></div></div></section><section id="obrazky" class="band"><div class="in"><h2>Obrázky a fotky</h2><p>Soubory do <code>subjects/&lt;id&gt;/img/</code>, názvy malými písmeny bez diakritiky (<code>bode-druhy-rad.svg</code>). Schémata a kresby jako <b>SVG</b>, fotky jako <b>WebP</b> nebo JPEG, šířka do 1600 px a velikost do ~200 kB. Vždy <code>alt</code> (co je na obrázku) a <code>width</code>/<code>height</code> (stránka pak neposkakuje). Kliknutím se obrázek zvětší.</p><div class="cmp"><h3>Fotka s popiskem a zdrojem</h3><div class="cmp-demo"><figure class="fig">
+  <img src="img/sample-photo.webp" alt="Ukázková fotka: stroj s ozubeným kolem" width="960" height="540">
+  <figcaption>Popisek říká, co má čtenář na obrázku vidět. <span class="src">Zdroj: vlastní, CC BY 4.0</span></figcaption>
+</figure></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;figure class=&quot;fig&quot;&gt;
+  &lt;img src=&quot;img/sample-photo.webp&quot; alt=&quot;Ukázková fotka: stroj s ozubeným kolem&quot; width=&quot;960&quot; height=&quot;540&quot;&gt;
+  &lt;figcaption&gt;Popisek říká, co má čtenář na obrázku vidět. &lt;span class=&quot;src&quot;&gt;Zdroj: vlastní, CC BY 4.0&lt;/span&gt;&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre></details></div><div class="cmp"><h3>Kresba černé na bílém: .paper a .inv</h3><div class="cmp-demo"><div class="figs">
+<figure class="fig paper"><img src="img/sample-drawing.svg" alt="Schéma: zdroj, rezistor a motor" width="420" height="200">
+  <figcaption><code>.paper</code> – v tmavém režimu zůstane bílý podklad (skeny, kresby s barvami).</figcaption></figure>
+<figure class="fig inv"><img src="img/sample-drawing.svg" alt="Schéma: zdroj, rezistor a motor" width="420" height="200">
+  <figcaption><code>.inv</code> – v tmavém režimu se invertuje (jen černobílé čárové kresby).</figcaption></figure>
+</div></div><p class="cmp-note">Další třídy: <code>.small</code> (užší obrázek), <code>.wide</code> (na celou šířku), <code>.nozoom</code> (bez zvětšení). Víc obrázků vedle sebe obal do <code>&lt;div class="figs"&gt;</code>. Video nevkládej, dej odkaz.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div class=&quot;figs&quot;&gt;
+&lt;figure class=&quot;fig paper&quot;&gt;&lt;img src=&quot;img/sample-drawing.svg&quot; alt=&quot;Schéma: zdroj, rezistor a motor&quot; width=&quot;420&quot; height=&quot;200&quot;&gt;
+  &lt;figcaption&gt;&lt;code&gt;.paper&lt;/code&gt; – v tmavém režimu zůstane bílý podklad (skeny, kresby s barvami).&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;figure class=&quot;fig inv&quot;&gt;&lt;img src=&quot;img/sample-drawing.svg&quot; alt=&quot;Schéma: zdroj, rezistor a motor&quot; width=&quot;420&quot; height=&quot;200&quot;&gt;
+  &lt;figcaption&gt;&lt;code&gt;.inv&lt;/code&gt; – v tmavém režimu se invertuje (jen černobílé čárové kresby).&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;/div&gt;</code></pre></details></div></div></section><section id="schemata" class="band"><div class="in"><h2>Schémata</h2><p>Tři cesty podle složitosti: <b>blokové schéma</b> (regulační smyčky, toky signálů), <b>časový diagram</b> (logické signály, PLC) a <b>vlastní SVG</b> pro vše ostatní (P&amp;ID, elektro, mechanika). Vždy vektorově, nikdy screenshot.</p><div class="cmp"><h3>Blokové schéma – regulační smyčka</h3><div class="cmp-demo"><div id="bl1"></div></div><p class="cmp-note">Uzly: <code>blk</code> (blok, výchozí), <code>sum</code> (součtový člen), <code>pt</code> (rozbočení), <code>io</code> (vstup/výstup). V popiscích funguje <code>G_1</code>, <code>x^2</code> a <code>\omega</code>. Bez JavaScriptu: <code>&lt;div data-blocks='{…stejný objekt jako JSON…}'&gt;&lt;/div&gt;</code>.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;bl1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.blocks(document.getElementById(&#x27;bl1&#x27;), {
+  w: 660, h: 190,
+  nodes: {
+    w: { x: 30,  y: 70, t: &#x27;io&#x27;, label: &#x27;w&#x27; },
+    s: { x: 100, y: 70, t: &#x27;sum&#x27; },
+    C: { x: 220, y: 70, label: &#x27;C(s)&#x27; },
+    G: { x: 400, y: 70, label: &#x27;G_s(s)&#x27; },
+    b: { x: 530, y: 70, t: &#x27;pt&#x27; },
+    y: { x: 630, y: 70, t: &#x27;io&#x27;, label: &#x27;y&#x27;, side: &#x27;right&#x27; },
+    H: { x: 310, y: 150, label: &#x27;H(s)&#x27; }
+  },
+  edges: [
+    [&#x27;w&#x27;, &#x27;s&#x27;, { sign: &#x27;+&#x27; }], [&#x27;s&#x27;, &#x27;C&#x27;, { label: &#x27;e&#x27; }], [&#x27;C&#x27;, &#x27;G&#x27;, { label: &#x27;u&#x27; }],
+    [&#x27;G&#x27;, &#x27;b&#x27;], [&#x27;b&#x27;, &#x27;y&#x27;],
+    [&#x27;b&#x27;, &#x27;H&#x27;, { via: [[530, 150]] }], [&#x27;H&#x27;, &#x27;s&#x27;, { via: [[100, 150]], sign: &#x27;−&#x27; }]
+  ]
+});</code></pre></details></div><div class="cmp"><h3>Časový diagram – časovač TON</h3><div class="cmp-demo"><div id="wv1"></div></div><p class="cmp-note">Znaky: <code>0</code>/<code>1</code> úroveň, <code>x</code> neznámá hodnota, <code>=</code> nová hodnota sběrnice (popisky v <code>data</code>), <code>.</code> pokračuje předchozí.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;wv1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.wave(document.getElementById(&#x27;wv1&#x27;), {
+  tick: &#x27;t [s]&#x27;, every: 2,
+  signals: [
+    { name: &#x27;IN&#x27;, d: &#x27;0111111100111100&#x27; },
+    { name: &#x27;Q&#x27;,  d: &#x27;0000011100000000&#x27;, c: 2 },
+    { name: &#x27;ET&#x27;, d: &#x27;==.=.=..==.=.=..&#x27;, data: [&#x27;0&#x27;, &#x27;0&#x27;, &#x27;1&#x27;, &#x27;2&#x27;, &#x27;3&#x27;, &#x27;0&#x27;, &#x27;0&#x27;, &#x27;1&#x27;, &#x27;2&#x27;, &#x27;3&#x27;], c: 3 }
+  ]
+});</code></pre></details></div><div class="cmp"><h3>Vlastní SVG s třídami pro oba režimy</h3><div class="cmp-demo"><svg class="dg" viewBox="0 0 360 120" role="img" aria-label="Nádrž s výtokem">
+  <rect class="dg-fill" x="40" y="45" width="90" height="55"/>
+  <path class="dg-wire" d="M40 20 V100 H130 V20"/>
+  <path class="dg-acc2" d="M130 90 H220"/>
+  <circle class="dg-blk" cx="250" cy="90" r="22"/>
+  <text class="dg-txt" x="250" y="96" text-anchor="middle">FT</text>
+  <text class="dg-lbl" x="44" y="40">h(t)</text>
+</svg></div><p class="cmp-note">Třídy: <code>dg-wire</code> čára, <code>dg-blk</code> rámeček s výplní, <code>dg-fill</code> plocha, <code>dg-txt</code> text, <code>dg-lbl</code> popisek, <code>dg-acc</code> / <code>dg-acc2</code> zvýraznění, <code>dg-dot</code> bod. Nikdy nepiš <code>stroke="#000"</code>.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;svg class=&quot;dg&quot; viewBox=&quot;0 0 360 120&quot; role=&quot;img&quot; aria-label=&quot;Nádrž s výtokem&quot;&gt;
+  &lt;rect class=&quot;dg-fill&quot; x=&quot;40&quot; y=&quot;45&quot; width=&quot;90&quot; height=&quot;55&quot;/&gt;
+  &lt;path class=&quot;dg-wire&quot; d=&quot;M40 20 V100 H130 V20&quot;/&gt;
+  &lt;path class=&quot;dg-acc2&quot; d=&quot;M130 90 H220&quot;/&gt;
+  &lt;circle class=&quot;dg-blk&quot; cx=&quot;250&quot; cy=&quot;90&quot; r=&quot;22&quot;/&gt;
+  &lt;text class=&quot;dg-txt&quot; x=&quot;250&quot; y=&quot;96&quot; text-anchor=&quot;middle&quot;&gt;FT&lt;/text&gt;
+  &lt;text class=&quot;dg-lbl&quot; x=&quot;44&quot; y=&quot;40&quot;&gt;h(t)&lt;/text&gt;
+&lt;/svg&gt;</code></pre></details></div></div></section><section id="grafy" class="band"><div class="in"><h2>Grafy a teorie řízení</h2><p><code>Studovna.plot</code> kreslí obecné grafy, <code>Studovna.ctrl</code> grafy z teorie řízení. Přenosy se zadávají jako v MATLABu: čitatel a jmenovatel, koeficienty od nejvyšší mocniny <i>s</i>. Najetím myši se zobrazí hodnoty.</p><div class="cmp"><h3>Bodeho diagram s bezpečnostmi a asymptotami</h3><div class="cmp-demo"><div class="ctrl" data-plot="bode" data-num="2" data-den="1 3 2 0" data-margins data-asym></div></div><p class="cmp-note">Bez JavaScriptu, funguje i v otázkách drillu. Atributy: <code>data-margins</code>, <code>data-asym</code>, <code>data-hz</code> (osa ve Hz), <code>data-w="0.01 100"</code> (rozsah).</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div class=&quot;ctrl&quot; data-plot=&quot;bode&quot; data-num=&quot;2&quot; data-den=&quot;1 3 2 0&quot; data-margins data-asym&gt;&lt;/div&gt;</code></pre></details></div><div class="cmp"><h3>Odezva na skok – porovnání systémů</h3><div class="cmp-demo"><div class="ctrl" data-plot="step" data-num="1; 1; 1" data-den="1 0.4 1; 1 1 1; 1 2 1" data-labels="ζ = 0,2; ζ = 0,5; ζ = 1"></div></div><p class="cmp-note">U jednoho systému se pod grafem vypíše ustálená hodnota, překmit, doba náběhu a doba regulace. <code>data-feedback</code> uzavře zápornou jednotkovou zpětnou vazbu.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div class=&quot;ctrl&quot; data-plot=&quot;step&quot; data-num=&quot;1; 1; 1&quot; data-den=&quot;1 0.4 1; 1 1 1; 1 2 1&quot; data-labels=&quot;ζ = 0,2; ζ = 0,5; ζ = 1&quot;&gt;&lt;/div&gt;</code></pre></details></div><div class="cmp"><h3>Nyquistova křivka, póly a nuly, geometrické místo kořenů</h3><div class="cmp-demo"><div class="g2">
+<div class="ctrl" data-plot="nyquist" data-num="2" data-den="1 2 2 1"></div>
+<div class="ctrl" data-plot="pz" data-num="1 2" data-den="1 2 5 4"></div>
+</div>
+<div class="ctrl" data-plot="rlocus" data-num="1" data-den="1 6 8 0" data-k="10"></div></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div class=&quot;g2&quot;&gt;
+&lt;div class=&quot;ctrl&quot; data-plot=&quot;nyquist&quot; data-num=&quot;2&quot; data-den=&quot;1 2 2 1&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;ctrl&quot; data-plot=&quot;pz&quot; data-num=&quot;1 2&quot; data-den=&quot;1 2 5 4&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;ctrl&quot; data-plot=&quot;rlocus&quot; data-num=&quot;1&quot; data-den=&quot;1 6 8 0&quot; data-k=&quot;10&quot;&gt;&lt;/div&gt;</code></pre></details></div><div class="cmp"><h3>Interaktivně: posuvníky + přenos + graf</h3><div class="cmp-demo"><div id="i2" ></div></div><p class="cmp-note">Vzor pro vlastní widgety: <code>Studovna.ui.controls</code> vrací aktuální hodnoty a při změně volá funkci, která graf překreslí.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;i2&quot; &gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">const C = Studovna.ctrl, box = document.getElementById(&#x27;i2&#x27;);
+const [ctl, tex, st, pz] = [&#x27;div&#x27;, &#x27;p&#x27;, &#x27;div&#x27;, &#x27;div&#x27;].map(t =&gt; box.appendChild(document.createElement(t)));
+let pl;
+function draw(p) {
+  const wn = p.wn, G = C.tf([wn * wn], [1, 2 * p.z * wn, wn * wn]);
+  tex.innerHTML = &#x27;\\( G(s) = &#x27; + C.tex(G) + &#x27; \\)&#x27;; Studovna.typeset(tex);
+  C.step(st, G, { t: 20 });
+  C.pzmap(pz, G);
+}
+const p = Studovna.ui.controls(ctl, [
+  { id: &#x27;z&#x27;,  label: &#x27;Poměrné tlumení \\(\\zeta\\)&#x27;, min: 0.05, max: 1.5, step: 0.05, value: 0.3 },
+  { id: &#x27;wn&#x27;, label: &#x27;Vlastní frekvence \\(\\omega_n\\)&#x27;, min: 0.2, max: 3, step: 0.1, value: 1, unit: &#x27;rad/s&#x27; }
+], draw);
+draw(p);</code></pre></details></div><div class="cmp"><h3>Obecný graf</h3><div class="cmp-demo"><div id="pl1"></div></div><p class="cmp-note">Řady: <code>data:[[x,y],…]</code> nebo <code>fn</code>; <code>c</code> barva 1–6, <code>dash</code>, <code>area</code>, <code>step</code> (schodovitě, pro diskrétní signály). Osa <code>log:true</code>. <code>equal:true</code> drží stejné měřítko os.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;pl1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.plot(document.getElementById(&#x27;pl1&#x27;), {
+  x: { label: &#x27;t [s]&#x27;, min: 0, max: 10 },
+  y: { label: &#x27;u [V]&#x27; },
+  series: [
+    { fn: t =&gt; 5 * (1 - Math.exp(-t / 2)), label: &#x27;nabíjení&#x27;, c: 1 },
+    { fn: t =&gt; 5 * Math.exp(-t / 2), label: &#x27;vybíjení&#x27;, c: 2, dash: &#x27;dash&#x27; }
+  ],
+  lines: [{ x: 2, label: &#x27;τ = 2 s&#x27;, c: 3 }],
+  marks: [{ x: 2, y: 5 * (1 - Math.exp(-1)), shape: &#x27;dot&#x27;, c: 1, label: &#x27;63 %&#x27; }]
+});</code></pre></details></div></div></section><section id="simulace" class="band"><div class="in"><h2>Simulace a 3D</h2><p><code>Studovna.sim</code> pro 2D (mechanika, robotika v rovině, regulační smyčky v čase), <code>Studovna.view3d</code> pro prostorové zobrazení (manipulátory, souřadné systémy). Souřadnice světa, osa <i>y</i> (2D) resp. <i>z</i> (3D) nahoru. Animace se spouští tlačítkem, nikdy sama.</p><div class="cmp"><h3>2D: hmotnost – pružina – tlumič s průběhem v čase</h3><div class="cmp-demo"><div id="sm1"></div></div><p class="cmp-note"><code>step</code> mění stav (Euler stačí pro ukázky, přesněji RK4 nebo menší <code>dt</code>), <code>draw</code> kreslí. <code>trace</code> přidá graf průběhu. Bez <code>step</code> je to statický nákres překreslovaný posuvníky.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;sm1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.sim(document.getElementById(&#x27;sm1&#x27;), {
+  world: [-0.3, 2.3, -0.5, 0.6],
+  controls: [
+    { id: &#x27;m&#x27;, label: &#x27;Hmotnost \\(m\\)&#x27;, min: 0.2, max: 5, step: 0.1, value: 1, unit: &#x27;kg&#x27; },
+    { id: &#x27;k&#x27;, label: &#x27;Tuhost \\(k\\)&#x27;, min: 1, max: 40, step: 1, value: 10, unit: &#x27;N/m&#x27; },
+    { id: &#x27;b&#x27;, label: &#x27;Tlumení \\(b\\)&#x27;, min: 0, max: 8, step: 0.1, value: 0.8, unit: &#x27;N·s/m&#x27; }
+  ],
+  init: () =&gt; ({ x: 0.4, v: 0 }),
+  step(s, dt, p) { const a = (-p.k * s.x - p.b * s.v) / p.m; s.v += a * dt; s.x += s.v * dt; },
+  draw(g, s) {
+    const X = 1.2 + s.x;
+    g.ground(-0.2, 2.2, -0.25);
+    g.line(0, -0.25, 0, 0.45, { w: 3 });
+    g.spring(0, 0.18, X - 0.2, 0.18, { coils: 9 });
+    g.damper(0, -0.05, X - 0.2, -0.05);
+    g.rect(X - 0.2, -0.25, 0.4, 0.5, { fill: &#x27;pan&#x27;, c: &#x27;ink&#x27; });
+    g.text(X, 0, &#x27;m&#x27;, { serif: true, size: 18, align: &#x27;center&#x27; });
+    g.arrow(1.2, 0.42, X, 0.42, { c: &#x27;acc2&#x27; }); g.text(X, 0.52, &#x27;x&#x27;, { c: &#x27;acc2&#x27;, serif: true, align: &#x27;center&#x27; });
+  },
+  trace: { label: &#x27;x [m]&#x27;, window: 10, min: -0.5, max: 0.5, y: [{ label: &#x27;x&#x27;, f: s =&gt; s.x }] }
+});</code></pre></details></div><div class="cmp"><h3>2D: rovinný manipulátor 2R (statický nákres)</h3><div class="cmp-demo"><div id="sm2"></div></div><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;sm2&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">Studovna.sim(document.getElementById(&#x27;sm2&#x27;), {
+  world: [-2.2, 2.2, -0.6, 2.2],
+  controls: [
+    { id: &#x27;t1&#x27;, label: &#x27;\\(\\theta_1\\)&#x27;, min: -180, max: 180, value: 40, unit: &#x27;°&#x27; },
+    { id: &#x27;t2&#x27;, label: &#x27;\\(\\theta_2\\)&#x27;, min: -170, max: 170, value: 50, unit: &#x27;°&#x27; }
+  ],
+  draw(g, s, p) {
+    const r = Math.PI / 180, l1 = 1, l2 = 0.8, a1 = p.t1 * r, a2 = a1 + p.t2 * r;
+    const x1 = l1 * Math.cos(a1), y1 = l1 * Math.sin(a1), x2 = x1 + l2 * Math.cos(a2), y2 = y1 + l2 * Math.sin(a2);
+    g.grid(0.5);
+    g.frame(0, 0, 0, 0.5, { label: &#x27;0&#x27; });
+    g.line(0, 0, x1, y1, { w: 8, c: &#x27;acc2&#x27; }); g.line(x1, y1, x2, y2, { w: 6, c: &#x27;acc2&#x27; });
+    g.circle(0, 0, 0.07, { fill: &#x27;bg&#x27; }); g.circle(x1, y1, 0.06, { fill: &#x27;bg&#x27; });
+    g.frame(x2, y2, a2, 0.35, { label: &#x27;E&#x27; });
+    g.text(x2, y2, ` (${Studovna.fmt(x2, 3)}; ${Studovna.fmt(y2, 3)}) m`, { dx: 10, dy: -16, c: &#x27;mut&#x27;, size: 13 });
+  }
+});</code></pre></details></div><div class="cmp"><h3>3D: manipulátor podle Denavitových–Hartenbergových parametrů</h3><div class="cmp-demo"><div id="v1"></div></div><p class="cmp-note">Matice 4×4 v <code>Studovna.m3</code>: <code>rotX/Y/Z</code>, <code>trans</code>, <code>mul</code>, <code>dh(θ, d, a, α)</code>, <code>pos</code>. Prvky: <code>line</code>, <code>poly</code>, <code>point</code>, <code>frame</code>, <code>box</code>, <code>cyl</code>, <code>arrow</code>, <code>text</code>. Ovládání: táhnutí, kolečko, šipky, dvojklik = výchozí pohled.</p><details class="cmp-src"><summary>Kód (HTML)</summary><pre><code class="language-html">&lt;div id=&quot;v1&quot;&gt;&lt;/div&gt;</code></pre></details><details class="cmp-src" open><summary>Kód (JavaScript – guide.js předmětu)</summary><pre><code class="language-javascript">const M = Studovna.m3;
+Studovna.view3d(document.getElementById(&#x27;v1&#x27;), {
+  grid: 1, axes: 0.3, view: { az: -40, el: 22, dist: 4 }, target: [0, 0, 0.5],
+  controls: [
+    { id: &#x27;q1&#x27;, label: &#x27;\\(\\theta_1\\)&#x27;, min: -180, max: 180, value: 30, unit: &#x27;°&#x27; },
+    { id: &#x27;q2&#x27;, label: &#x27;\\(\\theta_2\\)&#x27;, min: -90, max: 90, value: 35, unit: &#x27;°&#x27; },
+    { id: &#x27;q3&#x27;, label: &#x27;\\(\\theta_3\\)&#x27;, min: -150, max: 150, value: -60, unit: &#x27;°&#x27; },
+    { id: &#x27;fr&#x27;, label: &#x27;Souřadné systémy kloubů&#x27;, type: &#x27;check&#x27;, value: true }
+  ],
+  draw(g, p) {
+    const d = M.deg;
+    // DH table: θ, d, a, α
+    const dh = [[d(p.q1), 0.5, 0, d(90)], [d(p.q2), 0, 0.7, 0], [d(p.q3), 0, 0.6, 0]];
+    let T = M.I(); const P = [M.pos(T)];
+    g.cyl(M.I(), 0.12, 0.5, { fill: &#x27;pan&#x27; });
+    dh.forEach((r, i) =&gt; { T = M.mul(T, M.dh(...r)); P.push(M.pos(T)); if (p.fr) g.frame(T, 0.22, String(i + 1)); });
+    for (let i = 0; i &lt; P.length - 1; i++) g.line(P[i], P[i + 1], { c: &#x27;acc2&#x27;, w: 7 });
+    P.forEach(q =&gt; g.point(q, { c: &#x27;ink&#x27;, size: 5 }));
+  }
+});</code></pre></details></div></div></section><section id="dalsi" class="band"><div class="in"><h2>Další pravidla</h2>
+<ul>
+<li><b>Interaktivní prvky</b> předmětu patří do jeho <code>guide.js</code>, každý do vlastního bloku <code>{ … }</code>, prvek v HTML má <code>id</code>. Používej komponenty z této stránky, ne vlastní kreslení grafů.</li>
+<li><b>Výpočty a kalkulačky</b>: vstupy přes <code>Studovna.ui.controls</code>, výsledky formátuj <code>Studovna.fmt(x, 3)</code> (desetinná čárka, znak minus).</li>
+<li><b>Tabulky</b> na mobilu: třída <code>stack</code>; široké obsahy obal do <code>.scroll</code>.</li>
+<li><b>Video a externí simulátory</b> nevkládej do stránky (soukromí, rychlost) – dej odkaz.</li>
+<li><b>Knihovny třetích stran</b> nepřidávej do předmětu. Když něco chybí všem, patří to do <code>engine/</code> (samostatný PR).</li>
+<li><b>Přístupnost</b>: <code>alt</code> u obrázků, <code>aria-label</code> u SVG, nic jen barvou (doplň tvar nebo popisek).</li>
+</ul>
+</div></section>
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Pravidla jsou shrnutá i v CONTRIBUTING.md v kapitole „Konvence obsahu“. Knihovny: KaTeX (MIT), highlight.js (BSD-3-Clause), viz engine/vendor/README.txt.</p></div></footer>
+<script src="content.js"></script>
+<script src="plot.js"></script>
+<script src="sim.js"></script>
+<script src="guide.js"></script>
+<script src="search.js"></script>
+<script>
+{
+Studovna.blocks(document.getElementById('bl1'), {
+  w: 660, h: 190,
+  nodes: {
+    w: { x: 30,  y: 70, t: 'io', label: 'w' },
+    s: { x: 100, y: 70, t: 'sum' },
+    C: { x: 220, y: 70, label: 'C(s)' },
+    G: { x: 400, y: 70, label: 'G_s(s)' },
+    b: { x: 530, y: 70, t: 'pt' },
+    y: { x: 630, y: 70, t: 'io', label: 'y', side: 'right' },
+    H: { x: 310, y: 150, label: 'H(s)' }
+  },
+  edges: [
+    ['w', 's', { sign: '+' }], ['s', 'C', { label: 'e' }], ['C', 'G', { label: 'u' }],
+    ['G', 'b'], ['b', 'y'],
+    ['b', 'H', { via: [[530, 150]] }], ['H', 's', { via: [[100, 150]], sign: '−' }]
+  ]
+});
+}
+{
+Studovna.wave(document.getElementById('wv1'), {
+  tick: 't [s]', every: 2,
+  signals: [
+    { name: 'IN', d: '0111111100111100' },
+    { name: 'Q',  d: '0000011100000000', c: 2 },
+    { name: 'ET', d: '==.=.=..==.=.=..', data: ['0', '0', '1', '2', '3', '0', '0', '1', '2', '3'], c: 3 }
+  ]
+});
+}
+{
+const C = Studovna.ctrl, box = document.getElementById('i2');
+const [ctl, tex, st, pz] = ['div', 'p', 'div', 'div'].map(t => box.appendChild(document.createElement(t)));
+let pl;
+function draw(p) {
+  const wn = p.wn, G = C.tf([wn * wn], [1, 2 * p.z * wn, wn * wn]);
+  tex.innerHTML = '\\( G(s) = ' + C.tex(G) + ' \\)'; Studovna.typeset(tex);
+  C.step(st, G, { t: 20 });
+  C.pzmap(pz, G);
+}
+const p = Studovna.ui.controls(ctl, [
+  { id: 'z',  label: 'Poměrné tlumení \\(\\zeta\\)', min: 0.05, max: 1.5, step: 0.05, value: 0.3 },
+  { id: 'wn', label: 'Vlastní frekvence \\(\\omega_n\\)', min: 0.2, max: 3, step: 0.1, value: 1, unit: 'rad/s' }
+], draw);
+draw(p);
+}
+{
+Studovna.plot(document.getElementById('pl1'), {
+  x: { label: 't [s]', min: 0, max: 10 },
+  y: { label: 'u [V]' },
+  series: [
+    { fn: t => 5 * (1 - Math.exp(-t / 2)), label: 'nabíjení', c: 1 },
+    { fn: t => 5 * Math.exp(-t / 2), label: 'vybíjení', c: 2, dash: 'dash' }
+  ],
+  lines: [{ x: 2, label: 'τ = 2 s', c: 3 }],
+  marks: [{ x: 2, y: 5 * (1 - Math.exp(-1)), shape: 'dot', c: 1, label: '63 %' }]
+});
+}
+{
+Studovna.sim(document.getElementById('sm1'), {
+  world: [-0.3, 2.3, -0.5, 0.6],
+  controls: [
+    { id: 'm', label: 'Hmotnost \\(m\\)', min: 0.2, max: 5, step: 0.1, value: 1, unit: 'kg' },
+    { id: 'k', label: 'Tuhost \\(k\\)', min: 1, max: 40, step: 1, value: 10, unit: 'N/m' },
+    { id: 'b', label: 'Tlumení \\(b\\)', min: 0, max: 8, step: 0.1, value: 0.8, unit: 'N·s/m' }
+  ],
+  init: () => ({ x: 0.4, v: 0 }),
+  step(s, dt, p) { const a = (-p.k * s.x - p.b * s.v) / p.m; s.v += a * dt; s.x += s.v * dt; },
+  draw(g, s) {
+    const X = 1.2 + s.x;
+    g.ground(-0.2, 2.2, -0.25);
+    g.line(0, -0.25, 0, 0.45, { w: 3 });
+    g.spring(0, 0.18, X - 0.2, 0.18, { coils: 9 });
+    g.damper(0, -0.05, X - 0.2, -0.05);
+    g.rect(X - 0.2, -0.25, 0.4, 0.5, { fill: 'pan', c: 'ink' });
+    g.text(X, 0, 'm', { serif: true, size: 18, align: 'center' });
+    g.arrow(1.2, 0.42, X, 0.42, { c: 'acc2' }); g.text(X, 0.52, 'x', { c: 'acc2', serif: true, align: 'center' });
+  },
+  trace: { label: 'x [m]', window: 10, min: -0.5, max: 0.5, y: [{ label: 'x', f: s => s.x }] }
+});
+}
+{
+Studovna.sim(document.getElementById('sm2'), {
+  world: [-2.2, 2.2, -0.6, 2.2],
+  controls: [
+    { id: 't1', label: '\\(\\theta_1\\)', min: -180, max: 180, value: 40, unit: '°' },
+    { id: 't2', label: '\\(\\theta_2\\)', min: -170, max: 170, value: 50, unit: '°' }
+  ],
+  draw(g, s, p) {
+    const r = Math.PI / 180, l1 = 1, l2 = 0.8, a1 = p.t1 * r, a2 = a1 + p.t2 * r;
+    const x1 = l1 * Math.cos(a1), y1 = l1 * Math.sin(a1), x2 = x1 + l2 * Math.cos(a2), y2 = y1 + l2 * Math.sin(a2);
+    g.grid(0.5);
+    g.frame(0, 0, 0, 0.5, { label: '0' });
+    g.line(0, 0, x1, y1, { w: 8, c: 'acc2' }); g.line(x1, y1, x2, y2, { w: 6, c: 'acc2' });
+    g.circle(0, 0, 0.07, { fill: 'bg' }); g.circle(x1, y1, 0.06, { fill: 'bg' });
+    g.frame(x2, y2, a2, 0.35, { label: 'E' });
+    g.text(x2, y2, ` (${Studovna.fmt(x2, 3)}; ${Studovna.fmt(y2, 3)}) m`, { dx: 10, dy: -16, c: 'mut', size: 13 });
+  }
+});
+}
+{
+const M = Studovna.m3;
+Studovna.view3d(document.getElementById('v1'), {
+  grid: 1, axes: 0.3, view: { az: -40, el: 22, dist: 4 }, target: [0, 0, 0.5],
+  controls: [
+    { id: 'q1', label: '\\(\\theta_1\\)', min: -180, max: 180, value: 30, unit: '°' },
+    { id: 'q2', label: '\\(\\theta_2\\)', min: -90, max: 90, value: 35, unit: '°' },
+    { id: 'q3', label: '\\(\\theta_3\\)', min: -150, max: 150, value: -60, unit: '°' },
+    { id: 'fr', label: 'Souřadné systémy kloubů', type: 'check', value: true }
+  ],
+  draw(g, p) {
+    const d = M.deg;
+    // DH table: θ, d, a, α
+    const dh = [[d(p.q1), 0.5, 0, d(90)], [d(p.q2), 0, 0.7, 0], [d(p.q3), 0, 0.6, 0]];
+    let T = M.I(); const P = [M.pos(T)];
+    g.cyl(M.I(), 0.12, 0.5, { fill: 'pan' });
+    dh.forEach((r, i) => { T = M.mul(T, M.dh(...r)); P.push(M.pos(T)); if (p.fr) g.frame(T, 0.22, String(i + 1)); });
+    for (let i = 0; i < P.length - 1; i++) g.line(P[i], P[i + 1], { c: 'acc2', w: 7 });
+    P.forEach(q => g.point(q, { c: 'ink', size: 5 }));
+  }
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="cs" data-page="hub">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAMT studovna</title>
+<link rel="stylesheet" href="engine/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<script src="engine/core.js"></script>
+<style>
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0}
+a{color:var(--acc2)}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(4vw,16px)}.in{max-width:1240px;margin:0 auto}
+header.band{border-bottom:1px solid var(--line);position:relative}
+.corner{position:absolute;top:14px;right:max(4vw,16px)}
+/* brand mark in the spirit of the UAMT logo: red block, blue bar, outlined bars */
+.lock{display:flex;gap:10px;align-items:stretch;margin:8px 0 22px}
+.lock i{display:block;width:clamp(56px,8vw,88px);background:var(--vut)}
+.lock div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.lock h1{font:800 clamp(26px,4.4vw,46px)/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em;background:var(--fekt);color:#fff;padding:.16em .3em}
+.lock span{font:600 clamp(16px,2vw,21px)/1 Inter,system-ui,sans-serif;border:2px solid var(--ink);padding:.28em .45em}
+header p{max-width:72ch;font-size:18px;margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+#q{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pan2);color:var(--ink);min-height:44px;width:min(420px,100%)}
+#q:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.subj{display:flex;flex-direction:column;gap:12px;background:var(--pan2);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:0 0 12px 12px;padding:18px 20px}
+.subj .code{font:800 13px/1 Inter,sans-serif;color:var(--acc);letter-spacing:.04em;text-transform:uppercase}
+.subj h2{font:600 26px/1.1 "Source Serif 4",Georgia,serif}
+.open{display:flex;flex-direction:column;gap:8px}
+.open a.main{font:700 16px/1 Inter,sans-serif;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--acc2);color:var(--on-acc2)}
+.open a.main:hover{filter:brightness(1.1)}
+.only{display:flex;gap:16px;font-size:14px;justify-content:center}
+.only a{font-weight:600;text-decoration:none;padding:6px 4px}
+.only a:hover{text-decoration:underline}
+.exam{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;font-size:15px}
+.scope{display:inline-block;font:700 12.5px/1 Inter,sans-serif;padding:6px 9px;border-radius:99px;justify-self:start}
+.scope.required{background:var(--acc);color:var(--on-acc)}
+.scope.topics{background:var(--acc2);color:var(--on-acc2)}
+.scope.summary{background:var(--pan);color:var(--mut);border:1px solid var(--line)}
+.subj p{margin:0}
+.desc{font-size:15px}
+.muted{color:var(--mut);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:12.5px;font-weight:600;background:var(--pan);border:1px solid var(--line);padding:3px 8px;border-radius:99px}
+.prog{font-size:14px;color:var(--mut)}.prog b{color:var(--ink)}
+.empty{color:var(--mut)}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="corner"><button type="button" class="theme-btn" data-theme-toggle></button></div>
+<div class="in">
+<div class="lock"><i aria-hidden="true"></i><div><h1>UAMT studovna</h1><span>přehled ke zkouškám</span><span>předmět po předmětu</span></div></div>
+<p>U každého předmětu je přehled, co se ke zkoušce chce – povinné penzum, přibližné okruhy, nebo souhrn látky. K tomu interaktivní příručka a drill s otázkami. Mezi příručkou a drillem se dá plynule přepínat a všechno pokračuje tam, kde jsi skončil.</p>
+<div class="tools"><input id="q" type="search" placeholder="Hledat předmět (kód, název, téma) – Ctrl+K" aria-label="Hledat předmět" autocomplete="off"></div>
+</div>
+</header>
+<main class="band">
+<div class="in">
+<div class="grid" id="grid" aria-live="polite"><p class="empty">Načítám předměty…</p></div>
+</div>
+</main>
+<footer class="band"><div class="in">
+<p>Studentský projekt, nejde o oficiální stránky ústavu. Chceš přidat předmět? Postup je v souboru <code>CONTRIBUTING.md</code> v repozitáři, jednotný vzhled vzorců, grafů, kódu a simulací ukazuje stránka <a href="engine/components.html">konvence a komponenty</a>. Pokrok (statistika drillu, odškrtané penzum, pozice v příručce) se ukládá jen v tomto prohlížeči.</p>
+</div></footer>
+<script src="subjects/registry.js"></script>
+<script>
+{
+const S=Studovna,$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ids=(S.registry||[]).filter(id=>/^[a-z0-9][a-z0-9-]{0,40}$/.test(id));
+const SCOPE={required:'Povinné penzum',topics:'Přibližné okruhy',summary:'Souhrn látky'};
+const prog=id=>{try{const d=JSON.parse(localStorage.getItem('studovna:'+id+':drill')||'null');const st=d&&d.st;if(!st||!st.n)return '';return `<p class="prog">Drill: <b>${st.ok}</b> z <b>${st.n}</b> správně (${Math.round(100*st.ok/st.n)} %)</p>`}catch(e){return ''}};
+function exam(m){let e=m.exam;if(!e)e={};if(typeof e==='string')e={format:e};const sc=SCOPE[e.scope]?e.scope:'summary';
+ return `<div class="exam"><span class="scope ${sc}">${SCOPE[sc]}</span>${e.format?`<p><b>Zkouška:</b> ${esc(e.format)}</p>`:''}${e.note?`<p class="muted">${esc(e.note)}</p>`:''}</div>`}
+function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2']).map(([k,v])=>k+':'+v).join(';');
+ const id=encodeURIComponent(m.id);
+ return `<article class="subj"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
+<div class="open"><a class="main" href="subject.html?p=${id}">Otevřít studovnu</a><div class="only"><a href="subjects/${id}/guide.html">jen příručka</a><a href="engine/drill.html?p=${id}">jen drill</a></div></div>
+${exam(m)}${m.description?`<p class="desc">${esc(m.description)}</p>`:''}${m.tags&&m.tags.length?`<div class="tags">${m.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${prog(m.id)}</article>`}
+function draw(){const q=$('#q').value.trim().toLowerCase();
+ const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,...(m.tags||[])].join(' ').toLowerCase().includes(q)});
+ $('#grid').innerHTML=list.length?list.map(tile).join(''):'<p class="empty">Žádný předmět neodpovídá hledání.</p>'}
+$('#q').addEventListener('input',draw);
+S.openSearch=()=>{$('#q').focus();$('#q').select()};
+S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},draw);
+if(!ids.length)draw();
+}
+</script>
+</body>
+</html>

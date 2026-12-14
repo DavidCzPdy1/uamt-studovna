@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="cs" data-subject="mpc-aup" data-page="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPC-AUP příprava ke zkoušce</title>
+<meta name="claude:search" content="Interaktivní studijní příručka k předmětu Automatizace průmyslu (MPC-AUP): pyramida řízení podniku, P&ID diagramy a značení dle ISA-5.1, elektrická schémata, dávkové řízení ISA-88, MES/MOM a ISA-95, Business a Manufacturing Intelligence s OEE, PLM a digitální továrna, databáze. Každé téma má velkou ideu, rozklikávací detaily, interaktivní diagramy, kalkulačky a kartičky na opakování; zkratky a odborné pojmy ukážou po najetí myší krátkou definici. Vypadá jako přehledný novinový výklad s červenými a modrošedými akcenty.">
+<link rel="stylesheet" href="../../engine/tokens.css">
+<link rel="stylesheet" href="../../engine/guide.css">
+<link rel="stylesheet" href="../../engine/content.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="../../engine/core.js"></script>
+<script src="subject.js"></script>
+</head>
+<body>
+
+<style>
+#top{background:var(--bg)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:6px 12px;border-radius:0 0 6px 6px;margin-top:-1px}
+#top h1{font-size:clamp(34px,5.4vw,56px);margin:.35em 0 .25em}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:880px){.hero{grid-template-columns:1fr}}
+.warn{border:2px solid var(--red);border-radius:10px;padding:14px 16px;margin:14px 0}
+.warn b{color:var(--red)}
+svg g,svg [tabindex]{-webkit-tap-highlight-color:transparent}svg g:focus,svg [tabindex]:focus{outline:none}svg g:focus-visible polygon,svg g:focus-visible rect{stroke:var(--red);stroke-width:3}
+#pyr g{cursor:pointer}#pyr g:hover polygon,#pyr g.sel polygon{fill:var(--red)}#pyr g:hover text,#pyr g.sel text{fill:#fff}
+#pyrInfo{min-height:150px}
+nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
+nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 10px;border-radius:6px;white-space:nowrap}
+nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+</style>
+<header id="top" class="band" style="padding-top:0">
+<div class="in">
+<span class="tab" data-no-gloss>MPC-AUP · Automatizace průmyslu</span>
+<h1>Celý předmět na jedné stránce: od snímače až po ERP</h1>
+<div class="hero">
+<div>
+<p style="font-size:18px">Klikni na úroveň pyramidy vpravo a uvidíš, které téma předmětu k ní patří. Každá kapitola níže začíná <b>velkou ideou</b> (k čemu, proč, z čeho se skládá) a detaily jsou schované v rozbalovacích blocích <b>+</b>. Červená tečka v menu = obsahuje <b>penzum</b>.</p>
+<div class="warn"><b>Zkouška:</b> písemná, max 70 b, minimum 35 b. <b>Když neodpovíš uspokojivě otázku z penza, celá zkouška je za 0 bodů.</b> Penzum je proto vypsané hned pod tímto blokem jako checklist.</div>
+<p class="src">Zdroje: vyhláška 2025/26, otázky ke zkoušce 2026, skripta MAUP 2015 (část 2: S95, S88), slajdy ISA-88 (2026), slajdy Databáze, Virtuální zprovoznění, skripta MPC-AUP 2025 (laboratoře, P&ID dle ISA-5.1). Kde podklady téma nepokrývají (OEE, BI, PLM, standardizace signálů, MESA-11), je doplněno ze standardní literatury a označeno.</p>
+</div>
+<div>
+<div class="dia" style="padding:6px">
+<svg id="pyr" viewBox="0 0 440 300" width="100%" role="img" aria-label="Pyramida řízení výrobního podniku">
+<g data-i="4"><polygon points="220,8 268,68 172,68" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">L4 ERP</text></g>
+<g data-i="3"><polygon points="170,72 270,72 314,128 126,128" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">L3 MES / MOM</text></g>
+<g data-i="2"><polygon points="123,132 317,132 361,188 79,188" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="165" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">L2 SCADA / HMI · PLC / DCS</text></g>
+<g data-i="1"><polygon points="76,192 364,192 408,248 32,248" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">L1 snímače a akční členy</text></g>
+<g data-i="0"><polygon points="29,252 411,252 438,292 2,292" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="277" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">L0 technologický proces</text></g>
+</svg>
+</div>
+<div id="pyrInfo" class="card" aria-live="polite"></div>
+</div>
+</div>
+</div>
+</header>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#penzum" class="reql">Penzum</a><a href="#otazky">Otázky</a><a href="#zaklady" class="reql">Základy</a><a href="#pid" class="reql">P&amp;ID</a><a href="#elektro" class="reql">Elektro</a><a href="#isa88" class="reql">ISA-88</a><a href="#isa95" class="reql">MES · ISA-95</a><a href="#bi">BI · OEE</a><a href="#plm">PLM</a><a href="#db">Databáze</a><a href="#uml">UML · ST</a><a href="#kviz">Kartičky</a>
+</nav>
+
+<style>
+#penzum{background:var(--pan)}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.chk .card{background:var(--bg)}
+.chk label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;padding:6px 0;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:22px;flex:none;margin-top:1px;accent-color:var(--red)}
+.chk label a{font-size:13px;margin-left:auto;flex:none}
+#reqBar{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}#reqBar i{display:block;height:100%;width:0;background:var(--red)}
+</style>
+<section id="penzum" class="band">
+<div class="in">
+<h2>Penzum: tohle musíš umět, jinak 0 bodů</h2>
+<p>Odškrtávej, co už umíš vysvětlit nahlas bez taháku. Stav se pamatuje jen v tomto prohlížeči. Odkaz vpravo skočí na výklad.</p>
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0 18px"><div id="reqBar" style="flex:1"><i></i></div><b id="reqTxt">0 / 0</b></div>
+<div class="chk" id="chk"></div>
+</div>
+</section>
+
+<style>
+#otazky .q{columns:2 320px;column-gap:28px}#otazky .q>div{break-inside:avoid;margin-bottom:18px}
+#otazky ol{padding-left:1.4em;margin:.3em 0}#otazky li{font-size:15px;margin:3px 0}#otazky h4{margin:0 0 4px;color:var(--sl)}
+</style>
+<section id="otazky" class="band">
+<div class="in">
+<h2>Otázky ke zkoušce 2026 a kde najdeš odpověď</h2>
+<p>Přesné znění okruhů od vyučujících. Každá otázka odkazuje na místo na této stránce.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<style>
+.sh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.lvl{display:grid;gap:6px}.lvl>div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 10px;border-radius:8px;background:var(--pan2);border:1px solid var(--line)}
+.lvl b{color:var(--red)}
+.proc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.proc .card h4{font-size:18px;font-family:"Source Serif 4",serif;color:var(--ink)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}
+.out{font:600 20px/1.3 Inter,sans-serif;color:var(--red)}
+</style>
+<section id="zaklady" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: vyhláška (penzum), slajdy ISA-88 (typy procesů), skripta 2015 kap. 5.3; signály a elektro prvky doplněny ze standardní literatury</span></div>
+<h2>Základy: pyramida, typy procesů, signály a elektrické prvky</h2>
+
+<div class="big"><b class="k">Velká idea.</b> Výrobní podnik se řídí ve vrstvách. Dole se měří a spíná v milisekundách, nahoře se plánuje na týdny. Každá vrstva má svůj systém (snímač → PLC → SCADA → MES → ERP) a mezi vrstvami tečou data nahoru (co se stalo) a příkazy dolů (co se má udělat). Celý předmět je o tom, jak tyto vrstvy navrhnout, popsat standardem a propojit.</div>
+
+<h3 id="pyramida">Pyramida řízení výrobního podniku (CIM / ISA-95)</h3>
+<p>Číslování podle ISA-95 je L0–L4. Starší CIM pyramida v českých skriptech má často 5 úrovní číslovaných 1–5 (technologie, řízení, dispečerská, MES, ERP). Obsah je stejný, jen pozor na čísla.</p>
+<div class="lvl">
+<div><b>L4</b><span><b>Podnikové plánování a logistika – ERP.</b> Objednávky, plán výroby na týdny, nákup, sklad, finance, HR. Časový horizont měsíce, týdny, dny. <i>Doména podniku.</i></span></div>
+<div><b>L3</b><span><b>Řízení výrobních operací – MES/MOM.</b> Detailní rozvrh, dispečink, sledování výroby, kvalita, údržba, receptury, genealogie. Směny, hodiny, minuty. <i>Rozhraní L3–L4 řeší ISA-95.</i></span></div>
+<div><b>L2</b><span><b>Monitorování, dohled a řízení – SCADA/HMI, PLC, DCS, batch kontrolér.</b> Vizualizace, alarmy, regulace, sekvence. Minuty až milisekundy. <i>Tady žije ISA-88.</i></span></div>
+<div><b>L1</b><span><b>Snímání a ovlivňování procesu.</b> Snímače (teplota, hladina, tlak, průtok), akční členy (ventily, motory, ohřev), I/O moduly. Milisekundy.</span></div>
+<div><b>L0</b><span><b>Fyzický technologický proces.</b> Tank, potrubí, reakce, obrábění. Popisuje se P&amp;ID diagramem.</span></div>
+</div>
+<details><summary>Proč pyramida a co z ní plyne</summary><div>
+<ul><li>Čím výš, tím <b>méně dat, ale víc agregovaná</b> (z tisíců hodnot za sekundu se stane jedno číslo „vyrobeno 2 000 l“).</li>
+<li>Čím níž, tím <b>přísnější reálný čas a spolehlivost</b> (PLC cyklus ms, ERP dávkové zpracování přes noc).</li>
+<li>Každá úroveň má jiné uživatele: operátor (L2), mistr a technolog (L3), management (L4).</li>
+<li>Typické rozhraní: L1↔L2 I/O a sběrnice (4–20 mA, 24 V, Profinet, Modbus TCP), L2↔L3 OPC UA, SQL, L3↔L4 XML/B2MML podle ISA-95.</li></ul></div></details>
+
+<h3 id="procesy">Tři základní typy procesů</h3>
+<div class="proc">
+<div class="card"><h4>Spojitý</h4><p>Nepřetržitý tok produktu, měří se v kg, l, MWh. Jednoúčelová linka, výroba na sklad, málo druhů surovin.</p><p><b>Příklady:</b> elektrárna, rafinerie, úprava vody, ČOV, cukrovar.</p><p><b>Řízení:</b> najetí, udržení ustáleného stavu, odstavení. Regulace.</p></div>
+<div class="card"><h4>Diskrétní</h4><p>Výstupem jsou <b>kusy</b>. Víceúčelové stroje, výroba často na zakázku, kusovníky, kvalifikovaní operátoři, nelineární tok.</p><p><b>Příklady:</b> automobilka, nábytek, elektronika.</p><p><b>Řízení:</b> detailní plánování (priority zakázek, dostupnost strojů a lidí).</p></div>
+<div class="card"><h4>Dávkový (batch)</h4><p>Hybrid obou: konečné množství materiálu projde uspořádaným sledem kroků v konečném čase. Výstup je <b>homogenní dávka</b> (šarže). Flexibilní zařízení pro rodinu výrobků.</p><p><b>Příklady:</b> pivo, barvy, léčiva, mléčné výrobky.</p><p><b>Řízení:</b> receptury → standard <a href="#isa88">ISA-88</a>.</p></div>
+</div>
+<details><summary>Jak typy procesů rozlišit u zkoušky (rychlý test)</summary><div>
+<ol><li>Měří se výstup v kusech? → <b>diskrétní</b>.</li><li>Teče produkt pořád a linka se nezastavuje mezi „várkami“? → <b>spojitý</b>.</li><li>Napustím, zpracuji, vypustím a mohu příště vyrobit jinou receptu na stejném zařízení? → <b>dávkový</b>.</li></ol>
+<p>Klíčová vlastnost dávky: na <b>stejném zařízení jiný produkt</b> jen změnou receptury (parametrů a sledu operací), ne přeprogramováním PLC. Proto S88.</p></div></details>
+
+<h3 id="signaly">Standardní rozhraní a standardizace veličin</h3>
+<div class="big"><b class="k">Velká idea.</b> Snímač převede fyzikální veličinu na <b>unifikovaný signál</b> (nejčastěji 4–20 mA). PLC ho převede AD převodníkem na <b>celé číslo</b> (raw). Program pak číslo přepočítá zpět na fyzikální jednotky. Převodu na unifikovaný/normovaný rozsah se říká <b>standardizace (normování)</b>, zpětnému převodu na °C, m, bar <b>destandardizace (škálování)</b>. U výstupu (např. výkon ohřevu 0–100 %) je to obráceně.</div>
+<div class="g2">
+<div class="card"><h4>Unifikované signály a rozhraní</h4>
+<table class="stack"><thead><tr><th>Typ</th><th>Signál</th><th>Poznámka</th></tr></thead><tbody>
+<tr><td>DI / DO</td><td>24 V DC</td><td>log. 1 ≈ 15–30 V, log. 0 &lt; 5 V; PNP spíná +24 V, NPN spíná 0 V; výstup tranzistorový nebo reléový</td></tr>
+<tr><td>AI / AO proud</td><td>4–20 mA, 0–20 mA</td><td>4–20 mA má <b>živou nulu</b>: &lt; 3,6 mA = přerušený vodič. Odolné proti rušení a úbytkům na dlouhém vedení. Dvouvodičový snímač se napájí ze smyčky.</td></tr>
+<tr><td>AI / AO napětí</td><td>0–10 V, ±10 V</td><td>Jednodušší, ale citlivé na úbytek napětí a rušení, vhodné na kratší vzdálenosti</td></tr>
+<tr><td>Teplota přímo</td><td>Pt100/Pt1000, termočlánek</td><td>Speciální vstupní karty, nebo převodník na 4–20 mA</td></tr>
+<tr><td>Digitální</td><td>HART, IO-Link</td><td>HART = digitální data namodulovaná na 4–20 mA; IO-Link = point-to-point ke snímači</td></tr>
+<tr><td>Sběrnice</td><td>Profibus DP, Modbus RTU (RS-485)</td><td>Sériové průmyslové sběrnice</td></tr>
+<tr><td>Průmyslový Ethernet</td><td>Profinet, EtherCAT, Modbus TCP, EtherNet/IP</td><td>V laboratoři simulátor ↔ PLC přes <b>Modbus TCP, port 502</b></td></tr>
+<tr><td>Nadřazené systémy</td><td>OPC UA, SQL</td><td>PLC ↔ SCADA/MES (v projektu PLC ↔ MES přes OPC UA)</td></tr>
+</tbody></table></div>
+<div class="card"><h4>Kalkulačka: standardizace a destandardizace</h4>
+<p style="font-size:14px">Lineární převod: <code>x = x<sub>min</sub> + (raw − raw<sub>min</sub>) · (x<sub>max</sub> − x<sub>min</sub>) / (raw<sub>max</sub> − raw<sub>min</sub>)</code></p>
+<div class="calc">
+<div><label for="cMin">Rozsah min</label><input id="cMin" type="number" value="0"></div>
+<div><label for="cMax">Rozsah max</label><input id="cMax" type="number" value="150"></div>
+<div><label for="cSig">Signál</label><select id="cSig"><option value="4,20,mA">4–20 mA</option><option value="0,20,mA">0–20 mA</option><option value="0,10,V">0–10 V</option></select></div>
+<div><label for="cRaw">Plný rozsah AD</label><select id="cRaw"><option value="27648">0–27648 (Siemens)</option><option value="32767">0–32767 (Beckhoff)</option></select></div>
+<div><label for="cVal">Fyzikální hodnota</label><input id="cVal" type="number" value="65"></div>
+</div>
+<p class="out" id="cOut" aria-live="polite"></p>
+<div class="calc"><div><label for="cIn">Nebo zadej raw z AD převodníku</label><input id="cIn" type="number" value="13824"></div></div>
+<p class="out" id="cOut2" aria-live="polite"></p>
+<p class="src">Příklad: snímač teploty 0–150 °C, 4–20 mA. Rozsahy AD jsou typické hodnoty výrobců, ověř v dokumentaci konkrétní karty.</p>
+</div>
+</div>
+
+<h3 id="prvky">Standardní elektrické prvky</h3>
+<div class="g2">
+<div class="card"><h4>Asynchronní motor (s kotvou nakrátko)</h4><p><b>Jak:</b> trojfázové vinutí statoru vytvoří točivé magnetické pole se synchronními otáčkami <code>n<sub>s</sub> = 60·f / p</code> (p = počet pólových dvojic). Rotor (klec) se točí o málo pomaleji – <b>skluz</b> <code>s = (n<sub>s</sub> − n)/n<sub>s</sub></code>, typicky jednotky %. Rozdíl indukuje v kleci proud a ten vytváří moment.</p>
+<ul class="pros"><li>levný, robustní, téměř bezúdržbový (bez kartáčů)</li><li>otáčky plynule mění frekvenční měnič</li></ul>
+<ul class="cons"><li>přímý rozběh = záběrový proud 5–8× I<sub>n</sub> (řeší hvězda-trojúhelník, softstartér, měnič)</li></ul>
+<p><b>Reverzace:</b> prohodit dvě fáze. <b>Spíná se</b> stykačem, chrání jistič a tepelné nadproudové relé.</p></div>
+<div class="card"><h4>Stejnosměrný (DC) motor</h4><p><b>Jak:</b> stator (permanentní magnet nebo budicí vinutí) + rotor s vinutím a <b>komutátorem s kartáči</b>, který přepíná proud, aby moment působil stále stejným směrem. Otáčky ≈ úměrné napětí kotvy, moment ≈ úměrný proudu.</p>
+<ul class="pros"><li>jednoduchá a přesná regulace otáček napětím (PWM)</li><li>velký záběrový moment</li></ul>
+<ul class="cons"><li>kartáče se opotřebují, jiskří → údržba (bezkartáčová varianta BLDC potřebuje elektroniku)</li></ul>
+<p><b>Reverzace:</b> změna polarity napětí kotvy.</p></div>
+<div class="card"><h4>Stykač</h4><p>Elektromagnetický spínač pro <b>výkonové obvody</b> (motory, ohřev), ovládaný dálkově malým napětím cívky (např. 24 V DC z PLC přes relé, nebo 230 V AC).</p><ul><li><b>Cívka A1–A2</b></li><li><b>Hlavní (silové) kontakty</b> 1-2, 3-4, 5-6 – spínají fáze, mají zhášení oblouku</li><li><b>Pomocné kontakty</b> 13-14 (spínací, NO) a 21-22 (rozpínací, NC) – zpětná vazba do PLC, přídržný kontakt</li></ul><p>Monostabilní: bez napětí na cívce rozepne. Kreslí se v klidovém stavu.</p></div>
+<div class="card"><h4>Relé</h4><p>Elektromagnetický spínač pro <b>malé (signálové, ovládací) proudy</b>. Cívka + kontakty NO, NC, přepínací.</p><ul><li>galvanicky oddělí PLC od jiného napětí (24 V DC ↔ 230 V AC)</li><li>„zesílí“ výstup PLC, aby sepnul cívku stykače</li><li>reléová logika, přídržné obvody</li></ul><p><b>Rozdíl stykač × relé:</b> stykač spíná výkon a má zhášecí komory, relé spíná signály.</p></div>
+</div>
+<details><summary>Další prvky, které se objeví ve schématu</summary><div><ul>
+<li><b>Jistič</b> – chrání vedení proti přetížení a zkratu (tepelná + elektromagnetická spoušť), lze ho znovu zapnout. <b>Pojistka</b> – jednorázová.</li>
+<li><b>Motorový spouštěč / tepelné nadproudové relé</b> – chrání motor proti přetížení, jeho NC kontakt rozpojí ovládací obvod cívky.</li>
+<li><b>Frekvenční měnič</b> – mění frekvenci a napětí pro asynchronní motor → plynulé otáčky, měkký rozběh; ovládá se DO (chod), AO (žádané otáčky) nebo sběrnicí.</li>
+<li><b>Zdroj 24 V DC</b> – napájí PLC, snímače a ovládací obvody.</li>
+<li><b>Svorkovnice</b> – rozhraní mezi rozvaděčem a polem.</li></ul></div></details>
+</div>
+</section>
+
+<style>
+#pid{background:var(--pan2)}
+.sym{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.sym figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
+.sym figcaption{font-size:13px;line-height:1.25;color:var(--mut);min-height:2.5em}
+.sym svg{width:100%;height:78px}
+.ps{stroke:var(--ink);stroke-width:2;fill:none}.pf{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+#dec{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:640px){#dec{grid-template-columns:1fr}}
+#decOut .row{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+#decOut .row b{font:700 22px/1 "Source Serif 4",serif;color:var(--red)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ex button{min-height:38px;padding:6px 10px;font-size:14px}
+</style>
+<section id="pid" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroj: skripta MPC-AUP 2025 kap. 5.3 (ANSI/ISA-5.1-2009), standard ISA-5.1 (doplňkový PDF)</span></div>
+<h2>P&amp;ID: technologie a měření na jednom výkresu</h2>
+<div class="big"><b class="k">Velká idea.</b> <b>P&amp;ID</b> (Piping and Instrumentation Diagram, P+I schéma) ukazuje <b>co teče kudy</b> (potrubí, nádrže, čerpadla, ventily) a <b>co se kde měří a čím se řídí</b> (měřicí body v bublinách s písmenným kódem). Je to společný jazyk technologa, projektanta MaR a programátora: z P&amp;ID vznikne seznam I/O, elektrické schéma i program. Norma: <b>ANSI/ISA-5.1</b>.</div>
+<div class="g3">
+<div class="card"><h4>Z čeho se skládá</h4><ol><li><b>Technologické zařízení</b> – nádrže, čerpadla, výměníky, míchadla</li><li><b>Potrubí a armatury</b> – ventily, směr toku</li><li><b>Měřicí body / instrumentace</b> – bubliny s kódem a číslem smyčky</li><li><b>Signálové vazby</b> – elektrické, pneumatické, softwarové</li></ol></div>
+<div class="card"><h4>Proč</h4><ul><li>jednoznačný popis technologie pro všechny profese</li><li>podklad pro výběr instrumentace a seznam I/O</li><li>dokumentace pro provoz, údržbu a bezpečnostní analýzy</li></ul></div>
+<div class="card"><h4>Co P&amp;ID není</h4><ul><li>není to výkres v měřítku (rozmístění je schematické)</li><li>neukazuje kabeláž ani svorky (to je elektro schéma)</li><li>neukazuje logiku programu (to je funkční popis, UML)</li></ul></div>
+</div>
+
+<h3 id="pidsym">Základní značky</h3>
+<div class="sym" id="symGrid">
+<figure><svg viewBox="0 0 120 80"><line class="ps" x1="5" y1="40" x2="36" y2="40"/><line class="ps" x1="84" y1="40" x2="115" y2="40"/><circle class="pf" cx="60" cy="40" r="24"/><path class="ps" d="M60 16 L84 40 L60 64"/></svg><figcaption>Čerpadlo (obecné)</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><line class="ps" x1="5" y1="50" x2="36" y2="50"/><line class="ps" x1="84" y1="50" x2="115" y2="50"/><polygon class="pf" points="36,36 36,64 60,50"/><polygon class="pf" points="84,36 84,64 60,50"/></svg><figcaption>Ruční ventil (uzavírací)</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><line class="ps" x1="5" y1="58" x2="36" y2="58"/><line class="ps" x1="84" y1="58" x2="115" y2="58"/><polygon class="pf" points="36,46 36,70 60,58"/><polygon class="pf" points="84,46 84,70 60,58"/><line class="ps" x1="60" y1="58" x2="60" y2="32"/><circle class="pf" cx="60" cy="20" r="12"/><text x="60" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">M</text></svg><figcaption>Ventil se servopohonem (elektromotor)</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><line class="ps" x1="5" y1="58" x2="36" y2="58"/><line class="ps" x1="84" y1="58" x2="115" y2="58"/><polygon class="pf" points="36,46 36,70 60,58"/><polygon class="pf" points="84,46 84,70 60,58"/><line class="ps" x1="60" y1="58" x2="60" y2="30"/><path class="pf" d="M44 30 A16 16 0 0 1 76 30 Z"/></svg><figcaption>Regulační ventil (membránový pohon)</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><line class="ps" x1="5" y1="58" x2="36" y2="58"/><line class="ps" x1="84" y1="58" x2="115" y2="58"/><polygon class="pf" points="36,46 36,70 60,58"/><polygon class="pf" points="84,46 84,70 60,58"/><line class="ps" x1="60" y1="58" x2="60" y2="34"/><rect class="pf" x="48" y="12" width="24" height="22"/><text x="60" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">S</text></svg><figcaption>Solenoidový (elektromagnetický) ventil</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><line class="ps" x1="5" y1="40" x2="38" y2="40"/><line class="ps" x1="82" y1="40" x2="115" y2="40"/><line class="ps" x1="60" y1="62" x2="60" y2="78"/><polygon class="pf" points="38,29 38,51 60,40"/><polygon class="pf" points="82,29 82,51 60,40"/><polygon class="pf" points="49,62 71,62 60,40"/></svg><figcaption>Trojcestný ventil</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><line class="ps" x1="5" y1="48" x2="40" y2="48"/><line class="ps" x1="80" y1="48" x2="115" y2="48"/><polygon class="pf" points="40,34 40,62 72,48"/><line class="ps" x1="76" y1="32" x2="76" y2="64"/><path class="ps" d="M28 40 l10 8 l-10 8" stroke-width="1.5"/></svg><figcaption>Zpětný ventil</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><line class="ps" x1="60" y1="78" x2="60" y2="62"/><line class="ps" x1="72" y1="50" x2="112" y2="50"/><polygon class="pf" points="49,62 71,62 60,50"/><polygon class="pf" points="72,39 72,61 60,50"/><path class="ps" d="M60 50 V44 l-7 -3 l14 -5 l-14 -5 l14 -5 l-7 -3 V18" stroke-width="1.6"/></svg><figcaption>Pojistný ventil (pružinový)</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><circle class="pf" cx="60" cy="40" r="24"/><text x="60" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">M</text></svg><figcaption>Elektromotor (pohon)</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><rect class="pf" x="36" y="18" width="48" height="44"/><text x="60" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">G</text></svg><figcaption>Převodovka</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><path class="pf" d="M30 74 V20 Q60 2 90 20 V74 Z"/><line class="ps" x1="60" y1="4" x2="60" y2="58"/><path class="ps" d="M46 52 L60 58 L74 52 M46 64 L60 58 L74 64"/></svg><figcaption>Nádrž (tank) s míchadlem</figcaption></figure>
+<figure><svg viewBox="0 0 120 80"><path class="ps" d="M22 76 V24 Q60 4 98 24 V76" stroke-dasharray="5 4"/><path class="pf" d="M32 76 V28 Q60 12 88 28 V76 Z"/><line class="ps" x1="10" y1="40" x2="22" y2="40"/><line class="ps" x1="98" y1="66" x2="112" y2="66"/></svg><figcaption>Nádrž s duplikátorem (ohřívací plášť)</figcaption></figure>
+</div>
+<p class="src">Kreslení je schematické: přesná podoba se mezi firmami liší, proto patří k P&amp;ID <b>legenda</b> (v laboratoři povinná pro nespecifikované funkce měřicích bodů).</p>
+
+<h3 id="pidbub">Měřicí bod: bublina, poloha a typ</h3>
+<div class="g2">
+<div class="dia"><svg id="bubTable" viewBox="0 0 470 270" width="100%" role="img" aria-label="Tvary a polohy bublin instrumentace"></svg></div>
+<div>
+<p><b>Tvar</b> říká, <b>čím</b> je funkce realizována:</p>
+<ul><li><b>Kruh</b> – samostatný (diskrétní) přístroj.</li><li><b>Kruh ve čtverci</b> – sdílené zobrazení / sdílené řízení v <b>hlavním řídicím systému</b> (BPCS: PLC, DCS, HMI/SCADA).</li><li><b>Kosočtverec ve čtverci</b> – sdílené zobrazení/řízení v <b>alternativním</b> řídicím systému nebo <b>bezpečnostním systému SIS</b>.</li><li><b>Šestiúhelník</b> – funkce počítače (software).</li></ul><p class="src">Pozor: starší výklad (ISA-5.3 z roku 1983) bral kruh ve čtverci jako DCS a kosočtverec ve čtverci jako PLC. ISA-5.1-2009 výslovně říká, že to už neplatí; pokud vyučující používá starší význam, drž se jeho legendy.</p>
+<p><b>Vodorovná čára</b> v bublině říká, <b>kde</b> je a zda je přístupná operátorovi:</p>
+<ul><li><b>bez čáry</b> – v poli, u technologie;</li><li><b>plná čára</b> – centrální velín / hlavní panel, operátor ji vidí (HMI);</li><li><b>dvojitá čára</b> – lokální (pomocný) panel u stroje;</li><li><b>čárkovaná čára</b> – za panelem / v rozvaděči, operátor ji běžně nevidí.</li></ul>
+<p>Do bubliny se píše <b>nahoře písmenný kód</b> (funkční identifikace), <b>dole číslo smyčky</b>: <code>TIC 101</code>.</p>
+</div>
+</div>
+
+<h3 id="pidcode">Písmenný kód: dekodér</h3>
+<p><b>Pravidlo:</b> <b>1. písmeno = měřená veličina</b> (případně + modifikátor), <b>další písmena = funkce</b> v pořadí: pasivní (zobrazí, zapíše) → aktivní (řídí, vysílá, spíná) → modifikátor funkce (H, L…). Napiš kód a uvidíš rozbor.</p>
+<div id="dec">
+<div><label for="decIn">Kód měřicího bodu</label><input id="decIn" value="TIC" autocomplete="off" spellcheck="false">
+<div class="ex" id="decEx"></div></div>
+<div id="decOut" data-no-gloss class="card" aria-live="polite"></div>
+</div>
+<details id="pismena"><summary>Celá tabulka identifikačních písmen (ISA-5.1)</summary><div class="scroll"><table id="letTab"><thead><tr><th>Písm.</th><th>1. písmeno: veličina</th><th>Modifikátor veličiny</th><th>Pasivní funkce</th><th>Aktivní funkce</th><th>Modifikátor funkce</th></tr></thead><tbody></tbody></table></div></details>
+
+<h3 id="pidlines">Čáry a ustálené zvyklosti kreslení</h3>
+<div class="g2">
+<div class="dia"><svg viewBox="0 0 420 210" width="100%" role="img" aria-label="Typy čar v P&amp;ID">
+<g font-size="13" fill="var(--ink)">
+<line x1="10" y1="22" x2="170" y2="22" stroke="var(--ink)" stroke-width="4"/><text x="185" y="27">hlavní procesní potrubí</text>
+<line x1="10" y1="55" x2="170" y2="55" stroke="var(--ink)" stroke-width="1.6"/><text x="185" y="60">vedlejší potrubí, přívod energie</text>
+<line x1="10" y1="88" x2="170" y2="88" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="8 5"/><text x="185" y="93">elektrický signál</text>
+<line x1="10" y1="121" x2="170" y2="121" stroke="var(--ink)" stroke-width="1.6"/><path d="M50 128 l8 -14 M58 128 l8 -14 M110 128 l8 -14 M118 128 l8 -14" stroke="var(--ink)" stroke-width="1.6"/><text x="185" y="126">pneumatický signál</text>
+<line x1="10" y1="154" x2="170" y2="154" stroke="var(--ink)" stroke-width="1.6"/><circle cx="60" cy="154" r="4" fill="var(--bg)" stroke="var(--ink)"/><circle cx="120" cy="154" r="4" fill="var(--bg)" stroke="var(--ink)"/><text x="185" y="159">softwarová / datová vazba</text>
+<line x1="10" y1="187" x2="170" y2="187" stroke="var(--ink)" stroke-width="1.6"/><path d="M84 187 l-12 -6 v12 Z" fill="var(--ink)" transform="translate(30 0) rotate(180 84 187)"/><text x="185" y="192">šipka = směr toku</text>
+</g></svg></div>
+<div><ul>
+<li>tok kreslíme <b>zleva doprava</b> (vstupy vlevo, produkt vpravo), gravitace dolů;</li>
+<li>každé zařízení má <b>označení</b> (např. tank T-101, čerpadlo P-101, ventil V-101) a každý měřicí bod <b>tag</b> (kód + číslo smyčky); číslo smyčky bývá podle oblasti (1xx = oblast 1). V laboratoři se používá i tvar <code>T.01.01</code>;</li>
+<li>všechny prvky jedné smyčky mají <b>stejné číslo</b> (TE-101, TT-101, TIC-101, TV-101);</li>
+<li>bublina se připojuje tenkou čarou k místu měření, signál k akčnímu členu čárkovaně;</li>
+<li>křížení čar minimalizovat, nepropojené křížení se kreslí „můstkem“;</li>
+<li>ruční ventily umístit tak, aby šlo vyměnit hlavní armatury (servis);</li>
+<li>u výkresu je <b>legenda</b> značek a tabulka/popis měřicích bodů a akčních členů.</li></ul></div>
+</div>
+
+<h3 id="pidex">Příklad: pasterizační tank z laboratoře</h3>
+<div class="dia"><svg viewBox="0 0 780 380" width="100%" style="min-width:600px" role="img" aria-label="Příklad P&amp;ID pasterizačního tanku">
+<g fill="var(--ink)" font-size="12">
+<path d="M10 90 H312 V101" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="miter"/><text x="12" y="80">surovina DN125</text>
+<polygon class="pf" points="110,78 110,102 128,90"/><polygon class="pf" points="146,78 146,102 128,90"/><line class="ps" x1="128" y1="90" x2="128" y2="70"/><circle class="pf" cx="128" cy="59" r="11"/><text x="128" y="63" text-anchor="middle" font-weight="700">M</text><text x="104" y="120">XV-101</text>
+<path d="M272 335 V110 Q360 50 448 110 V335" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>
+<path class="pf" d="M285 335 V115 Q360 66 435 115 V335 Z"/><text x="340" y="250" font-weight="700" font-size="14">T-101</text>
+<line class="ps" x1="360" y1="40" x2="360" y2="290"/><path class="ps" d="M336 282 L360 290 L384 282 M336 298 L360 290 L384 298"/><rect class="pf" x="344" y="40" width="32" height="18"/><text x="360" y="54" text-anchor="middle" font-weight="700" font-size="11">G</text><circle class="pf" cx="360" cy="26" r="13"/><text x="360" y="31" text-anchor="middle" font-weight="700">M</text><text x="382" y="30">M-101 míchadlo + převodovka</text>
+<line x1="448" y1="200" x2="590" y2="200" stroke="var(--ink)" stroke-width="1.6"/><text x="453" y="224" font-size="11">topné médium</text>
+<polygon class="pf" points="500,190 500,210 516,200"/><polygon class="pf" points="532,190 532,210 516,200"/><line class="ps" x1="516" y1="200" x2="516" y2="178"/><path class="pf" d="M504 178 A12 12 0 0 1 528 178 Z"/><text x="536" y="186">TV-103</text>
+<line x1="360" y1="335" x2="360" y2="355" stroke="var(--ink)" stroke-width="4"/><line x1="358" y1="355" x2="580" y2="355" stroke="var(--ink)" stroke-width="4"/>
+<circle class="pf" cx="470" cy="355" r="15"/><path class="ps" d="M470 340 L485 355 L470 370"/><text x="452" y="332">P-101</text>
+<polygon class="pf" points="580,343 580,367 598,355"/><polygon class="pf" points="616,343 616,367 598,355"/><line class="ps" x1="598" y1="343" x2="598" y2="335"/><circle class="pf" cx="598" cy="325" r="10"/><text x="598" y="329" text-anchor="middle" font-weight="700" font-size="11">M</text><text x="614" y="332">XV-102</text>
+<line x1="616" y1="355" x2="770" y2="355" stroke="var(--ink)" stroke-width="4"/><text x="680" y="345">produkt</text>
+<line x1="285" y1="140" x2="240" y2="140" stroke="var(--ink)" stroke-width="1.2"/><circle class="pf" cx="220" cy="140" r="20"/><text x="220" y="136" text-anchor="middle" font-weight="700" font-size="11">LSH</text><text x="220" y="154" text-anchor="middle">104</text>
+<line x1="285" y1="240" x2="240" y2="240" stroke="var(--ink)" stroke-width="1.2"/><circle class="pf" cx="220" cy="240" r="20"/><text x="220" y="236" text-anchor="middle" font-weight="700">LT</text><text x="220" y="254" text-anchor="middle">102</text>
+<line x1="435" y1="270" x2="480" y2="270" stroke="var(--ink)" stroke-width="1.2"/><circle class="pf" cx="500" cy="270" r="20"/><text x="500" y="266" text-anchor="middle" font-weight="700">TT</text><text x="500" y="284" text-anchor="middle">103</text>
+<line x1="435" y1="305" x2="530" y2="305" stroke="var(--ink)" stroke-width="1.2"/><circle class="pf" cx="550" cy="305" r="20"/><text x="550" y="301" text-anchor="middle" font-weight="700" font-size="10">TSHH</text><text x="550" y="319" text-anchor="middle">105</text>
+<rect class="pf" x="610" y="50" width="160" height="200"/>
+<rect class="pf" x="640" y="90" width="40" height="40"/><circle class="pf" cx="660" cy="110" r="19"/><line x1="641" y1="110" x2="679" y2="110" stroke="var(--ink)"/><text x="660" y="106" text-anchor="middle" font-weight="700" font-size="11">TIC</text><text x="660" y="123" text-anchor="middle" font-size="11">103</text>
+<rect class="pf" x="700" y="90" width="40" height="40"/><circle class="pf" cx="720" cy="110" r="19"/><line x1="701" y1="110" x2="739" y2="110" stroke="var(--ink)"/><text x="720" y="106" text-anchor="middle" font-weight="700" font-size="11">LIC</text><text x="720" y="123" text-anchor="middle" font-size="11">102</text>
+<text x="620" y="172" font-weight="700">PLC / HMI</text><text x="620" y="192" font-size="11">kruh ve čtverci s plnou</text><text x="620" y="206" font-size="11">čarou = sdílené zobrazení</text><text x="620" y="220" font-size="11">a řízení, operátor vidí</text>
+<path d="M520 270 H600 V110 H640" fill="none" stroke="var(--sl)" stroke-width="1.6" stroke-dasharray="7 5"/>
+<path d="M660 90 V72 H516 V166" fill="none" stroke="var(--sl)" stroke-width="1.6" stroke-dasharray="7 5"/>
+<path d="M200 240 H180 V8 H720 V90" fill="none" stroke="var(--sl)" stroke-width="1.6" stroke-dasharray="7 5"/>
+<path d="M570 305 H740 V250" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="7 5"/><text x="615" y="298" fill="var(--red)">blokování ohřevu</text>
+</g></svg></div>
+<p class="src">Zjednodušený příklad podle zadání laboratoře (tank 2 m³, ohřev pláštěm, míchadlo, max. teplota 95 °C). LT-102 + LIC-102 = měření a řízení hladiny, TT-103 → TIC-103 → TV-103 = regulační smyčka teploty, LSH-104 = limitní horní hladina, TSHH-105 = bezpečnostní vypnutí při přehřátí.</p>
+<details><summary>Jak u zkoušky postupovat při kreslení P&amp;ID podle zadání</summary><div><ol>
+<li>Z textu vypiš <b>zařízení</b> (nádrže, čerpadla, výměníky) a <b>toky</b> (suroviny, produkt, energie, odpad).</li>
+<li>Nakresli hlavní tok zleva doprava silnou čarou, doplň armatury (ovládané ventily tam, kde řídí program; ruční pro servis).</li>
+<li>Pro každou veličinu, kterou proces potřebuje <b>měřit, řídit nebo hlídat</b>, přidej bublinu: snímač (T, L, P, F…) + funkce (I, C, T, S, A + H/L).</li>
+<li>Rozliš spojité měření (LT) a limitní (LSH/LSL) – limitní typicky pro bezpečnost a ochranu čerpadla proti chodu nasucho.</li>
+<li>Propoj bubliny signálovými čarami s řídicím systémem a akčními členy, očísluj smyčky.</li>
+<li>Přidej legendu a krátký popis snímačů a akčních členů (tabulka: tag – typ – funkce).</li></ol></div></details>
+</div>
+</section>
+
+<style>
+#elektro .dia svg{min-width:680px}
+.el{stroke:var(--ink);stroke-width:1.8;fill:none}.elf{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+</style>
+<section id="elektro" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroj: skripta MPC-AUP 2025 kap. 8 (QElectroTech, provázané symboly); zvyklosti a značení doplněny z ČSN EN 60617 / EN 81346</span></div>
+<h2>Elektrické schéma: jak je technologie skutečně zapojená</h2>
+<div class="big"><b class="k">Velká idea.</b> Elektrické (obvodové, „liniové“) schéma kreslí každý obvod jako <b>proudovou dráhu</b> mezi dvěma napájecími sběrnicemi. Jedna součástka se může objevit na více místech (cívka stykače v ovládacím obvodu, jeho kontakty v silovém) a spojuje je jen <b>stejné označení</b> (-KM1) a <b>křížový odkaz</b> (list/sloupec). Ze schématu montér zapojí rozvaděč a programátor získá <b>tabulku I/O</b>.</div>
+<div class="g2">
+<div class="card"><h4>Z čeho se skládá dokumentace</h4><ol><li><b>Silová (hlavní) část</b> – přívod 3×400 V, jištění, stykače, motory, měniče</li><li><b>Ovládací (řídicí) část</b> – 24 V DC, PLC vstupy/výstupy, relé, cívky, tlačítka</li><li><b>Měřicí obvody</b> – snímače 4–20 mA, 0–10 V do analogových karet</li><li><b>Svorkovnice, kabely, seznam I/O</b>, kusovník, titulní list</li></ol></div>
+<div class="card"><h4>Ustálené zvyklosti kreslení</h4><ul><li>napájení <b>nahoře</b> (L1, L2, L3 / +24 V), návrat <b>dole</b> (N, PE / 0 V), dráhy svisle, číslované sloupce</li><li>kontakty a přístroje kreslíme v <b>klidovém stavu</b>: bez napětí, bez působení síly</li><li>silová a ovládací část odděleně, často na samostatných listech</li><li>každý prvek má označení <code>-KM1</code>, svorky <code>-X1:3</code>, odkazy mezi listy (číslo listu – sloupec)</li><li>pod cívkou se píše tabulka, kde jsou její kontakty (křížové odkazy)</li></ul></div>
+</div>
+
+<h3 id="elex">Typické zapojení: přímé spouštění motoru z PLC</h3>
+<div class="dia"><svg viewBox="0 0 760 360" width="100%" style="display:block;max-width:1100px;margin:0 auto" role="img" aria-label="Silový a ovládací obvod motoru s PLC">
+<g font-size="12" fill="var(--ink)">
+<g fill="var(--mut)"><text x="140" y="14" text-anchor="middle">1</text><text x="400" y="14" text-anchor="middle">2</text><text x="500" y="14" text-anchor="middle">3</text><text x="600" y="14" text-anchor="middle">4</text><text x="700" y="14" text-anchor="middle">5</text></g>
+<g class="el"><line x1="30" y1="30" x2="300" y2="30"/><line x1="30" y1="42" x2="300" y2="42"/><line x1="30" y1="54" x2="300" y2="54"/><line x1="30" y1="66" x2="300" y2="66" stroke-dasharray="10 3 2 3"/></g>
+<text x="4" y="34">L1</text><text x="4" y="46">L2</text><text x="4" y="58">L3</text><text x="4" y="70">PE</text>
+<g id="ph"></g>
+<text x="62" y="108">-F1</text><text x="40" y="122" font-size="11" fill="var(--mut)">pojistky</text>
+<text x="50" y="170">-KM1</text><text x="40" y="184" font-size="11" fill="var(--mut)">stykač</text>
+<text x="62" y="216">-F2</text><text x="16" y="240" font-size="11" fill="var(--mut)">tepelné relé</text><text x="16" y="254" font-size="11" fill="var(--mut)">95-96/2, 97-98/4</text>
+<circle class="elf" cx="140" cy="300" r="30"/><text x="140" y="298" text-anchor="middle" font-size="16" font-weight="700">M</text><text x="140" y="316" text-anchor="middle">3~</text><text x="70" y="304">-M1</text>
+<line class="el" x1="210" y1="66" x2="210" y2="300"/><line class="el" x1="210" y1="300" x2="170" y2="300"/><text x="216" y="260" font-size="11" fill="var(--mut)">PE</text>
+<line class="el" x1="330" y1="40" x2="750" y2="40"/><line class="el" x1="330" y1="330" x2="750" y2="330"/><text x="324" y="44" text-anchor="end">+24V</text><text x="324" y="334" text-anchor="end">0V</text>
+<g fill="var(--ink)"><circle cx="400" cy="40" r="2.6"/><circle cx="500" cy="40" r="2.6"/><circle cx="600" cy="40" r="2.6"/><circle cx="700" cy="40" r="2.6"/><circle cx="400" cy="330" r="2.6"/><circle cx="500" cy="330" r="2.6"/><circle cx="600" cy="330" r="2.6"/><circle cx="700" cy="330" r="2.6"/></g>
+<line class="el" x1="400" y1="40" x2="400" y2="56"/><rect class="elf" x="368" y="56" width="64" height="30"/><text x="400" y="69" text-anchor="middle" font-size="11">-A1 DO</text><text x="400" y="82" text-anchor="middle" font-size="11">Q0.0</text>
+<line class="el" x1="400" y1="86" x2="400" y2="126"/><line class="el" x1="400" y1="126" x2="413" y2="126"/><line class="el" x1="400" y1="156" x2="416" y2="122"/><line class="el" x1="400" y1="156" x2="400" y2="226"/><text x="422" y="136">-F2</text><text x="422" y="150" font-size="11" fill="var(--mut)">95-96 (NC)</text>
+<rect class="elf" x="384" y="226" width="32" height="26"/><text x="378" y="236" text-anchor="end">-KM1</text><text x="378" y="250" text-anchor="end" font-size="11" fill="var(--mut)">cívka A1-A2</text><line class="el" x1="400" y1="252" x2="400" y2="330"/>
+<text x="394" y="285" text-anchor="end" font-size="11" fill="var(--sl)">1-2, 3-4, 5-6 / 1</text><text x="394" y="300" text-anchor="end" font-size="11" fill="var(--sl)">13-14 / 3</text>
+<line class="el" x1="500" y1="40" x2="500" y2="126"/><line class="el" x1="500" y1="156" x2="487" y2="128"/><line class="el" x1="500" y1="156" x2="500" y2="240"/><text x="512" y="136">-KM1</text><text x="512" y="150" font-size="11" fill="var(--mut)">13-14 (NO)</text>
+<rect class="elf" x="466" y="240" width="68" height="30"/><text x="500" y="253" text-anchor="middle" font-size="11">-A1 DI</text><text x="500" y="266" text-anchor="middle" font-size="11">I0.0 chod</text><line class="el" x1="500" y1="270" x2="500" y2="330"/>
+<line class="el" x1="600" y1="40" x2="600" y2="126"/><line class="el" x1="600" y1="156" x2="587" y2="128"/><line class="el" x1="600" y1="156" x2="600" y2="240"/><text x="612" y="136">-F2</text><text x="612" y="150" font-size="11" fill="var(--mut)">97-98 (NO)</text>
+<rect class="elf" x="566" y="240" width="68" height="30"/><text x="600" y="253" text-anchor="middle" font-size="11">-A1 DI</text><text x="600" y="266" text-anchor="middle" font-size="11">I0.1 porucha</text><line class="el" x1="600" y1="270" x2="600" y2="330"/>
+<line class="el" x1="700" y1="40" x2="700" y2="106"/><circle class="elf" cx="700" cy="132" r="26"/><text x="700" y="129" text-anchor="middle" font-size="11" font-weight="700">TT</text><text x="700" y="143" text-anchor="middle" font-size="9">4–20 mA</text><text x="730" y="114">-B1</text><line class="el" x1="700" y1="158" x2="700" y2="240"/>
+<rect class="elf" x="666" y="240" width="68" height="30"/><text x="700" y="253" text-anchor="middle" font-size="11">-A1 AI</text><text x="700" y="266" text-anchor="middle" font-size="11">IW2</text><line class="el" x1="700" y1="270" x2="700" y2="330"/>
+</g></svg></div>
+<p class="src">Silová část (sloupec 1): pojistky -F1 (ochrana proti zkratu) → hlavní kontakty stykače -KM1 → tepelné relé -F2 (ochrana proti přetížení) → motor -M1. Ovládací část: výstup PLC spíná cívku -KM1 přes rozpínací kontakt -F2 (přetížení cívku odpojí), pomocný kontakt -KM1 vrací do PLC zpětnou vazbu „běží“, -F2 hlásí poruchu, dvouvodičový převodník teploty je napájen ze smyčky 24 V a vede proud 4–20 mA do analogového vstupu. Zpětné vazby (chod, porucha) jsou přesně to, co potřebuje řídicí modul v programu S88 pro detekci <i>nerozběhu</i>.</p>
+
+<h3 id="elmark">Formy popisu prvků</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Prvek</th><th>Běžné označení</th><th>EN 81346-2 (orientačně)</th><th>Svorky / poznámka</th></tr></thead><tbody>
+<tr><td>Jistič, vypínač</td><td>-Q, -FA</td><td>-FC (jistič), -QB (vypínač)</td><td>1-2, 3-4, 5-6</td></tr>
+<tr><td>Pojistka, tepelné relé</td><td>-F</td><td>-FC (ochrana proti nadproudu)</td><td>tepelné relé 95-96 NC, 97-98 NO</td></tr>
+<tr><td>Stykač</td><td>-KM</td><td>-QA</td><td>cívka A1-A2, silové 1-6, pomocné 13-14 NO, 21-22 NC</td></tr>
+<tr><td>Relé</td><td>-K, -KA</td><td>-KF</td><td>cívka A1-A2, kontakty 11-12-14 (přepínací)</td></tr>
+<tr><td>Motor</td><td>-M</td><td>-MA</td><td>U, V, W, PE</td></tr>
+<tr><td>Tlačítko, spínač</td><td>-S, -SB</td><td>-SF</td><td>zelené START (NO), červené STOP (NC)</td></tr>
+<tr><td>Snímač</td><td>-B</td><td>-BG (poloha), -BT (teplota), -BL (hladina)</td><td>+, −, signál</td></tr>
+<tr><td>Kontrolka</td><td>-H</td><td>-PF</td><td>X1-X2</td></tr>
+<tr><td>PLC, modul</td><td>-A</td><td>-KF</td><td>adresa I/O</td></tr>
+<tr><td>Zdroj</td><td>-G, -T</td><td>-TB</td><td>L, N, PE → +24 V, 0 V</td></tr>
+<tr><td>Svorkovnice</td><td>-X</td><td>-XD</td><td>-X1:5 = svorka 5 svorkovnice X1</td></tr>
+</tbody></table></div>
+<details><summary>Kontakty NO / NC a proč „klidový stav“</summary><div><p><b>NO (spínací, zapínací)</b> – v klidu rozepnutý, po aktivaci sepne. <b>NC (rozpínací, vypínací)</b> – v klidu sepnutý, po aktivaci rozepne. Schéma vždy ukazuje stav <b>bez napětí a bez mechanického působení</b>, aby bylo jasné, co se stane při výpadku. Proto se tlačítko STOP a bezpečnostní kontakty zapojují jako <b>NC</b>: přerušený vodič = bezpečné zastavení („fail-safe“).</p></div></details>
+<details><summary>Přídržný obvod (samodržení) bez PLC</summary><div><p>START (NO) paralelně s pomocným kontaktem stykače 13-14, v sérii STOP (NC) a NC kontakt tepelného relé, pak cívka. Stisk START sepne cívku, kontakt 13-14 ji „podrží“ i po puštění tlačítka; STOP nebo přetížení obvod přeruší. V PLC se stejná logika píše jako <code>Run := (Start OR Run) AND NOT Stop AND NOT Porucha;</code></p></div></details>
+</div>
+</section>
+
+<style>
+#isa88{background:var(--pan2)}
+#m3 .col{cursor:pointer}#m3 .row rect{transition:fill .15s}#m3 .row.sel rect{fill:var(--red)}#m3 .row.sel text{fill:#fff}#m3u.sel rect{fill:var(--red)}#m3u.sel text{fill:#fff}
+#m3Info{min-height:5em}
+.ladder{display:grid;gap:4px}
+.ladder>div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;padding:9px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.ladder>div.ctl{border-left:5px solid var(--red)}
+.ladder b{font-family:"Source Serif 4",serif;font-size:17px}
+.ladder span{font-size:15px}
+@media(max-width:560px){.ladder>div{grid-template-columns:1fr;gap:2px}}
+#game .item{font:600 18px/1.3 "Source Serif 4",serif;margin:8px 0 12px;min-height:2.6em}
+#game .opts{display:flex;flex-wrap:wrap;gap:6px}#game .opts button{font-size:14px}
+#game .fb{min-height:3em;margin-top:10px;font-size:15px}
+.rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+@media(max-width:760px){.rec{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rec>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;position:relative}
+.rec h4{margin:0 0 4px;font:600 19px/1.1 "Source Serif 4",serif;color:var(--red)}
+.rec small{display:block;color:var(--sl);font-weight:600;margin-bottom:6px}
+.rec p{font-size:14px;margin:.3em 0}
+#lnk .lv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+#lnkGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:620px){#lnkGrid{grid-template-columns:1fr}}
+#lnkGrid .stk div{padding:9px 12px;margin:4px 0;border-radius:8px;border:1px dashed var(--line);color:var(--mut);font-weight:600}
+#lnkGrid .stk div.r{background:var(--sl);color:#fff;border-style:solid;border-color:var(--sl)}
+#lnkGrid .stk div.e{background:var(--red);color:#fff;border-style:solid;border-color:var(--red)}
+#sm{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){#sm{grid-template-columns:1fr}}
+#smSvg .st rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}#smSvg .st.q rect{fill:var(--pan)}#smSvg .st.f rect{stroke-width:3}
+#smSvg .st.cur rect{fill:var(--red);stroke:var(--red)}#smSvg .st.cur text{fill:#fff}
+#smBtns{display:flex;flex-wrap:wrap;gap:6px}#smBtns button:disabled{opacity:.35;cursor:not-allowed}
+.tree ul{list-style:none;padding-left:1.2em;margin:0;border-left:2px solid var(--line)}.tree>ul{border:0;padding:0}
+.tree li{margin:4px 0;padding-left:.5em;max-width:none}.tree li b{font-weight:600}
+.tree .P{color:var(--red)}.tree .U{color:var(--sl)}.tree .O{color:var(--ink)}.tree .F{color:var(--mut)}
+</style>
+<section id="isa88" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: slajdy ANSI/ISA-88 (2026), skripta MAUP 2015 kap. 6, skripta MPC-AUP 2025 kap. 3</span></div>
+<h2>ISA-88 (S88): dávkové řízení oddělí recepturu od zařízení</h2>
+<div class="big"><b class="k">Velká idea.</b> V dávkové výrobě chci na <b>stejném zařízení</b> vyrábět <b>různé produkty</b>. Místo psaní nového PLC programu pro každý produkt naprogramuji PLC jen jako sadu <b>schopností zařízení</b> (napouštěj, míchej, ohřívej…) a <b>co a v jakém pořadí</b> se dělá, popíše <b>receptura</b>, kterou vykonává nadřazený batch systém. Technolog píše recepturu, programátor logiku zařízení, a nemusí jeden znát detaily druhého. Standard k tomu dává <b>3 modely</b> a <b>jednotnou terminologii</b>.</div>
+<div class="g3">
+<div class="card"><h4>Proč vznikl</h4><p>Bez S88: programy netransparentní pro technologa i zákazníka, omezená opakovatelnost, každá změna = zásah programátora, přenos obrovského množství procesních znalostí z technologa na programátora, drahé a pomalé programování.</p><p class="src">Historie: 1988 první pokusy, 1995 norma ISA, 2010 současná podoba (IEC 61512).</p></div>
+<div class="card"><h4>Přínosy</h4><ul class="pros"><li><b>modularita a opakované použití</b> – jednou napsaný modul (např. filtrační systém tanku) použiji všude</li><li><b>lepší komunikace</b> – stejné pojmy pro projektanta, dodavatele, zákazníka</li><li>paralelní práce týmů, každý zná jen „svou vrstvu“</li><li>„best practices“, nástroje dodavatelů, nižší cena</li></ul></div>
+<div class="card"><h4>Nevýhody / cena</h4><ul class="cons"><li>vyšší počáteční náročnost návrhu (správné členění zařízení)</li><li>potřeba batch softwaru u vyšší flexibility</li><li>u jednoduchých procesů s malou variabilitou může být zbytečně složitý (pak se úrovně „scvrknou“)</li></ul></div>
+</div>
+
+<h3 id="modely">Tři modely a jak do sebe zapadají</h3>
+<p><b>Procesní model</b> = <i>co</i> se vyrábí (nezávisí na zařízení). <b>Fyzický model</b> = <i>kde</i> (zařízení). <b>Procedurální model</b> = <i>jak</i> bude zařízení řízeno. Procedurální prvek spuštěný na entitě zařízení <b>vykoná</b> odpovídající úroveň procesu. Klikni na řádek.</p>
+<div class="g2">
+<div class="dia"><svg id="m3" viewBox="0 0 560 300" width="100%" role="img" aria-label="Vazby mezi třemi modely ISA-88">
+<g font-size="13" fill="var(--ink)" font-weight="700"><text x="90" y="20" text-anchor="middle">Procedurální</text><text x="280" y="20" text-anchor="middle">Fyzický</text><text x="470" y="20" text-anchor="middle">Procesní</text></g>
+<g font-size="11" fill="var(--mut)"><text x="90" y="36" text-anchor="middle">JAK</text><text x="280" y="36" text-anchor="middle">KDE</text><text x="470" y="36" text-anchor="middle">CO</text></g>
+</svg></div>
+<div class="card" id="m3Info" aria-live="polite"></div>
+</div>
+<details><summary>Procesní model podrobně (4 úrovně) + příklad jablečný džus</summary><div>
+<ol><li><b>Proces</b> – nejvyšší úroveň, vede ke konečnému množství produktu (výroba džusu, barev, pryskyřic).</li><li><b>Procesní stupeň (úsek)</b> – část procesu prováděná obvykle nezávisle (slazení, přidání vitamínu).</li><li><b>Procesní operace</b> – hlavní procesní činnost, chemická/fyzikální změna (míchání, reakce, chlazení).</li><li><b>Procesní akce (krok)</b> – nejmenší činnost (dávkování 476 kg cukru, míchání 15 min).</li></ol>
+<p>Příklad ze slajdů: 476 kg surového jablečného džusu + 476 kg cukru smíchat a vychladit na 15 °C, míchat cca 15 min do rozpuštění, přidat 48 kg vitamínu C, míchat cca 10 min do homogenity, předat k lahvování. Procesní model <b>nepopisuje zařízení</b> a zůstává stejný od laboratoře po průmyslovou výrobu (mění se jen objem dávky).</p></div></details>
+
+<h3 id="fyz">Fyzický model: 7 úrovní, řízení zajímají spodní 4</h3>
+<div class="ladder">
+<div><b>Podnik</b><span>koordinuje jeden nebo více závodů (např. Cementárny a vápenky ABC)</span></div>
+<div><b>Závod</b><span>geograficky/logicky vymezená část podniku (Cementárna v XYZ, mlékárna)</span></div>
+<div><b>Provozní úsek (oblast)</b><span>část závodu (výroba portlandského cementu, výroba jogurtů). Horní 3 úrovně jsou spíš ekonomické, S88 je neřídí.</span></div>
+<div class="ctl"><b>Procesní buňka</b><span>logické seskupení zařízení pro výrobu jedné nebo <b>více dávek současně</b> (výrobní linka, „vlak“). Doména <b>procedury</b>. Příklad: oba pasterizační tanky.</span></div>
+<div class="ctl"><b>Jednotka</b><span>zařízení pro hlavní procesní činnost; <b>jen jedna dávka v jednom čase</b>, pracují relativně nezávisle. Tank vč. míchadla, ohřevu a snímačů, centrifuga, pasterizátor, čisticí stanice. <i>Jednotka není jen tank.</i></span></div>
+<div class="ctl"><b>Modul zařízení</b><span>funkční skupina pro <b>menší procesní činnosti</b> (dávkování, vážení); typicky kolem technologického celku. Výměník tepla, vážicí tank, regulační smyčka teploty nebo tlaku, systém míchání. Může vykonávat <b>fáze</b>.</span></div>
+<div class="ctl"><b>Řídicí modul</b><span>nejnižší úroveň: <b>přímo ovládá akční členy</b> a čte snímače, udržuje zařízení v nastaveném stavu. Motor, ventil, analogový snímač, limitní snímač, regulační ventil.</span></div>
+</div>
+<div class="card" id="game" style="margin-top:16px">
+<h4>Procvič: do které úrovně fyzického modelu patří…</h4>
+<div class="item" id="gItem"></div>
+<div class="opts" id="gOpts"></div>
+<div class="fb" id="gFb" aria-live="polite"></div>
+<div style="display:flex;gap:10px;align-items:center"><button id="gNext">Další položka</button><span class="src" id="gScore"></span></div>
+</div>
+<details><summary>Typy procesních buněk podle struktury</summary><div><ul>
+<li><b>Jednocestná</b> – samostatná jednotka nebo jednotky v řadě; více vstupů i produktů, několik dávek může běžet zároveň (každá v jiné jednotce).</li>
+<li><b>Vícecestná</b> – několik jednocestných struktur paralelně, <b>bez přenosu produktu mezi nimi</b>; mohou sdílet suroviny a sklady.</li>
+<li><b>Síťová</b> – cesty pevné nebo proměnné (určené na začátku dávky nebo za běhu), dávka může vést přes různé jednotky; nutné ověřovat propojení.</li></ul></div></details>
+<details id="sdilena"><summary>Řízená zařízení a sdílená zařízení</summary><div>
+<p><b>Procesní zařízení</b> = fyzická věc, která si při výrobě zachovává tvar a účel. Stává se <b>řízeným zařízením</b>, jestliže je nějaká jeho část <b>měřena a/nebo nastavována</b>. I <b>ruční ventil</b> je řízené zařízení, protože ho nastavuje operátor. Řízené zařízení + řízení zařízení = <b>entita zařízení</b> (procesní buňka, jednotka, modul zařízení, řídicí modul).</p>
+<p><b>Sdílená zařízení (společné zdroje)</b> využívá víc entit, typicky moduly zařízení nebo řídicí moduly mimo jednotku pod přímým řízením procesní buňky: rozvod páry, CIP stanice, společné potrubí, vážicí systém, zásobník suroviny. Podle normy:</p>
+<ul><li><b>výhradně užívané</b> (exclusive-use) – v jednom okamžiku jen jedna entita, musí se <b>alokovat</b> a uvolnit (vážicí tank, přepravní potrubí);</li><li><b>sdíleně užívané</b> (shared-use) – více entit současně (rozvod páry, chladicí vody).</li></ul>
+<p>Přidělování sdílených zařízení a řešení konfliktů je úkol <b>koordinačního řízení</b>.</p></div></details>
+
+<h3 id="rizeni3">Tři typy řízení</h3>
+<div class="g3">
+<div class="card"><h4>Základní řízení</h4><p>Nastavuje a udržuje stav zařízení a procesních veličin: <b>spojitá regulace</b> (PID), <b>diskrétní logika</b>, <b>sekvenční řízení</b>, <b>alarmy a výjimky</b>, <b>blokování (interlock)</b>. Bez něj nemůže existovat žádné vyšší řízení. Je podobné řízení spojitých procesů, jen musí přijímat povely.</p></div>
+<div class="card"><h4>Procedurální řízení</h4><p>Typické pro dávky: vede činnosti zařízení v <b>daném pořadí</b>, aby provedly procesní úlohu. Tvořeno procedurálními prvky <b>procedura → jednotková procedura → operace → fáze</b>. Cílové stavy základního řízení slouží jako ukončovací podmínky.</p></div>
+<div class="card"><h4>Koordinační řízení</h4><p>Řídí, iniciuje a modifikuje procedurální řízení a využití zařízení, ale není samo vázané na procesní úlohu: <b>alokace zařízení dávkám</b>, sledování dostupnosti a kapacity, řešení konfliktů, přístup ke sdíleným zařízením, výběr procedury.</p></div>
+</div>
+<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Entita</th><th>Základní řízení</th><th>Procedurální řízení</th><th>Koordinační řízení</th></tr></thead><tbody>
+<tr><td><b>Procesní buňka</b></td><td>může mít (blokování přes více jednotek)</td><td>provádí proceduru, rozpad na jednotkové procedury a jejich předání jednotkám</td><td>koordinace jednotek, pohyb dávek, směrování, optimalizace, sdílené zdroje</td></tr>
+<tr><td><b>Jednotka</b></td><td>přes moduly zařízení a řídicí moduly</td><td>jednotková procedura, operace, fáze (rozpad do povelů pro MZ a ŘM)</td><td>koordinace MZ a ŘM, přístup ke sdíleným zařízením, komunikace mimo jednotku</td></tr>
+<tr><td><b>Modul zařízení</b></td><td>přes řídicí moduly</td><td><b>jen fáze zařízení</b> (nic vyššího)</td><td>koordinace svých řídicích modulů, režimy</td></tr>
+<tr><td><b>Řídicí modul</b></td><td><b>ano</b> – regulační a/nebo stavové řízení, podmíněná logika</td><td><b>ne</b></td><td>jen např. nastavování režimů</td></tr>
+</tbody></table></div>
+
+<h3 id="receptury">Receptury: 4 typy a co obsahují</h3>
+<p><b>Receptura</b> = nezbytný soubor informací, který jednoznačně definuje výrobní požadavky pro konkrétní výrobek. Receptura = <b>formule + procedura</b>; díky oddělení lze stejnou proceduru provést s jinou formulí (podobné produkty bez změny procedury). Receptura <b>neobsahuje plánování ani řízení zařízení</b>.</p>
+<div class="rec">
+<div><h4>Obecná</h4><small>úroveň podniku</small><p>Pro všechny závody, tvoří technologové/chemici. Bez vazby na zařízení: suroviny, <b>relativní množství</b>, způsob zpracování. Základ pro ostatní.</p><p class="src">Nestlé vymyslí novou tyčinku.</p></div>
+<div><h4>Místní</h4><small>úroveň závodu</small><p>Obecná + místní podmínky (jazyk, místní suroviny). Stále bez konkrétního zařízení; pro dlouhodobé plánování závodu.</p><p class="src">Tyčinku nejprve zkusí v závodě v Polsku.</p></div>
+<div><h4>Hlavní (master)</h4><small>úroveň procesní buňky</small><p>Přizpůsobená zařízení konkrétní procesní buňky; <b>nezbytná pro výrobu</b>. Pro každou buňku s jinou technologií jiná hlavní receptura.</p><p class="src">Nová a stará hala = dvě hlavní receptury.</p></div>
+<div><h4>Řídicí (control)</h4><small>úroveň dávky</small><p><b>Kopie hlavní receptury</b> upravená pro jednu konkrétní dávku: vybrané jednotky, skutečné vlastnosti surovin, plán, zásahy operátora. Může se měnit i během dávky.</p></div>
+</div>
+<p class="src" style="margin-top:8px">Obecná a místní popisují <b>techniku</b> (jak v principu) a jejich procedura používá úrovně <b>procesního modelu</b> (procesní stupeň, operace, akce). Hlavní a řídicí popisují <b>úkol</b> s aktuálními zdroji a jejich procedura používá <b>procedurální prvky</b> (jednotková procedura, operace, fáze receptury). Mezi procesními akcemi a fázemi může být vztah 1:1, 1:n i n:1.</p>
+<div class="g2" style="margin-top:10px">
+<div class="card"><h4>Obsah receptury (5 kategorií)</h4><ol><li><b>Hlavička</b> – ID receptury a produktu, verze, autor, datum, schválení, stav.</li><li><b>Formule</b> – procesní <b>vstupy</b> (suroviny, energie, práce), procesní <b>parametry</b> (teplota, tlak, čas), procesní <b>výstupy</b> (produkt, odpad, výtěžnost).</li><li><b>Požadavky na zařízení</b> – omezují výběr zařízení (nerez, tlak, typ míchadla).</li><li><b>Procedura</b> – strategie výroby vyjádřená procedurálními prvky; nejdůležitější část.</li><li><b>Další informace</b> – legislativa, bezpečnost materiálů, balení a značení.</li></ol></div>
+<div class="card"><h4>Procedura receptury a odvozené typy</h4><p>Procedurální model má 4 úrovně, z nichž se odvozují prvky receptury:</p><ul><li><b>Procedura (receptury)</b> – strategie výroby dávky v <b>procesní buňce</b>; uspořádaná sada jednotkových procedur.</li><li><b>Jednotková procedura</b> – strategie v rámci <b>jedné jednotky</b>; v jednotce běží jedna operace najednou, ale více jednotkových procedur může běžet paralelně v různých jednotkách.</li><li><b>Operace</b> – uspořádaná sada fází, převede materiál z jednoho stavu do druhého; spouští a koordinuje fáze.</li><li><b>Fáze</b> – nejmenší prvek, realizuje procesní akci (napouštění, ohřev, míchání). Uvnitř se dělí na kroky a přechody.</li></ul></div>
+</div>
+
+<h3 id="vazba">Vztah procedury řídicí receptury a řízení zařízení</h3>
+<div class="big"><b class="k">Klíčová myšlenka (penzum).</b> Řídicí receptura sama zařízení neovládá. Musí se <b>propojit</b> s <b>řízením zařízení</b> (logika v PLC), které není součástí receptury. Rozhodovací funkce běží v proceduře řídicí receptury (batch server/PC), výkonné funkce v řízení zařízení (PLC). Spojení se dělá <b>odkazem</b> procedurálního prvku receptury na procedurální prvek zařízení <b>stejné úrovně</b>. Podobenství ze slajdů: řídíš auto přes volant a kontrolky, vstřikování tě nezajímá – důležité je <b>rozhraní</b>.</div>
+<div id="lnk" class="card">
+<h4>Na jaké úrovni se receptura propojí se zařízením?</h4>
+<div class="lv" id="lnkBtns" role="group" aria-label="Úroveň propojení"></div>
+<div id="lnkGrid">
+<div><b style="color:var(--sl)">Procedura řídicí receptury (batch, PC)</b><div class="stk" id="lnkR"></div></div>
+<div><b style="color:var(--red)">Řízení zařízení (PLC)</b><div class="stk" id="lnkE"></div></div>
+</div>
+<div id="lnkTxt" aria-live="polite" style="margin-top:10px"></div>
+</div>
+<details><summary>Co musí mít procedurální prvek receptury a prvek zařízení, aby šly propojit</summary><div><div class="g2"><div><b>Prvek receptury</b><ul><li>funkční popis</li><li>formule a parametry specifické pro prvek</li><li>požadavky na zařízení</li><li>identifikace prvku zařízení, na který odkazuje</li></ul></div><div><b>Prvek zařízení</b><ul><li>identifikace, na kterou lze odkázat</li><li>popis poskytovaných funkcí</li><li>proměnné pro příjem formule a parametrů</li><li>prováděcí logika</li></ul></div></div><p>Fáze zařízení může být spuštěna i jinak než recepturou – operátorem nebo jinou jednotkou (uvádění do provozu, údržba, výjimky). Pravidla: pro každý řídicí modul musí existovat aspoň jedna fáze, která ho řídí, a v jednom okamžiku ho řídí <b>nejvýše jedna</b> fáze.</p></div></details>
+<details id="plcd"><summary>Proč se to v PLC programuje „způsobem D“ (skripta 2025)</summary><div><ol type="A"><li><b>A</b> – jeden kompaktní program, I/O i paměť dohromady, opakovatelnost nulová.</li><li><b>B</b> – vyčleněné <b>řídicí moduly</b> (ventil, motor) jako opakovaně volané FB.</li><li><b>C</b> – vyčleněné celé <b>jednotky</b> (tank), hlavní funkce je volá.</li><li><b>D</b> – z jednotek se vyčlení části s vazbou na I/O = <b>fáze</b>. Jednotka pak obsahuje jen paměťová data, takže může běžet v PC jako <b>BATCH</b>, a v PLC zůstanou fáze a řídicí moduly.</li></ol><p>Řídicí modul v PLC řeší: poruchy a bezpečný stav (porucha na vstupu, nerozběh = chybí zpětná vazba do času, porucha zpětných vazeb), přepínání MAN/AUT (manuál reaguje na hrany povelů, automat na stav), beznárazové přepnutí, motohodiny. Struktura dat: <code>Cmd</code> (povely), <code>State</code> (stavy), <code>Param</code> (parametry).</p></div></details>
+
+<h3 id="stavy">Režimy a stavy procedurálních prvků</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Režim</th><th>Procedurální prvky</th><th>Entity zařízení (základní řízení)</th></tr></thead><tbody>
+<tr><td><b>Automatický</b></td><td>přechody probíhají bez přerušení, jakmile jsou splněny podmínky; operátor může pozastavit, ale nevynutí přechod</td><td>zařízení ovládá jeho řídicí algoritmus, operátor přímo nezasahuje</td></tr>
+<tr><td><b>Poloautomatický</b></td><td>při splnění podmínky přechodu čeká na <b>ruční potvrzení</b>; lze přeskočit nebo zopakovat prvek bez změny pořadí</td><td>(nemá)</td></tr>
+<tr><td><b>Ruční</b></td><td>prvky a jejich pořadí volí operátor, může vynutit přechod</td><td>zařízení ovládá přímo operátor (údržba, testy)</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px"><b>Stav</b> říká, kde prvek právě je, <b>povel</b> způsobí přechod. Stavy jsou <b>klidové</b> (čekají na povel), <b>přechodové</b> (-ing, samy doběhnou) a <b>koncové</b>. Vyzkoušej si fázi:</p>
+<div id="sm">
+<div class="dia"><svg id="smSvg" viewBox="0 0 780 490" width="100%" style="min-width:560px" role="img" aria-label="Stavový diagram fáze podle ISA-88"></svg></div>
+<div class="card"><h4>Aktuální stav: <span id="smCur" style="color:var(--red)">IDLE</span></h4><p id="smDesc" aria-live="polite" style="min-height:4.5em"></p><div id="smBtns"></div><p class="src" style="margin-top:10px">Šedé = klidový stav, tlustý rámeček = koncový stav. Čárkovaný rámeček: povel Hold, Stop nebo Abort platí ze všech stavů uvnitř. Přechodové stavy (PAUSING, HOLDING, RESTARTING, STOPPING, ABORTING) samy doběhnou. Povolené přechody podle příkladové matice ISA-88 část 1.</p></div>
+</div>
+<details><summary>Hold × Pause × Stop × Abort – v čem je rozdíl</summary><div><ul><li><b>Pause</b> – krátkodobé zastavení v nejbližším bezpečném/stabilním bodě, pokračuje se <b>Resume</b>.</li><li><b>Hold</b> – zastavení v předpokládaném stavu kvůli události (porucha, nedostatek zdroje), delší; po odstranění příčiny <b>Restart</b> přes RESTARTING.</li><li><b>Stop</b> – <b>řízené</b> ukončení (korektně doběhne STOPPING); lze ho dát z RUNNING, PAUSING, PAUSED, HOLDING, HELD i RESTARTING.</li><li><b>Abort</b> – <b>okamžité</b> nestandardní ukončení (havárie); lze ho dát z kteréhokoli neukončeného stavu kromě IDLE, tedy i ze STOPPING.</li><li><b>Hold</b> lze dát z RUNNING, PAUSING, PAUSED i RESTARTING; z HOLDING a HELD už jen Stop nebo Abort.</li><li><b>Reset</b> – z COMPLETE/STOPPED/ABORTED zpět do IDLE.</li></ul></div></details>
+<details><summary>Výjimky: kde a jak se řeší chyby</summary><div><ul><li><b>Druhy chyb:</b> selhání řídicího systému (I/O karta, komunikace), selhání technologického prvku (požadovaný ≠ skutečný stav, např. ventil bez koncového snímače), nepřípustné hodnoty procesních veličin (výpadek chlazení, ztráta sterility), nedostatek zdrojů.</li><li><b>Základní řízení</b>: uvede zařízení do bezpečného STOPPED stavu, vyhlásí alarm, operátor přepne do ručního režimu, odstraní poruchu, vrátí do automatu.</li><li><b>Procedurální řízení</b>: fáze přejde do HOLD, po opravě se fáze znovu spustí, nebo se dávka zruší a materiál odepíše. Algoritmus zotavení <b>není součástí receptury</b>.</li><li>Dobrý návrh: kód pro výjimky bývá rozsáhlejší než výkonný kód.</li></ul></div></details>
+
+<h3 id="hierarchie">Příklad hierarchie procedury (typ úlohy u zkoušky)</h3>
+<div class="g2">
+<div class="card tree"><h4>Výroba jogurtu – pasterizace (slajdy, laboratoř)</h4><ul><li class="P"><b>Procedura:</b> Výroba jogurtu (procesní buňka: 2 pasterizační tanky)<ul><li class="U"><b>Jednotková procedura:</b> Pasterizace mléka (jednotka: Tank 1)<ul><li class="O"><b>Operace:</b> Pasterizace<ul><li class="F">Fáze: Napouštění (parametr: objem)</li><li class="F">Fáze: Ohřev na 65 °C + Míchání (nad 40 °C)</li><li class="F">Fáze: Výdrž 60 s</li><li class="F">Fáze: Vypouštění</li></ul></li></ul></li><li class="U"><b>Jednotková procedura:</b> Zchlazení a fermentace (jednotka: Tank 2)<ul><li class="O"><b>Operace:</b> …</li></ul></li></ul></li></ul></div>
+<div class="card tree"><h4>Jablečný džus (slajdy)</h4><ul><li class="P"><b>Procedura:</b> Výroba jablečného džusu<ul><li class="U"><b>JP:</b> Slazení v tanku 1<ul><li class="O"><b>Operace:</b> Příprava surového materiálu<ul><li class="F">Fáze: Napouštění džusu (476 kg)</li><li class="F">Fáze: Přidání cukru (476 kg)</li><li class="F">Fáze: Míchání (15 min)</li></ul></li><li class="O"><b>Operace:</b> Chlazení (15 °C)</li><li class="O"><b>Operace:</b> Vypouštění do tanku 2</li></ul></li><li class="U"><b>JP:</b> Přidání vitamínu C v tanku 2<ul><li class="O"><b>Operace:</b> Dávkování 48 kg + míchání 10 min</li></ul></li></ul></li></ul></div>
+</div>
+<details><summary>Jak hierarchii kreslit (Procedure Function Chart)</summary><div><p>Kreslí se jako rozšíření SFC: procedura obsahuje jednotkové procedury, které mohou běžet <b>paralelně</b>; <b>implicitní přechody</b> jsou automatické, <b>explicitní</b> čekají na podmínku (pokyn operátora, dokončení alokace). <b>Alokační symboly</b> ukazují potřebu přidělit zařízení. Značka <code>[ ]</code> = vazba na zařízení, <code>[+]</code> = prvek obsahuje operace. Šipky mezi bloky = závislosti (transfer materiálu T1 až po…). Jednotné paradigma neexistuje, firmy rozšiřují notaci – rozšíření je nutné popsat.</p><p><b>Postup u zkoušky:</b> 1) najdi jednotky (kde se co děje), 2) každá jednotka = jednotková procedura, 3) hlavní činnosti v jednotce = operace, 4) elementární akce = fáze s parametry, 5) vyznač paralelismus a závislosti (přečerpání mezi tanky).</p></div></details>
+</div>
+</section>
+
+<style>
+.eras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:700px){.eras{grid-template-columns:1fr}}
+.eras>div{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:14px}.eras h4{margin:0 0 6px;font:600 19px "Source Serif 4",serif}
+.mes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:8px;counter-reset:m}
+.mes>div{background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:10px 12px 10px 46px;position:relative;font-size:15px}
+.mes>div::before{counter-increment:m;content:counter(m);position:absolute;left:10px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font:700 14px/26px Inter;text-align:center}
+.mes b{display:block}
+#f12 .fn{cursor:default}#f12 .fn ellipse{fill:var(--bg);stroke:var(--ink);stroke-width:1.4}
+#f12 .fn.full ellipse{fill:var(--red);stroke:var(--red)}#f12 .fn.full text{fill:#fff}
+#f12 .fn.part ellipse{fill:var(--hi);stroke:var(--red);stroke-dasharray:5 3;stroke-width:2}
+#pilBtns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.flow4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:760px){.flow4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow4>div{border-radius:10px;padding:12px;background:var(--bg);border:1px solid var(--line)}.flow4 h4{margin:0 0 4px;font-size:16px}
+.dn{color:var(--sl);font-weight:700;font-size:13px}.up{color:var(--red);font-weight:700;font-size:13px}
+</style>
+<section id="isa95" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum: funkce MES, pilíře MOM, výrobní pilíř</span><span class="src">Zdroje: skripta MAUP 2015 kap. 5.1.9–5.3; 11 funkcí MES (MESA) a ERP doplněno z literatury</span></div>
+<h2>MES, MOM a ISA-95: most mezi kanceláří a výrobou</h2>
+<div class="big"><b class="k">Velká idea.</b> ERP ví, <b>co</b> a <b>kdy</b> se má vyrobit (objednávky, týdenní plán). PLC ví, jak otevřít ventil. Mezi nimi je díra: kdo rozvrhne zakázky na stroje, přidělí lidi a materiál, sleduje co se reálně vyrobilo, z jaké šarže, s jakou kvalitou? To dělá <b>MES/MOM</b> (úroveň L3). <b>ISA-95</b> definuje modely a terminologii, aby si úroveň 3 a 4 rozuměly a mohly si automaticky vyměňovat data (XML/B2MML).</div>
+
+<h3 id="erp">ERP: podnikový systém (L4)</h3>
+<div class="g2">
+<div class="card"><h4>Účel a vlastnosti</h4><p><b>Enterprise Resource Planning</b> – integrovaný informační systém pro plánování a řízení zdrojů celého podniku nad <b>jednou společnou databází</b>.</p><ul><li>moduly: finance a účetnictví, prodej a objednávky, nákup, sklad a logistika, plánování výroby (MRP, kusovníky), lidské zdroje, controlling</li><li>horizont dny–měsíce, transakční zpracování (OLTP)</li><li>plánuje „<b>co, kolik a kdy</b>“, neřídí výrobu v reálném čase</li><li>příklady: SAP S/4HANA, Microsoft Dynamics, Helios, Abra</li></ul></div>
+<div class="card"><h4>Komunikační partneři ERP</h4><ul><li><b>MES/MOM</b> ↓ výrobní zakázky, definice výrobku, plán · ↑ skutečně vyrobeno, spotřeba, stav zakázek, kapacita</li><li><b>PLM</b> – definice výrobku, kusovníky (BOM), technologické postupy, změny konstrukce</li><li><b>SCM</b> – dodavatelský řetězec: dodavatelé, poptávka, logistika („kdy a kolik“)</li><li><b>CRM</b> – zákazníci, obchodní případy, objednávky (v zadání státnic „CSR“)</li><li>BI / datový sklad – reporting a analýzy</li></ul></div>
+</div>
+<details open id="erpmes"><summary>Spolupráce ERP a MES/MOM (častá otázka)</summary><div class="scroll"><table class="stack"><thead><tr><th></th><th>ERP (L4)</th><th>MES/MOM (L3)</th></tr></thead><tbody>
+<tr><td>otázka</td><td>co, kolik, kdy, za kolik</td><td>jak, kde, kdo, s čím – a co se skutečně stalo</td></tr>
+<tr><td>horizont</td><td>měsíce, týdny, dny</td><td>směny, hodiny, minuty</td></tr>
+<tr><td>posílá dolů / nahoru</td><td>↓ výrobní zakázky, plán, definice výrobku, kusovník, požadavky na materiál</td><td>↑ vyrobené množství, spotřeba materiálu a energie, šarže a genealogie, kvalita, stav zakázek, dostupná kapacita, prostoje</td></tr>
+<tr><td>data</td><td>plánovaná, agregovaná</td><td>reálná, detailní, z výroby</td></tr></tbody></table>
+<p>Bez MES je zpětná vazba z výroby do ERP často <b>papírová</b> a zpožděná; s MES vidí podnik stav zásob a zakázek v reálném čase a ERP plánuje z reálných kapacit.</p></div></details>
+
+<h3 id="mes">MES a jeho 11 funkcí</h3>
+<p><b>MES</b> (Manufacturing Execution System) je software úrovně L3, který řídí a sleduje provádění výroby od uvolnění zakázky po hotový výrobek. Funkce definovalo sdružení <b>MESA</b> (MESA-11):</p>
+<div class="mes">
+<div><b>Řízení a stav zdrojů</b>stroje, nástroje, lidé, materiál – co je k dispozici</div>
+<div><b>Detailní (operativní) plánování</b>pořadí zakázek na strojích, optimalizace rozvrhu</div>
+<div><b>Dispečink (přidělování) výroby</b>uvolňování zakázek do výroby, reakce na změny</div>
+<div><b>Správa dokumentace</b>výkresy, postupy, receptury, SOP k operaci</div>
+<div><b>Sběr a archivace dat</b>data ze strojů a operátorů, historie</div>
+<div><b>Řízení lidských zdrojů</b>docházka, kvalifikace, přiřazení pracovníků</div>
+<div><b>Řízení kvality</b>měření, SPC, kontrola, neshody</div>
+<div><b>Řízení procesu</b>sledování a usměrňování výrobního procesu, zásahy</div>
+<div><b>Řízení údržby</b>plánovaná a prediktivní údržba, poruchy</div>
+<div><b>Sledování výrobku a genealogie</b>traceability: z jaké šarže, kdy, na čem</div>
+<div><b>Analýza výkonnosti</b>KPI, OEE, porovnání plán × skutečnost</div>
+</div>
+<p class="src" style="margin-top:8px">Pomůcka k zapamatování: <b>zdroje → plán → dispečink → dokumenty → data → lidé → kvalita → proces → údržba → sledování → výkonnost</b>. Pozor: MES má <b>11 funkcí</b>, ISA-95 Part 3 definuje <b>8 aktivit</b> MOM v každém pilíři.</p>
+<div class="eras" style="margin-top:12px">
+<div><h4>Éra před MES</h4><ul class="cons"><li>papír, Excel, ostrovní systémy</li><li>zpožděná a nepřesná data pro ERP</li></ul><ul class="pros"><li>levné, jednoduché</li></ul></div>
+<div><h4>Éra MES</h4><ul class="pros"><li>11 funkcí, data z výroby v reálném čase</li><li>traceability, papír pryč</li></ul><ul class="cons"><li>proprietární řešení, zaměřené hlavně na výrobu, drahá integrace s ERP</li></ul></div>
+<div><h4>Éra MOM</h4><ul class="pros"><li>ISA-95: standardní modely a rozhraní</li><li>4 pilíře: výroba, kvalita, sklad, údržba</li><li>integrace přes B2MML</li></ul><ul class="cons"><li>složitější zavedení, malé podniky standard často neznají</li></ul></div>
+</div>
+
+<h3 id="s95">Standard ISA-95 (S95, IEC 62264)</h3>
+<div class="g2">
+<div class="card"><h4>Co to je a proč vznikl</h4><p>Mezinárodní standard pro <b>integraci podnikových a řídicích systémů</b> (Enterprise-Control System Integration). Každá firma používá jiné názvy (šarže / batch / výrobní dávka) a management mluví jiným jazykem než výroba.</p><p><b>Cíle:</b> společná terminologie, modely toho, <b>jaké informace</b> se mezi L3 a L4 vyměňují, a tím <b>nižší riziko, cena a chybovost</b> při zavádění rozhraní ERP–MES; podklad pro výběr dodavatele MES a definici požadavků. Nedefinuje implementační technologii.</p></div>
+<div class="card"><h4>Části standardu</h4><ol><li><b>Modely a terminologie</b> – rozsah výrobních činností, hierarchie zařízení, funkce rozhraní, sdílené informace</li><li><b>Atributy objektových modelů</b> – UML modely, tabulky atributů</li><li><b>Modely aktivit MOM</b> – 4 pilíře × 8 aktivit, toky informací</li><li><b>Objektové modely a atributy MOM</b> – výměna uvnitř L3</li><li><b>Transakce business-to-manufacturing</b> – obousměrné transakce L3↔L4</li></ol></div>
+</div>
+<div class="big"><b class="k">MES × MOM.</b> <b>MES</b> je konkrétní <i>systém</i> (software) zaměřený hlavně na <b>výrobu</b> – vznikl dřív, z praxe (MESA-11). <b>MOM</b> (Manufacturing Operations Management) je širší <i>koncept</i> z ISA-95 pro celou úroveň L3: řízení operací <b>výroby, kvality, skladování a údržby</b>. MES je tedy podmnožina, hlavně „výrobní pilíř“ MOM.</div>
+<p><b>Modely ISA-95:</b> (1) model hierarchie funkcí (úrovní) a domén, (2) model hierarchie zařízení, (3) funkční model toků dat (12 funkcí podniku), (4) objektové modely, (5) model činností MOM (generický, 4 kategorie).</p>
+
+<div class="g2">
+<div><h3 style="margin-top:.6em">Model hierarchie úrovní a domén</h3><div class="dia"><svg viewBox="0 0 420 260" width="100%" role="img" aria-label="Úrovně a domény ISA-95">
+<g font-size="12" fill="var(--ink)">
+<rect x="10" y="10" width="260" height="42" fill="var(--sl)" rx="4"/><text x="20" y="28" fill="#fff" font-weight="700">L4 Plánování podniku a logistika</text><text x="20" y="44" fill="#fff">ERP · měsíce, týdny, dny</text>
+<line x1="6" y1="60" x2="414" y2="60" stroke="var(--red)" stroke-width="3" stroke-dasharray="8 4"/><text x="282" y="76" fill="var(--red)" font-weight="700">rozhraní ISA-95</text><text x="282" y="90" fill="var(--red)">B2MML / XML</text>
+<rect x="10" y="68" width="260" height="42" fill="var(--red)" rx="4"/><text x="20" y="86" fill="#fff" font-weight="700">L3 Řízení výrobních operací</text><text x="20" y="102" fill="#fff">MES/MOM · směny, hodiny, minuty</text>
+<rect x="10" y="118" width="260" height="42" fill="var(--pan)" stroke="var(--line)" rx="4"/><text x="20" y="136" font-weight="700">L2 Monitorování a dohled</text><text x="20" y="152">SCADA, HMI, DCS, batch · min–ms</text>
+<rect x="10" y="168" width="260" height="36" fill="var(--pan)" stroke="var(--line)" rx="4"/><text x="20" y="190" font-weight="700">L1 Snímání a ovlivňování · PLC I/O</text>
+<rect x="10" y="212" width="260" height="36" fill="var(--pan)" stroke="var(--line)" rx="4"/><text x="20" y="234" font-weight="700">L0 Výrobní proces</text>
+<path d="M282 12 h8 v40 h-8" fill="none" stroke="var(--sl)" stroke-width="2"/><text x="296" y="30" fill="var(--sl)" font-weight="700">Podniková</text><text x="296" y="44" fill="var(--sl)" font-weight="700">doména</text>
+<path d="M282 112 h8 v136 h-8" fill="none" stroke="var(--red)" stroke-width="2"/><text x="296" y="160" fill="var(--red)" font-weight="700">Doména výrobních</text><text x="296" y="174" fill="var(--red)" font-weight="700">operací a řízení</text><text x="296" y="190" fill="var(--sl)" class="gl" data-k="MO&amp;C" style="cursor:help;text-decoration:underline dotted">(MO&amp;C)</text>
+</g></svg></div></div>
+<div><h3 style="margin-top:.6em">Model hierarchie zařízení</h3><div class="dia"><svg viewBox="0 0 520 300" width="100%" role="img" aria-label="Model hierarchie zařízení ISA-95">
+<g font-size="12" fill="var(--ink)" text-anchor="middle">
+<g id="eqh"></g>
+<text x="40" y="20" text-anchor="start" fill="var(--mut)" font-size="11">L4</text><text x="40" y="70" text-anchor="start" fill="var(--mut)" font-size="11">L4/L3</text><text x="40" y="120" text-anchor="start" fill="var(--mut)" font-size="11">L3</text>
+<text x="8" y="180" text-anchor="start" fill="var(--mut)" font-size="11">L3 pracovní</text><text x="8" y="193" text-anchor="start" fill="var(--mut)" font-size="11">centra</text><text x="8" y="240" text-anchor="start" fill="var(--mut)" font-size="11">L2 pracovní</text><text x="8" y="253" text-anchor="start" fill="var(--mut)" font-size="11">jednotky</text>
+<text x="305" y="292" fill="var(--mut)" font-size="11">dávková · spojitá · diskrétní · sklad</text>
+</g></svg></div></div>
+</div>
+<details id="hierzar"><summary>Hierarchie zařízení slovy</summary><div><p><b>Podnik → Závod → Oblast</b> (společné pro všechny typy výroby) → <b>pracovní centra</b>: procesní buňka (dávková), výrobní jednotka (spojitá), výrobní linka (diskrétní), skladovací zóna → <b>pracovní jednotky</b>: jednotka (dávková), pracovní buňka (diskrétní), skladovací jednotka. Pod tím pokračují moduly zařízení a řídicí moduly z ISA-88. Proto se S88 a S95 nazývají „spřízněné normy“: spodní část hierarchie S95 je fyzický model S88.</p></div></details>
+
+<h3 id="f12h">Funkční model: 12 funkcí podniku a 4 pilíře MOM</h3>
+<p>Funkční model toků dat obsahuje <b>12 funkcí</b> (10 číslovaných elips 1.0–10.0 + Marketing a prodej + Výzkum, vývoj a inženýring, které se do analýzy nepočítají) a mezi nimi <b>přibližně 30 toků dat</b> (přesné číslo se neuvádí, důležité je, že jich je hodně a dají se seskupit). Oblast MOM prochází funkcemi jen <b>částečně</b>. Vyber pilíř:</p>
+<div id="pilBtns" role="group" aria-label="Pilíř MOM"></div>
+<div style="display:grid;gap:16px">
+<div class="dia"><svg id="f12" style="display:block;max-width:1000px;margin:0 auto" viewBox="0 0 800 410" width="100%" role="img" aria-label="Model 12 funkcí podniku"></svg></div>
+<div class="card" id="pilInfo" aria-live="polite"></div>
+</div>
+<h3>4 kategorie informačních toků „podnik ↔ řízení výroby“</h3>
+<div class="flow4">
+<div><h4>Definice výrobku</h4><span class="dn">↓ z L4 (PLM)</span><p style="font-size:14px">JAK vyrobit: receptury, postupy, kusovníky, požadavky na lidi, zařízení a materiál (segmenty procesu).</p></div>
+<div><h4>Kapacita výroby</h4><span class="up">↑ do L4 (ERP)</span><p style="font-size:14px">CO (kolik) je k dispozici: dostupné a dosažitelné kapacity zdrojů, aktuální i budoucí.</p></div>
+<div><h4>Plánování výroby</h4><span class="dn">↓ z L4 (ERP/SCM)</span><p style="font-size:14px">KDY a kolik: požadavky na výrobu, plán, termíny, priority.</p></div>
+<div><h4>Informace o výrobě</h4><span class="up">↑ do L4 (ERP)</span><p style="font-size:14px">Co se skutečně vyrobilo, z čeho, spotřeba, kvalita, stav – zpětná vazba (metriky).</p></div>
+</div>
+<p class="src">Pozor na záměnu: <b>8 aktivit</b> MOM (elipsy v modelu činností) ≠ <b>8 kategorií informací</b>, které se seskupují do těchto <b>4 oblastí</b>.</p>
+
+<h3 id="mom">Generický model činností MOM a výrobní pilíř</h3>
+<p>Část 3 ISA-95 popisuje každý ze <b>4 pilířů</b> (výroba, kvalita, sklad, údržba) <b>stejným generickým modelem 8 činností</b>. Nahoře se napojuje na L4 (4 kategorie informací), dole na L1–2 (řízení). Takto vypadá pro <b>výrobní pilíř</b> (penzum):</p>
+<div class="dia"><svg viewBox="0 0 800 430" width="100%" style="min-width:640px" role="img" aria-label="Model činností výrobního pilíře MOM">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--sl)"/></marker></defs>
+<g font-size="12" fill="var(--ink)" text-anchor="middle">
+<rect x="10" y="10" width="780" height="50" fill="var(--sl)" rx="6"/><text x="400" y="28" fill="#fff" font-weight="700">Úroveň 4 – ERP / PLM</text>
+<g fill="#fff" font-weight="600"><text x="110" y="50">Definice výrobku</text><text x="300" y="50">Kapacita výroby</text><text x="500" y="50">Plánování výroby</text><text x="690" y="50">Informace o výrobě</text></g>
+<g id="momE"></g>
+<rect x="10" y="372" width="780" height="48" fill="var(--pan)" stroke="var(--line)" rx="6"/><text x="400" y="391" font-weight="700">Úroveň 1–2 – řízení (PLC, SCADA, batch)</text>
+<g fill="var(--mut)" font-size="11"><text x="150" y="410">výrobní postupy (receptury)</text><text x="330" y="410">výrobní příkazy</text><text x="480" y="410">zpětná vazba z procesu</text><text x="660" y="410">výrobní data</text></g>
+</g></svg></div>
+<div class="g2" style="margin-top:12px">
+<div class="card"><h4>8 činností výrobního pilíře</h4><ol style="font-size:15px">
+<li><b>Správa definic výrobku</b> (správa výrobních postupů) – receptury, postupy z PLM, předání do řízení (S88).</li>
+<li><b>Řízení výrobních zdrojů</b> – dostupnost lidí, zařízení, materiálu; hlásí kapacitu do ERP.</li>
+<li><b>Detailní plánování (rozpis) výroby</b> – z plánu ERP udělá rozvrh pro konkrétní stroje a směny.</li>
+<li><b>Dispečink (řízení toku výroby)</b> – uvolňuje zakázky do výroby, reaguje na změny.</li>
+<li><b>Řízení provádění výroby</b> – zajišťuje, že práce probíhá podle příkazů; posílá výrobní příkazy na L1–2.</li>
+<li><b>Sběr dat (správa historických dat)</b> – data z procesu, historie dávek.</li>
+<li><b>Sledování (trasování) produktu</b> – co, kde, z čeho; genealogie; hlásí výsledky do ERP.</li>
+<li><b>Analýza výkonnosti a kvality</b> – KPI, OEE, SPC; zpětná vazba do plánování.</li></ol></div>
+<div class="card"><h4>Jak model vysvětlit u zkoušky (tok)</h4><p>Z L4 přijde <b>definice výrobku</b> → <i>správa definic</i> ji připraví pro výrobu. Z L4 přijde <b>plán</b> → <i>detailní plánování</i> (s ohledem na <i>zdroje</i>) → <i>dispečink</i> → <i>řízení provádění</i> pošle příkazy na L1–2. Z L1–2 jdou <b>data</b> → <i>sběr dat</i> → <i>sledování</i> (genealogie, hlášení „informace o výrobě“ do L4) a <i>analýza</i> (KPI, zpětná vazba do plánování). <i>Řízení zdrojů</i> hlásí do L4 <b>kapacitu</b>.</p><p>Generický model se použije stejně pro <b>kvalitu</b> (zkoušky místo výroby), <b>sklad</b> (přesuny materiálu) a <b>údržbu</b> (údržbové zakázky).</p></div>
+</div>
+
+<h3 id="obj">Objektové modely a výměna informací</h3>
+<div class="g2">
+<div class="card"><h4>9 objektových modelů (část 2) ve 4 kategoriích</h4><ul>
+<li><b>Definice výrobku:</b> lidské zdroje (osoba, kvalifikace), zařízení (schopnosti, certifikáty), materiál (třída, šarže, testy), segmenty procesu, informace o definici výrobku (pravidla výroby, kusovník, verze)</li>
+<li><b>Kapacita:</b> potenciál výroby, potenciál segmentu procesu</li>
+<li><b>Plánování:</b> postup (plán) výroby – požadavek, ID, termíny, místo</li>
+<li><b>Informace o výrobě:</b> výkonnost (produktivita) výroby – skutečné časy, využité zdroje, výsledky</li></ul>
+<p><b>Účel:</b> formálně (v UML) určit, <b>jaké objekty a atributy</b> se v rozhraní L3–L4 vyměňují, a mít společné názvy bez ohledu na firmu.</p></div>
+<div class="dia"><svg viewBox="0 0 420 250" width="100%" role="img" aria-label="Objektový model plánu výroby">
+<g font-size="12" fill="var(--ink)" text-anchor="middle">
+<rect x="140" y="10" width="140" height="34" class="pf"/><text x="210" y="32" font-weight="700">Plán výroby</text>
+<line x1="210" y1="44" x2="210" y2="74" stroke="var(--ink)"/><text x="222" y="70" font-size="11" text-anchor="start">1..*</text>
+<rect x="120" y="74" width="180" height="34" class="pf"/><text x="210" y="96" font-weight="700">Požadavek na výrobu</text>
+<line x1="210" y1="108" x2="210" y2="138" stroke="var(--ink)"/><text x="222" y="134" font-size="11" text-anchor="start">1..*</text>
+<rect x="110" y="138" width="200" height="34" class="pf"/><text x="210" y="160" font-weight="700">Požadavek na segment</text>
+<line x1="150" y1="172" x2="70" y2="204" stroke="var(--ink)"/><line x1="210" y1="172" x2="210" y2="204" stroke="var(--ink)"/><line x1="270" y1="172" x2="350" y2="204" stroke="var(--ink)"/>
+<rect x="10" y="204" width="120" height="34" class="pf"/><text x="70" y="226">požadavek na lidi</text>
+<rect x="150" y="204" width="120" height="34" class="pf"/><text x="210" y="226">… na zařízení</text>
+<rect x="290" y="204" width="120" height="34" class="pf"/><text x="350" y="226">… na materiál</text>
+</g></svg><p class="src" style="margin:6px">Zjednodušený UML objektový model „postup výroby“: ERP posílá plán, ten obsahuje požadavky na výrobu, rozpadlé na segmenty a ty na konkrétní zdroje.</p></div>
+</div>
+<details id="b2mml"><summary>Forma výměny informací, XML a B2MML</summary><div>
+<p><b>Forma výměny:</b> zprávy (dokumenty) ve formátu <b>XML</b> podle schémat <b>B2MML</b>, přenášené middlewarem, webovými službami nebo frontou zpráv. Část 5 ISA-95 definuje <b>transakce</b> se slovesy (GET, SHOW, PROCESS, ACKNOWLEDGE, CHANGE, CANCEL, SYNC, RESPOND). Typický cyklus: požadavky na materiál a výrobu z ERP po směnách/dnech, hlášení z MES po dokončení operace či zakázky.</p>
+<p><b>UML</b> – standardní jazyk pro specifikaci a vizualizaci systémů; v ISA-95 popisuje objektové modely (třídy, vztahy, atributy), dříve se osvědčil v S88. <b>XML</b> – textový, strukturovaný, na platformě i dodavateli nezávislý formát; dokument je stabilní napříč generacemi technologií. <b>XSD</b> (XML Schema) je dohoda, jak data v XML musí vypadat (typy, povinné prvky) – robustnější než DTD, podporuje datové typy a namespace.</p>
+<p><b>B2MML</b> (Business To Manufacturing Markup Language) = <b>XML implementace ISA-95</b>: sada XSD schémat (jedno pro každý model), vytvořila ji asociace MESA (2001). <b>Výhody:</b> standardní, otevřený, nezávislý na dodavateli ERP/MES, validovatelný proti schématu, snižuje cenu a riziko integrace (např. mapování do SAP).</p>
+<pre>&lt;MaterialLot&gt;
+  &lt;ID&gt;W89&lt;/ID&gt;
+  &lt;Description&gt;A lot of material&lt;/Description&gt;
+  &lt;MaterialDefinitionID&gt;WXE908&lt;/MaterialDefinitionID&gt;
+  &lt;Location&gt;Tank 1&lt;/Location&gt;
+  &lt;Quantity UnitOfMeasure="KL"&gt;4500&lt;/Quantity&gt;
+  &lt;MaterialLotProperty&gt;
+    &lt;ID&gt;Quality Status&lt;/ID&gt;&lt;Value&gt;Good&lt;/Value&gt;
+  &lt;/MaterialLotProperty&gt;
+&lt;/MaterialLot&gt;</pre>
+<p class="src">Příklad B2MML dokumentu pro šarži materiálu podle skript (MaterialLot, MaterialSublot, MaterialDefinition, MaterialClass).</p></div></details>
+</div>
+</section>
+
+<style>
+#bi,#db{background:var(--pan2)}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.pipe>div{flex:1 1 140px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;position:relative}
+.pipe b{display:block;color:var(--sl);font-size:15px}
+.oee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:760px){.oee{grid-template-columns:1fr}}
+.bars>div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.bars i{display:block;height:20px;background:var(--sl);border-radius:4px}.bars .tot i{background:var(--red)}
+.bars span:last-child{font-weight:700;text-align:right}
+.loss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:700px){.loss{grid-template-columns:1fr}}
+.loss>div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}.loss h4{margin:0 0 4px;color:var(--red)}
+</style>
+<section id="bi" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum, ale ve zkouškových otázkách</span><span class="src">Podklady téma téměř nepokrývají (OLTP/OLAP jen ve slajdech Databáze) – doplněno ze standardní literatury</span></div>
+<h2>Business a Manufacturing Intelligence: z dat rozhodnutí</h2>
+<div class="big"><b class="k">Velká idea.</b> Transakční systémy (ERP, MES) jsou stavěné na rychlý <b>zápis</b> jednotlivých událostí. Pro rozhodování ale potřebuji <b>číst a agregovat</b> roky historie z mnoha pohledů. Proto se data přes <b>ETL</b> kopírují do <b>datového skladu</b>, uspořádají do <b>hvězdy</b> faktů a dimenzí a analyzují jako <b>OLAP kostka</b>. Výsledkem jsou <b>KPI</b> (OEE, MTBF…) na dashboardech a skorekartách.</div>
+<div class="g2">
+<div class="card"><h4>Business Intelligence (BI)</h4><p>Procesy, technologie a nástroje, které převádějí <b>podniková data</b> (ERP, CRM, finance) na informace pro <b>manažerské rozhodování</b>: reporting, OLAP analýzy, dashboardy, plánování.</p></div>
+<div class="card"><h4>Manufacturing Intelligence (MI)</h4><p>BI aplikovaná na <b>výrobní data</b> (MES, SCADA, historian): výkonnost strojů a linek v (téměř) reálném čase, OEE, příčiny prostojů, kvalita, spotřeba energie. Propojuje výrobní a podniková data, typicky na úrovni L3.</p></div>
+</div>
+<h3>OLTP × OLAP</h3>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>OLTP (Online Transaction Processing)</th><th>OLAP (Online Analytical Processing)</th></tr></thead><tbody>
+<tr><td>účel</td><td>provoz: zápis objednávek, pohybů, dávek</td><td>analýza, reporting, rozhodování</td></tr>
+<tr><td>operace</td><td>mnoho krátkých INSERT/UPDATE, ACID transakce</td><td>málo složitých SELECT s agregacemi</td></tr>
+<tr><td>data</td><td>aktuální, detailní</td><td>historická, agregovaná, z více zdrojů</td></tr>
+<tr><td>návrh DB</td><td>normalizovaná (3. NF) – chrání integritu</td><td>denormalizovaná (hvězda) – rychlé čtení</td></tr>
+<tr><td>uživatel</td><td>operátor, referent, aplikace</td><td>analytik, manažer</td></tr>
+<tr><td>příklad</td><td>ERP, MES databáze</td><td>datový sklad, OLAP kostka</td></tr></tbody></table></div>
+<h3>Softwarové entity pro sběr a analýzu dat</h3>
+<div class="pipe">
+<div><b>Zdrojové systémy</b>ERP, MES, SCADA, historian, CRM, soubory</div>
+<div><b>ETL</b>Extract – Transform (čištění, sjednocení, agregace) – Load; transformační nástroje</div>
+<div><b>Datový sklad (DWH)</b>subjektově orientovaný, integrovaný, časově proměnný, neměnný sklad historie</div>
+<div><b>Datová tržiště</b>(data marts) výřezy skladu pro jedno oddělení (výroba, prodej)</div>
+<div><b>OLAP kostky</b>předpočítané agregace podle dimenzí</div>
+<div><b>Prezentace</b>reporty, dashboardy, skorekarty, ad-hoc analýzy</div>
+</div>
+<h3>Hvězda, sněhová vločka, fakta a dimenze</h3>
+<div class="g2">
+<div class="dia"><svg viewBox="0 0 440 260" width="100%" role="img" aria-label="Hvězdicové a vločkové schéma">
+<g font-size="12" fill="var(--ink)" text-anchor="middle">
+<g stroke="var(--line)" stroke-width="2"><line x1="220" y1="130" x2="80" y2="50"/><line x1="220" y1="130" x2="360" y2="50"/><line x1="220" y1="130" x2="80" y2="210"/><line x1="220" y1="130" x2="360" y2="210"/><line x1="360" y1="210" x2="360" y2="250" stroke-dasharray="4 3"/></g>
+<rect x="150" y="98" width="140" height="64" fill="var(--red)" rx="6"/><text x="220" y="120" fill="#fff" font-weight="700">FAKTA: Výroba</text><text x="220" y="137" fill="#fff" font-size="11">kusy, zmetky, čas běhu,</text><text x="220" y="151" fill="#fff" font-size="11">energie + FK dimenzí</text>
+<rect x="20" y="30" width="120" height="40" class="pf"/><text x="80" y="55">dim. Čas</text>
+<rect x="300" y="30" width="120" height="40" class="pf"/><text x="360" y="55">dim. Stroj</text>
+<rect x="20" y="190" width="120" height="40" class="pf"/><text x="80" y="215">dim. Směna</text>
+<rect x="300" y="190" width="120" height="40" class="pf"/><text x="360" y="215">dim. Výrobek</text>
+<text x="360" y="258" fill="var(--sl)" font-size="11">vločka: → Kategorie výrobku</text>
+</g></svg></div>
+<div><ul>
+<li><b>Fakta</b> – měřitelné, sčitatelné hodnoty událostí (množství, doba, cena, energie) + cizí klíče na dimenze. Tabulka faktů je velká a roste.</li>
+<li><b>Dimenze</b> – pohledy, podle kterých se fakta filtrují a seskupují (čas, stroj, výrobek, směna, zákazník); často hierarchické (rok → měsíc → den).</li>
+<li><b>Hvězda (star)</b> – fakta uprostřed, dimenze denormalizované v jedné tabulce. Jednoduché, málo JOINů, rychlé.</li>
+<li><b>Sněhová vločka (snowflake)</b> – dimenze normalizované do podtabulek (výrobek → kategorie). Méně redundance, víc JOINů, pomalejší.</li>
+<li><b>Proč:</b> rychlé analytické dotazy a pochopitelný model pro uživatele.</li>
+<li><b>Kostka vhodná:</b> opakované analýzy agregací z mnoha pohledů, stabilní dimenze, velké objemy historie. <b>Nevhodná:</b> operativní data v reálném čase, detailní jednotlivé záznamy, rychle se měnící struktura, malé objemy (zbytečná režie), řídká data s mnoha dimenzemi.</li></ul></div>
+</div>
+<details open id="kostka"><summary>OLAP kostka a operace s ní</summary><div class="g2">
+<div class="dia"><svg viewBox="0 0 300 210" width="100%" role="img" aria-label="OLAP kostka">
+<g stroke="var(--ink)" stroke-width="1.3" font-size="11" fill="var(--ink)">
+<g id="cube"></g>
+<text x="90" y="202" stroke="none">Stroj →</text><text x="28" y="160" stroke="none" transform="rotate(-90 28 160)">Výrobek →</text><text x="262" y="50" stroke="none">Čas</text>
+</g></svg><p class="src">Buňka = fakt (např. vyrobené kusy) pro kombinaci Výrobek × Stroj × Měsíc. Zvýrazněný řez = slice „leden“.</p></div>
+<ul>
+<li><b>Slice (řez)</b> – zafixuji jednu dimenzi: jen leden.</li>
+<li><b>Dice (výřez)</b> – podkostka výběrem hodnot ve více dimenzích: leden–březen, stroje 1–2.</li>
+<li><b>Drill-down</b> – do detailu po hierarchii: rok → měsíc → den.</li>
+<li><b>Roll-up (drill-up)</b> – agregace nahoru: stroje → linka → závod.</li>
+<li><b>Pivot (rotace)</b> – prohodím osy (řádky ↔ sloupce).</li>
+<li><b>Drill-through</b> – z buňky k detailním záznamům ve skladu.</li></ul>
+<p><b>Příklad:</b> manažer vidí pokles výroby za Q1 (roll-up), rozpadne na měsíce (drill-down), v lednu (slice) zjistí, že problém je stroj 2 a výrobek B (dice).</p></div></details>
+
+<h3 id="oee">OEE, TEEP, MTBF, MTTR</h3>
+<div class="big"><b class="k">OEE</b> (Overall Equipment Effectiveness, celková efektivita zařízení) ukazuje, jakou část <b>plánovaného výrobního času</b> stroj skutečně vyráběl <b>dobré kusy plnou rychlostí</b>. <code>OEE = Dostupnost × Výkon × Kvalita</code>. Světová třída ≈ 85 %. <b>TEEP</b> = OEE × Využití – vztahuje se ke <b>kalendářnímu času</b> (24/7), ukazuje skrytou kapacitu.</div>
+<div class="oee">
+<div class="card"><h4>Kalkulačka (příklad jedné směny, uprav hodnoty)</h4>
+<div class="calc">
+<div><label for="oS">Délka směny [min]</label><input id="oS" type="number" value="480"></div>
+<div><label for="oB">Plánované přestávky [min]</label><input id="oB" type="number" value="60"></div>
+<div><label for="oD">Neplánované prostoje [min]</label><input id="oD" type="number" value="47"></div>
+<div><label for="oC">Ideální takt [s/ks]</label><input id="oC" type="number" value="1" step="0.1"></div>
+<div><label for="oT">Vyrobeno celkem [ks]</label><input id="oT" type="number" value="19271"></div>
+<div><label for="oG">Dobré kusy [ks]</label><input id="oG" type="number" value="18848"></div>
+<div><label for="oK">Kalendářní čas [min]</label><input id="oK" type="number" value="1440"></div>
+</div></div>
+<div class="card"><div class="bars" id="oeeBars" aria-live="polite"></div><div id="oeeTxt" style="font-size:14px"></div></div>
+</div>
+<div class="loss" style="margin-top:12px">
+<div><h4>Dostupnost</h4><p style="font-size:14px">provozní čas / plánovaný čas výroby</p><ol style="font-size:14px"><li><b>Poruchy zařízení</b></li><li><b>Seřízení a přestavby</b> (setup)</li></ol></div>
+<div><h4>Výkon</h4><p style="font-size:14px">(ideální takt × počet kusů) / provozní čas</p><ol start="3" style="font-size:14px"><li><b>Malé prostoje, chod naprázdno</b></li><li><b>Snížená rychlost</b></li></ol></div>
+<div><h4>Kvalita</h4><p style="font-size:14px">dobré kusy / všechny kusy</p><ol start="5" style="font-size:14px"><li><b>Zmetky při rozběhu</b></li><li><b>Zmetky a přepracování v provozu</b></li></ol></div>
+</div>
+<p class="src">Šest velkých ztrát (Six Big Losses, TPM): po dvou na každý faktor OEE.</p>
+<div class="g2" style="margin-top:10px">
+<div class="card"><h4>MTBF a MTTR</h4><p><b>MTBF</b> (Mean Time Between Failures) = celková provozní doba / počet poruch – <b>spolehlivost</b>, čím víc, tím líp.</p><p><b>MTTR</b> (Mean Time To Repair) = celková doba oprav / počet oprav – <b>opravitelnost</b>, čím míň, tím líp.</p><p>Souvislost s dostupností: <code>A = MTBF / (MTBF + MTTR)</code>.</p><p class="src">Příklad: 1 000 h provozu, 4 poruchy, opravy celkem 10 h → MTBF = 250 h, MTTR = 2,5 h, A ≈ 99,0 %.</p></div>
+<div class="card"><h4>Skorekarta × dashboard</h4><p><b>Skorekarta</b> (scorecard) – měří výkonnost <b>vůči cílům</b> (KPI vs. plán, semafor), strategická, periodická (měsíc, čtvrtletí), např. Balanced Scorecard.</p><p><b>Dashboard</b> – <b>operativní monitorování</b> aktuálního stavu v (téměř) reálném čase, grafy, alarmy: „co se děje teď“ (OEE linky, prostoje).</p><p>Hlavní rozdíl: skorekarta odpovídá „<b>plníme cíle?</b>“, dashboard „<b>co se právě děje?</b>“</p></div>
+</div>
+</div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps>div{background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px}.steps b{display:block;font:600 16px "Source Serif 4",serif;color:var(--red)}
+.r110>div{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}.r110 i{display:block;height:24px;background:var(--red);border-radius:4px;color:#fff;font:700 13px/24px Inter;padding-left:6px;font-style:normal}
+</style>
+<section id="plm" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum, ale ve zkouškových otázkách</span><span class="src">Zdroje: slajdy Virtuální zprovoznění (2023), skripta 2015 (PLM jako zdroj definice výrobku); životní cyklus a PLM doplněny z literatury</span></div>
+<h2>PLM, digitální továrna a virtuální zprovoznění</h2>
+<div class="big"><b class="k">Velká idea.</b> Výrobek žije od nápadu po recyklaci. <b>PLM</b> drží všechna data o něm na jednom místě (verze, kusovníky, změny), aby všichni pracovali se stejnou pravdou. <b>Digitální továrna</b> pak výrobu výrobku naplánuje a odsimuluje virtuálně, protože <b>chyba nalezená pozdě stojí řádově víc</b> (pravidlo 1:10:100). <b>Virtuální zprovoznění</b> odladí PLC program proti simulačnímu modelu dřív, než existuje stroj.</div>
+<h3>Životní cyklus výrobku</h3>
+<div class="steps">
+<div><b>1 Koncepce</b>potřeba trhu, požadavky, studie proveditelnosti</div>
+<div><b>2 Vývoj a konstrukce</b>návrh, CAD, výpočty CAE, prototyp</div>
+<div><b>3 Příprava výroby</b>technologie, CAM, CAPP, digitální továrna</div>
+<div><b>4 Výroba</b>sériová výroba, MES, kvalita</div>
+<div><b>5 Distribuce a prodej</b>logistika, marketing</div>
+<div><b>6 Užívání a servis</b>údržba, servis, zpětná vazba</div>
+<div><b>7 Likvidace</b>vyřazení, recyklace, ekologie</div>
+</div>
+<p class="src">Z pohledu trhu se mluví i o fázích zavedení – růst – zralost – úpadek. Pro zkoušku stačí vyjmenovat fáze a ke každé jednu větu.</p>
+<div class="g3" style="margin-top:10px">
+<div class="card"><h4>Hlavní funkce PLM (aspoň 5)</h4><ul><li>správa dat o výrobku (PDM), jeden zdroj pravdy</li><li>správa dokumentů, verzí a revizí</li><li>řízení změn (žádost → schválení → změnový příkaz)</li><li>správa kusovníků (konstrukční EBOM, výrobní MBOM)</li><li>konfigurace a varianty výrobku</li><li>workflow, schvalování, projektové řízení</li><li>integrace CAD/CAE/CAM a ERP, spolupráce s dodavateli</li></ul></div>
+<div class="card"><h4>Důvody nasazení (aspoň 4)</h4><ul><li><b>kratší čas uvedení na trh</b> – paralelní vývoj, opakované použití dílů</li><li><b>méně chyb a nižší náklady na změny</b> – všichni pracují s aktuální verzí</li><li><b>sledovatelnost a legislativa</b> – kdo co kdy změnil (audit, certifikace)</li><li><b>spolupráce</b> rozptýlených týmů a dodavatelů</li><li><b>kvalita</b> a znalost podniku uložená v systému, ne v hlavách</li></ul></div>
+<div class="card"><h4>Výsledky a nástroje</h4><p><b>Výsledky řízení životního cyklu:</b> rychlejší vývoj, nižší náklady, vyšší kvalita, rychlejší reakce na změny trhu, lepší návratnost.</p><p><b>Nástroje:</b> CAD (konstrukce), CAE (výpočty, simulace), CAM (NC programy), CAPP (technologické postupy), PDM (data), digitální továrna (Tecnomatix Process Simulate, Plant Simulation), VR.</p></div>
+</div>
+<h3>Digitální továrna a pravidlo 1:10:100</h3>
+<div class="g2">
+<div><p><b>Digitální továrna</b> je koncept, kdy je výroba (layout, linky, roboty, materiálové toky, ergonomie, časy cyklu) <b>celá namodelována a odsimulována virtuálně</b> ještě před fyzickou realizací nebo změnou. Je to část <b>PLM</b> pro fázi přípravy výroby: přebírá data o výrobku a přidává data o procesu a zdrojích (kusovník procesu). Slouží k plánování, ověření proveditelnosti, optimalizaci průchodnosti, kontrole kolizí a výuce obsluhy.</p>
+<p><b>Pravidlo 1:10:100</b>: náklady na odstranění chyby rostou zhruba o řád s každou fází, ve které ji objevíme.</p></div>
+<div class="card r110"><div><span>plánování / návrh</span><i style="width:6%">1</i></div><div><span>příprava a realizace výroby</span><i style="width:22%">10</i></div><div><span>provoz, u zákazníka</span><i style="width:100%">100</i></div><p class="src">Proto se vyplatí investovat do simulace a virtuálního ověření v rané fázi.</p></div>
+</div>
+<h3 id="vz">Virtuální zprovoznění</h3>
+<div class="g2">
+<div class="dia"><svg viewBox="0 0 440 220" width="100%" role="img" aria-label="Schéma virtuálního zprovoznění">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--red)"/></marker></defs>
+<g font-size="12" fill="var(--ink)" text-anchor="middle">
+<rect x="14" y="30" width="130" height="70" class="pf" rx="6"/><text x="79" y="58" font-weight="700">PLC</text><text x="79" y="76" font-size="11">reálné (HiL)</text><text x="79" y="90" font-size="11">nebo virtuální (SiL)</text>
+<rect x="296" y="30" width="130" height="70" fill="var(--pan)" stroke="var(--ink)" rx="6"/><text x="361" y="54" font-weight="700">Virtuální model</text><text x="361" y="72" font-size="11">kinematika, senzory,</text><text x="361" y="86" font-size="11">fyzika (Process Simulate)</text>
+<line x1="148" y1="52" x2="292" y2="52" stroke="var(--red)" stroke-width="2" marker-end="url(#ar2)"/><text x="220" y="45" font-size="11">výstupy (DO, AO)</text>
+<line x1="292" y1="80" x2="148" y2="80" stroke="var(--red)" stroke-width="2" marker-end="url(#ar2)"/><text x="220" y="96" font-size="11">vstupy (DI, AI)</text>
+<rect x="150" y="140" width="140" height="50" class="pf" rx="6"/><text x="220" y="162" font-weight="700">HMI / robot</text><text x="220" y="178" font-size="11">programy, bezpečnost</text>
+<line x1="79" y1="100" x2="160" y2="140" stroke="var(--line)" stroke-width="2"/><line x1="361" y1="100" x2="280" y2="140" stroke="var(--line)" stroke-width="2"/>
+<text x="220" y="212" fill="var(--mut)" font-size="11">stejný program pak běží na reálném zařízení</text>
+</g></svg></div>
+<div><p><b>Mechanismus:</b> vezmu klasické PLC (Hardware-in-the-Loop) nebo virtuální PLC (Software-in-the-Loop) a jeho I/O signály posílám do a z <b>virtuálního (kinematického) modelu</b> stroje. Model musí být postaven tak, aby <b>stejný program</b> šlo pak použít na reálném zařízení. Ověřuje se mechanická část (kinematika, robotické dráhy, layout, čas cyklu) i programová (I/O, logika, blokování, HMI, diagnostika, funkční bezpečnost).</p>
+<p class="src">Příklad ze slajdů: dodavatel svařovací buňky pro automobilku zavádí novou variantu – nové upínky a senzory, nové robotické dráhy, úprava HMI a E-Stop; časová i událostní simulace ověří dráhy, kolize a takt linky.</p></div>
+</div>
+<div class="g2"><ul class="pros"><li>rychlejší náběh výroby, změny bez přerušení provozu</li><li>nižší cena změn, méně prototypů</li><li>vyšší kvalita kódu, odladěné chybové scénáře, test bezpečnostních prvků</li><li>ověření zapojení a umístění senzorů</li></ul><ul class="pros"><li>zaškolení obsluhy předem</li><li>testování variant programů a konstrukcí</li><li>„Right the first time“ – kratší oživování na místě</li><li>kolaborativní inženýring</li></ul></div>
+<details><summary>Digitální dvojče</summary><div><p><b>Digitální dvojče</b> je virtuální obraz konkrétního fyzického objektu (stroje, linky, výrobku), který je <b>průběžně synchronizován daty z reálného provozu</b> a může ho zpětně ovlivňovat. Rozdíl oproti simulačnímu modelu: model popisuje „jak by se to chovalo“, dvojče „jak se to <b>právě</b> chová tento kus“.</p><ul><li><b>Využití:</b> monitorování, prediktivní údržba, optimalizace parametrů, testování „co kdyby“, virtuální zprovoznění, výcvik.</li><li><b>Příklad:</b> simulátor pasterizačního tanku z laboratoře je digitální model; když ho napojím na data skutečného tanku (hladina, teplota, výkon ohřevu), může odhadovat teplotu při poruše čidla nebo předpovědět dobu ohřevu – stává se dvojčetem.</li></ul></div></details>
+</div>
+</section>
+
+<style>
+.nf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#nfOut table{font-size:14px;margin:8px 0}#nfOut td,#nfOut th{padding:5px 7px}#nfOut h5{margin:12px 0 2px;font-size:14px;color:var(--sl)}
+.bad{background:var(--hi)}
+</style>
+<section id="db" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum, ale ve zkouškových otázkách</span><span class="src">Zdroj: slajdy Databázové systémy (2025)</span></div>
+<h2>Databáze: SŘBD, ER diagram a normální formy</h2>
+<div class="big"><b class="k">Velká idea.</b> Dřív si každý program ukládal data do vlastních souborů: duplicity, nekonzistence, každá změna struktury = přepsat programy. <b>SŘBD</b> (DBMS) se postaví mezi aplikace a disk, hlídá integritu, souběh a transakce a dává <b>datovou nezávislost</b>. Data navrhujeme ve 3 krocích (konceptuální → logický → fyzický model) a <b>normalizací</b> odstraníme redundanci.</div>
+<div class="g3">
+<div class="card"><h4>SŘBD (DBMS)</h4><p>Specializovaný software pro efektivní a bezpečný provoz databáze: prostředník mezi aplikacemi a daty na disku. Garantuje správnost dat, víceuživatelský přístup, odstíní programátora od práce se soubory, optimalizuje dotazy, zotavuje z chyb (rollback, žurnál).</p></div>
+<div class="card"><h4>Jazyky SQL</h4><ul><li><b>DDL</b> – definice struktur: <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></li><li><b>DML/DQL</b> – data: <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></li><li><b>DCL</b> – práva: <code>GRANT</code>, <code>REVOKE</code></li><li><b>TCL</b> – transakce: <code>COMMIT</code>, <code>ROLLBACK</code></li></ul></div>
+<div class="card"><h4>Charakteristika dat v DB</h4><ul><li><b>perzistence</b> – přežijí konec aplikace</li><li><b>integrita</b> – referenční (FK), doménová (datum narození ne v budoucnu)</li><li><b>minimální redundance</b> – fakt právě jednou</li><li><b>sdílení a souběh</b>, <b>bezpečnost</b></li><li><b>datová nezávislost</b> – fyzická (jiný disk, index) i logická (nový sloupec, VIEW)</li><li><b>ACID</b>: atomicita, konzistence, izolace, trvalost</li></ul></div>
+</div>
+<h3>Úrovně databázového modelování</h3>
+<div class="g3">
+<div class="card"><h4>1 Konceptuální</h4><p><b>Co</b> systém eviduje: entity a vztahy „jak tomu rozumí byznys“. Neřeší klíče, typy, normalizaci.</p></div>
+<div class="card"><h4>2 Logický</h4><p>Atributy, primární a cizí klíče, kardinality (1:1, 1:N, M:N), unikátnost, normalizace. Nezávislý na konkrétním DBMS.</p></div>
+<div class="card"><h4>3 Fyzický</h4><p>Implementace v konkrétní DB: názvy tabulek, přesné datové typy, indexy, auto-increment, views, triggery. Podklad pro <b>DDL skripty</b>.</p></div>
+</div>
+<h3>ER diagram: jak ho navrhnout</h3>
+<div class="g2">
+<div class="dia"><svg viewBox="0 0 460 250" width="100%" role="img" aria-label="ER diagram objednávek">
+<g font-size="12" fill="var(--ink)">
+<g id="er"></g>
+</g></svg></div>
+<div><ol><li>Ze zadání vypiš <b>podstatná jména</b> → kandidáti na entity (Zákazník, Objednávka, Produkt).</li><li>Ke každé entitě <b>atributy</b> a <b>primární klíč</b> (PK).</li><li>Vztahy a <b>kardinality</b>: zákazník má N objednávek (1:N); objednávka obsahuje N produktů a produkt je v N objednávkách (<b>M:N</b>).</li><li><b>M:N rozbij vazební entitou</b> (Položka objednávky s množstvím a prodejní cenou v okamžiku nákupu).</li><li>Cizí klíč (FK) patří na stranu „N“.</li><li>Zkontroluj 3. NF.</li></ol><p class="src">Notace „vraní nožka“: jedna čárka = 1, rozvětvení = N, kroužek = nepovinné.</p></div>
+</div>
+<h3 id="nf">Normalizace krok za krokem (příklad ze slajdů)</h3>
+<div class="nf" id="nfBtns" role="group" aria-label="Normální forma"></div>
+<div id="nfOut" class="card" aria-live="polite"></div>
+<details><summary>Základní SQL (DDL a DML) na příkladu</summary><div><pre>CREATE TABLE Zakaznik (
+  ZakaznikID INT PRIMARY KEY,
+  Jmeno      VARCHAR(50) NOT NULL,
+  Mesto      VARCHAR(50),
+  PSC        CHAR(6)
+);
+ALTER TABLE Zakaznik ADD Email VARCHAR(100) UNIQUE;
+
+INSERT INTO Zakaznik (ZakaznikID, Jmeno, Mesto, PSC) VALUES (1, 'Jan Novák', 'Praha', '110 00');
+UPDATE Zakaznik SET Mesto = 'Brno' WHERE ZakaznikID = 1;   -- bez WHERE změní všechny řádky!
+DELETE FROM Zakaznik WHERE ZakaznikID = 1;
+SELECT o.ID, z.Jmeno, SUM(p.Mnozstvi * p.Cena) AS Celkem
+FROM Objednavka o JOIN Zakaznik z ON o.ZakaznikID = z.ZakaznikID
+JOIN Polozka p ON p.ObjID = o.ID
+GROUP BY o.ID, z.Jmeno;</pre></div></details>
+</div>
+</section>
+
+<style>
+.uml{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+</style>
+<section id="uml" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Zkouškový okruh „Automatizace průmyslu“</span><span class="src">Zdroj: skripta MPC-AUP 2025 kap. 9–10, úloha čištění tanku (doplňkový PDF)</span></div>
+<h2>UML diagramy a strukturovaný text (IEC 61131-3)</h2>
+<p>První okruh otázek kopíruje projekt: <b>analýza procesu → P&amp;ID → elektro schéma → UML → program v ST</b>. UML popisuje řídicí software dřív, než se napíše.</p>
+<div class="uml">
+<div class="card"><h4>Use-case (případy užití)</h4><p>Kdo (aktér: operátor, technolog, nepřihlášený) může co dělat se systémem (spustit automat, ruční ovládání, konfigurace). Vztahy &lt;&lt;include&gt;&gt; a &lt;&lt;extend&gt;&gt;; ke každému případu specifikace (vstupní podmínky, scénář, výjimky).</p></div>
+<div class="card"><h4>Sekvenční</h4><p>Výměna zpráv mezi objekty v čase (svislé „lifelines“): batch kontrolér → fáze → modul zařízení → řídicí modul. Fragmenty <code>alt</code> (podmínka) a <code>loop</code> (cyklus).</p></div>
+<div class="card"><h4>Stavový</h4><p>Stavy jednoho objektu a přechody vyvolané událostí/podmínkou (např. fáze Napouštění: Idle → Running → Held). Přesně to je stavový diagram ISA-88.</p></div>
+<div class="card"><h4>Diagram aktivit</h4><p>Tok činností: počáteční uzel (plný kruh), akce (zaoblený obdélník), rozhodnutí (kosočtverec), fork/join (paralelismus), koncový uzel. Obdoba vývojového diagramu.</p></div>
+<div class="card"><h4>Diagram tříd</h4><p>Třídy s atributy a metodami (Ventil, Čerpadlo, Snímač, Tank, Procesní buňka). Vztahy: <b>asociace</b>, <b>agregace</b> (◇ tank má snímače), <b>kompozice</b> (◆), <b>generalizace</b> (▷ AnalogSnimac je Snimac).</p></div>
+</div>
+<h3>Řídicí logika v ST: čištění tanku vodou a louhem</h3>
+<p>Typický příklad: sekvence kroků jako stavový automat <code>CASE</code>. Ventily V1–V10, čerpadlo, snímač vodivosti C (4–20 mA) a horní hladina MAX v nádobě čisté vody.</p>
+<pre>CASE Krok OF
+ 0: (* výchozí stav: vše zavřeno *)
+    V1:=FALSE; V2:=FALSE; V3:=FALSE; V4:=FALSE; V5:=FALSE; V6:=FALSE; V7:=FALSE; Cerpadlo:=FALSE;
+    IF Start THEN Krok := 1; END_IF
+ 1: (* čištění použitou vodou, trvá T1 *)
+    V2:=TRUE; V6:=TRUE; V7:=TRUE; Cerpadlo:=TRUE;
+    tmr(IN:=TRUE, PT:=T1);
+    IF tmr.Q THEN tmr(IN:=FALSE); Krok := 2; END_IF
+ 2: (* louh vytlačuje vodu; po dosažení K1 se vrací do nádoby louhu, trvá T2 *)
+    V4:=TRUE; V2:=FALSE;
+    IF Vodivost &gt;= K1 THEN V5:=TRUE; V6:=FALSE; V7:=FALSE; END_IF
+    tmr(IN:=TRUE, PT:=T2);
+    IF tmr.Q THEN tmr(IN:=FALSE); Krok := 3; END_IF
+ 3: (* oplach čistou vodou, trvá T3 *)
+    V1:=TRUE; V4:=FALSE;
+    IF Vodivost &lt; K1 THEN V6:=TRUE; V7:=TRUE; V5:=FALSE; V3:=TRUE; END_IF
+    tmr(IN:=TRUE, PT:=T3);
+    IF tmr.Q THEN tmr(IN:=FALSE); Krok := 0; END_IF
+END_CASE
+(* doplňování čisté vody: V10 se otevře se zpožděním T4 po odkrytí MAX, zavře při zakrytí *)
+tonMax(IN:=NOT MAX, PT:=T4);
+IF tonMax.Q THEN V10 := TRUE; ELSIF MAX THEN V10 := FALSE; END_IF</pre>
+<p class="src">Vodivost se v PLC nejdřív destandardizuje z raw hodnoty 4–20 mA (viz kalkulačka v Základech). IEC 61131-3 jazyky: LD (žebříček), FBD (bloky), ST (strukturovaný text), SFC (sekvenční diagram), IL (zrušen). POU: PROGRAM, FUNCTION_BLOCK (má paměť instance), FUNCTION (bez paměti).</p>
+</div>
+</section>
+
+<style>
+#kviz{background:var(--pan)}
+.qf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.qf button{font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.fc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.fc.known{opacity:.55}.fc .t{font-size:12px;color:var(--sl);font-weight:700}.fc .t em{color:var(--red);font-style:normal;margin-left:6px}
+.fc .q{font:600 17px/1.3 "Source Serif 4",serif}.fc .a{display:none;font-size:15px;border-top:1px solid var(--line);padding-top:8px}.fc.open .a{display:block}
+.fc .b{display:flex;gap:6px;margin-top:auto}.fc .b button{flex:1;font-size:14px;min-height:40px;padding:8px}
+</style>
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči).</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka vytvořená z podkladů k předmětu MPC-AUP. Při rozporu mají přednost skripta a přednášky. Části označené jako doplněné z literatury v podkladech nejsou – ověř si u vyučujícího, v jaké hloubce je chce.</p></div></footer>
+
+<!-- components (math, code, plots, simulations) – before the subject's guide.js and before the glossary -->
+<script src="../../engine/content.js"></script>
+<script src="../../engine/plot.js"></script>
+<script src="../../engine/sim.js"></script>
+<script src="guide.js"></script>
+<script src="../../engine/guide.js"></script>
+<script src="../../engine/search.js"></script>
+<script src="glossary.js"></script>
+<script src="../../engine/glossary.js" data-mode="auto"></script>
+</body>
+</html>

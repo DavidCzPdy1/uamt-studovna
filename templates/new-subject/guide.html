@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!-- GUIDE TEMPLATE. After copying to subjects/<id>/ rewrite:
+     data-subject (= folder id), the header, navigation, chapters and footer.
+     Complete example: subjects/mpc-aup/guide.html -->
+<html lang="cs" data-subject="new-subject" data-page="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOD-PREDMETU příprava ke zkoušce</title>
+<link rel="stylesheet" href="../../engine/tokens.css">
+<link rel="stylesheet" href="../../engine/guide.css">
+<link rel="stylesheet" href="../../engine/content.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="../../engine/core.js"></script>
+<script src="subject.js"></script>
+</head>
+<body>
+
+<header id="top" class="band" style="padding-top:0">
+<div class="in">
+<span class="tab" data-no-gloss>KOD-PREDMETU · Název předmětu</span>
+<h1>Jedna věta, která shrne celý předmět</h1>
+<div class="hero">
+<div>
+<p style="font-size:18px">Jak stránku používat: každá kapitola začíná <b>velkou ideou</b> (k čemu, proč, z čeho se skládá), detaily jsou v rozbalovacích blocích <b>+</b>. Červená tečka v menu = kapitola obsahuje <b>penzum</b>.</p>
+<div class="warn"><b>Zkouška:</b> forma, body, minimum. <b>Co se stane, když neumíš penzum.</b></div>
+<p class="src">Zdroje: vypiš podklady (skripta, slajdy, vyhláška). Co je doplněné mimo podklady, označ.</p>
+</div>
+<div>
+<!-- One picture that sums up the subject (diagram, pyramid, topic map). It may be interactive – put the code in guide.js. -->
+<div class="card"><h4>Mapa předmětu</h4><p>Přehledové schéma předmětu.</p></div>
+</div>
+</div>
+</div>
+</header>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#penzum" class="reql">Penzum</a><a href="#otazky">Otázky</a><a href="#tema1" class="reql">Téma 1</a><a href="#kviz">Kartičky</a>
+</nav>
+
+<!-- REQUIRED TOPICS / EXAM TOPICS (optional): rendered from guide.js (Studovna.guide.required).
+     Match the heading to what you know about the exam (exam.scope in subject.js):
+       'required' → „Penzum: tohle musíš umět“
+       'topics'   → „Okruhy ke zkoušce“ (and the menu link „Okruhy“)
+       'summary'  → delete the whole section and its menu link, keep required:[] in guide.js -->
+<section id="penzum" class="band">
+<div class="in">
+<h2>Penzum: tohle musíš umět</h2>
+<p>Odškrtávej, co už umíš vysvětlit nahlas bez taháku. Stav se pamatuje jen v tomto prohlížeči. Odkaz vpravo skočí na výklad.</p>
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0 18px"><div id="reqBar" style="flex:1"><i></i></div><b id="reqTxt">0 / 0</b></div>
+<div class="chk" id="chk"></div>
+</div>
+</section>
+
+<!-- EXAM QUESTIONS: rendered from guide.js (Studovna.guide.exam). -->
+<section id="otazky" class="band">
+<div class="in">
+<h2>Otázky ke zkoušce a kde najdeš odpověď</h2>
+<p>Přesné znění okruhů od vyučujících. Každá otázka odkazuje na místo na této stránce.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<!-- CHAPTER: repeat this structure for every topic. Section and subheading ids are anchors –
+     links from the drill, required topics and exam questions use them, so never change them once published. -->
+<section id="tema1" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: odkud kapitola čerpá</span></div>
+<h2>Nadpis kapitoly jako tvrzení, ne jen název tématu</h2>
+<div class="big"><b class="k">Velká idea.</b> Dvě až čtyři věty: k čemu to je, proč to existuje a jak to funguje. Tohle si má student zapamatovat, i když zapomene detaily.</div>
+<div class="g3">
+<div class="card"><h4>Z čeho se skládá</h4><ol><li>část 1</li><li>část 2</li><li>část 3</li><li>část 4</li></ol></div>
+<div class="card"><h4>Proč</h4><ul><li>důvod 1</li><li>důvod 2</li></ul></div>
+<div class="card"><h4>Výhody a nevýhody</h4><ul class="pros"><li>výhoda</li></ul><ul class="cons"><li>nevýhoda</li></ul></div>
+</div>
+
+<h3 id="tema1-detail">Podkapitola s vlastní kotvou</h3>
+<p>Krátký výklad. Odborné zkratky stačí doplnit do glossary.js – vysvětlení se ukáže samo po najetí myší.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Pojem</th><th>Význam</th><th>Poznámka</th></tr></thead><tbody>
+<tr><td>Pojem A</td><td>význam</td><td>poznámka</td></tr>
+</tbody></table></div>
+<details id="tema1-definice"><summary>Rozbalovací detail (definice, odvození, příklad)</summary><div>
+<p>Detaily, které nejsou potřeba pro velkou ideu. Odkaz s #tema1-definice blok sám otevře.</p>
+</div></details>
+
+<!-- COMPONENTS: formulas, boxes, code, images, diagrams, plots, simulations and 3D.
+     Live examples with copyable code: engine/components.html. Rules: CONTRIBUTING.md → Konvence obsahu.
+     The three most common ones are below; delete what you do not need. -->
+<div class="box def" data-t="název pojmu"><p>Definice jednou větou. Vzorec v řádku: \( G(s) = \dfrac{Y(s)}{U(s)} \).</p></div>
+\[ y(t) = K\left(1 - \e^{-t/T}\right) \]
+<div class="ctrl" data-plot="step" data-num="2" data-den="3 1"></div>
+</div>
+</section>
+
+<!-- FLASHCARDS: rendered from guide.js (Studovna.guide.cards). -->
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči).</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka vytvořená z podkladů k předmětu KOD-PREDMETU. Při rozporu mají přednost skripta a přednášky.</p></div></footer>
+
+<!-- components (math, code, plots, simulations) – before the subject's guide.js and before the glossary -->
+<script src="../../engine/content.js"></script>
+<script src="../../engine/plot.js"></script>
+<script src="../../engine/sim.js"></script>
+<script src="guide.js"></script>
+<script src="../../engine/guide.js"></script>
+<script src="../../engine/search.js"></script>
+<script src="glossary.js"></script>
+<script src="../../engine/glossary.js" data-mode="auto"></script>
+</body>
+</html>

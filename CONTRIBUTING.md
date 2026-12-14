@@ -1,0 +1,158 @@
+# Jak přidat nebo upravit předmět
+
+Hotový vzor se vším, co studovna umí, je `subjects/mpc-aup/`. Když si nevíš rady, podívej se, jak je to udělané tam.
+
+## Jazyk projektu
+
+Kód je anglicky, obsah česky. Názvy souborů, složek, funkcí, proměnných, CSS tříd, klíčů v datech a komentáře v kódu piš **anglicky**. Česky je jen to, co čte student: texty na stránkách, otázky, slovníček a tahle dokumentace. Výjimkou jsou **kotvy** (`id` kapitol a podkapitol, např. `#pyramida`) a klíče témat v drillu – jsou vidět v adrese a odkazech, proto zůstávají česky (bez diakritiky).
+
+## Nový předmět krok za krokem
+
+1. **Zkopíruj šablonu.** `templates/new-subject/` → `subjects/<id>/`.
+   `<id>` = krátký název složky: malá písmena, číslice, pomlčky (např. `bpc-sos`). Po zveřejnění ho neměň – podle něj se ukládá pokrok uživatelů.
+2. **`subject.js`** – vyplň `id` (stejné jako složka), kód, název, popis, informace o zkoušce, štítky, případně barvy (viz níže).
+3. **`guide.html`** – nastav `data-subject="<id>"` v `<html>`, hlavičku a napiš kapitoly (pravidla níže). Titulek stránky („UAMT studovna: název předmětu“) se doplní sám ze `subject.js`.
+4. **`guide.js`** – penzum, otázky ke zkoušce a kartičky (data) + případné interaktivní prvky.
+5. **`questions.js`** – otázky do drillu.
+6. **`glossary.js`** – zkratky a pojmy.
+7. **Zaregistruj předmět** – přidej `'<id>'` do `subjects/registry.js`.
+8. **Zkontroluj** – otevři `engine/check.html?p=<id>` (přes lokální server, viz README). Všechno musí být zelené. Pak projdi příručku i drill ve studovně (`subject.html?p=<id>`), i na úzkém okně.
+9. **Pošli pull request.** Změny v `engine/` dělej v samostatném PR – týkají se všech předmětů.
+
+## Metadata předmětu (`subject.js`)
+
+```js
+Studovna.defineSubject({
+  id:'bpc-sos', code:'BPC-SOS', name:'Název předmětu',
+  description:'Hlavní témata v jedné až dvou větách.',
+  exam:{ scope:'topics', format:'písemná, 100 b, minimum 50 b', note:'Povolená kalkulačka.' },
+  tags:['bakalářské studium'],
+  colors:{ acc:['#0a7d55','#2fbf8a'] },   // nepovinné
+  updated:'2026-12'
+});
+```
+
+- **`exam.scope`** říká, co se ke zkoušce ví, a rozcestník podle toho ukáže štítek:
+  - `'required'` – povinné minimum, penzum (kapitoly s penzem označ `data-req="1"` a vyplň `required` v `guide.js`);
+  - `'topics'` – vyučující dal jen přibližné okruhy (sekci penza v příručce přejmenuj na „Okruhy ke zkoušce“, nebo ji vynech);
+  - `'summary'` – rozsah není nijak určen, příručka je souhrn látky (sekci penza vynech, kapitoly označ `data-req="0"`).
+- **`colors`** jsou nepovinné a výchozí stav (bez nich) je doporučený: červená VUT (`--acc`, hlavní zvýraznění) a modrá FEKT (`--acc2`, odkazy a tlačítka). Barva je buď jedna (`'#e4002b'`), nebo dvojice `[světlý režim, tmavý režim]`. Klíče: `acc`, `acc2`, `onAcc`, `onAcc2` (barva textu na akcentu), `bg`, `ink`, `mut`, `pan`, `pan2`, `line` (neutrální tóny). Celou vlastní paletu má MPC-AUP (`subjects/mpc-aup/subject.js`). Ověř, že je text v obou režimech čitelný.
+- **`texMacros`** (nepovinné) – vlastní makra pro vzorce, např. `{ '\\Kp': 'K_\\mathrm{p}' }`.
+
+## Vzhled a režimy
+
+- Celá studovna drží barvy VUT / FEKT z `engine/tokens.css`. Oficiální logo do repozitáře nedávej – jde o studentský projekt.
+- Výchozí je **tmavý režim**, přepínač (sluníčko / měsíc) je v rohu stránky. Volba platí pro všechny předměty a stránky (`localStorage` klíč `studovna:theme`).
+- Stránka si tlačítko vytvoří sama; vlastní tlačítko kamkoli stačí označit `data-theme-toggle`.
+- Typ stránky určuje `<html data-page="hub|shell|guide|drill|check|components">` – podle něj se skládá titulek.
+
+## Konvence obsahu: vzorce, grafy, kód, obrázky, simulace
+
+**Závazný vzor je stránka [`engine/components.html`](engine/components.html)** – živé ukázky všech komponent a kód ke zkopírování. Nepiš vlastní řešení toho, co tam už je (vlastní knihovny na grafy, jiné zvýrazňování kódu, obrázky vzorců…), ať všechny předměty vypadají a fungují stejně.
+
+| Potřebuju | Použij |
+|---|---|
+| vzorec | `\( … \)` v řádku, `\[ … \]` samostatně (KaTeX); jednodolarové `$` ne |
+| definice, věta, příklad, upozornění | `<div class="box def" data-t="…">` (dále `theorem`, `example`, `warning`, `tip`, `note`) |
+| odvození | `<details class="deriv">` + `<ol class="steps">` |
+| tabulka vzorců | `<table class="formulas">` |
+| kód | `<pre><code class="language-python" data-file="…">` (c, cpp, csharp, matlab, st…) |
+| fotka, obrázek | `<figure class="fig">` + `<figcaption>` se zdrojem; soubory v `subjects/<id>/img/` |
+| regulační smyčka, toky signálů | `Studovna.blocks` (nebo `data-blocks`) |
+| logické signály, PLC | `Studovna.wave` (nebo `data-wave`) |
+| P&ID, elektro, mechanika | vlastní inline SVG s třídami `dg-*` |
+| Bode, Nyquist, odezva, póly/nuly, GMK | `<div class="ctrl" data-plot="…">` nebo `Studovna.ctrl` |
+| jiný graf | `Studovna.plot` |
+| 2D simulace, robotika v rovině | `Studovna.sim` |
+| 3D, manipulátory, souřadné systémy | `Studovna.view3d` + `Studovna.m3` (DH) |
+| posuvníky a kalkulačky | `Studovna.ui.controls`, čísla `Studovna.fmt` |
+
+Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\unit{rad/s}`), osy grafů „veličina [jednotka]“, vektory `\vb{x}`, matice `\mat{A}`, imaginární jednotka `\j`. Barvy jen přes tokeny (`var(--ink)`, `var(--c1)`…`var(--c6)`), souřadné osy x/y/z = červená/zelená/modrá. Obrázky jen vlastní nebo s vhodnou licencí, vždy `alt` a zdroj. Animace se spouští tlačítkem, nikdy sama.
+
+`engine/check.html` hlásí i chybné vzorce (v otázkách i v příručce), obrázky bez `alt` a kód bez jazyka.
+
+## Příručka (`guide.html`)
+
+Každá kapitola má stejnou kostru (viz šablona):
+
+- `<section id="…" class="band" data-req="1|0">` – `data-req="1"` když kapitola obsahuje penzum;
+- řádek s odznakem `<span class="req">Penzum</span>` (nebo `noreq` pro „mimo penzum“) a **zdroji**;
+- horní lišta s obsahem (`nav.sec`) sama zvýrazňuje kapitolu, ve které čtenář právě je; odkazy v ní musí mířit na `id` sekcí;
+- `<h2>` jako tvrzení („ISA-88: dávkové řízení oddělí recepturu od zařízení“), ne jen název tématu;
+- blok **Velká idea** (`.big`) – 2 až 4 věty: k čemu, proč, jak to funguje;
+- karty **Z čeho se skládá / Proč / Výhody a nevýhody** (`.g3 .card`, seznamy `.pros` a `.cons`);
+- detaily, definice a odvození do `<details>` – stránka má jít přečíst „nahrubo“ a rozkliknout jen to potřebné.
+
+Pravidla:
+
+- **Kotvy jsou API.** `id` sekcí, podnadpisů a `<details>` používají odkazy z drillu, penza i otázek ke zkoušce. Piš je ASCII bez diakritiky (`id="fyz"`), unikátní a po zveřejnění je neměň. Odkaz na `<details>` ho sám rozbalí.
+- Text, který se nemá podtrhávat slovníčkem, označ `data-no-gloss`; co nemá být v hledání (Ctrl+K), označ `data-no-search`. Hledání najde všechno ostatní samo – stačí, aby nadpisy a rozbalovací bloky měly `id`.
+- Styly piš jen pro to, co je opravdu specifické pro předmět (`<style>` přímo před sekcí). Barvy vždy přes proměnné (`var(--acc)`, `var(--acc2)`, `var(--pan)`…), aby fungoval světlý i tmavý režim. Starší názvy `--red` a `--sl` dál fungují.
+- Široké tabulky a schémata obal do `.scroll` / `.dia`, tabulky pro mobil dej třídu `stack`.
+- Interaktivní prvky (kalkulačky, klikací schémata) piš do `guide.js` předmětu, do bloku `{ … }`.
+
+## Data příručky (`guide.js`)
+
+```js
+Studovna.guide={
+  required:[ ['Skupina',[['Co musí student umět','kotva'], …]], … ],
+  exam:[ ['Okruh',[['Znění otázky','kotva'], …]], … ],
+  cardTopics:{ tema:'Název tématu' },
+  cards:[ ['tema', 1 /*required*/, 'Otázka', 'Odpověď'], … ]
+};
+```
+
+Sekce `#penzum`, `#otazky` a `#kviz` v `guide.html` se z těchto dat vykreslí samy.
+
+## Otázky do drillu (`questions.js`)
+
+Vzorce a grafy fungují i v otázkách: matematika v textu otázky, možností i vysvětlení (v JS řetězci zdvojená zpětná lomítka nebo ``String.raw`…` ``), čísla do vzorců přes `texn(x)`, graf k otázce přes `{ fig: plotFig('pz', '1', '1 2 5') }`. Výjimka: pravá strana otázek „přiřaď“ je v rozbalovacím seznamu, tam matematika nejde.
+
+```js
+add(téma, penzum 0/1, váha, 'kotva', ()=>otázka)
+```
+
+- **téma** – klíč z `topics({...})` (tlačítka filtru v drillu);
+- **váha** – jak často se typ objevuje (1 málo … 5 často); drill navíc sám tlumí opakování stejného typu krátce po sobě;
+- **kotva** – kam vede odkaz „Výklad v příručce“, její název doplň do `sections({...})`;
+- generátor se volá pokaždé znovu – **losuj** položky, čísla i pořadí.
+
+Stavebnice (`engine/drill-api.js`):
+
+| Funkce | Typ otázky |
+|---|---|
+| `S(otázka, správně, [špatné…], vysvětlení)` | vyber jednu, vylosuje 3 špatné |
+| `SA(otázka, správně, [všechny možnosti], vysvětlení, {keep:true})` | vyber jednu ze všech možností (`keep` = neměnit pořadí) |
+| `M(otázka, [správné], [špatné], vysvětlení)` | vyber více |
+| `TF(tvrzení, true/false, vysvětlení)`, `tfPool([[tvrzení, 1/0, vysvětlení], …])` | pravda / nepravda |
+| `MT(otázka, [[levá, pravá], …], vysvětlení, [navíc])` | přiřaď |
+| `OR(otázka, [položky ve správném pořadí], vysvětlení)` | seřaď |
+| `NU(otázka, výsledek, tolerance, jednotka, postup)` | výpočet |
+| `cls(pool, kategorie, otázka(x), vysvětlení(p))` | zařazení do kategorií – střídá „vyber“ a „přiřaď“ |
+
+Pomocné funkce: `R(n)` náhodné celé 0…n-1, `pick`, `shuf`, `sample(pole, n)`, `uniq`, `fmt(číslo, desetinná místa)` (česká čárka), `esc` (escapování textu), `svg(vnitřek, viewBox, šířka)` pro obrázek k otázce (předává se jako `{fig: …}` v posledním parametru).
+
+Zásady dobrých otázek:
+
+- **Variabilita**: jeden typ otázky by měl umět desítky různých zadání. Pool položek, náhodná čísla, náhodný výběr špatných odpovědí.
+- **Vysvětlení** u každé otázky – drill je k učení, ne k testování.
+- Špatné odpovědi mají být věrohodné (stejný druh jako správná).
+- U výpočtů rozumná tolerance a v postupu celý výpočet.
+
+## Slovníček (`glossary.js`)
+
+```js
+Studovna.glossary={ 'ERP':'Enterprise Resource Planning – …', … };
+```
+
+Klíč je přesný tvar v textu (rozlišují se velká písmena). Pro jiné pády přidej další klíč (`'procesní buňka'`, `'procesní buňky'`).
+
+## Autorská práva
+
+Do repozitáře **nedávej** skripta, slajdy ani jiné cizí materiály (PDF, kopírované texty, obrázky). Vlastní podklady si můžeš nechat ve složce `materials/` v kořeni repozitáře – git ji (i všechna PDF) ignoruje. Piš výtahy vlastními slovy a vlastní otázky; zdroje uváděj jménem. U kapitol doplněných mimo oficiální podklady to napiš do řádku se zdroji.
+
+## Změny v enginu
+
+- Musí fungovat pro všechny předměty – po změně projdi `engine/check.html` a studovnu každého předmětu.
+- Neměň klíče úložiště (`studovna:<id>:…`) a tvar uložených dat bez převodu starých dat – uživatelé by přišli o pokrok.
+- Neměň zprávy mezi studovnou a stránkami (`studovna: 'goto' | 'open' | 'tab' | 'theme'`) bez úpravy obou stran.

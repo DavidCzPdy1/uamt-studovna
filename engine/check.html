@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="cs" data-page="check">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrola předmětu</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:24px max(4vw,16px)}
+h1{font:600 30px/1.1 Georgia,serif;margin:0 0 6px}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--red);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--pan)}
+code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px 4px;border-radius:4px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;background:var(--pan2)}
+</style>
+<script src="core.js"></script>
+</head>
+<body>
+<h1>Kontrola předmětu <span id="pid"></span></h1>
+<p>Každý typ otázky se 300× vygeneruje a zkontroluje (správná odpověď mezi možnostmi, žádné duplicity, žádné <code>undefined</code>/<code>NaN</code>, kotva existuje v příručce). Spusť před odesláním změn. Adresa: <code>engine/check.html?p=id-predmetu</code>.</p>
+<div class="box" id="sum">Načítám…</div>
+<div id="out"></div>
+<script>
+{
+const S=Studovna,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#pid').textContent=S.subject||'(chybí ?p=…)';
+if(!S.subject){$('#sum').textContent='Doplň do adresy ?p=id-predmetu.'}
+else{const p='../subjects/'+S.subject+'/';S.load([p+'subject.js','content.js','drill-api.js',p+'questions.js'],src=>{$('#sum').innerHTML='<span class="bad">Nepodařilo se načíst</span> '+esc(src)+' – chyba v souboru nebo špatné id.'},run)}
+async function run(){
+ const {G,TOP,SEC}=S.drill;let ids=null,note='',gtxt=null;
+ try{const r=await fetch('../subjects/'+S.subject+'/guide.html');const t=await r.text();gtxt=t;ids=new Set([...t.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]))}
+ catch(e){note='Kotvy nešly ověřit (stránka je otevřená z disku). Spusť přes lokální server, např. <code>python -m http.server</code>.'}
+ /* formulas: try to typeset them with KaTeX and report syntax errors */
+ let K=null;try{await S.need('katex');K=window.katex}catch(e){note+=(note?'<br>':'')+'KaTeX se nenačetl – vzorce nešly ověřit.'}
+ const TEXRE=/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]|\$\$([\s\S]+?)\$\$/g;
+ const macros=Object.assign({},S.texMacros,(S.meta&&S.meta.texMacros)||{});
+ const texErr=str=>{if(!K)return null;for(const m of str.matchAll(TEXRE)){const t=m[1]||m[2]||m[3];try{K.renderToString(t,{throwOnError:true,strict:'ignore',macros:Object.assign({},macros)})}catch(e){return String(e.message||e).replace(/^KaTeX parse error: /,'')+' – „'+t.slice(0,50)+'“'}}return null};
+ const strs=(o,out=[])=>{if(typeof o==='string')out.push(o);else if(Array.isArray(o))o.forEach(x=>strs(x,out));else if(o&&typeof o==='object')for(const [k,v] of Object.entries(o))if(k!=='fig')strs(v,out);return out};
+ /* guide: formulas and images without alt */
+ let gnote='';
+ if(gtxt){const doc=new DOMParser().parseFromString(gtxt,'text/html');const ge=[];
+  for(const i of doc.querySelectorAll('img:not([alt])'))ge.push('obrázek bez alt: '+esc(i.getAttribute('src')||''));
+  for(const c of doc.querySelectorAll('pre>code:not([class*="language-"])'))ge.push('kód bez třídy language-… (začíná „'+esc(c.textContent.trim().slice(0,30))+'…“)');
+  doc.querySelectorAll('script,style,pre,code,textarea').forEach(e=>e.remove());
+  if(K)for(const m of doc.body.textContent.matchAll(TEXRE)){const e=texErr(m[0]);if(e)ge.push('vzorec: '+esc(e))}
+  gnote=ge.length?`<span class="bad">Příručka: ${ge.length} problém(ů)</span><ul>${ge.slice(0,30).map(x=>'<li>'+x+'</li>').join('')}</ul>`:'<span class="ok">Příručka: vzorce a obrázky v pořádku.</span>'}
+ const rows=[];let bad=0;
+ G.forEach((g,gi)=>{const errs=new Set();const types={};
+  if(!TOP[g.t])errs.add('neznámé téma „'+g.t+'“ (doplň do topics)');
+  if(!g.a)errs.add('chybí kotva');else{if(ids&&!ids.has(g.a))errs.add('kotva #'+g.a+' v příručce neexistuje');if(!SEC[g.a]&&!TOP[g.a])errs.add('kotva #'+g.a+' nemá název v sections');}
+  for(let k=0;k<300;k++){let q;try{q=g.f()}catch(e){errs.add('výjimka: '+e.message);break}
+   const s=JSON.stringify(q);if(/undefined|NaN/.test(s)){errs.add('undefined/NaN v otázce');break}
+   types[q.type]=(types[q.type]||0)+1;
+   for(const t of strs(q)){const e=texErr(t);if(e){errs.add('chyba ve vzorci: '+e);break}}
+   if(q.type==='match'&&q.rights.some(r=>/\\\(|\\\[/.test(r)))errs.add('matematika v nabídce „přiřaď“ se nevysází (je v rozbalovacím seznamu)');
+   if(q.type==='single'){if(!q.opts.includes(q.ans))errs.add('správná odpověď není mezi možnostmi');if(new Set(q.opts).size!==q.opts.length)errs.add('duplicitní možnosti');if(q.opts.length<2)errs.add('méně než 2 možnosti')}
+   else if(q.type==='multi'){if(!q.ans.every(a=>q.opts.includes(a)))errs.add('správná odpověď chybí v možnostech');if(new Set(q.opts).size!==q.opts.length)errs.add('duplicitní možnosti');if(q.ans.length===q.opts.length)errs.add('všechny možnosti jsou správně')}
+   else if(q.type==='match'){if(!q.pairs.every(p=>q.rights.includes(p[1])))errs.add('chybí pravá strana páru');if(new Set(q.pairs.map(p=>p[0])).size!==q.pairs.length)errs.add('duplicitní levá strana');if(new Set(q.pairs.map(p=>p[1])).size!==q.pairs.length)errs.add('dva páry mají stejnou odpověď');if(q.pairs.length<2)errs.add('méně než 2 páry')}
+   else if(q.type==='order'){if(new Set(q.items).size!==q.items.length)errs.add('duplicitní položky v pořadí')}
+   else if(q.type==='num'){if(!isFinite(q.val)||!(q.tol>0))errs.add('neplatný výsledek nebo tolerance')}
+   else errs.add('neznámý typ „'+q.type+'“')}
+  if(errs.size)bad++;
+  const src=g.f.toString().replace(/\s+/g,' ').slice(0,90);
+  rows.push(`<tr><td>${gi+1}</td><td>${esc(TOP[g.t]||g.t)}</td><td><code>#${esc(g.a||'')}</code></td><td>${Object.entries(types).map(([t,n])=>t+' '+n).join(', ')}</td><td>${errs.size?'<span class="bad">'+[...errs].map(esc).join('<br>')+'</span>':'<span class="ok">OK</span>'}</td><td><code>${esc(src)}…</code></td></tr>`)});
+ $('#sum').innerHTML=(bad?`<span class="bad">${bad} z ${G.length} typů otázek má chybu.</span>`:`<span class="ok">Všech ${G.length} typů otázek je v pořádku.</span>`)+(note?'<br>'+note:'')+(gnote?'<br>'+gnote:'');
+ $('#out').innerHTML=`<table><thead><tr><th>#</th><th>Téma</th><th>Kotva</th><th>Vygenerováno</th><th>Výsledek</th><th>Začátek generátoru</th></tr></thead><tbody>${rows.join('')}</tbody></table>`}
+}
+</script>
+</body>
+</html>

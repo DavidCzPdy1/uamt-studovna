@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="cs" data-page="drill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drill</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="content.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+.band{padding:clamp(16px,3vw,36px) max(4vw,16px)}.in{max-width:900px;margin:0 auto}
+button{font:600 15px/1.2 Inter,sans-serif;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sl)}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select{font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+code{font:14px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px 5px;border-radius:4px}
+a{color:var(--sl)}
+</style>
+<script src="core.js"></script>
+</head>
+<body>
+
+<style>
+header.band{background:var(--pan);padding-bottom:14px}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,38px)}.top a{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{min-height:38px;padding:7px 11px;font-size:14px;background:var(--bg)}
+.chips button.on{background:var(--sl);color:#fff;border-color:var(--sl)}
+.chips button.req.on{background:var(--red);border-color:var(--red)}
+.stat{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--mut);align-items:center}
+.stat b{color:var(--ink);font-size:16px}
+</style>
+<header class="band">
+<div class="in">
+<div class="top"><h1 id="dTitle">Drill</h1><a id="dGuide" href="#">← studijní příručka</a></div>
+<div class="chips" id="chips" role="group" aria-label="Témata"></div>
+<div class="stat"><span>Správně <b id="sOk">0</b> z <b id="sN">0</b> (<b id="sP">–</b>)</span><span>Série <b id="sStreak">0</b></span><span>K opakování <b id="sQ">0</b></span><button type="button" id="reset" style="min-height:34px;padding:5px 10px;font-size:13px">Vynulovat statistiku</button></div>
+</div>
+</header>
+
+<style>
+main.band{padding-top:20px}
+.card{border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--sl);margin-bottom:10px}
+.meta .t{background:var(--pan);padding:4px 9px;border-radius:99px;color:var(--ink)}
+.meta .p{background:var(--red);color:#fff;padding:4px 9px;border-radius:99px}
+.meta .r{color:var(--red)}
+#q{font:600 clamp(20px,2.6vw,24px)/1.3 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+#hint{font-size:14px;color:var(--mut);margin:0 0 14px}
+#fig{margin:6px 0 14px}#fig svg{max-width:100%;height:auto;background:var(--pan2);border:1px solid var(--line);border-radius:8px}
+.ps{stroke:var(--ink);stroke-width:2;fill:none}.pf{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+#ans{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;align-items:center;text-align:left;font-weight:500;padding:11px 12px}
+.opt .k{display:inline-grid;place-items:center;width:1.8em;height:1.8em;border-radius:6px;background:var(--pan);font-weight:700;font-size:13px}
+.opt.sel{border-color:var(--sl);background:var(--pan2);box-shadow:inset 0 0 0 2px var(--sl)}
+.opt.ok{background:var(--okb);border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.opt.bad{background:var(--bad);border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.opt.miss{border-color:var(--ok);border-style:dashed;box-shadow:inset 0 0 0 2px var(--ok)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}}
+.mrow select{width:100%}.mrow.ok{background:var(--okb);border-color:var(--ok)}.mrow.bad{background:var(--bad);border-color:var(--red)}
+.mrow small{display:block;color:var(--ok);font-weight:700;margin-top:4px}
+.orow{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.orow b{color:var(--mut)}.orow button{min-height:40px;min-width:44px;padding:6px}.orow.ok{background:var(--okb);border-color:var(--ok)}.orow.bad{background:var(--bad);border-color:var(--red)}
+.num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.num input{width:12em}.num.ok input{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}.num.bad input{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#check{background:var(--sl);color:#fff;border-color:var(--sl)}#next{color:var(--mut)}#check:disabled~#next{background:var(--red);color:#fff;border-color:var(--red)}
+#fb{margin-top:16px;border-radius:10px;padding:14px 16px;display:none;font-size:15.5px}
+#fb.ok{display:block;background:var(--okb);border:1px solid var(--ok)}#fb.bad{display:block;background:var(--bad);border:1px solid var(--red)}#fb.sh{display:block;background:var(--pan);border:1px solid var(--line)}
+#fb h3{margin:0 0 6px;font-size:17px}
+.keys{font-size:13px;color:var(--mut);margin-top:12px}
+details.ts{margin-top:18px;border:1px solid var(--line);border-radius:10px}details.ts summary{padding:12px 14px;cursor:pointer;font-weight:600;min-height:44px}
+details.ts>div{padding:0 14px 12px}
+.tb{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px;margin:5px 0}.tb i{display:block;height:12px;border-radius:3px;background:var(--sl)}.tb span:last-child{text-align:right;font-weight:600}
+</style>
+<main class="band">
+<div class="in">
+<div class="card" id="card">
+<div class="meta" id="meta" data-no-gloss></div>
+<h2 id="q">Načítám otázku…</h2>
+<p id="hint"></p>
+<div id="fig"></div>
+<div id="ans"></div>
+<div class="act" data-no-gloss><button type="button" id="check">Zkontrolovat</button><button type="button" id="show">Ukázat řešení</button><button type="button" id="next">Další otázka</button></div>
+<div id="fb" aria-live="polite"></div>
+<p class="keys" data-no-gloss>Klávesy: <code>1</code>–<code>9</code> volba odpovědi, <code>Enter</code> zkontrolovat / další. Špatně zodpovězené otázky se po chvíli vrátí v jiném pořadí odpovědí.</p>
+</div>
+<details class="ts"><summary>Úspěšnost podle témat</summary><div id="tstat"></div></details>
+</div>
+</main>
+
+<script>
+/* load the subject given by ?p=… and then the engine */
+if(!Studovna.subject){document.getElementById('q').textContent='Chybí předmět. Otevři drill z rozcestníku.'}
+else{const p='../subjects/'+Studovna.subject+'/';Studovna.load([p+'subject.js',p+'glossary.js','glossary.js','content.js','plot.js','sim.js','drill-api.js',p+'questions.js','drill.js'],()=>{document.getElementById('q').textContent='Předmět „'+Studovna.subject+'“ se nepodařilo načíst.'})}
+</script>
+</body>
+</html>

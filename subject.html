@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="cs" data-page="shell">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAMT studovna</title>
+<link rel="stylesheet" href="engine/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{flex:none;display:flex;align-items:center;gap:12px;padding:6px max(1.5vw,10px);background:var(--pan);border-bottom:1px solid var(--line);min-height:52px;flex-wrap:wrap}
+header h1{display:flex;align-items:center;gap:10px;margin:0 6px 0 0;min-width:0}
+header h1 .brand{font-size:13px}
+header h1 #name{font:600 20px/1.1 "Source Serif 4",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home{font:600 14px/1 Inter,sans-serif;color:var(--sl);text-decoration:none;padding:10px 6px;border-radius:6px}
+.home:hover{background:var(--bg)}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{font:600 15px/1 Inter,sans-serif;min-height:38px;padding:8px 16px;border:0;border-radius:7px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--sl);color:var(--on-acc2)}
+.seg button:not([aria-selected=true]):hover{background:var(--pan)}
+.keys{font-size:13px;color:var(--mut)}
+.sp{flex:1}
+.fs{font:600 14px/1 Inter,sans-serif;min-height:38px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.fs:hover{border-color:var(--sl)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:620px){.keys{display:none}header h1 #name{font-size:17px}}
+@media(max-width:460px){header h1 .brand{display:none}}
+main{flex:1;position:relative}
+main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+main iframe[aria-hidden=true]{visibility:hidden;pointer-events:none}
+#err{padding:40px max(4vw,16px);font-size:17px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 24px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+</style>
+<script src="engine/core.js"></script>
+</head>
+<body>
+<header>
+<a class="home" href="index.html" title="Všechny předměty">← Předměty</a>
+<h1><a class="brand" href="index.html" title="Všechny předměty"><i></i><b>UAMT studovna:</b></a><span id="name">Předmět</span></h1>
+<div class="seg" role="tablist" aria-label="Část studovny">
+<button type="button" role="tab" id="tGuide" aria-controls="fGuide" aria-selected="true">Příručka</button>
+<button type="button" role="tab" id="tDrill" aria-controls="fDrill" aria-selected="false">Drill</button>
+</div>
+<span class="keys">Alt+1 / Alt+2 přepíná</span>
+<span class="sp"></span>
+<button type="button" class="theme-btn" id="srchBtn" aria-label="Hledat v příručce"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+<button type="button" class="theme-btn" data-theme-toggle></button>
+<button type="button" class="fs" id="fs">Celá obrazovka</button>
+</header>
+<main id="main">
+<iframe id="fGuide" title="Studijní příručka" role="tabpanel" aria-labelledby="tGuide"></iframe>
+<iframe id="fDrill" title="Drill – procvičování" role="tabpanel" aria-labelledby="tDrill" aria-hidden="true"></iframe>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const S=Studovna,$=s=>document.querySelector(s);
+const F={guide:$('#fGuide'),drill:$('#fDrill')},T={guide:$('#tGuide'),drill:$('#tDrill')};
+const ready={guide:false,drill:false},pend=[];
+function fail(msg){$('#main').innerHTML='<p id="err"></p>';$('#err').textContent=msg+' ';const a=document.createElement('a');a.href='index.html';a.textContent='Zpět na rozcestník';$('#err').appendChild(a)}
+if(!S.subject){fail('Chybí předmět v adrese (…/subject.html?p=id-predmetu).')}
+else S.load(['subjects/'+S.subject+'/subject.js'],()=>fail('Předmět „'+S.subject+'“ neexistuje.'),()=>{const m=S.meta;if(!m)return;$('#name').textContent=m.name;$('#name').title=m.code+' · '+m.name});
+if(S.subject){
+let tab=S.store.get('tab','guide');if(tab!=='drill')tab='guide';
+F.guide.src='subjects/'+S.subject+'/guide.html';
+F.drill.src='engine/drill.html?p='+encodeURIComponent(S.subject);
+function show(t,focus){tab=t;for(const k of ['guide','drill']){const on=k===t;F[k].setAttribute('aria-hidden',on?'false':'true');T[k].setAttribute('aria-selected',on?'true':'false');F[k].tabIndex=on?0:-1}
+ S.store.set('tab',t);if(focus!==false)try{F[t].contentWindow.focus()}catch(e){}}
+function send(k,msg){if(ready[k])F[k].contentWindow.postMessage(msg,'*');else pend.push([k,msg])}
+const theme=()=>({studovna:'theme',v:document.documentElement.dataset.theme||''});
+for(const k of ['guide','drill'])F[k].addEventListener('load',()=>{ready[k]=true;for(let i=pend.length-1;i>=0;i--)if(pend[i][0]===k){F[k].contentWindow.postMessage(pend[i][1],'*');pend.splice(i,1)}send(k,theme())});
+T.guide.addEventListener('click',()=>show('guide'));T.drill.addEventListener('click',()=>show('drill'));
+$('.seg').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const t=tab==='guide'?'drill':'guide';show(t,false);T[t].focus()}});
+addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||typeof d.studovna!=='string')return;
+ if(e.source!==F.guide.contentWindow&&e.source!==F.drill.contentWindow)return;
+ if(d.studovna==='tab'&&(d.t==='guide'||d.t==='drill'))show(d.t);
+ if(d.studovna==='open'){show('guide');if(d.a)send('guide',{studovna:'goto',a:String(d.a)})}
+ if(d.studovna==='search')S.openSearch()});
+/* search lives in the guide: switch to it and forward */
+S.openSearch=()=>{show('guide');try{F.guide.contentWindow.focus()}catch(e){}send('guide',{studovna:'search'})};
+$('#srchBtn').addEventListener('click',()=>S.openSearch());
+$('#srchBtn').title='Hledat v příručce ('+(/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘K':'Ctrl+K')+')';
+addEventListener('keydown',e=>{if(e.altKey&&(e.key==='1'||e.key==='2')){e.preventDefault();show(e.key==='1'?'guide':'drill')}});
+new MutationObserver(()=>{for(const k of ['guide','drill'])send(k,theme())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+show(tab,false);
+}
+let tt=null;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),5000)}
+const fsBtn=$('#fs');const fsUpd=()=>{fsBtn.textContent=document.fullscreenElement?'Ukončit celou obrazovku':'Celá obrazovka'};
+document.addEventListener('fullscreenchange',fsUpd);
+fsBtn.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{if(!document.documentElement.requestFullscreen)throw 0;await document.documentElement.requestFullscreen()}}catch(e){toast('Prohlížeč celou obrazovku nepovolil. Stiskni F11 (na Macu Ctrl+Cmd+F).')}fsUpd()});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* Studovna – colours and base styles. Change them only here; they apply to every subject.
+   The palette follows the VUT / FEKT / UAMT visual style:
+   VUT red (Pantone 185 C, #E4002B) and FEKT blue (Pantone 293 C, #003DA5).
+   --acc  = main subject accent (VUT red by default)
+   --acc2 = second accent (FEKT blue by default); a subject may override them in subject.js (colors).
+   --red / --sl are the original names used in content; they point to the accents. */
+:root{color-scheme:dark;
+--bg:light-dark(#ffffff,#0e1014);--ink:light-dark(#111111,#eceef2);--mut:light-dark(#5a5f6b,#a3a9b7);
+--pan:light-dark(#e9eef8,#1a1e27);--pan2:light-dark(#f5f7fc,#14171e);--line:light-dark(#cbd3e2,#2d3342);
+--ok:light-dark(#16794a,#5fd08f);--okb:light-dark(#e3f4ea,#15382a);--bad:light-dark(#fde3e6,#3f1a20);--hi:light-dark(#fff1c2,#4a3f12);
+--vut:#e4002b;--fekt:#003da5;
+--acc:light-dark(#e4002b,#f0263f);--acc2:light-dark(#003da5,#3f74ea);
+--on-acc:#fff;--on-acc2:#fff;
+--red:var(--acc);--sl:var(--acc2)}
+/* data series colours (plots, simulations) – the same for every subject so plots read the same everywhere */
+:root{--c1:light-dark(#1f5fd1,#6c9cff);--c2:light-dark(#d4142a,#ff6b6b);--c3:light-dark(#18854a,#4fd08a);
+--c4:light-dark(#c25e00,#ffa040);--c5:light-dark(#7a3fc2,#b88cff);--c6:light-dark(#0b8383,#4fd1d1);
+/* coordinate axes: x red, y green, z blue (robotics convention RGB = XYZ) */
+--ax-x:light-dark(#d4142a,#ff5f5f);--ax-y:light-dark(#18854a,#4fd08a);--ax-z:light-dark(#1f5fd1,#6c9cff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* light / dark mode toggle */
+.theme-btn{display:inline-grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none}
+.theme-btn:hover{border-color:var(--acc2)}
+.theme-btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.theme-btn svg{width:20px;height:20px}
+.theme-fab{position:fixed;right:14px;bottom:14px;z-index:40;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+/* UAMT studovna brand mark (logo motif: red block + blue and outlined bars) */
+.brand{display:inline-flex;align-items:stretch;gap:0;text-decoration:none;font:700 15px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.brand i{display:block;width:.9em;background:var(--vut);margin-right:4px}
+.brand b{background:var(--fekt);color:#fff;padding:.4em .55em;font-weight:700}
+.brand span{border:2px solid var(--ink);border-left:0;color:var(--ink);padding:calc(.4em - 2px) .55em;font-weight:600;text-transform:none;letter-spacing:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

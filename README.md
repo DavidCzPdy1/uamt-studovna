@@ -1,1 +1,68 @@
-# UAMT-studovna
+# UAMT studovna
+
+Interaktivní přehled a příprava ke zkouškám, předmět po předmětu. U každého předmětu je vidět, co se ke zkoušce chce (povinné penzum, přibližné okruhy, nebo nic bližšího), a k tomu:
+
+- **příručku** – celý předmět na jedné stránce: velká idea každého tématu, rozbalovací detaily, interaktivní diagramy, kalkulačky, penzum jako checklist, otázky ke zkoušce s odkazy na výklad, kartičky a slovníček zkratek po najetí myší;
+- **drill** – vždy jedna náhodně vygenerovaná otázka (vyber jednu / více, přiřaď, seřaď, pravda–nepravda, výpočet), po odpovědi řešení, vysvětlení a odkaz přímo na místo v příručce;
+- **studovnu** – obojí v jednom okně s přepínáním (Alt+1 / Alt+2), bez ztráty pozice a rozpracované otázky;
+- **hledání** – Ctrl+K (⌘K) nebo „/“ prohledá celou příručku i slovníček, bez ohledu na diakritiku a koncovky.
+
+Pokrok (statistika drillu, penzum, pozice v příručce) se ukládá jen v prohlížeči uživatele. Vzhled drží barvy VUT / FEKT, výchozí je tmavý režim a v rohu je přepínač na světlý.
+
+Jde o studentský projekt, nikoli o oficiální stránky ústavu.
+
+## Spuštění
+
+**Online:** GitHub Pages – *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`*. Web pak běží na `https://<uživatel>.github.io/UAMT-studovna/`.
+
+**Lokálně:** stačí otevřít `index.html` v prohlížeči (funguje i z disku). Kontrola kotev v `engine/check.html` potřebuje lokální server:
+
+```
+python -m http.server 8000
+```
+
+a pak `http://localhost:8000/`.
+
+Nic se nekompiluje, žádné závislosti – čisté HTML, CSS a JavaScript.
+
+## Struktura
+
+```
+index.html                 rozcestník předmětů
+subject.html?p=<id>        studovna (příručka + drill v jednom okně)
+engine/                    společný kód – stejný pro všechny předměty
+  tokens.css               barvy VUT / FEKT, světlý a tmavý režim
+  guide.css, guide.js      příručka: styly, penzum, otázky, kartičky, skoky na kotvy
+  drill.html, drill.js     drill (engine)
+  drill-api.js             stavebnice pro psaní otázek
+  glossary.js              slovníček po najetí myší
+  search.js                hledání v příručce (Ctrl+K)
+  content.js, content.css  vzorce (KaTeX), kód, obrázky, boxy, blokové a časové diagramy
+  plot.js                  grafy a teorie řízení (Bode, Nyquist, odezvy, póly, GMK)
+  sim.js                   2D simulace, 3D zobrazení, ovládací prvky
+  components.html          konvence obsahu a živé ukázky všech komponent
+  vendor/                  KaTeX a highlight.js (načítají se jen tam, kde jsou potřeba)
+  core.js                  úložiště podle předmětu, zprávy mezi oknem a stránkami, načítání
+  check.html?p=<id>     automatická kontrola otázek a kotev předmětu
+subjects/
+  registry.js              seznam předmětů v rozcestníku
+  <id>/
+    subject.js             název, kód, popis, informace o zkoušce
+    guide.html             obsah příručky
+    guide.js               data příručky (penzum, otázky, kartičky) + interaktivní prvky
+    questions.js           otázky do drillu
+    glossary.js            slovníček zkratek
+templates/new-subject/    šablona pro nový předmět
+```
+
+Princip: **engine = jak to funguje, subjects = co se učí.** Předmět obsahuje jen svůj obsah; vzhled a chování jsou společné, takže všechny předměty vypadají a ovládají se stejně a oprava v enginu se projeví všude.
+
+## Přidání předmětu
+
+Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: zkopírovat `templates/new-subject` do `subjects/<id>`, vyplnit, přidat id do `subjects/registry.js`, ověřit v `engine/check.html?p=<id>` a poslat pull request.
+
+## Předměty
+
+| Kód | Předmět |
+|---|---|
+| MPC-AUP | Automatizace průmyslu |
