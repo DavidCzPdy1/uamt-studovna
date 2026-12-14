@@ -32,9 +32,6 @@ header p{max-width:72ch;font-size:18px;margin:0}
 .open{display:flex;flex-direction:column;gap:8px}
 .open a.main{font:700 16px/1 Inter,sans-serif;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--acc2);color:var(--on-acc2)}
 .open a.main:hover{filter:brightness(1.1)}
-.only{display:flex;gap:16px;font-size:14px;justify-content:center}
-.only a{font-weight:600;text-decoration:none;padding:6px 4px}
-.only a:hover{text-decoration:underline}
 .exam{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;font-size:15px}
 .scope{display:inline-block;font:700 12.5px/1 Inter,sans-serif;padding:6px 9px;border-radius:99px;justify-self:start}
 .scope.required{background:var(--acc);color:var(--on-acc)}
@@ -80,7 +77,7 @@ function exam(m){let e=m.exam;if(!e)e={};if(typeof e==='string')e={format:e};con
 function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2']).map(([k,v])=>k+':'+v).join(';');
  const id=encodeURIComponent(m.id);
  return `<article class="subj"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
-<div class="open"><a class="main" href="subject.html?p=${id}">Otevřít studovnu</a><div class="only"><a href="subjects/${id}/guide.html">jen příručka</a><a href="engine/drill.html?p=${id}">jen drill</a></div></div>
+<div class="open"><a class="main" href="subject.html?p=${id}">Otevřít studovnu</a></div>
 ${exam(m)}${m.description?`<p class="desc">${esc(m.description)}</p>`:''}${m.tags&&m.tags.length?`<div class="tags">${m.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${prog(m.id)}</article>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();
  const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,...(m.tags||[])].join(' ').toLowerCase().includes(q)});
