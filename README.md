@@ -53,11 +53,15 @@ subjects/
     questions.js           otázky do drillu
     glossary.js            slovníček zkratek
 templates/new-subject/    šablona pro nový předmět
+tools/new_subject.py       založí předmět ze šablony a zapíše ho do registru
+AGENTS.md, CLAUDE.md       pokyny pro AI agenty (co číst, postup, kdy je hotovo)
 ```
 
 Princip: **engine = jak to funguje, subjects = co se učí.** Předmět obsahuje jen svůj obsah; vzhled a chování jsou společné, takže všechny předměty vypadají a ovládají se stejně a oprava v enginu se projeví všude.
 
 ## Přidání předmětu
+
+S AI agentem (Claude Code, Codex…) stačí napsat, že chceš přidat předmět – agent si přečte `AGENTS.md`, zeptá se na potřebné údaje a postupuje podle něj.
 
 Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: zkopírovat `templates/new-subject` do `subjects/<id>`, vyplnit, přidat id do `subjects/registry.js`, ověřit v `engine/check.html?p=<id>` a poslat pull request.
 

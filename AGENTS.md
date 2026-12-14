@@ -1,0 +1,92 @@
+# Pokyny pro AI agenty (Claude Code, Codex, Copilot, Cursor…)
+
+Tenhle soubor čti jako první. Říká, co se v repozitáři dělá, co si zjistit od uživatele, co číst a co ne, a kdy je práce hotová. Cíl: každý předmět vypadá a funguje stejně, ať ho přidal kdokoli, a nic se nedělá dvakrát.
+
+Podrobná pravidla jsou v [CONTRIBUTING.md](CONTRIBUTING.md) – ta jsou závazná. Tady je jen mapa a postup.
+
+## Co je tohle za projekt
+
+Statický web bez buildu (čisté HTML/CSS/JS, funguje z disku i na GitHub Pages). Rozcestník předmětů → u každého **příručka** (výklad, penzum, otázky ke zkoušce, kartičky, slovníček) a **drill** (náhodně generované otázky). Princip: **engine = jak to funguje (`engine/`), předmět = co se učí (`subjects/<id>/`)**.
+
+```
+index.html, subject.html      rozcestník, okno předmětu (příručka + drill)
+engine/                       společný kód – NEMĚNIT kvůli jednomu předmětu
+  components.html             živé ukázky komponent (vzorce, grafy, kód, simulace…)
+  check.html?p=<id>           automatická kontrola předmětu
+subjects/registry.js          seznam předmětů na rozcestníku
+subjects/<id>/                subject.js, guide.html, guide.js, questions.js, glossary.js
+templates/new-subject/        šablona předmětu
+tools/new_subject.py          založí předmět ze šablony a zapíše ho do registru
+materials/                    podklady uživatele (git je ignoruje) – čti, nikdy necommituj
+```
+
+## Jazyk
+
+Kód anglicky (soubory, složky, identifikátory, CSS třídy, klíče v datech, komentáře), obsah česky (texty na stránkách, otázky, slovníček, dokumentace). Výjimka: **kotvy** (`id` kapitol, např. `#pyramida`) a klíče témat v drillu jsou české bez diakritiky.
+
+## Nový předmět
+
+### 1. Zeptej se uživatele (z repozitáře se to nezjistí)
+Zeptej se najednou, jen na to, co chybí:
+- **kód a název** předmětu, **id** složky (malá písmena, číslice, pomlčky; po zveřejnění se nemění),
+- **zkouška**: forma, body, minimum; **rozsah**: povinné penzum / přibližné okruhy / nic bližšího (`exam.scope`: `required` / `topics` / `summary`),
+- **podklady**: kde jsou (ideálně `materials/<id>/`) – slajdy, skripta, vyhláška, zadání otázek,
+- co pokrýt a do jaké hloubky; co je penzum,
+- jestli předmět potřebuje vzorce, grafy z teorie řízení, kód, schémata, simulace nebo 3D (podle toho načteš jen příslušné komponenty).
+
+### 2. Co číst – v tomhle pořadí, nic víc
+1. `CONTRIBUTING.md` – celé (pravidla, formáty dat, konvence obsahu).
+2. `templates/new-subject/` – všech 5 souborů (krátké).
+3. `engine/drill-api.js` – stavebnice otázek.
+4. Jen když je potřeba: hlavičkový komentář `engine/content.js` (vzorce, kód, obrázky, schémata), `engine/plot.js` (grafy, teorie řízení), `engine/sim.js` (simulace, 3D) a odpovídající sekce `engine/components.html`.
+5. `subjects/mpc-aup/` **jen cíleně** (grep na konkrétní vzor: interaktivní prvek, typ otázky, struktura kapitoly).
+6. Podklady uživatele v `materials/`.
+
+### 3. Co nečíst
+- `engine/vendor/` (KaTeX, highlight.js),
+- vnitřek enginu: `core.js`, `drill.js`, `guide.js`, `glossary.js`, `search.js`, `*.css`, `check.html` – pro nový předmět se nemění,
+- celé soubory MPC-AUP (`guide.html` má 120 kB, `questions.js` 80 kB) a celou `components.html`.
+
+### 4. Postup
+1. **Založ předmět:** `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (zkopíruje šablonu, doplní id/kód/název, zapíše do registru). Vyplň `subject.js` (`exam`, `description`, `tags`).
+2. **Osnova – a schválení uživatelem, než začneš psát obsah.** Z podkladů navrhni kapitoly, jejich kotvy (`id`, ASCII, krátké) a co je penzum. Kotvy používá penzum, otázky ke zkoušce i drill – později se nemění.
+3. **Příručka** `guide.html`: kapitolu po kapitole podle kostry v CONTRIBUTING (velká idea, karty, detaily v `<details>`, zdroje). Nav lišta = seznam kapitol.
+4. **Data** `guide.js`: `required` (penzum), `exam` (otázky ke zkoušce), `cardTopics` + `cards` – vše odkazuje na existující kotvy.
+5. **Slovníček** `glossary.js`: zkratky a pojmy z textu (klíč = přesný tvar v textu, pro jiné pády další klíč).
+6. **Drill** `questions.js`: `topics()`, `sections()` (názvy kotev) a generátory přes `add(téma, penzum, váha, kotva, fn)`.
+7. **Ověř** (viz Hotovo) a uživateli shrň, co vzniklo a co je potřeba zkontrolovat věcně.
+
+## Dobrá praxe (aby byly předměty konzistentní)
+
+**Obsah**
+- Nadpis kapitoly jako **tvrzení** („ISA-88 oddělí recepturu od zařízení“), ne jen název tématu.
+- Každá kapitola začíná **velkou ideou** (2–4 věty: k čemu, proč, jak). Detaily do `<details>` – stránka se má dát přečíst „nahrubo“.
+- **Vlastními slovy.** Žádné kopírování textu, slajdů ani obrázků z podkladů (autorská práva). Zdroje uváděj jménem v řádku se zdroji; co je doplněné mimo podklady, označ.
+- Penzum označuj vždy (`data-req="1"`, odznak `req`) – student podle toho třídí.
+- Vzorce, grafy, kód, obrázky, schémata, simulace **jen přes komponenty** z `engine/components.html`. Žádné vlastní knihovny, žádné pevné barvy (`#hex`) v obsahu, jen tokeny (`var(--acc)`…).
+- Typografie: desetinná čárka, jednotky kolmo s mezerou, osy grafů „veličina [jednotka]“.
+
+**Otázky do drillu**
+- Generátor se volá pokaždé znovu – **losuj** položky, čísla i pořadí; nedávej pevné zadání, které jde naučit nazpaměť.
+- Každá otázka má **vysvětlení** a **kotvu** na místo v příručce, kde se látka vykládá.
+- Pokryj všechna témata; penzum s vyšší vahou. Mix typů (vyber jednu/více, přiřaď, seřaď, pravda–nepravda, výpočet).
+- Špatné možnosti mají být věrohodné (ze stejného tématu), ne zjevně mimo.
+- Matematika jde do textu, možností i vysvětlení; **ne** do pravé strany otázek „přiřaď“ (je v rozbalovacím seznamu).
+
+**Co neměnit**
+- `engine/` kvůli jednomu předmětu. Chybí-li něco všem, navrhni změnu enginu zvlášť (samostatný PR, viz CONTRIBUTING → Změny v enginu).
+- Kotvy, id předmětu a klíče úložiště po zveřejnění (uživatelé by přišli o odkazy a pokrok).
+- Jiné předměty, než na kterém pracuješ.
+
+## Hotovo = všechno tohle platí
+- [ ] `python -m http.server 8000` → `http://localhost:8000/engine/check.html?p=<id>`: **všechno zelené** (otázky, kotvy, vzorce, obrázky, kód).
+- [ ] Studovna `subject.html?p=<id>`: příručka i drill fungují, odkaz z drillu „Výklad v příručce“ vede na správné místo, hledání (Ctrl+K) najde kapitoly.
+- [ ] Světlý i tmavý režim čitelné, úzké okno (mobil) použitelné.
+- [ ] Předmět je na rozcestníku se správným štítkem rozsahu zkoušky.
+- [ ] Žádné soubory z `materials/`, PDF ani cizí obrázky v commitu.
+
+## Git
+Necommituj a nepushuj, pokud o to uživatel výslovně nepožádá. Nový předmět = vlastní větev a pull request; změny enginu v samostatném PR.
+
+## Úprava existujícího předmětu
+Přečti CONTRIBUTING.md a jen ty soubory předmětu, kterých se změna týká (v `guide.html` vyhledej konkrétní kapitolu, nečti celou). Kotvy neměň; nové kotvy přidávej. Po změně znovu `engine/check.html?p=<id>`.

@@ -8,14 +8,14 @@ Kód je anglicky, obsah česky. Názvy souborů, složek, funkcí, proměnných,
 
 ## Nový předmět krok za krokem
 
-1. **Zkopíruj šablonu.** `templates/new-subject/` → `subjects/<id>/`.
+1. **Založ předmět.** `python tools/new_subject.py <id> "<KÓD>" "<Název>"` zkopíruje `templates/new-subject/` do `subjects/<id>/`, doplní id, kód a název a zapíše předmět do registru (krok 7 pak odpadá). Ručně: zkopíruj šablonu a pokračuj podle kroků níže.
    `<id>` = krátký název složky: malá písmena, číslice, pomlčky (např. `bpc-sos`). Po zveřejnění ho neměň – podle něj se ukládá pokrok uživatelů.
 2. **`subject.js`** – vyplň `id` (stejné jako složka), kód, název, popis, informace o zkoušce, štítky, případně barvy (viz níže).
 3. **`guide.html`** – nastav `data-subject="<id>"` v `<html>`, hlavičku a napiš kapitoly (pravidla níže). Titulek stránky („UAMT studovna: název předmětu“) se doplní sám ze `subject.js`.
 4. **`guide.js`** – penzum, otázky ke zkoušce a kartičky (data) + případné interaktivní prvky.
 5. **`questions.js`** – otázky do drillu.
 6. **`glossary.js`** – zkratky a pojmy.
-7. **Zaregistruj předmět** – přidej `'<id>'` do `subjects/registry.js`.
+7. **Zaregistruj předmět** – přidej `'<id>'` do `subjects/registry.js` (skript to udělá sám).
 8. **Zkontroluj** – otevři `engine/check.html?p=<id>` (přes lokální server, viz README). Všechno musí být zelené. Pak projdi příručku i drill ve studovně (`subject.html?p=<id>`), i na úzkém okně.
 9. **Pošli pull request.** Změny v `engine/` dělej v samostatném PR – týkají se všech předmětů.
 
