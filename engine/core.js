@@ -30,18 +30,31 @@ S.theme={get:()=>root.dataset.theme==='light'?'light':'dark',
  set(t,save){t=t==='light'?'light':'dark';const ch=root.dataset.theme!==t;root.dataset.theme=t;if(save!==false){try{localStorage.setItem(TK,t)}catch(e){}}paint();if(ch)document.dispatchEvent(new Event('studovna:theme'))},
  toggle(){S.theme.set(S.theme.get()==='dark'?'light':'dark')}};
 root.dataset.theme=readTheme();
+if(S.inFrame)root.classList.add('in-frame');
 /* inside the subject frame the frame controls the theme */
 S.onMessage('theme',d=>S.theme.set(d.v||readTheme(),false));
 addEventListener('storage',e=>{if(e.key===TK)S.theme.set(readTheme(),false)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-theme-toggle]');if(b){e.preventDefault();S.theme.toggle()}});
-const fab=()=>{if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const b=document.createElement('button');b.type='button';b.className='theme-btn theme-fab';b.setAttribute('data-theme-toggle','');document.body.appendChild(b)}paint()};
+/* ---------- full screen: any [data-fs-toggle] button ---------- */
+const FS_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const FS_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+/* the subject page opened inside the hub asks the hub, so full screen survives going back to the hub */
+const fsViaHub=()=>S.inFrame&&root.dataset.page==='shell';let fsRemote=false;
+S.onMessage('fsState',d=>{fsRemote=!!d.on;fsPaint()});
+function fsPaint(){const on=!!document.fullscreenElement||(fsViaHub()&&fsRemote),l=on?'Ukončit celou obrazovku':'Celá obrazovka';document.querySelectorAll('[data-fs-toggle]').forEach(b=>{b.innerHTML=on?FS_OUT:FS_IN;b.setAttribute('aria-label',l);b.title=l})}
+S.toast=m=>{let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
+ t.textContent=m;t.classList.add('on');clearTimeout(S.toast.tm);S.toast.tm=setTimeout(()=>t.classList.remove('on'),5000)};
+document.addEventListener('fullscreenchange',fsPaint);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-fs-toggle]');if(!b)return;
+ if(fsViaHub()){S.post('fs');return}
+ try{if(document.fullscreenElement)await document.exitFullscreen();else{if(!root.requestFullscreen)throw 0;await root.requestFullscreen()}}
+ catch(_){S.toast('Prohlížeč celou obrazovku nepovolil. Stiskni F11 (na Macu Ctrl+Cmd+F).')}fsPaint()});
+const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const b=document.createElement('button');b.type='button';b.className='theme-btn theme-fab';b.setAttribute('data-theme-toggle','');document.body.appendChild(b)}paint()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
-/* Alt+1 / Alt+2 switches guide and drill even from inside a page */
 /* Ctrl+K / ⌘K / "/" opens search: on the page itself (S.openSearch) or via the subject frame */
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),t=e.target,typing=t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable);
  if(((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&k==='k')||(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)){
   if(S.openSearch){e.preventDefault();e.stopPropagation();S.openSearch()}else if(S.inFrame){e.preventDefault();e.stopPropagation();S.post('search')}}},true);
-addEventListener('keydown',e=>{if(S.inFrame&&e.altKey&&(e.key==='1'||e.key==='2')){e.preventDefault();e.stopPropagation();S.post('tab',{t:e.key==='1'?'guide':'drill'})}},true);
 /* subject metadata (subjects/<id>/subject.js) */
 S.subjects=S.subjects||{};
 /* subject colours: colors:{acc:'#…' or ['#light','#dark'], …}; allowed keys ↓ */
@@ -52,7 +65,8 @@ S.colorDecls=(c,only)=>Object.entries(c||{}).filter(([k,v])=>S.colorVars[k]&&(!o
 S.defineSubject=m=>{S.subjects[m.id]=m;if(m.id!==S.subject)return;S.meta=m;
  for(const [k,v] of S.colorDecls(m.colors))root.style.setProperty(k,v);
  if(m.colors)document.dispatchEvent(new Event('studovna:theme'));
- const pg=root.dataset.page;if(pg&&pg!=='hub')document.title='UAMT studovna: '+m.name+(pg==='drill'?' – drill':pg==='check'?' – kontrola':'')};
+ const pg=root.dataset.page;if(pg&&pg!=='hub')document.title='UAMT studovna: '+m.name+(pg==='drill'?' – drill':pg==='check'?' – kontrola':'');
+ if(pg==='shell')S.post('title',{t:document.title})};
 /* sequential script loading */
 S.load=(srcs,onError,onDone)=>{const next=i=>{if(i>=srcs.length){if(onDone)onDone();return}const s=document.createElement('script');s.src=srcs[i];s.onload=()=>next(i+1);s.onerror=()=>{if(onError&&onError(srcs[i])===true)next(i+1)};document.body.appendChild(s)};next(0)};
 S.afterLoad=fn=>{if(document.readyState==='complete')setTimeout(fn,0);else addEventListener('load',fn)};

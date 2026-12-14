@@ -14,7 +14,10 @@ h1,h2{margin:0}
 a{color:var(--acc2)}
 .band{padding-block:clamp(24px,4vw,52px);padding-inline:max(4vw,16px)}.in{max-width:1240px;margin:0 auto}
 header.band{border-bottom:1px solid var(--line);position:relative}
-.corner{position:absolute;top:14px;right:max(4vw,16px)}
+.corner{position:absolute;top:14px;right:max(4vw,16px);display:flex;gap:8px}
+/* a subject opens over the hub in the same page, so full screen stays on when going back */
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:var(--bg)}
+body.app{overflow:hidden}
 /* brand mark in the spirit of the UAMT logo: red block, blue bar, outlined bars */
 .lock{display:flex;gap:10px;align-items:stretch;margin:8px 0 22px}
 .lock i{display:block;width:clamp(56px,8vw,88px);background:var(--vut)}
@@ -49,7 +52,7 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px
 </head>
 <body>
 <header class="band">
-<div class="corner"><button type="button" class="theme-btn" data-theme-toggle></button></div>
+<div class="corner"><button type="button" class="theme-btn" data-theme-toggle></button><button type="button" class="theme-btn" data-fs-toggle></button></div>
 <div class="in">
 <div class="lock"><i aria-hidden="true"></i><div><h1>UAMT studovna</h1><span>přehled ke zkouškám</span><span>předmět po předmětu</span></div></div>
 <p>U každého předmětu je přehled, co se ke zkoušce chce – povinné penzum, přibližné okruhy, nebo souhrn látky. K tomu interaktivní příručka a drill s otázkami. Mezi příručkou a drillem se dá plynule přepínat a všechno pokračuje tam, kde jsi skončil.</p>
@@ -77,14 +80,26 @@ function exam(m){let e=m.exam;if(!e)e={};if(typeof e==='string')e={format:e};con
 function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2']).map(([k,v])=>k+':'+v).join(';');
  const id=encodeURIComponent(m.id);
  return `<article class="subj"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
-<div class="open"><a class="main" href="subject.html?p=${id}">Otevřít studovnu</a></div>
+<div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}">Otevřít studovnu</a></div>
 ${exam(m)}${m.description?`<p class="desc">${esc(m.description)}</p>`:''}${m.tags&&m.tags.length?`<div class="tags">${m.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${prog(m.id)}</article>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();
  const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,...(m.tags||[])].join(' ').toLowerCase().includes(q)});
  $('#grid').innerHTML=list.length?list.map(tile).join(''):'<p class="empty">Žádný předmět neodpovídá hledání.</p>'}
 $('#q').addEventListener('input',draw);
-S.openSearch=()=>{$('#q').focus();$('#q').select()};
-S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},draw);
+S.openSearch=()=>{if(app){app.contentWindow.postMessage({studovna:'search'},'*');return}$('#q').focus();$('#q').select()};
+/* subject view over the hub: index.html#<id>; back button / „← Předměty“ close it */
+let app=null;const HUB_TITLE=document.title;
+function openApp(id){if(!ids.includes(id))return;if(!app){app=document.createElement('iframe');app.id='app';app.title='Předmět';app.addEventListener('load',()=>{try{app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*');app.contentWindow.focus()}catch(e){}});document.body.appendChild(app)}
+ if(app.dataset.p!==id){app.dataset.p=id;app.src='subject.html?p='+encodeURIComponent(id)}document.body.classList.add('app');try{app.contentWindow.focus()}catch(e){}}
+function closeApp(){if(!app)return;app.remove();app=null;document.body.classList.remove('app');document.title=HUB_TITLE;draw()}
+const route=()=>{const id=decodeURIComponent(location.hash.slice(1));if(id&&ids.includes(id))openApp(id);else closeApp()};
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.main[data-p]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();location.hash=a.dataset.p});
+S.onMessage('home',(d,e)=>{if(!app||e.source!==app.contentWindow)return;history.replaceState(null,'',location.pathname+location.search);closeApp()});
+S.onMessage('title',(d,e)=>{if(app&&e.source===app.contentWindow)document.title=String(d.t||HUB_TITLE)});
+S.onMessage('fs',async(d,e)=>{if(!app||e.source!==app.contentWindow)return;try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(_){S.toast('Prohlížeč celou obrazovku nepovolil. Stiskni F11 (na Macu Ctrl+Cmd+F).')}});
+document.addEventListener('fullscreenchange',()=>{if(app)app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*')});
+S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},()=>{draw();route()});
 if(!ids.length)draw();
 }
 </script>
