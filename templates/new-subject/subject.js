@@ -13,8 +13,9 @@ Studovna.defineSubject({
   // Subject colours (optional). Without them: acc = VUT red, acc2 = FEKT blue – the recommended default.
   // A single colour or a pair [light mode, dark mode]. Keys: acc, acc2, onAcc, onAcc2 (text on an accent),
   // bg, ink, mut, pan, pan2, line (neutral tones – normally left at the shared bluish-black defaults).
-  // subjects/mpc-aup/subject.js overrides only the accents.
-  // colors: { acc: ['#0a7d55', '#2fbf8a'], onAcc: ['#ffffff', '#0e1014'] },
+  // To give a subject its own look, set both accents (with acc alone, buttons stay FEKT blue),
+  // pick hues no other subject uses, and set dark text (onAcc/onAcc2) for accents that are light in dark mode.
+  // colors: { acc: ['#0a7d55', '#2fbf8a'], acc2: ['#7a4fb0', '#b99cf0'], onAcc2: ['#ffffff', '#10191e'] },
   // Custom formula macros (optional):
   // texMacros: { '\\Kp': 'K_\\mathrm{p}' },
   updated: '2026-12'

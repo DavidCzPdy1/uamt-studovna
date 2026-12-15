@@ -32,6 +32,8 @@ Zeptej se najednou, jen na to, co chybí:
 - **zkouška**: forma, body, minimum; **rozsah**: povinné penzum / přibližné okruhy / nic bližšího (`exam.scope`: `required` / `topics` / `summary`),
 - **podklady**: kde jsou (ideálně `materials/<id>/`) – slajdy, skripta, vyhláška, zadání otázek,
 - co pokrýt a do jaké hloubky; co je penzum,
+- jestli chce zatím jen **kostru** (popis a zkouška, obsah později) – pak postup v CONTRIBUTING → Rozpracovaný předmět, v Postupu (oddíl 4) odpadají kroky 2–6,
+- jestli chce **vlastní barvy** (oba akcenty, odstín, který nemá jiný předmět),
 - jestli předmět potřebuje vzorce, grafy z teorie řízení, kód, schémata, simulace nebo 3D (podle toho načteš jen příslušné komponenty).
 
 ### 2. Co číst – v tomhle pořadí, nic víc
@@ -39,7 +41,7 @@ Zeptej se najednou, jen na to, co chybí:
 2. `templates/new-subject/` – všech 5 souborů (krátké).
 3. `engine/drill-api.js` – stavebnice otázek.
 4. Jen když je potřeba: hlavičkový komentář `engine/content.js` (vzorce, kód, obrázky, schémata), `engine/plot.js` (grafy, teorie řízení), `engine/sim.js` (simulace, 3D) a odpovídající sekce `engine/components.html`.
-5. `subjects/mpc-aup/` **jen cíleně** (grep na konkrétní vzor: interaktivní prvek, typ otázky, struktura kapitoly).
+5. `subjects/mpc-aup/` (jediný předmět s plným obsahem) **jen cíleně** (grep na konkrétní vzor: interaktivní prvek, typ otázky, struktura kapitoly).
 6. Podklady uživatele v `materials/`.
 
 ### 3. Co nečíst
@@ -48,7 +50,7 @@ Zeptej se najednou, jen na to, co chybí:
 - celé soubory MPC-AUP (`guide.html` má 120 kB, `questions.js` 80 kB) a celou `components.html`.
 
 ### 4. Postup
-1. **Založ předmět:** `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (zkopíruje šablonu, doplní id/kód/název, zapíše do registru). Vyplň `subject.js` (`exam`, `description`, `tags`).
+1. **Založ předmět:** `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (zkopíruje šablonu, doplní id/kód/název, zapíše do registru). Vyplň `subject.js` (`exam`, `description`, `tags`, případně `colors`).
 2. **Osnova – a schválení uživatelem, než začneš psát obsah.** Z podkladů navrhni kapitoly, jejich kotvy (`id`, ASCII, krátké) a co je penzum. Kotvy používá penzum, otázky ke zkoušce i drill – později se nemění.
 3. **Příručka** `guide.html`: kapitolu po kapitole podle kostry v CONTRIBUTING (hlavní myšlenka, karty, detaily v `<details>`, zdroje). Seznam kapitol `nav.sec` se sám zobrazí v levém panelu studovny (spolu s „Úvodem“ z `<header id="top">`) – nic dalšího se nedoplňuje.
 4. **Data** `guide.js`: `required` (penzum), `exam` (otázky ke zkoušce), `cardTopics` + `cards` – vše odkazuje na existující kotvy.
@@ -83,7 +85,8 @@ Zeptej se najednou, jen na to, co chybí:
 - [ ] `python -m http.server 8000` → `http://localhost:8000/engine/check.html?p=<id>`: **všechno zelené** (otázky, kotvy, vzorce, obrázky, kód).
 - [ ] Studovna `subject.html?p=<id>`: příručka i drill fungují, odkaz z drillu „Výklad v příručce“ vede na správné místo, hledání (Ctrl+K) najde kapitoly, levý panel ukazuje kapitoly (v drillu témata).
 - [ ] Světlý i tmavý režim čitelné, úzké okno (mobil) použitelné.
-- [ ] Předmět je na rozcestníku se správným štítkem rozsahu zkoušky.
+- [ ] Předmět je na rozcestníku se správným štítkem rozsahu zkoušky; vlastní barvy (pokud jsou) se neshodují s jiným předmětem.
+- [ ] U rozpracovaného předmětu: panel ukazuje „Úvod“, drill hlásí, že otázky zatím nejsou, v řádku se zdroji je poznámka o nezpracovaném obsahu.
 - [ ] Žádné soubory z `materials/`, PDF ani cizí obrázky v commitu.
 
 ## Git

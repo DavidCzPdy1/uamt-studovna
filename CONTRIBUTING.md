@@ -19,6 +19,17 @@ Kód je anglicky, obsah česky. Názvy souborů, složek, funkcí, proměnných,
 8. **Zkontroluj** – otevři `engine/check.html?p=<id>` (přes lokální server, viz README). Všechno musí být zelené. Pak projdi příručku i drill ve studovně (`subject.html?p=<id>`), i na úzkém okně.
 9. **Pošli pull request.** Změny v `engine/` dělej v samostatném PR – týkají se všech předmětů.
 
+### Rozpracovaný předmět
+
+Předmět jde na rozcestník přidat i dřív, než má obsah – třeba jen s popisem a informacemi o zkoušce. Stačí:
+
+- `guide.html` – jen `<header id="top">` (název, popis, rámeček se zkouškou), prázdný `<nav class="sec">` a v řádku se zdroji poznámka, že obsah zatím není zpracovaný; sekce kapitol, penza, otázek a kartiček z šablony smaž,
+- `guide.js` – prázdná data: `required:[]`, `exam:[]`, `cardTopics:{}`, `cards:[]`,
+- `questions.js` – jen `topics({})` a `sections({})`, žádné `add(…)`,
+- `glossary.js` – `Studovna.glossary={}`.
+
+Engine to zvládne sám: levý panel ukáže jen „Úvod“, drill napíše, že otázky zatím nejsou, a slovníček se nezapne. `engine/check.html` projde (0 typů otázek). Obsah pak doplňuj postupně – kotvy nových kapitol už se nemění.
+
 ## Metadata předmětu (`subject.js`)
 
 ```js
@@ -36,7 +47,7 @@ Studovna.defineSubject({
   - `'required'` – povinné minimum, penzum (kapitoly s penzem označ `data-req="1"` a vyplň `required` v `guide.js`);
   - `'topics'` – vyučující dal jen přibližné okruhy (sekci penza v příručce přejmenuj na „Okruhy ke zkoušce“, nebo ji vynech);
   - `'summary'` – rozsah není nijak určen, příručka je souhrn látky (sekci penza vynech, kapitoly označ `data-req="0"`).
-- **`colors`** jsou nepovinné a výchozí stav (bez nich) je doporučený: červená VUT (`--acc`, hlavní zvýraznění) a modrá FEKT (`--acc2`, odkazy a tlačítka). Barva je buď jedna (`'#e4002b'`), nebo dvojice `[světlý režim, tmavý režim]`. Klíče: `acc`, `acc2`, `onAcc`, `onAcc2` (barva textu na akcentu), `bg`, `ink`, `mut`, `pan`, `pan2`, `line` (neutrální tóny). Neutrální tóny (namodrale černá v tmavém režimu) jsou společné a předmět je běžně nemění; vlastní akcenty má jako vzor MPC-AUP (`subjects/mpc-aup/subject.js`). Ověř, že je text v obou režimech čitelný.
+- **`colors`** jsou nepovinné a výchozí stav (bez nich) je doporučený: červená VUT (`--acc`, hlavní zvýraznění) a modrá FEKT (`--acc2`, odkazy a tlačítka). Barva je buď jedna (`'#e4002b'`), nebo dvojice `[světlý režim, tmavý režim]`. Klíče: `acc`, `acc2`, `onAcc`, `onAcc2` (barva textu na akcentu), `bg`, `ink`, `mut`, `pan`, `pan2`, `line` (neutrální tóny). Neutrální tóny (namodrale černá v tmavém režimu) jsou společné a předmět je běžně nemění. Chceš-li předmět odlišit, nastav **oba** akcenty (`acc` i `acc2`) – jen s `acc` zůstanou tlačítka a přepínač Příručka/Drill výchozí modré – a zvol odstíny, které nemá žádný jiný předmět v `subjects/`. Když je akcent v tmavém režimu světlý, nastav k němu tmavý text (`onAcc` / `onAcc2`, např. `['#ffffff', '#10191e']`). Vzory: `subjects/mpc-aup/subject.js`, `subjects/mpc-pov/subject.js`. Ověř, že je text v obou režimech čitelný.
 - **`texMacros`** (nepovinné) – vlastní makra pro vzorce, např. `{ '\\Kp': 'K_\\mathrm{p}' }`.
 
 ## Vzhled a režimy

@@ -63,10 +63,11 @@ Princip: **engine = jak to funguje, subjects = co se učí.** Předmět obsahuje
 
 S AI agentem (Claude Code, Codex…) stačí napsat, že chceš přidat předmět – agent si přečte `AGENTS.md`, zeptá se na potřebné údaje a postupuje podle něj.
 
-Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: zkopírovat `templates/new-subject` do `subjects/<id>`, vyplnit, přidat id do `subjects/registry.js`, ověřit v `engine/check.html?p=<id>` a poslat pull request.
+Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (nebo zkopírovat `templates/new-subject` do `subjects/<id>`), vyplnit (klidně zatím jen popis, obsah se doplní později), přidat id do `subjects/registry.js` (skript to udělá sám), ověřit v `engine/check.html?p=<id>` a poslat pull request.
 
 ## Předměty
 
-| Kód | Předmět |
-|---|---|
-| MPC-AUP | Automatizace průmyslu |
+| Kód | Předmět | Stav |
+|---|---|---|
+| MPC-AUP | Automatizace průmyslu | příručka i drill |
+| MPC-POV | Počítačové vidění | zatím jen popis předmětu |
