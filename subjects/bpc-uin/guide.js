@@ -137,7 +137,9 @@ const contours=(g,f,[x0,x1,y0,y1],levels,n=60,c='line')=>{const dx=(x1-x0)/n,dy=
  for(const L of levels)for(let i=0;i<n;i++)for(let j=0;j<n;j++){const P=[[x0+i*dx,y0+j*dy],[x0+(i+1)*dx,y0+j*dy],[x0+(i+1)*dx,y0+(j+1)*dy],[x0+i*dx,y0+(j+1)*dy]],v=[V[i][j],V[i+1][j],V[i+1][j+1],V[i][j+1]],pts=[];
   for(let k=0;k<4;k++){const a=v[k],b=v[(k+1)%4];if((a<L)!==(b<L))pts.push(ip(P[k],P[(k+1)%4],a,b,L))}
   if(pts.length>=2)g.line(...pts[0],...pts[1],{c,w:1});if(pts.length===4)g.line(...pts[2],...pts[3],{c,w:1})}};
-const btnRow=(host,defs)=>{const d=document.createElement('div');d.className='btns';d.innerHTML=defs.map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('');host.after(d);return d};
+const btnRow=(host,defs,into)=>{const d=document.createElement('div');d.className='btns';d.innerHTML=defs.map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('');if(into)into.append(d);else host.after(d);return d};
+/* status line under a widget, or in its right pane (A.side) – texts that would crowd the drawing go here */
+const statLine=(host,into,cls)=>{const d=document.createElement('div');d.className=cls||'res';d.setAttribute('aria-live','polite');if(into)into.append(d);else host.after(d);return d};
 
 /* ===== BFS / DFS / IDS on the tree A–G: frontier, current node, visited ===== */
 if($('#bfsW')){const T={A:['B','C'],B:['D','E'],C:['F','G'],D:[],E:[],F:[],G:[]},POS={A:[4,3],B:[2,2],C:[6,2],D:[1,1],E:[3,1],F:[5,1],G:[7,1]},DEP={A:0,B:1,C:1,D:2,E:2,F:2,G:2};
@@ -158,10 +160,10 @@ if($('#bfsW')){const T={A:['B','C'],B:['D','E'],C:['F','G'],D:[],E:[],F:[],G:[]}
 
 /* ===== landscape search (hill climbing, gradient descent, random, grid) – Studovna.sim ===== */
 if($('#mW')){const f=x=>x*x+8*(1-Math.cos(Math.PI*x)),d=x=>2*x+8*Math.PI*Math.sin(Math.PI*x),q=x=>f(x)/10;let P=[],k=0,done=false,x=3.3,msg='',cand=[],A_m,A_s,A_o;
- const A=S.sim($('#mW'),{world:[-5.2,5.2,-.5,7.6],h:300,
+ const A=S.sim($('#mW'),{world:[-5.2,5.2,-.6,4.9],
   controls:[{id:'m',label:'Metoda',options:[['hc','horolezec'],['gd','gradientní sestup'],['rs','slepé (náhodné) hledání'],['gr','mřížka']],value:'hc'},{id:'s',label:'Start',min:-4.6,max:4.6,step:.1,value:3.3},{id:'o',label:'Velikost okolí (horolezec)',min:.2,max:2.6,step:.1,value:.4}],
   draw(g,st,p){if(p.m!==A_m||p.s!==A_s||p.o!==A_o){A_m=p.m;A_s=p.s;A_o=p.o;reset(p)}
-   if(p.m==='hc')g.rect(Math.max(-5,x-p.o),-.1,Math.min(5,x+p.o)-Math.max(-5,x-p.o),7.6,{fill:'pan',c:'pan'});
+   if(p.m==='hc')g.rect(Math.max(-5,x-p.o),-.1,Math.min(5,x+p.o)-Math.max(-5,x-p.o),4.9,{fill:'pan',c:'pan'});
    const pts=[];for(let i=0;i<=400;i++){const u=-5+i/40;pts.push([u,q(u)])}g.path(pts,{c:'c1',w:2.5});g.line(-5,0,5,0,{c:'line',w:1});
    for(const v of [-4,-2,0,2,4])g.text(v,-.3,String(v).replace('-','−'),{c:'mut',size:12,align:'center'});
    for(const v of cand)g.dot(v,q(v),{c:'line',size:3});for(const v of P)g.dot(v,q(v),{c:'mut',size:4});
@@ -192,11 +194,11 @@ if($('#sW')){const xs=[0,1,3,4,6.5],ys=[8,4,6,3,7],mu=5.6,k=(a,b)=>Math.exp(-((a
 if($('#gaW')){const L=10,f=x=>{x=x/1023*10;return 6+3*Math.sin(1.3*x)+2*Math.sin(3.1*x+1)+.4*x},X=x=>x/1023*10;const r=Math.random;
  let pop,gen,best,hist,lastMsg,parents=[];
  const bits=n=>n.toString(2).padStart(L,'0'),init=()=>{pop=Array.from({length:10},()=>Math.floor(r()*1024));gen=0;best=Math.max(...pop.map(f));hist=[[0,best]];parents=[];lastMsg='Náhodná počáteční populace 10 jedinců po 10 bitech.'};
- init();const A=S.sim($('#gaW'),{world:[-.3,10.3,-.3,5.6],h:300,
+ init();const A=S.sim($('#gaW'),{world:[-.3,10.3,-.3,4.2],
   controls:[{id:'sel',label:'Selekce',options:[['rul','ruleta'],['tur','turnaj (t = 2)'],['rank','pořadová']],value:'tur'},{id:'pc',label:'pravděpodobnost křížení',min:0,max:1,step:.05,value:.8},{id:'pm',label:'mutace na bit',min:0,max:.2,step:.01,value:.03},{id:'el',label:'elitismus (nejlepší přežije)',type:'check',value:true}],
-  draw(g){const pts=[];for(let i=0;i<=200;i++)pts.push([i/20,.4*f(i/200*1023)]);g.path(pts,{c:'c1',w:2.2});g.line(0,0,10,0,{c:'line',w:1});
-   for(const p of parents)g.dot(X(p),.4*f(p),{c:'c5',size:8});for(const p of pop)g.dot(X(p),.4*f(p),{c:'acc',size:5});
-   const b=pop.reduce((u,v)=>f(v)>f(u)?v:u);g.text(X(b),.4*f(b),'nejlepší',{c:'acc',bold:true,dy:-14,align:'center'});g.text(0,5.4,`generace ${gen} · nejlepší fitness ${fmt(f(b))} · průměr ${fmt(pop.reduce((s,v)=>s+f(v),0)/pop.length)}`,{c:'ink',size:13})}});
+  draw(g){const pts=[];for(let i=0;i<=200;i++)pts.push([i/20,.27*f(i/200*1023)]);g.path(pts,{c:'c1',w:2.2});g.line(0,0,10,0,{c:'line',w:1});
+   for(const p of parents)g.dot(X(p),.27*f(p),{c:'c5',size:8});for(const p of pop)g.dot(X(p),.27*f(p),{c:'acc',size:5});
+   const b=pop.reduce((u,v)=>f(v)>f(u)?v:u);g.text(X(b),.27*f(b),'nejlepší',{c:'acc',bold:true,dy:-16,align:'center'})}});
  const out=document.createElement('div');out.className='res';const row=btnRow($('#gaW'),[['g','Jedna generace'],['g10','10 generací'],['r','Nová populace']]);row.after(out);
  const select=p=>{const fit=pop.map(f);if(p.sel==='rul'){const s=fit.reduce((a,b)=>a+b,0);let t=r()*s;for(let i=0;i<pop.length;i++){t-=fit[i];if(t<=0)return pop[i]}return pop[pop.length-1]}
   if(p.sel==='tur'){const a=Math.floor(r()*pop.length),b=Math.floor(r()*pop.length);return fit[a]>fit[b]?pop[a]:pop[b]}
@@ -205,77 +207,79 @@ if($('#gaW')){const L=10,f=x=>{x=x/1023*10;return 6+3*Math.sin(1.3*x)+2*Math.sin
   while(nw.length<pop.length){let a=select(p),b=select(p);par.push(a,b);if(r()<p.pc){const c=1+Math.floor(r()*(L-1)),m=(1<<(L-c))-1;[a,b]=[(a&~m)|(b&m),(b&~m)|(a&m)];cx++}
    for(const ch of [a,b]){let v=ch;for(let i=0;i<L;i++)if(r()<p.pm){v^=1<<i;mu++}if(nw.length<pop.length)nw.push(v)}}
   pop=nw;gen++;parents=par;best=Math.max(best,...pop.map(f));hist.push([gen,best]);if(verbose)lastMsg=`Generace ${gen}: vybráno ${par.length} rodičů (fialově), ${cx}× jednobodové křížení, ${mu} mutovaných bitů${p.el?', nejlepší jedinec předán beze změny (elitismus)':''}. Příklad jedince: ${bits(pop[1])} → x = ${fmt(X(pop[1]))}.`};
- const upd=()=>{A.paint();out.innerHTML=lastMsg+`<br><span class="mut">Nejlepší dosud: ${fmt(best)} (globální maximum ≈ ${fmt(Math.max(...Array.from({length:1024},(_, i)=>f(i))))}). Zkus mutaci 0 bez elitismu – populace rychle zdegeneruje do jednoho místa (ztráta diverzity).</span>`};
+ const upd=()=>{A.paint();const b=pop.reduce((u,v)=>f(v)>f(u)?v:u);out.innerHTML=`<b>Generace ${gen}</b> · nejlepší fitness ${fmt(f(b))} · průměr ${fmt(pop.reduce((s,v)=>s+f(v),0)/pop.length)}<br>`+lastMsg+`<br><span class="mut">Nejlepší dosud: ${fmt(best)} (globální maximum ≈ ${fmt(Math.max(...Array.from({length:1024},(_, i)=>f(i))))}). Zkus mutaci 0 bez elitismu – populace rychle zdegeneruje do jednoho místa (ztráta diverzity).</span>`};
  row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='r')init();else for(let i=0;i<(k==='g10'?10:1);i++)generation(A.p,true);upd()});init();upd()}
 
 /* ===== DE: building the mutant and trial vector in 2D ===== */
 if($('#deW')){const fn=(x,y)=>x*x+y*y;let pts,seed=3;
  const roll=()=>{const r=rng(seed);pts=Array.from({length:8},()=>[r()*8-4,r()*8-4]);const ix=[...pts.keys()].sort(()=>r()-.5);return {i:ix[0],r1:ix[1],r2:ix[2],r3:ix[3],cr:[r(),r()],jr:Math.floor(r()*2)}};let R=roll();
- const A=S.sim($('#deW'),{world:[-8,8,-6,6],h:360,controls:[{id:'F',label:'mutační konstanta F',min:.1,max:1.5,step:.05,value:.5},{id:'CR',label:'práh křížení CR',min:0,max:1,step:.05,value:.7}],
-  draw(g,st,p){contours(g,fn,[-8,8,-6,6],[1,4,9,16,25,36],60,'line');const P=pts,xi=P[R.i],a=P[R.r1],b=P[R.r2],c=P[R.r3],v=[a[0]+p.F*(b[0]-c[0]),a[1]+p.F*(b[1]-c[1])];
+ const A=S.sim($('#deW'),{world:[-6.5,6.5,-6.5,6.5],side:true,controls:[{id:'F',label:'mutační konstanta F',min:.1,max:1.5,step:.05,value:.5},{id:'CR',label:'práh křížení CR',min:0,max:1,step:.05,value:.7}],
+  draw(g,st,p){contours(g,fn,[-6.5,6.5,-6.5,6.5],[1,4,9,16,25,36],60,'line');const P=pts,xi=P[R.i],a=P[R.r1],b=P[R.r2],c=P[R.r3],v=[a[0]+p.F*(b[0]-c[0]),a[1]+p.F*(b[1]-c[1])];
    const u=[0,1].map(j=>R.cr[j]<=p.CR||j===R.jr?v[j]:xi[j]),win=fn(...u)<=fn(...xi);
    for(const q of P)g.dot(...q,{c:'mut',size:4});g.arrow(...c,...b,{c:'c5',w:2,dash:[5,4]});g.arrow(...a,...v,{c:'c5',w:2.5});
    g.dot(...xi,{c:'ink',size:6});g.text(...xi,'xᵢ',{c:'ink',bold:true,dx:8,dy:-8});g.dot(...a,{c:'c1',size:5});g.text(...a,'r1',{c:'c1',dx:8,dy:-8});g.dot(...b,{c:'c1',size:5});g.text(...b,'r2',{c:'c1',dx:8,dy:-8});g.dot(...c,{c:'c1',size:5});g.text(...c,'r3',{c:'c1',dx:8,dy:-8});
-   g.dot(...v,{c:'c5',size:6});g.text(...v,'v (mutant)',{c:'c5',bold:true,dx:10,dy:18});g.circle(...u,.18,{c:win?'c3':'c2',w:3});g.text(...u,'u (zkušební)',{c:win?'c3':'c2',bold:true,dx:12,dy:-22});
-   const _o=$('#deOut');if(_o)_o.innerHTML=`v = r1 + F·(r2 − r3) = (${fmt(v[0])}; ${fmt(v[1])}) · křížení: náhodná čísla ${R.cr.map(fmt).join(' a ')} vs. CR = ${fmt(p.CR)}, složka ${R.jr+1} se z v bere vždy → u = (${fmt(u[0])}; ${fmt(u[1])})<br>Selekce: f(u) = ${fmt(fn(...u))} ${win?'≤':'>'} f(xᵢ) = ${fmt(fn(...xi))} → <b>${win?'u nahradí xᵢ':'xᵢ zůstává'}</b>. Fialová čárkovaná šipka = rozdíl r2 − r3, plná = jeho F-násobek přiložený k r1.`}});
- const row=btnRow($('#deW'),[['n','Nové losování']]);const o=document.createElement('div');o.id='deOut';o.className='res';row.after(o);row.onclick=()=>{seed=Math.floor(Math.random()*1e6);R=roll();A.paint()};A.paint()}
+   g.dot(...v,{c:'c5',size:6});g.text(...v,'v',{c:'c5',bold:true,size:15,dx:9,dy:14});g.circle(...u,.18,{c:win?'c3':'c2',w:3});g.text(...u,'u',{c:win?'c3':'c2',bold:true,size:15,dx:-12,dy:-14,align:'right'});
+   const _o=$('#deOut');if(_o)_o.innerHTML=`v = r1 + F·(r2 − r3) = (${fmt(v[0])}; ${fmt(v[1])}) · křížení: náhodná čísla ${R.cr.map(fmt).join(' a ')} vs. CR = ${fmt(p.CR)}, složka ${R.jr+1} se z v bere vždy → u = (${fmt(u[0])}; ${fmt(u[1])})<br>Selekce: f(u) = ${fmt(fn(...u))} ${win?'≤':'>'} f(xᵢ) = ${fmt(fn(...xi))} → <b>${win?'u nahradí xᵢ':'xᵢ zůstává'}</b>. `}});
+ const row=btnRow($('#deW'),[['n','Nové losování']],A.side);const o=statLine(null,A.side);o.id='deOut';statLine(null,A.side,'mut').innerHTML='<b>xᵢ</b> = cílový jedinec, <b>r1, r2, r3</b> = tři další náhodní jedinci, fialová čárkovaná šipka = rozdíl r2 − r3, plná fialová = jeho F-násobek přiložený k r1 → mutant <b>v</b>. Kroužek <b>u</b> = zkušební vektor po křížení (zelený vyhrál nad xᵢ, červený prohrál).';row.onclick=()=>{seed=Math.floor(Math.random()*1e6);R=roll();A.paint()};A.paint()}
 
 /* ===== PSO swarm on a multimodal 2D function ===== */
 if($('#psoW')){const fn=(x,y)=>x*x+y*y+6-3*Math.cos(2*x)-3*Math.cos(2*y);
- const A=S.sim($('#psoW'),{world:[-5,5,-5,5],h:340,dt:.1,
+ let psoSt=null;const A=S.sim($('#psoW'),{world:[-5,5,-5,5],side:true,dt:.1,
   controls:[{id:'w',label:'setrvačnost w',min:0,max:1.2,step:.05,value:.7},{id:'c1',label:'c₁ (vlastní zkušenost)',min:0,max:3,step:.1,value:1.5},{id:'c2',label:'c₂ (zkušenost hejna)',min:0,max:3,step:.1,value:1.5}],
   init:()=>{const r=Math.random,P=Array.from({length:14},()=>{const x=[r()*9-4.5,r()*9-4.5];return {x,v:[r()-.5,r()-.5],p:[...x]}});const g=P.reduce((a,b)=>fn(...b.p)<fn(...a.p)?b:a).p;return {P,g:[...g],k:0,acc:0}},
   step(s,dt,p){s.acc+=dt;if(s.acc<.4)return;s.acc=0;s.k++;const r=Math.random;for(const q of s.P){for(let j=0;j<2;j++){q.v[j]=p.w*q.v[j]+p.c1*r()*(q.p[j]-q.x[j])+p.c2*r()*(s.g[j]-q.x[j]);q.v[j]=Math.max(-2,Math.min(2,q.v[j]));q.x[j]=Math.max(-5,Math.min(5,q.x[j]+q.v[j]))}
    if(fn(...q.x)<fn(...q.p))q.p=[...q.x];if(fn(...q.p)<fn(...s.g))s.g=[...q.p]}},
   draw(g,s){contours(g,fn,[-5,5,-5,5],[2,5,9,14,20,28,38],60,'line');for(const q of s.P){g.dot(...q.p,{c:'line',size:3});g.arrow(...q.x,q.x[0]+q.v[0]*.6,q.x[1]+q.v[1]*.6,{c:'c1',w:1.5,head:7});g.dot(...q.x,{c:'c1',size:4})}
-   g.dot(...s.g,{c:'acc',size:7});g.text(...s.g,'gbest',{c:'acc',bold:true,dx:8,dy:-8});g.text(-4.9,4.65,`iterace ${s.k} · f(gbest) = ${fmt(fn(...s.g))} (minimum 0 v počátku)`,{c:'ink',size:13})}})}
+   g.dot(...s.g,{c:'acc',size:7});g.text(...s.g,'gbest',{c:'acc',bold:true,dx:8,dy:-8});if(psoSt)psoSt.innerHTML=`<b>Iterace ${s.k}</b> · f(gbest) = ${fmt(fn(...s.g))} (minimum 0 je v počátku)`}});
+ psoSt=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Modré tečky s šipkou = částice a jejich rychlost, šedé tečky = pbest (nejlepší místo, kde byla daná částice), růžová = gbest hejna. Malé w a velké c₂ → hejno se rychle stáhne (a může uvíznout), velké w → dlouho létá.';A.paint()}
 
 /* ===== simulated annealing on the same landscape ===== */
 if($('#saW')){const f=x=>x*x+8*(1-Math.cos(Math.PI*x));
- S.sim($('#saW'),{world:[-5.2,5.2,-.5,7.6],h:300,dt:.05,
+ const saSt=statLine($('#saW'));S.sim($('#saW'),{world:[-5.2,5.2,-.5,4.7],dt:.05,
   controls:[{id:'T0',label:'počáteční teplota T₀',min:1,max:80,step:1,value:30},{id:'a',label:'ochlazování α (T ← αT)',min:.8,max:.99,step:.01,value:.95},{id:'s',label:'velikost kroku',min:.2,max:2,step:.1,value:1}],
   init:p=>({x:4.2,T:p.T0,k:0,last:null,acc:0,best:4.2}),resetOnChange:true,
   step(s,dt,p){s.acc+=dt;if(s.acc<.15)return;s.acc=0;if(s.T<.05)return;const c=Math.max(-5,Math.min(5,s.x+(Math.random()*2-1)*p.s)),df=f(c)-f(s.x),P=df<=0?1:Math.exp(-df/s.T),R=Math.random(),ok=R<P;
    s.last={c,ok,df,P};if(ok)s.x=c;if(f(s.x)<f(s.best))s.best=s.x;s.T*=p.a;s.k++},
   draw(g,s){const pts=[];for(let i=0;i<=400;i++){const u=-5+i/40;pts.push([u,f(u)/10])}g.path(pts,{c:'c1',w:2.2});g.line(-5,0,5,0,{c:'line',w:1});
    if(s.last){g.dot(s.last.c,f(s.last.c)/10,{c:s.last.ok?'c3':'c2',size:6});g.line(s.x,f(s.x)/10,s.last.c,f(s.last.c)/10,{c:s.last.ok?'c3':'c2',w:1,dash:[4,4]})}
-   g.dot(s.x,f(s.x)/10,{c:'acc',size:8});g.text(-5,7.3,`krok ${s.k} · T = ${fmt(s.T)} · x = ${fmt(s.x)}${s.last?` · Δf = ${fmt(s.last.df)}, P = ${fmt(s.last.P)} → ${s.last.ok?'přijato':'odmítnuto'}`:''}`,{c:'ink',size:13});g.text(-5,6.8,`nejlepší dosud x = ${fmt(s.best)}`,{c:'mut',size:12})},
+   g.dot(s.x,f(s.x)/10,{c:'acc',size:8});saSt.innerHTML=`<b>Krok ${s.k}</b> · T = ${fmt(s.T)} · x = ${fmt(s.x)}${s.last?` · Δf = ${fmt(s.last.df)}, P = ${fmt(s.last.P)} → ${s.last.ok?'přijato':'odmítnuto'}`:''}<br><span class="mut">nejlepší dosud x = ${fmt(s.best)}</span>`},
   trace:{label:'T a f(x)',window:20,min:0,y:[{label:'teplota T',f:s=>s.T,c:4},{label:'f(x)',f:s=>f(s.x),c:1}]}})}
 
 /* ===== perceptron learning in 2D ===== */
 if($('#percW')){const D=[[1,1,0],[2,1,0],[1,2,0],[2.5,2,0],[3,1,0],[4,4,1],[5,3,1],[4,5,1],[5,5,1],[3.5,4.5,1]];let w,b,i,ep,msg;
  const reset=()=>{w=[-.5,.5];b=0;i=0;ep=0;msg='Start: w = (−0,5; 0,5), b = 0. Body jdou postupně; váhy se mění jen při chybě.'};
- reset();const A=S.sim($('#percW'),{world:[0,6,0,6],h:320,controls:[{id:'eta',label:'krok učení η',min:.05,max:1,step:.05,value:.2}],
+ reset();let hd=null;const A=S.sim($('#percW'),{world:[0,6,0,6],side:true,controls:[{id:'eta',label:'krok učení η',min:.05,max:1,step:.05,value:.2}],
   draw(g){g.grid(1);const yv=p=>w[0]*p[0]+w[1]*p[1]+b>=0?1:0;
    if(Math.abs(w[1])>1e-6){g.line(0,-b/w[1],6,-(b+6*w[0])/w[1],{c:'acc',w:3})}else if(Math.abs(w[0])>1e-6)g.line(-b/w[0],0,-b/w[0],6,{c:'acc',w:3});
    D.forEach((p,k)=>{const bad=yv(p)!==p[2];g.circle(p[0],p[1],.16,{fill:p[2]?'c1':'bg',c:bad?'c2':'c1',w:bad?3.5:2});if(k===(i+D.length-1)%D.length&&(i||ep))g.circle(p[0],p[1],.3,{c:'acc2',w:2})});
-   g.text(.1,5.75,`epocha ${ep} · w = (${fmt(w[0])}; ${fmt(w[1])}), b = ${fmt(b)} · chyb: ${D.filter(p=>yv(p)!==p[2]).length}`,{c:'ink',size:13})}});
+   if(hd)hd.innerHTML=`<b>Epocha ${ep}</b> · w = (${fmt(w[0])}; ${fmt(w[1])}), b = ${fmt(b)} · špatně zařazených: ${D.filter(p=>yv(p)!==p[2]).length}`}});
  const step=()=>{const p=D[i],y=w[0]*p[0]+w[1]*p[1]+b>=0?1:0,e=p[2]-y,eta=A.p.eta;if(e){w=[w[0]+eta*e*p[0],w[1]+eta*e*p[1]];b+=eta*e;msg=`Bod (${p[0]}; ${p[1]}) třídy ${p[2]}: výstup ${y} – <b>chyba</b> t − y = ${e}, w ← w + η(t − y)x = (${fmt(w[0])}; ${fmt(w[1])}), b = ${fmt(b)}.`}else msg=`Bod (${p[0]}; ${p[1]}) třídy ${p[2]}: výstup ${y} – správně, nic se nemění.`;i=(i+1)%D.length;if(!i)ep++};
- const out=document.createElement('div');out.className='res';const row=btnRow($('#percW'),[['s','Další bod'],['e','Celá epocha'],['r','Znovu']]);row.after(out);
- row.onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k==='r')reset();else if(k==='s')step();else{const e0=ep;do step();while(ep===e0)}A.paint();out.innerHTML=msg+'<br><span class="mut">Plné body = třída 1, prázdné = třída 0, červený okraj = zatím špatně zařazený, kroužek = naposledy zpracovaný bod. Přímka je hranice w₁x₁ + w₂x₂ + b = 0.</span>'};reset();A.paint();out.innerHTML=msg}
+ const row=btnRow($('#percW'),[['s','Další bod'],['e','Celá epocha'],['r','Znovu']],A.side);hd=statLine(null,A.side);const out=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Plné body = třída 1, prázdné = třída 0, červený okraj = zatím špatně zařazený, kroužek = naposledy zpracovaný bod. Přímka je hranice w₁x₁ + w₂x₂ + b = 0.';
+ row.onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k==='r')reset();else if(k==='s')step();else{const e0=ep;do step();while(ep===e0)}A.paint();out.innerHTML=msg};reset();A.paint();out.innerHTML=msg}
 
 /* ===== k-means and k-NN in 2D ===== */
 if($('#kmW')){const r0=rng(5),PTS=[];for(const [cx,cy] of [[1.5,1.5],[4.5,2],[3,4.6]])for(let i=0;i<12;i++)PTS.push([cx+gauss(r0)*.55,cy+gauss(r0)*.55]);
  const COL=['c1','c3','c4','c5'];let C,lab,phase,it,trail;
  const reset=k=>{const r=Math.random;C=Array.from({length:k},()=>[...PTS[Math.floor(r()*PTS.length)]]);trail=C.map(c=>[[...c]]);lab=PTS.map(()=>-1);phase=0;it=0};
  const sse=()=>PTS.reduce((s,p,i)=>lab[i]<0?s:s+(p[0]-C[lab[i]][0])**2+(p[1]-C[lab[i]][1])**2,0);
- reset(3);const A=S.sim($('#kmW'),{world:[-.2,6.2,-.2,6.2],h:320,controls:[{id:'k',label:'počet shluků k',options:[[2,'2'],[3,'3'],[4,'4']],value:3}],onControl:(s,v)=>reset(+v.k),
+ reset(3);let kmSt=null;const A=S.sim($('#kmW'),{world:[-.2,6.2,-.2,6.2],side:true,controls:[{id:'k',label:'počet shluků k',options:[[2,'2'],[3,'3'],[4,'4']],value:3}],onControl:(s,v)=>reset(+v.k),
   draw(g){g.grid(1);PTS.forEach((p,i)=>g.dot(...p,{c:lab[i]<0?'mut':COL[lab[i]],size:4}));C.forEach((c,j)=>{g.path(trail[j],{c:COL[j],w:1.5,dash:[4,3]});g.rect(c[0]-.13,c[1]-.13,.26,.26,{fill:COL[j],c:'ink',w:1.5})});
-   g.text(0,6,`kolo ${it} · ${phase?'další krok: posun center do průměru':'další krok: přiřazení bodů k nejbližšímu centru'}${lab[0]>=0?` · SSE = ${fmt(sse())}`:''}`,{c:'ink',size:13})}});
- const row=btnRow($('#kmW'),[['s','Další krok'],['r','Nová náhodná centra']]);row.onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
+   if(kmSt)kmSt.innerHTML=`<b>Kolo ${it}</b>${lab[0]>=0?` · SSE = ${fmt(sse())}`:''}<br>Další krok: ${phase?'<b>posun center</b> do průměru jejich bodů':'<b>přiřazení</b> každého bodu k nejbližšímu centru'}.`}});
+ const row=btnRow($('#kmW'),[['s','Další krok'],['r','Nová náhodná centra']],A.side);kmSt=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Šedé body ještě nejsou přiřazené, barva bodu = jeho shluk, čtvereček = centrum, čárkovaně cesta centra. Když se přiřazení přestane měnit, algoritmus skončil (SSE už neklesá).';row.onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
   if(k==='r')reset(+A.p.k);else if(!phase){lab=PTS.map(p=>{let b=0,bd=1e9;C.forEach((c,j)=>{const d=(p[0]-c[0])**2+(p[1]-c[1])**2;if(d<bd){bd=d;b=j}});return b});phase=1;it++}
   else{C=C.map((c,j)=>{const m=PTS.filter((p,i)=>lab[i]===j);return m.length?[m.reduce((s,p)=>s+p[0],0)/m.length,m.reduce((s,p)=>s+p[1],0)/m.length]:c});C.forEach((c,j)=>trail[j].push([...c]));phase=0}A.paint()};reset(3);A.paint()}
 if($('#knnW')){const r0=rng(9),D=[];for(let i=0;i<14;i++)D.push([1.5+gauss(r0)*.8,1.8+gauss(r0)*.8,'A']);for(let i=0;i<14;i++)D.push([4+gauss(r0)*.8,4+gauss(r0)*.8,'B']);
- S.sim($('#knnW'),{world:[-.2,6.2,-.2,6.2],h:320,controls:[{id:'x',label:'nový bod x',min:0,max:6,step:.05,value:2.9},{id:'y',label:'nový bod y',min:0,max:6,step:.05,value:3.1},{id:'k',label:'k',min:1,max:15,step:2,value:3}],
+ let knSt=null;const KA=S.sim($('#knnW'),{world:[-.2,6.2,-.2,6.2],side:true,controls:[{id:'x',label:'nový bod x',min:0,max:6,step:.05,value:2.9},{id:'y',label:'nový bod y',min:0,max:6,step:.05,value:3.1},{id:'k',label:'k',min:1,max:15,step:2,value:3}],
   draw(g,s,p){g.grid(1);const ds=D.map(q=>[Math.hypot(q[0]-p.x,q[1]-p.y),q]).sort((a,b)=>a[0]-b[0]),nn=ds.slice(0,p.k),R=nn[nn.length-1][0],nA=nn.filter(q=>q[1][2]==='A').length,cls=nA>p.k-nA?'A':'B';
    g.circle(p.x,p.y,R,{c:'mut',w:1,dash:[4,4]});for(const [,q] of nn)g.line(p.x,p.y,q[0],q[1],{c:'line',w:1});
    for(const q of D)g.dot(q[0],q[1],{c:q[2]==='A'?'c1':'c4',size:5});for(const [,q] of nn)g.circle(q[0],q[1],.13,{c:'ink',w:2});
-   g.circle(p.x,p.y,.17,{fill:cls==='A'?'c1':'c4',c:'ink',w:2});g.text(0,6,`k = ${p.k}: ${nA}× A, ${p.k-nA}× B → třída ${cls}`,{c:'ink',size:13,bold:true});g.text(0,5.65,'modře A, oranžově B',{c:'mut',size:12})}})}
+   g.circle(p.x,p.y,.17,{fill:cls==='A'?'c1':'c4',c:'ink',w:2});if(knSt)knSt.innerHTML=`<b>k = ${p.k}:</b> mezi sousedy ${nA}× A a ${p.k-nA}× B → <b>třída ${cls}</b>`}});
+ knSt=statLine(null,KA.side);statLine(null,KA.side,'mut').innerHTML='Modře třída A, oranžově třída B. Velký bod s černým okrajem je nový bod (barva = přidělená třída), čárkovaná kružnice ohraničuje jeho k nejbližších sousedů. Liché k brání remíze.';KA.paint()}
 
 /* ===== convolution: the kernel slides over the image ===== */
 if($('#convW')){const I=[[1,2,0,3,1,0],[0,1,2,1,3,1],[2,0,1,0,2,2],[1,3,0,2,1,0],[0,1,2,3,0,1],[2,2,1,0,1,3]];
  const KER={lap:[[0,1,0],[1,-4,1],[0,1,0]],edge:[[-1,0,1],[-2,0,2],[-1,0,1]],blur:[[1,1,1],[1,1,1],[1,1,1]],sharp:[[0,-1,0],[-1,5,-1],[0,-1,0]]},NAME={lap:'Laplace',edge:'Sobel (svislé hrany)',blur:'součet 3 × 3 (rozmazání)',sharp:'zaostření'};let pos=0,ker='lap';
- const host=$('#convW');host.innerHTML=`<div class="calc"><label>Jádro <select id="convK">${Object.keys(KER).map(k=>`<option value="${k}">${NAME[k]}</option>`).join('')}</select></label><button type="button" id="convN">Posunout okénko</button><button type="button" id="convA">Spočítat vše</button><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="convR" style="width:auto;min-height:0"> ReLU na výstupu</label></div><div class="two" id="convG"></div><p id="convT" class="res"></p>`;
+ const host=$('#convW');host.innerHTML=`<div class="btns conv-ctl"><label>Jádro <select id="convK">${Object.keys(KER).map(k=>`<option value="${k}">${NAME[k]}</option>`).join('')}</select></label><button type="button" id="convN">Posunout okénko</button><button type="button" id="convA">Spočítat vše</button><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="convR" style="width:auto;min-height:0"> ReLU na výstupu</label></div><div id="convG"></div><p id="convT" class="res"></p>`;
  let all=false;const val=(r,c)=>{const K=KER[ker];let s=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)s+=I[r+i][c+j]*K[i][j];return $('#convR').checked?Math.max(0,s):s};
  const draw=()=>{const r=Math.floor(pos/4),c=pos%4,K=KER[ker];
   const cell=(v,on,head)=>`<td style="${on?'background:var(--acc);color:var(--on-acc,#fff);font-weight:700':head?'background:var(--pan2)':''}">${String(v).replace('-','−')}</td>`;
