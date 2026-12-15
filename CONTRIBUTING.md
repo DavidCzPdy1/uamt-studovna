@@ -83,7 +83,11 @@ Studovna.defineSubject({
 
 Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\unit{rad/s}`), osy grafů „veličina [jednotka]“, vektory `\vb{x}`, matice `\mat{A}`, imaginární jednotka `\j`. Barvy jen přes tokeny (`var(--ink)`, `var(--c1)`…`var(--c6)`), souřadné osy x/y/z = červená/zelená/modrá. Obrázky jen vlastní nebo s vhodnou licencí, vždy `alt` a zdroj. Animace se spouští tlačítkem, nikdy sama.
 
-`engine/check.html` hlásí i chybné vzorce (v otázkách i v příručce), obrázky bez `alt` a kód bez jazyka.
+**Řízení:** obecný přenos značíme `F(p)` s Laplaceovou proměnnou `p` (ne `G(s)`): `F(p) = Y(p)/U(p)`, frekvenční přenos `F(jω)`, póly a nuly v rovině `p`. Členy smyčky rozliš indexem – `F_R(p)` regulátor, `F_S(p)` soustava. `Studovna.ctrl.tex()` i osy grafů (Bode, Nyquist, póly a nuly) to dodrží samy; u `tf` v Pythonu a MATLABu pojmenuj proměnnou `F`.
+
+`engine/check.html` hlásí i chybné vzorce (v otázkách i v příručce), obrázky bez `alt`, kód bez jazyka a popisky v obrázcích, které se překrývají nebo vyčnívají z `viewBox`.
+
+**Popisky v obrázcích:** text se vejde do svého tvaru s okrajem, neleží na čáře ani na šipce a nevyčnívá z `viewBox` (raději ho zvětši). Čáry končí přesně na hraně tvaru. Popisek, který musí křížit čáru nebo křivku, dostane třídu `halo` (u grafů, blokových schémat a simulací je automaticky; na jiném pozadí než `--bg` nastav proměnnou `--halo`). Překryv s čarou kontrola nepozná – obrázek si prohlédni zvětšený.
 
 ## Příručka (`guide.html`)
 

@@ -68,6 +68,16 @@ Zeptej se najednou, jen na to, co chybí:
 - Barvy: výchozí paleta je společná (červená VUT, modrá FEKT, namodrale černá). Předmět mění nanejvýš akcenty v `subject.js`, neutrální tóny ne.
 - Vzorce, grafy, kód, obrázky, schémata, simulace **jen přes komponenty** z `engine/components.html`. Žádné vlastní knihovny, žádné pevné barvy (`#hex`) v obsahu, jen tokeny (`var(--acc)`…).
 - Typografie: desetinná čárka, jednotky kolmo s mezerou, osy grafů „veličina [jednotka]“.
+- Řízení: obecný přenos **F(p)**, Laplaceova proměnná **p** (ne G(s)): `F(p) = Y(p)/U(p)`, frekvenční přenos F(jω), rovina p. Členy smyčky s indexem (F_R(p) regulátor, F_S(p) soustava). Engine (`ctrl.tex`, osy grafů) to dělá sám.
+
+**Obrázky a schémata** (vlastní SVG, generované diagramy, popisky v grafech a simulacích)
+- **Text se vejde do tvaru.** Box nebo elipsu dimenzuj podle nejdelšího popisku (v generátoru z délky textu, např. `rx = max(84, délka·3,7 + 14)`), s okrajem aspoň 5 px; poslední řádek se nesmí dotýkat spodní hrany.
+- **Popisek nikdy na čáře ani na šipce.** Popisky vztahů (1 : N, Start, e, +/−) dej vedle spojnice nebo nad ni. Mezi tvary, mezi kterými je popisek, nech aspoň 50–60 px. Vnořené rámečky po 20 px, ať má každý popisek vlastní pruh.
+- **Nic mimo `viewBox`.** Raději zvětši `viewBox` (i do záporných souřadnic), než aby text vyčníval. Pozor na `text-anchor="middle"` u okraje.
+- **Čáry navazují.** Konce čar počítej z geometrie tvaru (hrana obdélníku, kruhu), ne „od oka“. Složené symboly kresli tak, aby se části překrývaly (např. boky čepice začínají pod deskou a deska se kreslí přes ně), ne aby se jen dotýkaly v bodě.
+- **Halo.** Popisek, který musí křížit čáru nebo křivku, dostane třídu `halo` (u `Studovna.plot`, blokových schémat a simulací je automaticky). Na jiném pozadí než `--bg` nastav `--halo`.
+- **Velikost.** Písmo v obrázku aspoň 11 jednotek `viewBox`. Velká schémata (P&ID, elektro, stavové diagramy) mají `min-width` a na mobilu se posouvají, nezmenšují do nečitelna.
+- **Kontrola:** `engine/check.html` hlásí překrývající se a vyčnívající popisky (řádek „Obrázky“). Neodhalí ale popisek na čáře ani špatně navazující čáry – každý obrázek si prohlédni zvětšený, v obou režimech a v úzkém okně.
 
 **Otázky do drillu**
 - Generátor se volá pokaždé znovu – **losuj** položky, čísla i pořadí; nedávej pevné zadání, které jde naučit nazpaměť.
@@ -82,9 +92,10 @@ Zeptej se najednou, jen na to, co chybí:
 - Jiné předměty, než na kterém pracuješ.
 
 ## Hotovo = všechno tohle platí
-- [ ] `python -m http.server 8000` → `http://localhost:8000/engine/check.html?p=<id>`: **všechno zelené** (otázky, kotvy, vzorce, obrázky, kód).
+- [ ] `python -m http.server 8000` → `http://localhost:8000/engine/check.html?p=<id>`: **všechno zelené** (otázky, kotvy, vzorce, obrázky, kód, popisky v obrázcích).
 - [ ] Studovna `subject.html?p=<id>`: příručka i drill fungují, odkaz z drillu „Výklad v příručce“ vede na správné místo, hledání (Ctrl+K) najde kapitoly, levý panel ukazuje kapitoly (v drillu témata).
 - [ ] Světlý i tmavý režim čitelné, úzké okno (mobil) použitelné.
+- [ ] Každý obrázek a graf prohlédnutý zvětšený: text v tvarech, nic na čarách, čáry navazují (viz Obrázky a schémata).
 - [ ] Předmět je na rozcestníku se správným štítkem rozsahu zkoušky; vlastní barvy (pokud jsou) se neshodují s jiným předmětem.
 - [ ] U rozpracovaného předmětu: panel ukazuje „Úvod“, drill hlásí, že otázky zatím nejsou, v řádku se zdroji je poznámka o nezpracovaném obsahu.
 - [ ] Žádné soubory z `materials/`, PDF ani cizí obrázky v commitu.

@@ -34,7 +34,7 @@ add('tema1',0,1,'tema1',()=>OR('Seřaď kroky postupu.',['krok 1','krok 2','krok
    or write inside String.raw`…` (single ones are enough there). Numbers in formulas via texn() – decimal comma.
    Note: in “match” questions the right side is a dropdown – math cannot be shown there. */
 add('tema1',0,2,'tema1-definice',()=>{const K=pick([1,2,5]),T=pick([0.5,2,4,10]);
- return NU(String.raw`Systém \( G(s) = \dfrac{${K}}{${texn(T)}s + 1} \) dostane jednotkový skok. Za jakou dobu dosáhne přibližně 63 % ustálené hodnoty?`,
+ return NU(String.raw`Systém \( F(p) = \dfrac{${K}}{${texn(T)}p + 1} \) dostane jednotkový skok. Za jakou dobu dosáhne přibližně 63 % ustálené hodnoty?`,
   T,0.01,'s',String.raw`Časová konstanta \( T = ${texn(T)}\unit{s} \); za dobu \(T\) odezva dosáhne \( 1-\e^{-1} \approx 63\,\% \) ustálené hodnoty.`)});
 
 /* A plot or diagram for the question: the fig property (any HTML), here a pole map. */
