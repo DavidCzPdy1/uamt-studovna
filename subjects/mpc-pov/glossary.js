@@ -216,4 +216,18 @@ A('Spojení telekomunikací, informatiky a dopravního inženýrství pro říze
 A('Maximum vyzařování černého tělesa λmax = b/T, b ≈ 2,898·10⁻³ m·K.','Wienův');
 A('Spektrum vyzařování černého tělesa v závislosti na teplotě.','Planckův','Plancka');
 A('Restaurace obrazu minimalizující střední kvadratickou chybu při známé statistice šumu.','Wienerův');
+A('Harrisův detektor rohů: odezva R = det M − k(tr M)² ze strukturního tenzoru; R ≫ 0 roh, R < 0 hrana.','Harrisův','Harrisova','Harrisovu','Harris');
+A('Mahalanobisova vzdálenost √((X − V)ᵀ Σ⁻¹ (X − V)) – zohlední rozptyl a korelaci příznaků.','Mahalanobisova','Mahalanobisovou','Mahalanobis');
+A('Jádrová (kernel) PCA – PCA po nelineární transformaci příznaků; oddělí i nelineárně uspořádané třídy.','jádrová','kernel PCA');
+A('Potlačení nemaxim (non-maximum suppression) – v Cannyho detektoru ponechá jen lokální maxima gradientu ve směru gradientu (hrana šířky 1 px).','NMS');
+A('Nyquistova frekvence = polovina vzorkovací frekvence; vyšší frekvence se při vzorkování přeloží (aliasing).','Nyquist','Nyquistova');
+A('Run-Length Encoding – bezeztrátové kódování délek běhů stejných hodnot.','RLE');
+A('Huffmanovo kódování – bezeztrátové; častější symboly dostanou kratší kód.','Huffman');
+A('Diskrétní vlnková (wavelet) transformace – lokalizace v prostoru i frekvenci; JPEG 2000.','DWT');
+A('Snímek v MPEG/H.264: I = kódovaný samostatně, P = předpověď z předchozího, B = obousměrná předpověď.','I-snímek','P-snímek','B-snímek','I-snímky','P-snímky','B-snímky');
+A('Strukturní tenzor (autokorelační matice) – součty Ix², IxIy, Iy² v okně; vlastní čísla říkají, jak se mění jas ve dvou hlavních směrech.','strukturní tenzor','Strukturní tenzor','strukturního tenzoru');
+A('Tref či miň (hit-or-miss) – morfologické hledání přesné konfigurace pixelů: (A ⊖ B₁) ∩ (Aᶜ ⊖ B₂).','hit-or-miss','Tref či miň','tref či miň');
+A('Airyho disk – obraz bodu rozmazaný ohybem na kruhovém otvoru clony.','Airyho');
+A('Spojka – čočka uprostřed tlustší, f > 0 (sbíhavá).','spojka','spojky','Spojky','spojku');
+A('Rozptylka – čočka uprostřed tenčí, f < 0 (rozbíhavá).','rozptylka','rozptylky','Rozptylky','rozptylku');
 }

@@ -113,6 +113,25 @@ cards:[
 ['ocr',0,'Jak se počítá kontrolní číslice EAN-13?','Součet číslic na sudých pozicích × 3 + součet na lichých; K = doplněk do nejbližšího násobku 10.'],
 ['ocr',0,'Rozpoznání znaku srovnáním se vzorem – výhody a nevýhody?','Jednoduché, výpočetně nenáročné, bez dalšího klasifikátoru; silně citlivé na geometrické a jasové zkreslení.'],
 ['ocr',0,'Proč delší úsek zpřesňuje úsekové měření rychlosti?','Δv = Δs/t + s/t²·Δt; pevné chyby polohy a času se dělí delší dobou průjezdu.'],
+['uvod',0,'Čím se liší zpracování obrazu, počítačové vidění a strojové vidění?','Zpracování obrazu: obraz → obraz (filtrace, komprese), bez interpretace. Počítačové vidění: porozumění obrazu (popis, 3D, klasifikace, rozhodnutí). Strojové vidění: praktické nasazení v průmyslu a automatizaci v reálném čase (HW, optika, osvětlení).'],
+['optika',0,'Jak poznáš spojku a rozptylku podle tvaru? Vyjmenuj typy.','Spojka je uprostřed tlustší (f > 0): bikonvexní, plankonvexní, dutovypuklá (spojný meniskus). Rozptylka je uprostřed tenčí (f < 0): bikonkávní, plankonkávní, vypuklodutá (rozptylný meniskus).'],
+['optika',0,'Napiš zobrazovací rovnici ve tvaru z přednášky (vzdálenosti od ohnisek) a Newtonův tvar.','1/(f + z′) + 1/(f + z) = 1/f, zvětšení m = (f + z′)/(f + z). Po roznásobení z·z′ = f².'],
+['optika',0,'Proč příliš zavřená clona obraz rozmaže?','Ohyb (difrakce) na malém otvoru – bod se zobrazí jako Airyho disk, který s rostoucím clonovým číslem roste.'],
+['snimace',0,'Jak se aliasing projeví ve spektru?','Vzorkování opakuje spektrum s periodou fs. Je-li v signálu frekvence nad fs/2, kopie se překryjí a vysoká frekvence se přeloží do nízkých (f_alias = |f − k·fs|). Obrana: dolní propust před vzorkováním.'],
+['snimace',0,'Popiš řetězec JPEG. Který krok je ztrátový?','RGB → YCbCr + podvzorkování barvy → bloky 8×8 → 2D DCT → kvantování (jediný ztrátový krok) → cik-cak, RLE, Huffman.'],
+['snimace',0,'Co jsou I-, P- a B-snímky?','I: kódovaný samostatně (jako JPEG). P: předpověď z předchozího snímku s kompenzací pohybu. B: obousměrná předpověď z předchozího i následujícího.'],
+['predzpr',0,'Napiš Sobelovu masku pro horizontální hrany. Proč „horizontální“?','[−1 −2 −1; 0 0 0; 1 2 1]. Vodorovná hrana = jas se mění ve svislém směru y, proto maska derivuje podle y. Pro vertikální hranu je maska transponovaná.'],
+['predzpr',0,'Jaký je rozdíl mezi konvolucí a korelací s maskou?','Konvoluce používá masku otočenou o 180°, korelace ji přiloží přímo. U symetrických masek je to totéž, u Sobela se liší jen znaménko.'],
+['predzpr',0,'Jak Harrisův operátor rozliší plochu, hranu a roh?','Ze strukturního tenzoru M (součty Ix², IxIy, Iy² v okně): R = det M − k(tr M)². Obě vlastní čísla malá → plocha; jedno velké → hrana (R < 0); obě velká → roh (R ≫ 0).'],
+['predzpr',0,'Co dělá operace tref či miň a jak z ní vznikne ztenčování?','Hledá přesnou konfiguraci pixelů: (A ⊖ B1) ∩ (Aᶜ ⊖ B2). Ztenčování = A minus výsledek, opakované pro masky natočené po 45° až do ustálení → kostra.'],
+['segm',0,'Snakes vs. level-set – hlavní rozdíl?','Snakes deformují přímo konturu (citlivé na inicializaci, neumí změnit topologii). Level-set mění funkci, kontura je její nulová hladina → umí dělení a slučování objektů.'],
+['popis',0,'Co měří energie a entropie histogramu?','Energie Σ p² = uniformita (1 pro jednolitý jas). Entropie −Σ p·log₂ p = neuspořádanost (maximum pro rovnoměrný histogram).'],
+['popis',0,'Kdy pomůže jádrová (kernel) PCA?','Když třídy nejsou lineárně oddělitelné (např. soustředná mezikruží) – nelineární transformace je převede na oddělitelné.'],
+['klas',0,'Čím se liší Mahalanobisova vzdálenost od Eukleidovské?','√((X − V)ᵀ Σ⁻¹ (X − V)) – zohlední rozptyl a korelaci příznaků (kovarianční matice). Eukleidovská selže při různých rozsazích a korelaci.'],
+['klas',0,'Čím je zvláštní levo-pravý Markovův model?','Stav se nemůže vrátit (a_ij = 0 pro j < i): jen smyčka, krok vpřed nebo skok. Použití pro časové posloupnosti, např. rozpoznávání řeči.'],
+['ocr',0,'Proč se Braillovo písmo snímá šikmým světlem?','Body i papír mají stejnou barvu; šikmé světlo vytvoří u každého bodu dvojici světlo + stín. Difúzní světlo by reliéf skrylo.'],
+['tri',0,'Jak se z interferogramu určí deformace a co interferometrie neumí?','d_z = (λ/2)·ΔS, ΔS = změna interferenčního řádu. Jednoznačná jen v rozsahu λ/2 a nepozná, zda řád roste, či klesá.'],
+['tri',0,'Proč je ToF náročný na elektroniku?','Světlo urazí 30 cm za 1 ns, tam a zpět → 1 ns ≈ 15 cm vzdálenosti; přesnost mm vyžaduje pikosekundové měření času.'],
 ['ocr',0,'Jaké jsou metody elektronického výběru mýtného?','DSRC (mikrovlnná / IR komunikace s OBU), GNSS/CN (satelitní navigace + mobilní síť), LSVA (DSRC + GNSS + tachograf).']
 ]};
 
@@ -296,6 +315,12 @@ const IMG={
   x.putImageData(d,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,cv.width,cv.height)}};
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const gn=r=>()=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+/* Zhang–Suen thinning of a binary image (skeleton) */
+const thinZS=im=>{const{W,H}=im,a=Float32Array.from(im.a);let ch=true;const P=(x,y)=>x<0||y<0||x>=W||y>=H?0:a[y*W+x];
+ while(ch){ch=false;for(const st of [0,1]){const del=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!a[y*W+x])continue;
+   const n=[P(x,y-1),P(x+1,y-1),P(x+1,y),P(x+1,y+1),P(x,y+1),P(x-1,y+1),P(x-1,y),P(x-1,y-1)],B=n.reduce((s,v)=>s+v,0);let A=0;for(let i=0;i<8;i++)if(!n[i]&&n[(i+1)%8])A++;
+   if(B<2||B>6||A!==1)continue;if(st===0?(n[0]*n[2]*n[4]||n[2]*n[4]*n[6]):(n[0]*n[2]*n[6]||n[0]*n[4]*n[6]))continue;del.push(y*W+x)}
+  for(const i of del)a[i]=0;if(del.length)ch=true}}return {W,H,a}};
 /* ---------- Filter demo ---------- */
 if($('#fiIn')){
  const W=128,H=96;const scene=IMG.make(W,H,(x,y)=>{let v=.25+.1*x/W;if(x>12&&x<50&&y>14&&y<54)v=.8;if((x-90)**2+(y-34)**2<20**2)v=.75;if(Math.abs(y-72-.25*(x-64))<1&&x>14&&x<110)v=.95;if(x>16&&x<40&&y>66&&y<84&&((x>>2)+(y>>2))%2)v=.05;return v});
@@ -304,14 +329,19 @@ if($('#fiIn')){
  const INFO={none:'Bez filtru.',avg:'Průměr 3×3 – šum zeslábne, ale hrany a tenká čára se rozmažou; pepř a sůl jen rozmaže do šedých skvrn.',gauss:'Gauss 5×5 – hladší než průměr, hrany taky rozmaže.',
   med:'Medián 3×3 – pepř a sůl zmizí skoro úplně a hrany zůstanou ostré. Tenká čára a rohy šachovnice trpí.',sobel:'Velikost gradientu (Sobel) – hrany svítí; se šumem svítí i šum. Zkus nejdřív vyhladit (volba „Gauss + Sobel“).',
   gsobel:'Gauss + Sobel – vyhlazení před derivací potlačí šum (myšlenka LoG a Cannyho detektoru).',lap:'|Laplacián| – jedna maska pro všechny směry, ale extrémně citlivý na šum.',sharp:'Ostření f = g − C·Laplacián – strmější hrany, zesílený šum.',
-  ero:'Eroze 3×3 (po prahování 0,5) – objekty se zmenší, tenká čára a malé body zmizí.',dil:'Dilatace 3×3 – objekty narostou, díry zarostou, bílý šum naroste.',open:'Otevření = eroze + dilatace: zmizí malé světlé body, velké tvary zůstanou.',close:'Uzavření = dilatace + eroze: zaplní malé tmavé díry v objektech.'};
+  ero:'Eroze 3×3 (po prahování 0,5) – objekty se zmenší, tenká čára a malé body zmizí.',dil:'Dilatace 3×3 – objekty narostou, díry zarostou, bílý šum naroste.',open:'Otevření = eroze + dilatace: zmizí malé světlé body, velké tvary zůstanou.',close:'Uzavření = dilatace + eroze: zaplní malé tmavé díry v objektech.',
+  thin:'Kostra (ztenčování Zhang–Suen po prahování 0,5): kompaktní čtverec a kruh se stáhnou skoro do bodu, protáhlá čára zůstane čárou šířky 1 px; topologie (počet objektů a děr) se zachová. Se šumem vzniknou výběžky.',
+  harris:'Harrisova odezva R = det M − 0,05·(tr M)² (zobrazena jen kladná část): svítí rohy čtverce a šachovnice, rovné hrany a plochy ne.'};
  const V=S.ui.controls($('#fiCtl'),[{id:'n',label:'Šum',value:'sp',options:[['none','žádný'],['gauss','Gaussův'],['sp','pepř a sůl']]},{id:'a',label:'Síla šumu',min:0,max:.3,step:.01,value:.06,digits:2},
-  {id:'f',label:'Filtr',value:'med',options:[['none','žádný'],['avg','průměr 3×3'],['gauss','Gauss 5×5'],['med','medián 3×3'],['sobel','Sobel (|gradient|)'],['gsobel','Gauss + Sobel'],['lap','|Laplacián|'],['sharp','ostření'],['ero','eroze'],['dil','dilatace'],['open','otevření'],['close','uzavření']]}],()=>draw());
+  {id:'f',label:'Filtr',value:'med',options:[['none','žádný'],['avg','průměr 3×3'],['gauss','Gauss 5×5'],['med','medián 3×3'],['sobel','Sobel (|gradient|)'],['gsobel','Gauss + Sobel'],['lap','|Laplacián|'],['sharp','ostření'],['ero','eroze'],['dil','dilatace'],['open','otevření'],['close','uzavření'],['thin','kostra (ztenčování)'],['harris','Harris (odezva R)']]}],(v,id)=>{if(id==='f'&&(v.f==='thin'||v.f==='harris')&&v.n!=='none'){v.n='none';$('#fiCtl').querySelectorAll('select')[0].value='none'}draw()});
  function draw(){const r=rng(11),g=gn(r);let im=IMG.map(scene,v=>V.n==='gauss'?v+V.a*g():V.n==='sp'?(r()<V.a?(r()<.5?0:1):v):v);
   const bin=i=>IMG.map(i,v=>v>.5?1:0),mn=b=>Math.min(...b),mx=b=>Math.max(...b),grad=i=>{const a=IMG.conv(i,...K.sx),b=IMG.conv(i,...K.sy);return {W,H,a:a.a.map((v,k)=>Math.hypot(v,b.a[k])/3)}};
   let o=im,sc=1;switch(V.f){case'avg':o=IMG.conv(im,...K.avg);break;case'gauss':o=IMG.conv(im,...K.gauss);break;case'med':o=IMG.rank(im,3,b=>b.sort((p,q)=>p-q)[4]);break;
    case'sobel':o=grad(im);sc=1.5;break;case'gsobel':o=grad(IMG.conv(im,...K.gauss));sc=2;break;case'lap':o=IMG.map(IMG.conv(im,...K.lap),Math.abs);sc=1.2;break;
    case'sharp':{const l=IMG.conv(im,...K.lap);o={W,H,a:im.a.map((v,k)=>v-.8*l.a[k])};break}
+   case'thin':o=thinZS(bin(im));break;
+   case'harris':{const a=IMG.conv(im,...K.sx),b=IMG.conv(im,...K.sy),xx=IMG.conv({W,H,a:a.a.map(v=>v*v)},...K.gauss),yy=IMG.conv({W,H,a:b.a.map(v=>v*v)},...K.gauss),xy=IMG.conv({W,H,a:a.a.map((v,k)=>v*b.a[k])},...K.gauss);
+    const R=xx.a.map((v,k)=>v*yy.a[k]-xy.a[k]**2-.05*(v+yy.a[k])**2);let m=1e-9;for(const v of R)if(v>m)m=v;o={W,H,a:R.map(v=>Math.max(0,v)/m)};sc=1.6;break}
    case'ero':o=IMG.rank(bin(im),3,mn);break;case'dil':o=IMG.rank(bin(im),3,mx);break;case'open':o=IMG.rank(IMG.rank(bin(im),3,mn),3,mx);break;case'close':o=IMG.rank(IMG.rank(bin(im),3,mx),3,mn);break}
   IMG.draw($('#fiIn'),im);IMG.draw($('#fiOut'),o,sc);$('#fiInfo').textContent=INFO[V.f]}
  draw()}
@@ -482,19 +512,23 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
  const CL=[['kruh','#3a66d9',13,.97,.6,.012],['čtverec','#3a9b4a',16.5,.95,.9,.015],['hvězda','#d9443a',24,.68,2.5,.06]];
  const r=rng(17),gg=gn(r),T=[];CL.forEach((c,i)=>{for(let k=0;k<14;k++)T.push([c[2]+c[4]*gg(),c[3]+c[5]*gg(),i])});let U=[[20,.85]];
  const V=S.ui.controls($('#clsCtl'),[{id:'m',label:'Klasifikátor',value:'md',options:[['md','minimální vzdálenost (etalon = průměr)'],['nn','nejbližší soused (1-NN, paměťový)'],['rule','pravidla (rozhodovací strom)']]},
-  {id:'z',label:'Normalizovat příznaky',type:'check',value:false},{id:'a',label:'Pravidlo: kompaktnost <',min:12,max:20,step:.1,value:14.8,digits:3},{id:'b',label:'Pravidlo: konvexnost <',min:.6,max:1,step:.01,value:.85,digits:2}],()=>draw());
+  {id:'z',label:'Metrika',value:'eu',options:[['eu','Eukleidovská'],['norm','normalizovaná (÷ směrodatná odchylka)'],['mah','Mahalanobisova (společná kovariance tříd)']]},{id:'a',label:'Pravidlo: kompaktnost <',min:12,max:20,step:.1,value:14.8,digits:3},{id:'b',label:'Pravidlo: konvexnost <',min:.6,max:1,step:.01,value:.85,digits:2}],()=>draw());
  const mean=CL.map((_,i)=>{const p=T.filter(t=>t[2]===i);return [p.reduce((a,b)=>a+b[0],0)/p.length,p.reduce((a,b)=>a+b[1],0)/p.length,i]});
  const sd=[0,1].map(j=>{const m=T.reduce((a,b)=>a+b[j],0)/T.length;return Math.sqrt(T.reduce((a,b)=>a+(b[j]-m)**2,0)/T.length)});
+ /* pooled within-class covariance Σ = C·Cᵀ (Cholesky); Mahalanobis distance = |C⁻¹(x − v)| */
+ const SW=(()=>{let a=0,b=0,c=0;T.forEach(t=>{const m=mean[t[2]],dx=t[0]-m[0],dy=t[1]-m[1];a+=dx*dx;b+=dx*dy;c+=dy*dy});const n=T.length-CL.length;return [a/n,b/n,c/n]})();
+ const CH=(()=>{const l11=Math.sqrt(SW[0]),l21=SW[1]/l11,l22=Math.sqrt(SW[2]-l21*l21);return [[1/l11,0],[-l21/(l11*l22),1/l22]]})();
  const px=x=>PL+(x-X0)/(X1-X0)*(PR-PL),py=y=>PB-(y-Y0)/(Y1-Y0)*(PB-PT);
  /* distance space: raw units, or each feature divided by its standard deviation */
- const sc=()=>V.z?[1/sd[0],1/sd[1]]:[1,1];
+ const MX=()=>V.z==='mah'?CH:V.z==='norm'?[[1/sd[0],0],[0,1/sd[1]]]:[[1,0],[0,1]];
+ const fw=(M,x,y)=>[M[0][0]*x+M[0][1]*y,M[1][0]*x+M[1][1]*y],inv=M=>{const d=M[0][0]*M[1][1]-M[0][1]*M[1][0];return [[M[1][1]/d,-M[0][1]/d],[-M[1][0]/d,M[0][0]/d]]};
  /* Sutherland–Hodgman clip of a polygon by a·u + b·v ≤ c; every vertex remembers which constraint made the edge that starts at it */
  const clip=(P,a,b,c,id)=>{const O=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=a*p.u+b*p.v-c,fq=a*q.u+b*q.v-c,pin=fp<=0,qin=fq<=0;
    if(pin)O.push(p);if(pin!==qin){const t=fp/(fp-fq),I={u:p.u+(q.u-p.u)*t,v:p.v+(q.v-p.v)*t};O.push(pin?{...I,e:id}:{...I,e:p.e})}}return O};
- const cells=sites=>{const[k0,k1]=sc(),box=[{u:X0*k0,v:Y0*k1,e:-1},{u:X1*k0,v:Y0*k1,e:-1},{u:X1*k0,v:Y1*k1,e:-1},{u:X0*k0,v:Y1*k1,e:-1}];
-  return sites.map((s,i)=>{const si=[s[0]*k0,s[1]*k1];let P=box;sites.forEach((t,j)=>{if(j===i||!P.length)return;const sj=[t[0]*k0,t[1]*k1];
-    P=clip(P,2*(sj[0]-si[0]),2*(sj[1]-si[1]),sj[0]**2+sj[1]**2-si[0]**2-si[1]**2,j)});return P.map(p=>({x:p.u/k0,y:p.v/k1,e:p.e}))})};
- const classify=p=>{if(V.m==='rule')return p[1]<V.b?2:p[0]<V.a?0:1;const S0=V.m==='md'?mean:T,[k0,k1]=sc();let b=0,bd=1e9;S0.forEach(s=>{const d=Math.hypot((s[0]-p[0])*k0,(s[1]-p[1])*k1);if(d<bd){bd=d;b=s[2]}});return b};
+ const cells=sites=>{const M=MX(),Mi=inv(M),box=[[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1]].map(([x,y])=>{const[u,v]=fw(M,x,y);return {u,v,e:-1}});
+  return sites.map((s,i)=>{const si=fw(M,s[0],s[1]);let P=box;sites.forEach((t,j)=>{if(j===i||!P.length)return;const sj=fw(M,t[0],t[1]);
+    P=clip(P,2*(sj[0]-si[0]),2*(sj[1]-si[1]),sj[0]**2+sj[1]**2-si[0]**2-si[1]**2,j)});return P.map(p=>{const[x,y]=fw(Mi,p.u,p.v);return {x,y,e:p.e}})})};
+ const classify=p=>{if(V.m==='rule')return p[1]<V.b?2:p[0]<V.a?0:1;const S0=V.m==='md'?mean:T,M=MX();let b=0,bd=1e9;S0.forEach(s=>{const d=Math.hypot(...fw(M,s[0]-p[0],s[1]-p[1]));if(d<bd){bd=d;b=s[2]}});return b};
  function draw(){let reg='',bnd='';const pts=P=>P.map(q=>`${px(q.x).toFixed(1)},${py(q.y).toFixed(1)}`).join(' ');
   if(V.m==='rule'){const a=Math.max(X0,Math.min(X1,V.a)),b=Math.max(Y0,Math.min(Y1,V.b));
    reg=`<rect x="${PL}" y="${py(b)}" width="${PR-PL}" height="${PB-py(b)}" fill="${CL[2][1]}"/><rect x="${PL}" y="${PT}" width="${px(a)-PL}" height="${py(b)-PT}" fill="${CL[0][1]}"/><rect x="${px(a)}" y="${PT}" width="${PR-px(a)}" height="${py(b)-PT}" fill="${CL[1][1]}"/>`;
@@ -513,7 +547,7 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
   for(const u of U){const c=CL[classify(u)][1],X=px(u[0]),Y=py(u[1]);h+=`<path d="M${X-7} ${Y-7}L${X+7} ${Y+7}M${X+7} ${Y-7}L${X-7} ${Y+7}" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="M${X-7} ${Y-7}L${X+7} ${Y+7}M${X+7} ${Y-7}L${X-7} ${Y+7}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`}
   h+=`<g transform="translate(${PR-104} ${PT+8})"><rect x="-8" y="-6" width="104" height="${CL.length*20+22}" rx="6" fill="var(--bg)" opacity=".9" stroke="var(--line)"/>${CL.map((c,i)=>`<circle cx="4" cy="${8+i*20}" r="5" fill="${c[1]}"/><text x="16" y="${12+i*20}" font-size="12" fill="var(--ink)">${c[0]}</text>`).join('')}<path d="M-1 ${CL.length*20+3}l8 8m0 -8l-8 8" stroke="var(--ink)" stroke-width="2"/><text x="16" y="${CL.length*20+12}" font-size="12" fill="var(--ink)">nový vzor</text></g>`;
   sv.innerHTML=h;
-  const ok=T.filter(t=>classify(t)===t[2]).length;$('#clsOut').textContent=`úspěšnost na trénovacích vzorech ${nf(100*ok/T.length,0)} % · poslední vzor → ${CL[classify(U[U.length-1])][0]}`+(V.m!=='rule'&&!V.z?' · Bez normalizace rozhoduje skoro jen kompaktnost (má větší rozsah čísel) – hranice jsou skoro svislé.':'')}
+  const ok=T.filter(t=>classify(t)===t[2]).length;$('#clsOut').textContent=`úspěšnost na trénovacích vzorech ${nf(100*ok/T.length,0)} % · poslední vzor → ${CL[classify(U[U.length-1])][0]}`+(V.m!=='rule'&&V.z==='eu'?' · Eukleidovsky rozhoduje skoro jen kompaktnost (má větší rozsah čísel) – hranice jsou skoro svislé.':V.m!=='rule'&&V.z==='mah'?' · Mahalanobis zohlední rozptyl i korelaci příznaků uvnitř tříd.':'')}
  sv.addEventListener('click',e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());if(q.x<PL||q.x>PR||q.y<PT||q.y>PB)return;
   U.push([X0+(q.x-PL)/(PR-PL)*(X1-X0),Y0+(PB-q.y)/(PB-PT)*(Y1-Y0)]);if(U.length>8)U.shift();draw()});
  draw()}
@@ -595,4 +629,29 @@ if($('#dfCv')){const W=160,H=85,cv=$('#dfCv'),g=cv.getContext('2d');
   g.strokeStyle=red;g.lineWidth=2;g.beginPath();g.moveTo(0,q*sc);g.lineTo(cv.width,(k*W+q)*sc);g.stroke();
   $('#dfOut').textContent=`${n} kroků · osa y = ${nf(k,3)}·x + ${nf(q,1)} → úhel ${nf(Math.atan(k)*180/Math.PI,1)}° (skutečně ${V.a}°)`}
  draw()}
+
+/* ---------- Aliasing ---------- */
+if($('#alPlot')){const V=S.ui.controls($('#alCtl'),[{id:'f',label:'Frekvence vzoru',min:.02,max:1.5,step:.01,value:.85,unit:'cyklu/px',digits:2}],()=>draw());
+ const P=S.plot($('#alPlot'),{h:220,x:{label:'poloha [px]',min:0,max:24},y:{label:'jas [–]',min:-1.2,max:1.2},series:[]});
+ function draw(){const f=V.f,k=Math.round(f),fa=f-k,xs=S.linspace(0,24,800),n=[...Array(25).keys()];
+  P.update({h:220,legend:true,x:{label:'poloha [px]',min:0,max:24},y:{label:'jas [–]',min:-1.2,max:1.2},
+   series:[{data:xs.map(x=>[x,Math.sin(2*Math.PI*f*x)]),c:3,thin:true,label:'skutečný vzor'},{data:xs.map(x=>[x,Math.sin(2*Math.PI*fa*x)]),c:1,dash:'dash',label:'co vidí kamera'}],
+   marks:n.map(i=>({x:i,y:Math.sin(2*Math.PI*f*i),shape:'dot',c:2}))});
+  $('#alOut').textContent=f<=.5?`f = ${nf(f,2)} cyklu/px ≤ 0,5 (Nyquist): vzorky vzor věrně zachytí.`:`f = ${nf(f,2)} > 0,5: aliasing – vzorky vypadají jako vzor s frekvencí ${nf(Math.abs(fa),2)} cyklu/px${fa<0?' (a obrácenou fází)':''}.`}
+ draw()}
+/* ---------- Manual 3×3 convolution ---------- */
+if($('#cvGrid')){const MK={sh:[[-1,-2,-1],[0,0,0],[1,2,1]],sv:[[-1,0,1],[-2,0,2],[-1,0,1]],lap:[[0,1,0],[1,-4,1],[0,1,0]],avg:[[1,1,1],[1,1,1],[1,1,1]],gau:[[1,2,1],[2,4,2],[1,2,1]]},DV={avg:9,gau:16};
+ let F=[[10,20,10],[30,30,30],[60,70,60]];
+ const V=S.ui.controls($('#cvCtl'),[{id:'m',label:'Maska',value:'sh',options:[['sh','Sobel – horizontální hrana'],['sv','Sobel – vertikální hrana'],['lap','Laplacián h₄'],['avg','průměr (÷ 9)'],['gau','Gauss (÷ 16)']]},{id:'p',label:'Výřez',value:'h',options:[['h','vodorovná hrana (balíček)'],['v','svislá hrana'],['r','náhodný']]}],(v,id)=>{if(id==='p'){F=v.p==='h'?[[10,20,10],[30,30,30],[60,70,60]]:v.p==='v'?[[10,40,80],[10,40,80],[10,40,80]]:[...Array(3)].map(()=>[...Array(3)].map(()=>Math.round(Math.random()*25)*10))}draw()});
+ const tb=(A,cls,edit)=>`<table class="cvt">${A.map((r,i)=>`<tr>${r.map((v,j)=>`<td>${edit?`<input type="number" data-i="${i}" data-j="${j}" value="${v}" aria-label="pixel ${i+1},${j+1}">`:String(v).replace('-','−')}</td>`).join('')}</tr>`).join('')}</table>`;
+ function draw(){const h=MK[V.m],d=DV[V.m]||1,Pc=F.map((r,i)=>r.map((v,j)=>v*h[i][j])),Pv=F.map((r,i)=>r.map((v,j)=>v*h[2-i][2-j]));
+  const sc=Pc.flat().reduce((a,b)=>a+b,0)/d,sv=Pv.flat().reduce((a,b)=>a+b,0)/d;
+  $('#cvGrid').innerHTML=`<div class="cvw"><div><b>výřez f</b>${tb(F,'',true)}</div><div><b>maska h</b>${tb(h)}</div><div><b>f · h (korelace)</b>${tb(Pc)}</div></div>`;
+  $('#cvGrid').querySelectorAll('input').forEach(e=>e.addEventListener('change',()=>{F[+e.dataset.i][+e.dataset.j]=+e.value||0;draw()}));
+  $('#cvOut').textContent=`korelace: součet ${d>1?'/ '+d+' ':''}= ${nf(sc,2)} · konvoluce (maska otočená o 180°) = ${nf(sv,2)}`+(sc!==sv?' – liší se jen znaménkem':'')}
+ draw()}
+/* ---------- Histogram descriptors ---------- */
+{const f=()=>{const h=$('#hdIn').value.split(/[\s,;]+/).filter(x=>x!=='').map(Number).filter(x=>x>=0);const N=h.reduce((a,b)=>a+b,0);if(!N){$('#hdOut').textContent='Zadej aspoň jednu nenulovou četnost.';return}
+  const p=h.map(v=>v/N),m=p.reduce((a,v,q)=>a+q*v,0),con=p.reduce((a,v,q)=>a+(q-m)**2*v,0),en=p.reduce((a,v)=>a+v*v,0),et=-p.reduce((a,v)=>a+(v>0?v*Math.log2(v):0),0);
+  $('#hdOut').textContent=`N = ${N} · průměr ${nf(m,3)} · kontrast ${nf(con,3)} · energie ${nf(en,3)} · entropie ${nf(et,3)} bit (max ${nf(Math.log2(h.length),2)})`};if($('#hdIn')){on('hdIn',f);f()}}
 }
