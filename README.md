@@ -55,6 +55,7 @@ subjects/
 templates/new-subject/    šablona pro nový předmět
 tools/new_subject.py       založí předmět ze šablony a zapíše ho do registru
 tools/build_components.py  vygeneruje stránku komponent engine/components.html
+tools/pdf_to_text.py       převede PDF z materials/<id>/ na text pro agenta
 AGENTS.md, CLAUDE.md       pokyny pro AI agenty (co číst, postup, kdy je hotovo)
 ```
 
@@ -65,6 +66,20 @@ Princip: **engine = jak to funguje, subjects = co se učí.** Předmět obsahuje
 S AI agentem (Claude Code, Codex…) stačí napsat, že chceš přidat předmět – agent si přečte `AGENTS.md`, zeptá se na potřebné údaje a postupuje podle něj.
 
 Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (nebo zkopírovat `templates/new-subject` do `subjects/<id>`), vyplnit (klidně zatím jen popis, obsah se doplní později), přidat id do `subjects/registry.js` (skript to udělá sám), ověřit v `engine/check.html?p=<id>` a poslat pull request.
+
+### Podklady pro agenta (slajdy, skripta, otázky)
+
+Dej je do složky `materials/<id>/` v kořeni repozitáře, např. `materials/mpc-pov/`. Git ji (i všechna PDF) ignoruje, takže se nikdy nedostane do commitu. Doporučené členění:
+
+```
+materials/<id>/
+  prednasky/      slajdy z přednášek
+  cviceni/        zadání a návody
+  zkouska/        otázky ke zkoušce, vzorové písemky, penzum
+  poznamky.md     tvoje priority: co je penzum, co vyučující zdůrazňoval, co vynechat
+```
+
+Nejvíc pomůžou `poznamky.md` a otázky ke zkoušce – podle nich agent ví, čemu dát váhu. PDF si agent sám jednou převede na text (`python tools/pdf_to_text.py <id>` → `materials/<id>/text/`) a dál čte jen ten, což šetří limity. Velký předmět dělá po kapitolách podle plánu v `materials/<id>/plan.md`.
 
 ## Předměty
 
