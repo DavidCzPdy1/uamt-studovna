@@ -240,7 +240,7 @@ item('Elektrické schéma – knihovna značek','''
 </svg>
 ''',note='<code>&lt;svg class="sch"&gt;</code> a značky <code>&lt;use href="#sch-…" x y&gt;</code> (ČSN EN 60617): každá je svislá, 40 jednotek dlouhá, horní vývod v bodě <code>x, y</code>, spodní o 40 níž; vodorovnou natoč přes <code>transform="rotate(90 x y)"</code>. Vodiče <code>sch-w</code> (<code>pe</code> čerchovaně, <code>bus</code> silněji, <code>sig</code> signál), uzly <code>sch-n</code>, těla přístrojů (motor, karta PLC) <code>sch-f</code>. Texty: <code>sch-tag</code> označení podle EN 81346 (-KM1), <code>sch-note</code> svorky a poznámky, <code>sch-ref</code> křížové odkazy, <code>sch-col</code> čísla sloupců. Zvýraznění dráhy: třída <code>hot</code> na <code>use</code> nebo <code>sch-w</code>. Zvyklosti: napájení nahoře, návrat dole, kontakty v klidovém stavu, popisky vpravo od značky.')
 item('Přehled značek','''
-<svg class="sch" viewBox="0 0 660 236" role="img" aria-label="Knihovna elektrotechnických značek">
+<svg class="sch" viewBox="0 0 660 346" role="img" aria-label="Knihovna elektrotechnických značek">
 <use href="#sch-no" x="50" y="24"/><text class="sch-note" x="50" y="86" text-anchor="middle">kontakt NO</text><text class="sch-pin" x="50" y="100" text-anchor="middle">sch-no</text>
 <use href="#sch-nc" x="142" y="24"/><text class="sch-note" x="142" y="86" text-anchor="middle">kontakt NC</text><text class="sch-pin" x="142" y="100" text-anchor="middle">sch-nc</text>
 <use href="#sch-btn-no" x="234" y="24"/><text class="sch-note" x="234" y="86" text-anchor="middle">tlačítko NO</text><text class="sch-pin" x="234" y="100" text-anchor="middle">sch-btn-no</text>
@@ -255,8 +255,37 @@ item('Přehled značek','''
 <use href="#sch-motor" x="418" y="134"/><text class="sch-note" x="418" y="196" text-anchor="middle">motor (+ text M)</text><text class="sch-pin" x="418" y="210" text-anchor="middle">sch-motor</text>
 <use href="#sch-gnd" x="510" y="134"/><text class="sch-note" x="510" y="196" text-anchor="middle">uzemnění</text><text class="sch-pin" x="510" y="210" text-anchor="middle">sch-gnd</text>
 <use href="#sch-term" x="602" y="134"/><text class="sch-note" x="602" y="196" text-anchor="middle">svorka</text><text class="sch-pin" x="602" y="210" text-anchor="middle">sch-term</text>
+<use href="#sch-breaker" x="50" y="244"/><text class="sch-note" x="50" y="306" text-anchor="middle">jistič</text><text class="sch-pin" x="50" y="320" text-anchor="middle">sch-breaker</text>
+<use href="#sch-limit-no" x="142" y="244"/><text class="sch-note" x="142" y="306" text-anchor="middle">koncový sp. NO</text><text class="sch-pin" x="142" y="320" text-anchor="middle">sch-limit-no</text>
+<use href="#sch-limit-nc" x="234" y="244"/><text class="sch-note" x="234" y="306" text-anchor="middle">koncový sp. NC</text><text class="sch-pin" x="234" y="320" text-anchor="middle">sch-limit-nc</text>
+<use href="#sch-prox-no" x="336" y="244"/><text class="sch-note" x="326" y="306" text-anchor="middle">bezdotykový NO</text><text class="sch-pin" x="326" y="320" text-anchor="middle">sch-prox-no</text>
 </svg>
 ''',note='Chybí značka? Přidej ji do <code>SCH</code> v <code>engine/content.js</code> (stejná pravidla: svisle, vývody v 0 a 40, barvy z <code>&lt;use&gt;</code>) a sem do přehledu.')
+item('Pneumatické schéma – knihovna značek','''
+<svg class="sch" viewBox="0 0 520 300" role="img" aria-label="Dvojčinný válec ovládaný ventilem 5/2 se škrcením odtoku">
+  <use href="#pn-cyl2" x="200" y="70"/><text class="sch-tag" x="330" y="48">1A1</text>
+  <path class="sch-w" d="M200 70V90M280 70V90M200 130V145H212V160M280 130V145H238V160M208 220V232M242 220V232M225 220V250"/>
+  <use href="#pn-throttle" x="200" y="90"/><use href="#pn-throttle" x="280" y="90"/>
+  <text class="sch-tag" x="176" y="114" text-anchor="end">1V2</text><text class="sch-tag" x="322" y="114">1V3</text>
+  <use href="#pn-v52" x="150" y="170"/><use href="#pn-sol" x="150" y="170"/><use href="#pn-spring" x="-250" y="170" transform="scale(-1 1)"/>
+  <text class="sch-tag" x="282" y="194">1V1</text><text class="sch-tag" x="132" y="164" text-anchor="end">1Y1</text>
+  <text class="sch-pin" x="207" y="157" text-anchor="end">4</text><text class="sch-pin" x="243" y="157">2</text>
+  <text class="sch-pin" x="212" y="231">5</text><text class="sch-pin" x="229" y="231">1</text><text class="sch-pin" x="246" y="231">3</text>
+  <use href="#pn-exh" x="208" y="232"/><use href="#pn-exh" x="242" y="232"/><use href="#pn-src" x="225" y="250"/>
+</svg>
+''',note='Pneumatické značky (ISO 1219-1) jsou ve stejné knihovně a kreslí se do <code>&lt;svg class="sch"&gt;</code>; vedení <code>sch-w</code>, ovládací (pilotní) vedení <code>sch-w sig</code>. Nejsou svislé jako elektrické – kotvy jsou v přehledu níže. Ovladač ventilu (<code>pn-sol</code>, <code>pn-spring</code>, <code>pn-btn</code>, <code>pn-roller</code>) se dává do stejného bodu jako ventil a kreslí se doleva; na pravou stranu ho zrcadli: <code>&lt;use href="#pn-spring" x="-X" y="Y" transform="scale(-1 1)"&gt;</code>, kde X je pravá hrana ventilu. Ventil se kreslí v klidové poloze: přípoje jsou u čtverce u pružiny.')
+item('Přehled pneumatických značek','''
+<svg class="sch" viewBox="0 0 700 250" role="img" aria-label="Knihovna pneumatických značek">
+<use href="#pn-cyl2" x="60" y="70"/><text class="sch-note" x="100" y="92" text-anchor="middle">dvojčinný válec</text><text class="sch-pin" x="100" y="106" text-anchor="middle">pn-cyl2</text>
+<use href="#pn-cyl1" x="320" y="70"/><text class="sch-note" x="360" y="92" text-anchor="middle">jednočinný s pružinou</text><text class="sch-pin" x="360" y="106" text-anchor="middle">pn-cyl1</text>
+<use href="#pn-src" x="610" y="30"/><text class="sch-note" x="610" y="92" text-anchor="middle">zdroj tlaku</text><text class="sch-pin" x="610" y="106" text-anchor="middle">pn-src</text>
+<use href="#pn-v32" x="60" y="150"/><use href="#pn-sol" x="60" y="150"/><use href="#pn-spring" x="-140" y="150" transform="scale(-1 1)"/><text class="sch-note" x="100" y="222" text-anchor="middle">ventil 3/2</text><text class="sch-pin" x="100" y="236" text-anchor="middle">pn-v32 + pn-sol + pn-spring</text>
+<use href="#pn-v52" x="270" y="150"/><use href="#pn-btn" x="270" y="150"/><use href="#pn-spring" x="-370" y="150" transform="scale(-1 1)"/><text class="sch-note" x="320" y="222" text-anchor="middle">ventil 5/2</text><text class="sch-pin" x="320" y="236" text-anchor="middle">pn-v52 + pn-btn + pn-spring</text>
+<use href="#pn-throttle" x="480" y="150"/><text class="sch-note" x="489" y="222" text-anchor="middle">škrticí se zpětným</text><text class="sch-pin" x="489" y="236" text-anchor="middle">pn-throttle</text>
+<use href="#pn-exh" x="580" y="160"/><text class="sch-note" x="580" y="200" text-anchor="middle">odfuk</text><text class="sch-pin" x="580" y="214" text-anchor="middle">pn-exh</text>
+<rect class="sch-f" x="650" y="150" width="30" height="40"/><use href="#pn-roller" x="650" y="160"/><text class="sch-pin" x="658" y="214" text-anchor="middle">pn-roller</text>
+</svg>
+''',note='Kotvy (bod <code>x, y</code> v <code>&lt;use&gt;</code>): <code>pn-cyl2</code> levý přípoj, pravý je o 80 dál; <code>pn-cyl1</code> přípoj; <code>pn-v32</code> levý horní roh tělesa, vývody 2 (60, −10), 1 (52, 50), 3 (68, 50); <code>pn-v52</code> levý horní roh, vývody 4 (62, −10), 2 (88, −10), 5 (58, 50), 1 (75, 50), 3 (92, 50); <code>pn-throttle</code>, <code>pn-src</code>, <code>pn-exh</code> horní vývod (škrticí ventil má spodní o 40 níž). Ovladače: <code>pn-sol</code> elektromagnet, <code>pn-spring</code> pružina, <code>pn-btn</code> tlačítko, <code>pn-roller</code> kladka (koncový ventil). Vývody ventilů podle ISO 5599: 1 tlak, 2 a 4 výstupy, 3 a 5 odfuky.')
 
 # ---------------------------------------------------------------- grafy
 sec('grafy','Grafy a teorie řízení','<p><code>Studovna.plot</code> kreslí obecné grafy, <code>Studovna.ctrl</code> grafy z teorie řízení. Přenosy se zadávají jako v MATLABu: čitatel a jmenovatel, koeficienty od nejvyšší mocniny <i>s</i>. Najetím myši se zobrazí hodnoty.</p>')

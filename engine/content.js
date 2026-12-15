@@ -241,7 +241,23 @@ const SCH={
  'sch-diode':'<path fill="none" d="M0 0V40M-8 26H8"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>',
  'sch-motor':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/>',
  'sch-gnd':'<path fill="none" d="M0 0V10M-11 10H11M-7 15H7M-3 20H3"/>',
- 'sch-term':'<circle r="3.2"/>'};
+ 'sch-term':'<circle r="3.2"/>',
+ 'sch-breaker':'<path fill="none" d="M0 0V12M0 40V28L-10 13M-3.5 8.5L3.5 15.5M3.5 8.5L-3.5 15.5"/>',
+ 'sch-limit-no':'<path fill="none" d="M0 0V12M0 40V28L-10 13M-6 19L-15 14V25Z"/>',
+ 'sch-limit-nc':'<path fill="none" d="M0 0V12H9M0 40V28L11 10M5 20.5L14 16V25Z"/>',
+ 'sch-prox-no':'<path fill="none" d="M0 0V12M0 40V28L-10 13"/><path fill="none" stroke-dasharray="3 2.5" d="M-5 20.5H-13"/><path fill="none" d="M-21 13.5L-14 20.5L-21 27.5L-28 20.5Z"/>',
+ /* pneumatic symbols (ISO 1219-1), same <svg class="sch">; anchor points are listed on the components page */
+ 'pn-cyl2':'<rect x="-10" y="-40" width="100" height="30"/><path fill="none" d="M0 -10V0M80 -10V0"/><rect x="18" y="-40" width="6" height="30"/><rect x="24" y="-28" width="96" height="6"/>',
+ 'pn-cyl1':'<rect x="-10" y="-40" width="100" height="30"/><path fill="none" d="M0 -10V0"/><rect x="18" y="-40" width="6" height="30"/><rect x="24" y="-28" width="96" height="6"/><path fill="none" d="M27 -25L33 -37L41 -13L49 -37L57 -13L65 -37L73 -13L81 -37L87 -25"/><path fill="none" d="M80 -40V-46"/><path fill="none" d="M74 -46H86L80 -53Z"/>',
+ 'pn-v32':'<rect x="0" y="0" width="40" height="40"/><rect x="40" y="0" width="40" height="40"/><path fill="none" d="M60 0V-10M52 40V50M68 40V50"/><path fill="none" d="M12 40L18.3 8.3M60 0L66.3 31.7M28 40V31M23 31H33M52 40V31M47 31H57"/><path fill="currentColor" d="M19.8 1L21.6 9.5L14.9 8.2Z"/><path fill="currentColor" d="M67.8 39L62.9 31.8L69.6 30.5Z"/>',
+ 'pn-v52':'<rect x="0" y="0" width="50" height="40"/><rect x="50" y="0" width="50" height="40"/><path fill="none" d="M62 0V-10M88 0V-10M58 40V50M75 40V50M92 40V50"/><path fill="none" d="M25 40L14.6 8.1M38 0L41.2 31.5M75 40L85.4 8.1M62 0L58.8 31.5M8 40V32M3 32H13M92 40V32M87 32H97"/><path fill="currentColor" d="M12.3 1L18 7.5L11.5 9.6Z"/><path fill="currentColor" d="M41.9 39L37.7 31.4L44.5 30.7Z"/><path fill="currentColor" d="M87.7 1L88.5 9.6L82 7.5Z"/><path fill="currentColor" d="M58.1 39L55.5 30.7L62.3 31.4Z"/>',
+ 'pn-sol':'<path fill="none" d="M0 12H-12V28H0M-12 28L0 12"/>',
+ 'pn-spring':'<path fill="none" d="M0 20L-3 12L-7 28L-11 12L-15 28L-18 20"/>',
+ 'pn-btn':'<path fill="none" d="M0 20H-10M-10 11V29M-10 11A9 9 0 0 0 -10 29"/>',
+ 'pn-roller':'<path fill="none" d="M0 20H-8L-13 12"/><circle cx="-15.5" cy="8" r="4.5"/>',
+ 'pn-src':'<path fill="none" d="M0 0V8"/><circle cy="18" r="10"/><circle cy="18" r="2.6" fill="currentColor"/>',
+ 'pn-exh':'<path fill="none" d="M0 0V3M-7 3H7L0 14Z"/>',
+ 'pn-throttle':'<path fill="none" d="M0 0V40M-5 13Q0 20 -5 27M5 13Q0 20 5 27M0 5H22V11.5M22 21V35H0M16 27L22 21L28 27"/><circle cx="22" cy="16.5" r="4.5"/><path fill="none" d="M-12 31L6.1 14.4"/><path fill="currentColor" d="M11.6 9.3L8 17.2L3.4 12.2Z"/><rect x="-16" y="1" width="50" height="38" fill="none" stroke-dasharray="6 3 2 3"/>'};
 S.SCH=Object.keys(SCH);
 S.schematic=()=>{if(D.getElementById('sch-defs'))return;const h=D.createElementNS(NS,'svg');h.id='sch-defs';h.setAttribute('aria-hidden','true');
  h.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
