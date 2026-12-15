@@ -45,18 +45,17 @@ header p{max-width:72ch;font-size:18px;margin:0}
 .subj .code{font:800 13px/1 Inter,sans-serif;color:var(--acc);letter-spacing:.04em;text-transform:uppercase}
 .subj h2{font:600 26px/1.1 "Source Serif 4",Georgia,serif}
 .open{display:flex;flex-direction:column;gap:8px}
-.open a.main{font:700 16px/1 Inter,sans-serif;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--acc2);color:var(--on-acc2)}
-.open a.main:hover{filter:brightness(1.1)}
+/* one neutral button for all subjects (dark on light, light on dark); the subject colour is in the top border and the code */
+.open a.main{font:700 16px/1 Inter,sans-serif;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--ink);color:var(--bg)}
+.open a.main:hover{opacity:.85}
 .scope-row{border-top:1px solid var(--line);padding-top:12px}
 /* exam + note + description: always 7 lines high, the rest is cut off with „…“ */
 .txt{--lh:1.5;font-size:15px;line-height:var(--lh);height:calc(7em*var(--lh));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;line-clamp:7;overflow:hidden}
 .txt .muted{font-size:inherit}
 /* one column (phone): nothing to line up, so only the 7-line limit stays */
 @media (max-width:760px){.txt{height:auto;max-height:calc(7em*var(--lh))}}
-.scope{display:inline-block;vertical-align:top;font:700 12.5px/1 Inter,sans-serif;padding:6px 9px;border-radius:99px;justify-self:start}
-.scope.required{background:var(--acc);color:var(--on-acc)}
-.scope.topics{background:var(--acc2);color:var(--on-acc2)}
-.scope.summary{background:var(--pan);color:var(--mut);border:1px solid var(--line)}
+/* scope badge looks like the other chips (neutral); the subject colour stays only in the top border and the code */
+.scope{display:inline-block;vertical-align:top;font-size:12.5px;font-weight:600;line-height:1.3;background:var(--pan);border:1px solid var(--line);padding:3px 8px;border-radius:99px;justify-self:start}
 .subj p{margin:0}
 .desc{font-size:15px}
 .muted{color:var(--mut);font-size:14px}
