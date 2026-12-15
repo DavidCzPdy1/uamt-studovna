@@ -9,7 +9,16 @@ Studovna.defineSubject({
     format: 'písemná / ústní, body, minimum',
     note: 'Co je dobré vědět (např. co se stane bez penza, povolené pomůcky).'
   },
-  tags: ['bakalářské studium'],
+  group: 'control',               // 'industrial-automation' | 'control' | 'vision' | 'measurement' | 'robotics' (shown as a chip)
+  // Study attributes (optional, each field on its own; leave out what is not known yet):
+  // study: {
+  //   level: 'bc',              // 'bc' = bakalářské | 'mgr' = magisterské studium
+  //   year: 2,                  // ročník: 1–3
+  //   semester: 'winter',       // 'winter' = zimní | 'summer' = letní semestr
+  //   kind: 'required',         // 'required' = povinný | 'elective-required' = povinně volitelný | 'elective' = volitelný
+  //   state: true               // státnicový předmět
+  // },
+  tags: ['regulace'],            // free topic tags; study level etc. belong to study above
   // Subject colours (optional). Without them: acc = VUT red, acc2 = FEKT blue – the recommended default.
   // A single colour or a pair [light mode, dark mode]. Keys: acc, acc2, onAcc, onAcc2 (text on an accent),
   // bg, ink, mut, pan, pan2, line (neutral tones – normally left at the shared bluish-black defaults).

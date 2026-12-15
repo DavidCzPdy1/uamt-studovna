@@ -55,7 +55,7 @@ def main():
     REGISTRY.write_text(reg, encoding="utf-8", newline="\n")
 
     print(f"created subjects/{sid}/ and registered it in subjects/registry.js")
-    print("next: fill subject.js (exam, description, tags), then follow AGENTS.md / CONTRIBUTING.md")
+    print("next: fill subject.js (exam, description, group, study, tags), then follow AGENTS.md / CONTRIBUTING.md")
     print(f"check: python -m http.server 8000  ->  http://localhost:8000/engine/check.html?p={sid}")
 
 

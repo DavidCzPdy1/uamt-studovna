@@ -37,12 +37,26 @@ Studovna.defineSubject({
   id:'bpc-sos', code:'BPC-SOS', name:'Název předmětu',
   description:'Hlavní témata v jedné až dvou větách.',
   exam:{ scope:'topics', format:'písemná, 100 b, minimum 50 b', note:'Povolená kalkulačka.' },
-  tags:['bakalářské studium'],
+  group:'control',                       // skupina, viz níže
+  study:{ level:'bc', year:2, semester:'winter', kind:'required', state:true },   // nepovinné, viz níže
+  tags:['regulace'],
   colors:{ acc:['#0a7d55','#2fbf8a'] },   // nepovinné
   updated:'2026-12'
 });
 ```
 
+- **`group`** – skupina předmětu: `'industrial-automation'` průmyslová automatizace, `'control'` řízení, `'vision'` počítačové vidění, `'measurement'` měření, `'robotics'` robotika. Na dlaždici je to první štítek a dá se podle ní hledat. Novou skupinu přidáš do `S.GROUPS` v `engine/core.js`.
+- **`study`** – zařazení předmětu ve studiu. Každá položka je nepovinná, co nevíš, vynech:
+
+  | Klíč | Hodnoty | Na dlaždici |
+  |---|---|---|
+  | `level` | `'bc'`, `'mgr'` | bakalářské / magisterské studium |
+  | `year` | `1`–`3` | 2. ročník |
+  | `semester` | `'winter'`, `'summer'` | zimní / letní semestr |
+  | `kind` | `'required'`, `'elective-required'`, `'elective'` | povinný / povinně volitelný / volitelný |
+  | `state` | `true` | státnicový (zvýrazněný barvou předmětu) |
+
+  Štítky se na dlaždici ukážou v tomhle pořadí (za skupinou) před volnými `tags` a dá se podle nich hledat. `tags` jsou pro témata (regulace, databáze…), ne pro údaje ze `study` nebo `group`. Piš je malými písmeny – rozcestník každému štítku sám dá velké první písmeno. Neplatnou hodnotu ohlásí `engine/check.html`.
 - **Dlaždice na rozcestníku** má u všech předmětů stejnou kostru: kód, název, tlačítko, štítek rozsahu, text (pevně 7 řádků), řádek se statistikou drillu, štítky (`tags`) dole. Text = `exam.format`, `exam.note` a `description` pod sebou; co se do 7 řádků nevejde, skončí „…“. Piš je proto stručně: `format` = forma a body, `note` = jedna věc, kterou je dobré vědět (podmínky zápočtu a podobné detaily patří do příručky), `description` = jedna až dvě věty.
 - **`exam.scope`** říká, co se ke zkoušce ví, a rozcestník podle toho ukáže štítek:
   - `'required'` – povinné minimum, penzum (kapitoly s penzem označ `data-req="1"` a vyplň `required` v `guide.js`);
