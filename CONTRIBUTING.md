@@ -62,6 +62,7 @@ Studovna.defineSubject({
   - `'required'` – povinné minimum, penzum (kapitoly s penzem označ `data-req="1"` a vyplň `required` v `guide.js`);
   - `'topics'` – vyučující dal jen přibližné okruhy (sekci penza v příručce přejmenuj na „Okruhy ke zkoušce“, nebo ji vynech);
   - `'summary'` – rozsah není nijak určen, příručka je souhrn látky (sekci penza vynech, kapitoly označ `data-req="0"`).
+- **`required: false`** – předmět nemá žádnou zvýrazněnou sadu (žádné penzum ani jiný smysluplný výběr): přepínač „Jen …“ v drillu, v kartičkách i v levém panelu zmizí a tečky u kapitol se nekreslí. Kapitoly pak mají `data-req="0"`. Zvýrazňovat „co bylo v ukázkové zkoušce“ nesmíš – viz Příručka.
 - **`required`** (nepovinné) – název zvýrazněné sady témat (`required` v `guide.js`, kapitoly s `data-req="1"`). Výchozí je „Penzum“. Když předmět penzum nemá, ale chceš zvýraznit jiný výběr (třeba témata laboratoří), nech `exam.scope` podle skutečnosti a sadu pojmenuj tak, aby netvrdila víc, než vyučující řekli: `required: { name: 'Laboratoře', tag: 'laboratoř', dotTitle: 'téma z laboratoří' }`. `name` je nadpis a přepínač „Jen …“ v drillu i kartičkách, `tag` štítek u otázky a kartičky, `dotTitle` popisek tečky v seznamu kapitol. Vzor: `subjects/mpc-pov/subject.js`.
 - **`colors`** jsou nepovinné a výchozí stav (bez nich) je doporučený: červená VUT (`--acc`, hlavní zvýraznění) a modrá FEKT (`--acc2`, odkazy a tlačítka). Barva je buď jedna (`'#e4002b'`), nebo dvojice `[světlý režim, tmavý režim]`. Klíče: `acc`, `acc2`, `onAcc`, `onAcc2` (barva textu na akcentu), `bg`, `ink`, `mut`, `pan`, `pan2`, `line` (neutrální tóny). Neutrální tóny (namodrale černá v tmavém režimu) jsou společné a předmět je běžně nemění. Chceš-li předmět odlišit, nastav **oba** akcenty (`acc` i `acc2`) – jen s `acc` zůstanou tlačítka a přepínač Příručka/Drill výchozí modré – a zvol odstíny, které nemá žádný jiný předmět v `subjects/`. Když je akcent v tmavém režimu světlý, nastav k němu tmavý text (`onAcc` / `onAcc2`, např. `['#ffffff', '#10191e']`). Vzory: `subjects/mpc-aup/subject.js`, `subjects/mpc-pov/subject.js`. Ověř, že je text v obou režimech čitelný.
 - **`texMacros`** (nepovinné) – vlastní makra pro vzorce, např. `{ '\\Kp': 'K_\\mathrm{p}' }`.
@@ -93,8 +94,8 @@ Studovna.defineSubject({
 | pneumatické schéma (válce, ventily, škrcení) | `<svg class="sch">` + značky `<use href="#pn-v52" x y>` (ISO 1219-1), vedení `sch-w` |
 | P&ID, mechanika, ostatní | vlastní inline SVG s třídami `dg-*` |
 | Bode, Nyquist, odezva, póly/nuly, GMK | `<div class="ctrl" data-plot="…">` nebo `Studovna.ctrl` |
-| jiný graf | `Studovna.plot` |
-| 2D simulace, robotika v rovině | `Studovna.sim` |
+| jiný graf (průběh funkce, body, model) | `Studovna.plot` – ne ručně kreslené SVG křivky |
+| 2D simulace, robotika v rovině, krokování algoritmů (graf, mřížka, populace, hejno, shluky) | `Studovna.sim` (stav v proměnných, `A.paint()` po kroku) |
 | 3D, manipulátory, souřadné systémy | `Studovna.view3d` + `Studovna.m3` (DH) |
 | posuvníky a kalkulačky | `Studovna.ui.controls`, čísla `Studovna.fmt` |
 
@@ -125,6 +126,9 @@ Každá kapitola má stejnou kostru (viz šablona):
 
 Pravidla:
 
+- **Příručka je pro pochopení, ne pro nasprtání zkoušky.** Vysvětluj vlastními slovy, proč a jak věci fungují, na vlastních příkladech. Nekopíruj definice ze slajdů. Každý **algoritmus nebo postup** (prohledávání, učení, filtr, optimalizace, transformace…) dostane **interaktivní ukázku**, kterou jde krokovat nebo měnit posuvníky (`Studovna.sim`, `Studovna.view3d`, `Studovna.plot`).
+- **Interaktivní ukázka musí být názorná a aktuální:** zvýrazni aktuální stav (právě zpracovaný prvek, aktivní uzel, otevřené / uzavřené), u kroku napiš, co se změnilo a proč, legendou vysvětli barvy a po každé změně ovládání překresli i text. Výchozí stav musí dávat smysl ještě před prvním klepnutím.
+- **Žádné ukázkové ani zkušební testy.** Do předmětu nepatří přepsané písemky, „ukázková zkouška“, originální znění zkouškových otázek ani režim „zkušební test“ – je to cizí autorský obsah a vede k učení nazpaměť. Ke zkoušce stačí věcné informace (forma, body) a oficiální okruhy; procvičování obstarává drill.
 - **Kotvy jsou API.** `id` sekcí, podnadpisů a `<details>` používají odkazy z drillu, penza i otázek ke zkoušce. Piš je ASCII bez diakritiky (`id="fyz"`), unikátní a po zveřejnění je neměň. Odkaz na `<details>` ho sám rozbalí.
 - Text, který se nemá podtrhávat slovníčkem, označ `data-no-gloss`; co nemá být v hledání (Ctrl+K), označ `data-no-search`. Hledání najde všechno ostatní samo – stačí, aby nadpisy a rozbalovací bloky měly `id`.
 - Styly piš jen pro to, co je opravdu specifické pro předmět (`<style>` přímo před sekcí). Barvy vždy přes proměnné (`var(--acc)`, `var(--acc2)`, `var(--pan)`…), aby fungoval světlý i tmavý režim. Starší názvy `--red` a `--sl` dál fungují.
@@ -152,7 +156,7 @@ Vzorce a grafy fungují i v otázkách: matematika v textu otázky, možností i
 add(téma, penzum 0/1, váha, 'kotva', ()=>otázka)
 ```
 
-- **téma** – klíč z `topics({...})` (tlačítka filtru v drillu);
+- **téma** – klíč z `topics({...})`; ve studovně se témata zobrazí **v levém panelu** jako u ostatních předmětů. Drill nemá žádné vlastní ovládání: nepřidávej do stránky drillu další tlačítka, záložky, režimy ani skripty (`Studovna.load` v `questions.js`) – vše jde přes `add(...)`;
 - **váha** – jak často se typ objevuje (1 málo … 5 často); drill navíc sám tlumí opakování stejného typu krátce po sobě;
 - **kotva** – kam vede odkaz „Výklad v příručce“, její název doplň do `sections({...})`;
 - generátor se volá pokaždé znovu – **losuj** položky, čísla i pořadí.

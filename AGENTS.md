@@ -69,12 +69,16 @@ Zeptej se najednou, jen na to, co chybí:
 ## Dobrá praxe (aby byly předměty konzistentní)
 
 **Obsah**
+- **Cíl je pochopení předmětu, ne nasprtaná zkouška.** Vysvětluj proč a jak, vlastními slovy a na vlastních příkladech; nekopíruj definice. Každý algoritmus nebo postup dostane interaktivní ukázku, kterou jde krokovat (aktuální stav zvýrazněný, u kroku vysvětlení, legenda barev).
+- **Žádné ukázkové / zkušební testy** ani přepsané písemky a originální znění zkouškových otázek. Zvýrazněná sada (`required`) nesmí znamenat „bylo v ukázkové zkoušce“; když předmět žádný smysluplný výběr nemá, dej `required: false`.
+- **Drill bez vlastního ovládání.** Témata jen přes `topics()` – zobrazí se v levém panelu jako u ostatních předmětů. Žádná tlačítka, záložky, režimy ani další skripty načítané do drillu.
+- **Barvy předmětu** (`colors`) musí být odlišné od všech předmětů v `subjects/` – před volbou si projdi jejich `subject.js`.
 - Nadpis kapitoly jako **tvrzení** („ISA-88 oddělí recepturu od zařízení“), ne jen název tématu.
 - Každá kapitola začíná **hlavní myšlenkou** (2–4 věty: k čemu, proč, jak). Detaily do `<details>` – stránka se má dát přečíst „nahrubo“.
 - **Vlastními slovy.** Žádné kopírování textu, slajdů ani obrázků z podkladů (autorská práva). Zdroje uváděj jménem v řádku se zdroji; co je doplněné mimo podklady, označ.
 - Penzum označuj vždy (`data-req="1"`, odznak `req`) – student podle toho třídí.
 - Barvy: výchozí paleta je společná (červená VUT, modrá FEKT, namodrale černá). Předmět mění nanejvýš akcenty v `subject.js`, neutrální tóny ne.
-- Vzorce, grafy, kód, obrázky, schémata, simulace **jen přes komponenty** z `engine/components.html`. Žádné vlastní knihovny, žádné pevné barvy (`#hex`) v obsahu, jen tokeny (`var(--acc)`…).
+- Vzorce, grafy, kód, obrázky, schémata, simulace **jen přes komponenty** z `engine/components.html` – průběhy funkcí přes `Studovna.plot`, krokování a simulace přes `Studovna.sim` / `Studovna.view3d`, ne ručně skládané SVG. Žádné vlastní knihovny, žádné pevné barvy (`#hex`) v obsahu, jen tokeny (`var(--acc)`…).
 - Typografie: desetinná čárka, jednotky kolmo s mezerou, osy grafů „veličina [jednotka]“.
 - Řízení: obecný přenos **F(p)**, Laplaceova proměnná **p** (ne G(s)): `F(p) = Y(p)/U(p)`, frekvenční přenos F(jω), rovina p. Členy smyčky s indexem (F_R(p) regulátor, F_S(p) soustava). Engine (`ctrl.tex`, osy grafů) to dělá sám.
 
@@ -109,6 +113,8 @@ Zeptej se najednou, jen na to, co chybí:
 - [ ] `python -m http.server 8000` → `http://localhost:8000/engine/check.html?p=<id>`: **všechno zelené** (otázky, kotvy, vzorce, obrázky, kód, popisky v obrázcích).
 - [ ] Studovna `subject.html?p=<id>`: příručka i drill fungují, odkaz z drillu „Výklad v příručce“ vede na správné místo, hledání (Ctrl+K) najde kapitoly, levý panel ukazuje kapitoly (v drillu témata).
 - [ ] Světlý i tmavý režim čitelné, úzké okno (mobil) použitelné.
+- [ ] Každý algoritmus má interaktivní ukázku; každá ukázka prokrokovaná (výchozí stav, několik kroků, reset) a stav i text odpovídají tomu, co je vidět.
+- [ ] Žádná ukázková / zkušební zkouška, drill bez vlastního ovládání, témata drillu v levém panelu.
 - [ ] Každý obrázek a graf prohlédnutý zvětšený: text v tvarech, nic na čarách, čáry navazují (viz Obrázky a schémata).
 - [ ] Předmět je na rozcestníku se správným štítkem rozsahu zkoušky; vlastní barvy (pokud jsou) se neshodují s jiným předmětem.
 - [ ] U rozpracovaného předmětu: panel ukazuje „Úvod“, drill hlásí, že otázky zatím nejsou, v řádku se zdroji je poznámka o nezpracovaném obsahu.
