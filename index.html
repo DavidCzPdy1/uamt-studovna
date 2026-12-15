@@ -20,8 +20,12 @@ header.band{border-bottom:1px solid var(--line);position:relative}
 body.app{overflow:hidden}
 /* brand mark in the spirit of the UAMT logo: red block, blue bar, outlined bars */
 .lock{display:flex;gap:10px;align-items:stretch;margin:8px 0 22px}
-.lock i{display:block;width:clamp(56px,8vw,88px);background:var(--vut)}
-.lock div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.lock i{display:flex;flex-direction:column;justify-content:space-between;width:clamp(56px,8vw,88px);background:var(--vut)}
+/* logo motif: graduation cap at the top, rising bars (steps) at the bottom; both scale with the block width */
+.lock i svg{display:block;width:100%;height:auto;fill:#fff}
+.lock>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+/* the two outlined lines share the width of the longer one */
+.lock .sub{display:grid;gap:6px}
 .lock h1{font:800 clamp(26px,4.4vw,46px)/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em;background:var(--fekt);color:#fff;padding:.16em .3em}
 .lock span{font:600 clamp(16px,2vw,21px)/1 Inter,system-ui,sans-serif;border:2px solid var(--ink);padding:.28em .45em}
 header p{max-width:72ch;font-size:18px;margin:0}
@@ -62,7 +66,7 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px
 <header class="band">
 <div class="corner"><button type="button" class="theme-btn" data-theme-toggle></button><button type="button" class="theme-btn" data-fs-toggle></button></div>
 <div class="in">
-<div class="lock"><i aria-hidden="true"></i><div><h1>UAMT studovna</h1><span>přehled ke zkouškám</span><span>předmět po předmětu</span></div></div>
+<div class="lock"><i aria-hidden="true"><svg viewBox="0 0 88 70"><path d="M28 34 L28 52 Q44 60 60 52 L60 34" fill="none" stroke="#fff" stroke-width="5"/><path d="M14 34 L44 22 L74 34 L44 46 Z"/><path d="M70 35 L70 50" stroke="#fff" stroke-width="3"/></svg><svg viewBox="0 88 88 58"><rect x="14" y="96" width="24" height="10"/><rect x="14" y="112" width="44" height="10"/><rect x="14" y="128" width="64" height="10"/></svg></i><div><h1>UAMT studovna</h1><div class="sub"><span>přehled ke zkouškám</span><span>předmět po předmětu</span></div></div></div>
 <p>U každého předmětu je přehled, co se ke zkoušce chce – povinné penzum, přibližné okruhy, nebo souhrn látky. K tomu interaktivní příručka a drill s otázkami. Mezi příručkou a drillem se dá plynule přepínat a všechno pokračuje tam, kde jsi skončil.</p>
 <div class="tools"><input id="q" type="search" placeholder="Hledat předmět (kód, název, téma) – Ctrl+K" aria-label="Hledat předmět" autocomplete="off"></div>
 </div>
