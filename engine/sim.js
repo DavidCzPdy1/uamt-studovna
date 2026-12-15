@@ -8,7 +8,7 @@
 
    Studovna.sim(el, spec) – 2D simulation / interactive drawing on <canvas>
      spec = { world:[xmin,xmax,ymin,ymax], h (px), controls:[…], dt:0.01, speed:1, tmax,
-              init(p) → state, step(state, dt, p, t) → (mutates state or returns a new one),
+              init(p) → state, step(state, dt, p, t) → (mutates state or returns a new one), resetOnChange: true | ['id',…] (restart when that control changes),
               draw(g, state, p, t), trace:{label, y:[{label, f:(state,p,t)=>number, c}], window:10} }
      side:true → drawing on the left, controls on the right (one column on narrow screens); returned api.side = that
        right pane, append own buttons and status text there (good for square worlds, which would leave the sides empty)
@@ -52,7 +52,7 @@ function core(host,spec,mode){host.classList.add('sim');if(mode==='3d')host.clas
  const bar=D.createElement('div');bar.className='sim-bar';host.appendChild(bar);
  let tr=null,trData=[],trPlot=null,trLast=0;
  const ctlHost=D.createElement('div');let p={};
- if(spec.controls&&spec.controls.length){host.appendChild(ctlHost);p=S.ui.controls(ctlHost,spec.controls,(v,id)=>{if(spec.onControl)spec.onControl(st,v,id);if(!anim||spec.resetOnChange)reset();else if(!run)paint()})}
+ if(spec.controls&&spec.controls.length){host.appendChild(ctlHost);p=S.ui.controls(ctlHost,spec.controls,(v,id)=>{if(spec.onControl)spec.onControl(st,v,id);const roc=spec.resetOnChange;if(!anim||roc===true||(Array.isArray(roc)&&roc.includes(id)))reset();else if(!run)paint()})}
  if(spec.trace&&S.plot){tr=D.createElement('div');host.appendChild(tr)}
  function size(){const w=Math.round(cv.clientWidth||host.clientWidth||600);dpr=Math.min(2,window.devicePixelRatio||1);
   const h=spec.h||(mode==='3d'?Math.round(Math.min(420,Math.max(260,w*.62))):Math.round(Math.min(380,Math.max(220,w*((spec.world[3]-spec.world[2])/(spec.world[1]-spec.world[0]))))));
@@ -68,7 +68,7 @@ function core(host,spec,mode){host.classList.add('sim');if(mode==='3d')host.clas
  function frame(ts){if(!run)return;const dt=spec.dt||.01,sp=(spec.speed||1)*(p.speed||1);let el=Math.min(.1,(ts-last)/1000)*sp;last=ts;
   while(el>1e-9){const h=Math.min(dt,el);const r=spec.step(st,h,p,t);if(r!==undefined&&r!==null)st=r;t+=h;el-=h;if(tr)traceUpd()}
   if(spec.tmax&&t>=spec.tmax){stop();}paint();tlab();traceUpd();raf=requestAnimationFrame(frame)}
- function start(){if(run)return;run=true;last=performance.now();pb.textContent='❚❚';pb.setAttribute('aria-label','Pozastavit');raf=requestAnimationFrame(frame)}
+ function start(){if(run)return;if(spec.tmax&&t>=spec.tmax)reset();run=true;last=performance.now();pb.textContent='❚❚';pb.setAttribute('aria-label','Pozastavit');raf=requestAnimationFrame(frame)}
  function stop(){run=false;cancelAnimationFrame(raf);pb.textContent='▶';pb.setAttribute('aria-label','Spustit');traceUpd(true)}
  let pb=null,tl=null;
  if(anim){pb=D.createElement('button');pb.type='button';pb.textContent='▶';pb.setAttribute('aria-label','Spustit');pb.onclick=()=>run?stop():start();
@@ -140,12 +140,20 @@ S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&
   const x1=x*Math.cos(az)-y*Math.sin(az),y1=x*Math.sin(az)+y*Math.cos(az);/* y1 = depth before the elevation rotation */
   const d=y1*Math.cos(el)-z*Math.sin(el),up=y1*Math.sin(el)+z*Math.cos(el),dep=cam.dist+d,f=Math.min(A.W,A.H)*.9/2.2*cam.zoom*cam.dist/Math.max(.1,dep);/* zoom scales the image; dist only sets the (mild) perspective */
   return [A.W/2+x1*f,A.H/2-up*f,dep]};
- const push=(kind,pts,o={})=>{const P=pts.map(proj);if(P.some(q=>q[2]<=.05))return;prims.push({kind,P,o,z:P.reduce((s,q)=>s+q[2],0)/P.length+(o.bias||0)})};
+ const push=(kind,pts,o={})=>{const P=pts.map(proj);if(P.some(q=>q[2]<=.05))return;prims.push({kind,P,o,z:(o.z!=null?o.z:P.reduce((s,q)=>s+q[2],0)/P.length)+(o.bias||0)})};
+ /* camera position in world coordinates (for back-face culling) */
+ const camPos=()=>{const az=M.deg(cam.az),el=M.deg(cam.el),y1=-cam.dist*Math.cos(el);return [tgt[0]+y1*Math.sin(az),tgt[1]+y1*Math.cos(az),tgt[2]+cam.dist*Math.sin(el)]};
  const g={line:(a,b,o)=>push('l',[a,b],o),poly:(pts,o)=>push('p',pts,o),point:(a,o)=>push('d',[a],o),text:(a,s,o={})=>push('t',[a],{...o,s,bias:-.01}),
   arrow(a,b,o={}){push('l',[a,b],o);push('h',[a,b],o)},
-  frame(T,len=.3,label,o={}){const p=M.pos(T);for(const [k,c] of [[0,'x'],[1,'y'],[2,'z']]){const e=[T[k],T[4+k],T[8+k]];g.arrow(p,[p[0]+e[0]*len,p[1]+e[1]*len,p[2]+e[2]*len],{c,w:o.w||2.5})}if(label)g.text(p,label,{c:'mut',dx:6,dy:-6,size:12})},
+  frame(T,len=.3,label,o={}){const p=M.pos(T);for(const [k,c] of [[0,'x'],[1,'y'],[2,'z']]){const e=[T[k],T[4+k],T[8+k]];g.arrow(p,[p[0]+e[0]*len,p[1]+e[1]*len,p[2]+e[2]*len],{c,w:o.w||2.5,bias:o.bias})}if(label)g.text(p,label,{c:'mut',dx:6,dy:-6,size:12,bias:o.bias})},
+  /* opaque box: only the faces turned to the camera, all at the depth of the box centre – boxes that touch (wing on a fuselage)
+     sort as whole bodies and do not flicker; do not let boxes intersect. Translucent box (alpha) keeps all faces. */
   box(T,sx,sy,sz,o={}){const h=[sx/2,sy/2,sz/2],V=[];for(const i of [-1,1])for(const j of [-1,1])for(const k of [-1,1])V.push(M.apply(T,[i*h[0],j*h[1],k*h[2]]));
-   const F=[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]];for(const f of F)g.poly(f.map(i=>V[i]),{fill:o.fill||'pan',c:o.c||'ink',w:o.w||1.3,alpha:o.alpha})},
+   const F=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]],st={fill:o.fill||'pan',c:o.c||'ink',w:o.w||1.3,alpha:o.alpha,bias:o.bias};
+   if(o.alpha!=null&&o.alpha<1){for(const f of F)g.poly(f.map(i=>V[i]),st);return}
+   const C=M.pos(T),cz=proj(C)[2],E=camPos();
+   for(const f of F){const [a,b,c]=f.map(i=>V[i]),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-b[0],c[1]-b[1],c[2]-b[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const m=f.reduce((s,i)=>s.map((x,k)=>x+V[i][k]/4),[0,0,0]);if(n[0]*(E[0]-m[0])+n[1]*(E[1]-m[1])+n[2]*(E[2]-m[2])<=0)continue;g.poly(f.map(i=>V[i]),{...st,z:cz})}},
   cyl(T,r,h,o={}){const n=o.n||18,a=[],b=[];for(let i=0;i<n;i++){const t=2*Math.PI*i/n;a.push(M.apply(T,[r*Math.cos(t),r*Math.sin(t),0]));b.push(M.apply(T,[r*Math.cos(t),r*Math.sin(t),h]))}
    for(let i=0;i<n;i++){const j=(i+1)%n;g.poly([a[i],a[j],b[j],b[i]],{fill:o.fill||'pan',c:o.fill||'pan',w:.5,alpha:o.alpha})}g.poly(a,{fill:o.fill||'pan',c:o.c||'ink',w:1.2});g.poly(b,{fill:o.fill||'pan',c:o.c||'ink',w:1.2})},
   color:col};

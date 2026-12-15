@@ -238,13 +238,16 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
   else if(a>e&&a>i){const s=Math.sqrt(1+a-e-i)*2;w=(h-f)/s;x=s/4;y=(b+d)/s;z=(c+g)/s}
   else if(e>i){const s=Math.sqrt(1+e-a-i)*2;w=(c-g)/s;x=(b+d)/s;y=s/4;z=(f+h)/s}
   else{const s=Math.sqrt(1+i-a-e)*2;w=(d-b)/s;x=(c+g)/s;y=(f+h)/s;z=s/4}if(w<0){w=-w;x=-x;y=-y;z=-z}return [w,x,y,z]};
- S.view3d(host,{grid:1.2,axes:.9,view:{az:-45,el:20,zoom:.95},target:[0,0,.2],
+ S.view3d(host,{grid:1.2,axes:0,view:{az:-45,el:20,zoom:.95},target:[0,0,.2],
   controls:[{id:'y',label:'yaw ψ (kolem z)',min:-180,max:180,step:1,value:30,unit:'°'},{id:'p',label:'pitch θ (kolem y)',min:-90,max:90,step:1,value:20,unit:'°'},{id:'r',label:'roll φ (kolem x)',min:-180,max:180,step:1,value:0,unit:'°'}],
   draw(g,p){const Rz=M.rotZ(p.y*d2r),Ry=M.rotY(p.p*d2r),Rx=M.rotX(p.r*d2r),T=M.mul(Rz,Ry,Rx),lock=Math.abs(Math.cos(p.p*d2r))<.02;
-   g.box(M.mul(T,M.trans(0,0,0)),1.1,.18,.12,{fill:'pan',c:'ink'});g.box(M.mul(T,M.trans(-.05,0,.02)),.3,1.1,.04,{fill:'pan2',c:'ink'});g.box(M.mul(T,M.trans(-.5,0,.14)),.15,.04,.25,{fill:'pan2',c:'ink'});
-   g.frame(T,.75);
-   const ax=(R,k,c,l)=>{const e=[R[k],R[4+k],R[8+k]];g.line(e.map(v=>-1.15*v),e.map(v=>1.15*v),{c,w:2,dash:[6,4]});g.text(e.map(v=>1.2*v),l,{c,size:12})};
-   ax(M.I(),2,'c4','osa yaw');ax(Rz,1,'c5','osa pitch');ax(M.mul(Rz,Ry),0,lock?'acc':'c6','osa roll');
+   /* plane from boxes that only touch (fuselage, two wing halves, fin) – the 3D view sorts them as whole bodies */
+   g.box(T,1.1,.18,.12,{fill:'pan',c:'ink'});for(const sy of [-1,1])g.box(M.mul(T,M.trans(-.05,sy*.32,.02)),.3,.46,.04,{fill:'pan2',c:'ink'});g.box(M.mul(T,M.trans(-.45,0,.185)),.15,.04,.25,{fill:'pan2',c:'ink'});
+   g.frame(T,.75,null,{bias:-100});
+   const ax=(R,k,c,l)=>{const e=[R[k],R[4+k],R[8+k]];g.line(e.map(v=>-1.15*v),e.map(v=>1.15*v),{c,w:2,dash:[6,4],bias:-90});if(l)g.text(e.map(v=>1.22*v),l,{c,size:12,bias:-110})};
+   /* world axes on top as well, so they never cut through the plane differently from one orientation to the next */
+   for(const [k,c] of [[0,'x'],[1,'y'],[2,'z']]){const e=[0,0,0];e[k]=.9;g.arrow([0,0,0],e,{c,w:2,bias:-80});g.text(e,c,{c,bold:true,dx:4,dy:-4,bias:-110})}
+   ax(M.I(),2,'c4',lock?'osa yaw = osa roll':'osa yaw');ax(Rz,1,'c5','osa pitch');ax(M.mul(Rz,Ry),0,lock?'acc':'c6',lock?null:'osa roll');
    const R=rot3(T),q=quat(R),ang=2*Math.acos(Math.min(1,q[0])),sn=Math.sin(ang/2),axis=sn>1e-6?[q[1]/sn,q[2]/sn,q[3]/sn]:[1,0,0];
    if(out)out.innerHTML=`${lock?`<div class="box warning" data-t="Gimbal lock">Pitch = ${nf(p.p,0)}°: osa roll splynula s osou yaw. Yaw a roll teď točí kolem stejné osy – matice závisí jen na ψ ${p.p>0?'−':'+'} φ = ${nf(p.p>0?p.y-p.r:p.y+p.r,0)}°. Jeden stupeň volnosti se ztratil.</div>`:''}<b>R = Rz(ψ) Ry(θ) Rx(φ)</b> (ZYX intrinsicky = XYZ extrinsicky)<div class="mx">${mtx(R,3)}</div><b>kvaternion</b> (w; x; y; z) = ${vec(q,3)} &nbsp; <b>osa–úhel</b>: ${vec(axis,3)}, ${nf(ang*r2d,1)}°`}})}}
 
@@ -256,7 +259,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
   if(t0<=t1&&t0>0)tmin=Math.min(tmin,t0);return tmin};
  const chain=(xe,gam)=>{const H0M=M.trans(-.2,-1,0),HME=M.trans(xe+.2,1,1.3),HES=M.mul(M.trans(0,0,-.12),M.rotX(Math.PI)),HSL=M.rotX((gam-90)*d2r);
   return {H0E:M.mul(H0M,HME),H0S:M.mul(H0M,HME,HES),H0L:M.mul(H0M,HME,HES,HSL)}};
- S.view3d(host,{grid:1.2,axes:0,view:{az:-55,el:28,zoom:.85},target:[0,0,.5],dt:.004,tmax:6,
+ S.view3d(host,{grid:1.2,axes:0,view:{az:-55,el:28,zoom:.85},target:[0,0,.5],dt:.004,tmax:6,resetOnChange:['bad'],
   controls:[{id:'bad',label:'chybně: znaménko úhlu paprsku obráceně (bez α = 180° − γ)',type:'check',value:false},{id:'beam',label:'ukázat paprsek',type:'check',value:true}],
   init:()=>({pts:[],xe:-1,gam:90}),
   step(s,dt,p,t){s.xe=-1+t/3;s.gam=90+35*Math.sin(2*Math.PI*6*t);if(s.xe>1)return;const C=chain(s.xe,s.gam),o=M.pos(C.H0L),d=[C.H0L[2],C.H0L[6],C.H0L[10]],dist=hit(o,d);
@@ -270,10 +273,10 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
 /* ===== manipulator topologies ===== */
 {const host=$('#topoW');if(host){
  let trail=[],last='';
- S.view3d(host,{grid:1.2,axes:.3,view:{az:-40,el:22,zoom:1.2},target:[0,0,.6],
+ const TA=S.view3d(host,{grid:1.2,axes:.3,view:{az:-40,el:22,zoom:1.2},target:[0,0,.6],
   controls:[{id:'t',label:'Topologie',options:[['klub','kloubová TRR'],['scara','SCARA VRO'],['valc','válcová TLO'],['polar','polární TRL'],['kart','kartézská LOO']],value:'klub'},
    {id:'q1',label:'kloub 1',min:-100,max:100,step:1,value:20,unit:'%'},{id:'q2',label:'kloub 2',min:-100,max:100,step:1,value:30,unit:'%'},{id:'q3',label:'kloub 3',min:-100,max:100,step:1,value:-20,unit:'%'},{id:'clr',label:'stopa koncového bodu',type:'check',value:true}],
-  draw(g,p){if(p.t!==last){trail=[];last=p.t}const q1=p.q1/100,q2=p.q2/100,q3=p.q3/100,L=[],J=[];
+  draw(g,p){if(p.t!==last||!p.clr){trail=[];last=p.t}const q1=p.q1/100,q2=p.q2/100,q3=p.q3/100,L=[],J=[];
    if(p.t==='kart'){const x=q1*.8,y=q2*.8,z=.45+q3*.35;for(const sx of [-1,1])for(const sy of [-1,1])g.line([sx*.9,sy*.9,0],[sx*.9,sy*.9,1.1],{c:'mut',w:2});
     g.line([-.9,y,1.1],[.9,y,1.1],{c:'acc2',w:5});L.push([x,y,1.1],[x,y,z]);J.push([x,y,1.1])}
    else if(p.t==='valc'){const th=q1*Math.PI,z=.25+.6*(q2+1)/2,r=.3+.5*(q3+1)/2;g.cyl(M.I(),.08,1.1,{fill:'pan'});const c=Math.cos(th),s=Math.sin(th);L.push([0,0,z],[r*c,r*s,z]);J.push([0,0,z])}
@@ -284,7 +287,8 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
     g.cyl(M.I(),.1,.5,{fill:'pan'});L.push(b,e,w);J.push(b,e)}
    for(let i=0;i<L.length-1;i++)g.line(L[i],L[i+1],{c:'acc2',w:7});J.forEach(j=>g.point(j,{c:'ink',size:6}));
    const E=L[L.length-1];g.point(E,{c:'acc',size:6});const k=E.map(v=>v.toFixed(3)).join();if(!trail.length||trail[trail.length-1].k!==k){trail.push({k,E});if(trail.length>600)trail.shift()}
-   if(p.clr)for(const t of trail)g.point(t.E,{c:'c1',size:1.6})}})}}
+   if(p.clr)for(const t of trail)g.point(t.E,{c:'c1',size:1.6})}});
+ const bt=D.createElement('div');bt.className='btns';bt.innerHTML='<button type="button">Smazat stopu</button>';host.append(bt);bt.firstChild.onclick=()=>{trail=[];TA.paint()}}}
 
 /* ===== trueness, precision, accuracy ===== */
 {const host=$('#accW');if(host){
@@ -502,8 +506,8 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
  const NAME={dij:'Dijkstra',astar:'A*',greedy:'hladový (jen h)'};
  const go=()=>{cancelAnimationFrame(raf);res=run();shown=0;const tick=()=>{shown+=Math.max(2,Math.round(res.order.length/60));A.paint();if(shown<res.order.length)raf=requestAnimationFrame(tick);else if(out)out.innerHTML=`<b>${NAME[alg]}</b>: prozkoumáno ${res.order.length} buněk, ${res.path.length?`cena cesty ${nf(res.cost,2)}`:'cesta neexistuje'}.${alg==='greedy'?' Hladový algoritmus je rychlý, ale cena nemusí být optimální (h není doplněné o g).':''}`};tick()};
  host.querySelector('canvas').addEventListener('click',e=>{if(!geo)return;const rc=e.target.getBoundingClientRect(),x=Math.floor((e.clientX-rc.left-geo.x0)/geo.k),y=Math.floor((geo.y0-(e.clientY-rc.top))/geo.k);
-  if(x<0||y<0||x>=CW||y>=CH||(x===S0[0]&&y===S0[1])||(x===G0[0]&&y===G0[1]))return;const k=x+','+y;wall.has(k)?wall.delete(k):wall.add(k);res=null;A.paint();if(out)out.textContent='Mapa změněna – spusť hledání znovu.'});
- on('planBtns','click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;if(m==='run')go();else if(m==='clear'){wall.clear();res=null;A.paint()}else{alg=m;$$('#planBtns button[data-m="dij"],#planBtns button[data-m="astar"],#planBtns button[data-m="greedy"]').forEach(x=>x.classList.toggle('on',x===b));go()}});
+  if(x<0||y<0||x>=CW||y>=CH||(x===S0[0]&&y===S0[1])||(x===G0[0]&&y===G0[1]))return;const k=x+','+y;wall.has(k)?wall.delete(k):wall.add(k);cancelAnimationFrame(raf);res=null;A.paint();if(out)out.textContent='Mapa změněna – spusť hledání znovu.'});
+ on('planBtns','click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;if(m==='run')go();else if(m==='clear'){cancelAnimationFrame(raf);wall.clear();res=null;A.paint();if(out)out.textContent='Mapa vyčištěna – spusť hledání znovu.'}else{alg=m;$$('#planBtns button[data-m="dij"],#planBtns button[data-m="astar"],#planBtns button[data-m="greedy"]').forEach(x=>x.classList.toggle('on',x===b));go()}});
  on('planDiag','change',()=>go());if(out)out.textContent='Klikni na ▶ Hledat. Klikáním do mřížky přidáš nebo odebereš zeď.'}}
 
 /* ===== RRT ===== */
@@ -512,7 +516,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
  const free=(a,b)=>{for(let t=0;t<=1;t+=.05){const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;for(const [ox,oy,w,h] of OB)if(x>ox&&x<ox+w&&y>oy&&y<oy+h)return false}return true};
  S.sim(host,{world:[0,9.2,0,5],h:280,dt:.05,
   controls:[{id:'st',label:'krok',min:.15,max:.8,step:.05,value:.35},{id:'gb',label:'směrování k cíli',min:0,max:.3,step:.05,value:.05}],
-  init:()=>({N:[{p:ST,par:-1}],done:-1,r:rng(11)}),
+  init:()=>({N:[{p:ST,par:-1}],done:-1,r:rng(1+Math.floor(Math.random()*1e6))}),
   step(s,dt,p){if(s.done>=0)return;for(let it=0;it<3;it++){const q=s.r()<p.gb?GO:[s.r()*9.2,s.r()*5];let bi=0,bd=1e9;s.N.forEach((n,i)=>{const d=Math.hypot(n.p[0]-q[0],n.p[1]-q[1]);if(d<bd){bd=d;bi=i}});
    const a=s.N[bi].p,L=Math.min(p.st,bd);if(L<1e-6)continue;const nw=[a[0]+(q[0]-a[0])/bd*L,a[1]+(q[1]-a[1])/bd*L];if(!free(a,nw))continue;s.N.push({p:nw,par:bi});
    if(Math.hypot(nw[0]-GO[0],nw[1]-GO[1])<.35){s.done=s.N.length-1;return}}},
