@@ -13,7 +13,7 @@ Jde o studentský projekt, nikoli o oficiální stránky ústavu.
 
 ## Spuštění
 
-**Online:** GitHub Pages – *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`*. Web pak běží na `https://<uživatel>.github.io/UAMT-studovna/`.
+**Online:** GitHub Pages – *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`*. Web běží na **https://uamt-studenti.github.io/uamt-studovna/** (fork běží na `https://<uživatel>.github.io/<název-repozitáře>/`).
 
 **Lokálně:** stačí otevřít `index.html` v prohlížeči (funguje i z disku). Kontrola kotev v `engine/check.html` potřebuje lokální server:
 
