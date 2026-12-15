@@ -91,3 +91,5 @@ dialog.srch::backdrop{background:rgba(0,0,0,.55)}
 @media(max-width:600px){.srch-ft{display:none}dialog.srch{margin-top:4vh}}
 /* --- inside the subject frame: chapters are in the frame's side panel --- */
 html.in-frame nav.sec{display:none}
+/* no sticky ribbon in the frame, so anchors need only a small gap above */
+html.in-frame{scroll-padding-top:20px}

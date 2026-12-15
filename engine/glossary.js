@@ -10,7 +10,8 @@ const SKIP='svg,script,style,pre,code,select,option,input,textarea,canvas,.gl,#g
 const keys=Object.keys(D).sort((a,b)=>b.length-a.length);
 const escR=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const RX=new RegExp('(?<![\\p{L}\\p{N}_-])('+keys.map(escR).join('|')+')(?![\\p{L}\\p{N}_])','gu');
-function run(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;return RX.test(n.nodeValue)?(RX.lastIndex=0,NodeFilter.FILTER_ACCEPT):NodeFilter.FILTER_SKIP}});
+/* empty glossary: the regex would match the empty string and loop forever */
+function run(root){if(!keys.length)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;return RX.test(n.nodeValue)?(RX.lastIndex=0,NodeFilter.FILTER_ACCEPT):NodeFilter.FILTER_SKIP}});
  const list=[];while(w.nextNode())list.push(w.currentNode);
  for(const n of list){const t=n.nodeValue;RX.lastIndex=0;let m,last=0,frag=null;
   while((m=RX.exec(t))){const k=m[1];frag=frag||document.createDocumentFragment();frag.append(t.slice(last,m.index));const s=document.createElement('span');s.className='gl';s.dataset.k=k;s.textContent=k;frag.append(s);last=m.index+k.length}

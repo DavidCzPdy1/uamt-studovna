@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- GUIDE TEMPLATE. After copying to subjects/<id>/ rewrite:
+     data-subject (= folder id), the header, navigation, chapters and footer.
+     Complete example: subjects/mpc-aup/guide.html -->
+<html lang="cs" data-subject="mpc-pov" data-page="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPC-POV příprava ke zkoušce</title>
+<link rel="stylesheet" href="../../engine/tokens.css">
+<link rel="stylesheet" href="../../engine/guide.css">
+<link rel="stylesheet" href="../../engine/content.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="../../engine/core.js"></script>
+<script src="subject.js"></script>
+</head>
+<body>
+
+<header id="top" class="band" style="padding-top:0">
+<div class="in">
+<span class="tab" data-no-gloss>MPC-POV · Počítačové vidění</span>
+<h1>Počítačové vidění</h1>
+<p style="font-size:18px">Pořizování a digitální zpracování obrazových dat: technické vybavení (optika, elektronika, kamery) a algoritmy a metody zpracování obrazu.</p>
+<div class="warn"><b>Zkouška:</b> laboratorní cvičení 40 b, písemná zkouška 49 b (90 min, bez pomůcek) a nepovinná ústní 11 b. Ke zkoušce je potřeba zápočet (účast na všech cvičeních a aspoň 50 % bodů), ke složení aspoň 50 % bodů z písemné části.</div>
+<p class="src">Zdroj: popis předmětu MPC-POV na vut.cz (2026/27). Obsah příručky zatím není zpracovaný.</p>
+</div>
+</header>
+<nav class="sec" aria-label="Kapitoly"></nav>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka k předmětu MPC-POV. Při rozporu mají přednost skripta, přednášky a pokyny vyučujícího.</p></div></footer>
+
+<!-- components (math, code, plots, simulations) – before the subject's guide.js and before the glossary -->
+<script src="../../engine/content.js"></script>
+<script src="../../engine/plot.js"></script>
+<script src="../../engine/sim.js"></script>
+<script src="guide.js"></script>
+<script src="../../engine/guide.js"></script>
+<script src="../../engine/search.js"></script>
+<script src="glossary.js"></script>
+<script src="../../engine/glossary.js" data-mode="auto"></script>
+</body>
+</html>

@@ -44,7 +44,14 @@ $$('#qf button')[0].classList.add('on');cards();
 {const nav=document.querySelector('nav.sec');if(nav){
  const L=[...nav.querySelectorAll('a[href^="#"]')].map(a=>[a,document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))]).filter(x=>x[1]);
  let cur=null,raf=0;const INTRO=document.getElementById('top');/* page header = „Úvod“ in the side panel */
- const upd=()=>{raf=0;if(!L.length)return;const vert=getComputedStyle(nav).flexDirection==='column',off=vert?90:nav.getBoundingClientRect().bottom+24;let act=null;
+ /* during an anchor jump the smooth scroll passes the chapters in between: keep the highlight on the target until the scroll settles */
+ let lock=false,lockT=null;const unlock=()=>{clearTimeout(lockT);if(lock){lock=false;upd()}};
+ S.spyLock=()=>{lock=true;clearTimeout(lockT);lockT=setTimeout(unlock,400)};
+ addEventListener('scroll',()=>{if(lock){clearTimeout(lockT);lockT=setTimeout(unlock,150)}},{passive:true});
+ for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,unlock,{passive:true});
+ const upd=()=>{raf=0;if(lock||!L.length)return;const vert=getComputedStyle(nav).flexDirection==='column';
+  /* the line a section must cross to count as current: never above where an anchor jump lands it (scroll-padding-top), otherwise a jump shows the previous chapter */
+  const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0,off=vert?Math.max(90,pad+24):Math.max(nav.getBoundingClientRect().bottom,pad)+24;let act=null;
   for(const [a,el] of L){if(el.getBoundingClientRect().top<=off)act=a}
   const last=L[L.length-1];if(innerHeight+scrollY>=document.documentElement.scrollHeight-4&&last[1].getBoundingClientRect().top<innerHeight)act=last[0];
   if(act===cur)return;if(cur){cur.classList.remove('on');cur.removeAttribute('aria-current')}cur=act;
@@ -62,6 +69,7 @@ $$('#qf button')[0].classList.add('on');cards();
 const go=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;const el=document.getElementById(id);if(!el)return;
  for(let p=el;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
  const tg=el.tagName==='SECTION'?(el.querySelector('h2')||el):el.tagName==='DETAILS'?el.querySelector('summary'):el;
+ if(S.spyLock)S.spyLock();
  setTimeout(()=>{el.scrollIntoView({block:'start'});tg.classList.remove('hlx');void tg.offsetWidth;tg.classList.add('hlx')},80)};
 addEventListener('hashchange',go);
 S.goto=a=>{if(!a)return;if(location.hash==='#'+a)go();else location.hash=a};

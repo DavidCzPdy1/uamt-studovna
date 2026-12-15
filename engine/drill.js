@@ -100,6 +100,8 @@ function restore(){const v=store.get('drill-sess',null);if(!v||!v.cur||!TOP[v.cu
 ['click','input','change','keyup'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(saveSess,0)));
 addEventListener('pagehide',saveSess);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSess()});
 Studovna.afterLoad(()=>{TS($('#card'));if(done&&Studovna.gloss)Studovna.gloss($('#card'))});
-chips();if(!restore())nextQ();stats();saveSess();
+/* a subject without questions yet: say so instead of looping */
+if(!G.length){$('#card').innerHTML='<p style="margin:0;font-size:17px">Otázky do drillu k tomuto předmětu zatím nejsou.</p>';chips();stats()}
+else{chips();if(!restore())nextQ();stats();saveSess()}
 window.__drill={G,TOP,R};
 }
