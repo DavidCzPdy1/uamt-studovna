@@ -26,6 +26,8 @@
 svg g,svg [tabindex]{-webkit-tap-highlight-color:transparent}svg g:focus,svg [tabindex]:focus{outline:none}svg g:focus-visible polygon,svg g:focus-visible rect{stroke:var(--red);stroke-width:3}
 #pyr g{cursor:pointer}#pyr g:hover polygon,#pyr g.sel polygon{fill:var(--red)}#pyr g:hover text,#pyr g.sel text{fill:var(--bg)}
 #pyrInfo{min-height:170px}
+.st{--st-ok:var(--c3);--st-err:var(--c2);--st-warn:light-dark(#d9a400,#ffd23f);--st-info:var(--c1)}
+.sw{display:inline-block;width:1.4em;height:.9em;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1px solid var(--line)}
 nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
 nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 10px;border-radius:6px;white-space:nowrap}
 nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
@@ -1057,8 +1059,8 @@ IF bStop OR bFaultActive THEN eState := E_CellState.FAULT; END_IF</code></pre>
 </div>
 <div class="g3">
 <div class="card"><h4>Co HMI umí</h4><ul><li>vizualizace provozních veličin,</li><li>monitorování stavu a alarmů (chyb),</li><li>nastavení provozních a limitních parametrů,</li><li>ruční ovládání (manuální režim),</li><li>kvitování (potvrzení) poruch.</li></ul><p>Proč: u jednoduchého stroje (kotoučová pila) vše zkontroluje oko. Na rozlehlé lince s mnoha stanovišti to nejde – operátor potřebuje souhrnný obraz.</p></div>
-<div class="card"><h4>Barvy stavů</h4><p>Nepsaná pravidla (podle PackML):</p><ul><li><span class="pill ok">zelená</span> normální provoz,</li><li><span class="pill hot">červená</span> porucha nebo problém,</li><li><span class="pill">žlutá</span> aktivní provoz nebo nebezpečí,</li><li><span class="pill">bílá / modrá</span> informace.</li></ul><p>Vizualizace má být jednoduchá a názorná – barva jen tam, kde nese význam.</p></div>
-<div class="card"><h4>Interaktivně: alarm a kvitování</h4><div id="hmiCtl"></div><svg id="hmiSv" viewBox="0 0 240 120" width="100%" class="cv" role="img" aria-label="Nádrž na panelu HMI"></svg><div class="btns"><button id="hmiAck">Kvitovat</button></div><p id="hmiOut" aria-live="polite"></p></div>
+<div class="card"><h4>Barvy stavů</h4><p>Nepsaná pravidla (podle PackML):</p><ul class="st"><li><i class="sw" style="background:var(--st-ok)"></i><b>zelená</b> – normální provoz,</li><li><i class="sw" style="background:var(--st-err)"></i><b>červená</b> – porucha nebo jiný problém,</li><li><i class="sw" style="background:var(--st-warn)"></i><b>žlutá</b> – aktivní provoz nebo nebezpečí,</li><li><i class="sw" style="background:#fff"></i><i class="sw" style="background:var(--st-info)"></i><b>bílá (modrá)</b> – informace.</li></ul><p>Vizualizace má být jednoduchá a názorná – barva jen tam, kde nese význam.</p></div>
+<div class="card"><h4>Interaktivně: alarm a kvitování</h4><div id="hmiCtl"></div><svg id="hmiSv" viewBox="0 0 240 120" width="100%" class="cv st" role="img" aria-label="Nádrž na panelu HMI"></svg><div class="btns"><button id="hmiAck">Kvitovat</button></div><p id="hmiOut" aria-live="polite"></p></div>
 </div>
 
 <h3 id="hmi-scada">SCADA: dohled nad celým procesem</h3>

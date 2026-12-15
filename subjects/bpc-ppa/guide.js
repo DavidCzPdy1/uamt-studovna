@@ -408,10 +408,10 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
 /* ===== HMI alarm with acknowledgement ===== */
 {const sv=$('#hmiSv');if(sv){let ack=true,was=false;const v=S.ui.controls($('#hmiCtl'),[{id:'l',label:'Hladina',min:0,max:100,step:1,value:55,unit:'%'}],()=>draw());
  const draw=()=>{const l=v.l,alarm=l>=90,warn=l>=80&&!alarm;if(alarm&&!was)ack=false;was=alarm;
-  const col=alarm?'var(--red)':warn?'var(--c4)':'var(--acc2)';let h=`<rect x="20" y="10" width="70" height="100" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><rect x="22" y="${108-l*0.96}" width="66" height="${l*0.96}" fill="${col}" opacity=".7"/>`;
+  const col=alarm?'var(--st-err)':warn?'var(--st-warn)':'var(--st-ok)';let h=`<rect x="20" y="10" width="70" height="100" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><rect x="22" y="${108-l*0.96}" width="66" height="${l*0.96}" fill="${col}" opacity=".7"/>`;
   h+=`<path d="M14 ${108-80*0.96}H96M14 ${108-90*0.96}H96" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="100" y="${120-80*0.96}" font-size="11" fill="var(--mut)">H 80 %</text><text x="100" y="${105-90*0.96}" font-size="11" fill="var(--mut)">HH 90 %</text>`;
   const state=alarm?(ack?'ALARM – kvitováno':'ALARM – nekvitováno'):(!ack?'odeznělo – nekvitováno':warn?'výstraha':'normální provoz');
-  h+=`<rect x="140" y="64" width="94" height="40" rx="6" fill="${alarm||!ack?'var(--red)':warn?'var(--c4)':'var(--acc2)'}" opacity="${alarm&&!ack?1:.8}"/><text x="187" y="88" font-size="11" font-weight="700" text-anchor="middle" fill="var(--bg)">${alarm?'ALARM':!ack?'KVITUJ':warn?'VÝSTRAHA':'OK'}</text>`;
+  h+=`<rect x="140" y="64" width="94" height="40" rx="6" fill="${alarm||!ack?'var(--st-err)':warn?'var(--st-warn)':'var(--st-ok)'}" opacity="${alarm&&!ack?1:.85}"/><text x="187" y="88" font-size="11" font-weight="700" text-anchor="middle" fill="${warn&&ack?'#1a1a1a':'var(--bg)'}">${alarm?'ALARM':!ack?'KVITUJ':warn?'VÝSTRAHA':'OK'}</text>`;
   sv.innerHTML=h;$('#hmiOut').textContent=`Stav: ${state}. `+(alarm||!ack?'Alarm zůstane v seznamu, dokud ho operátor nekvituje; kvitování jen potvrdí, že o něm ví – příčinu musí odstranit proces.':'')};
  on('hmiAck','click',()=>{ack=true;draw()});draw()}}
 
