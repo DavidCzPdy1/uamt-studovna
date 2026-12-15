@@ -162,6 +162,8 @@ svg.wave .dg-lbl{font:12px Inter,system-ui,sans-serif;font-style:normal}
 .sim-ctl label.chk{display:flex;gap:8px}
 .sim-ctl input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--acc2)}
 .sim .pl{margin:8px 0 0}
+.sim.sim-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px 22px;align-items:start}
+.sim-pane>.sim-ctl:first-child{margin-top:0}.sim-pane>*+*{margin-top:12px}
 
 /* ---------- glossary (engine/glossary.js) – shared by guide and drill ---------- */
 .gl{text-decoration:underline dotted 1px;text-decoration-color:color-mix(in srgb,var(--sl) 55%,transparent);text-underline-offset:3px;cursor:help}

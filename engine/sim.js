@@ -10,6 +10,8 @@
      spec = { world:[xmin,xmax,ymin,ymax], h (px), controls:[…], dt:0.01, speed:1, tmax,
               init(p) → state, step(state, dt, p, t) → (mutates state or returns a new one),
               draw(g, state, p, t), trace:{label, y:[{label, f:(state,p,t)=>number, c}], window:10} }
+     side:true → drawing on the left, controls on the right (one column on narrow screens); returned api.side = that
+       right pane, append own buttons and status text there (good for square worlds, which would leave the sides empty)
      Without step = static drawing, redrawn whenever a control changes.
      g (world coordinates, y up): line, poly, circle, rect, arrow, text, frame, spring, ground, grid, dot
        style: {c:'ink'|'mut'|'acc'|'acc2'|'c1'…'c6'|'x'|'y'|'z', w:width, fill, dash:[…], size, align}
@@ -83,6 +85,9 @@ function core(host,spec,mode){host.classList.add('sim');if(mode==='3d')host.clas
  D.addEventListener('studovna:theme',()=>{paint();traceUpd(true)});
  /* stop when the simulation scrolls off screen */
  if(window.IntersectionObserver)new IntersectionObserver(es=>{for(const e of es)if(!e.isIntersecting&&run)stop()}).observe(cv);
+ /* side:true – drawing on the left, controls and api.side (own buttons, text) on the right; one column when narrow */
+ if(spec.side){host.classList.add('sim-side');const main=D.createElement('div');main.className='sim-main';main.append(cv,bar);if(tr)main.append(tr);
+  const pane=D.createElement('div');pane.className='sim-pane';if(ctlHost.parentNode===host)pane.append(ctlHost);host.append(main,pane);api.side=pane}
  api.init=()=>{reset();if(anim&&spec.autoplay&&!reduce)start()};
  return api}
 

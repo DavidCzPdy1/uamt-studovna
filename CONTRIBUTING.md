@@ -95,7 +95,7 @@ Studovna.defineSubject({
 | P&ID, mechanika, ostatní | vlastní inline SVG s třídami `dg-*` |
 | Bode, Nyquist, odezva, póly/nuly, GMK | `<div class="ctrl" data-plot="…">` nebo `Studovna.ctrl` |
 | jiný graf (průběh funkce, body, model) | `Studovna.plot` – ne ručně kreslené SVG křivky |
-| 2D simulace, robotika v rovině, krokování algoritmů (graf, mřížka, populace, hejno, shluky) | `Studovna.sim` (stav v proměnných, `A.paint()` po kroku) |
+| 2D simulace, robotika v rovině, krokování algoritmů (graf, mřížka, populace, hejno, shluky) | `Studovna.sim` (stav v proměnných, `A.paint()` po kroku; čtvercový svět s `side:true` = kresba vlevo, ovládání a texty vpravo v `A.side`) |
 | 3D, manipulátory, souřadné systémy | `Studovna.view3d` + `Studovna.m3` (DH) |
 | posuvníky a kalkulačky | `Studovna.ui.controls`, čísla `Studovna.fmt` |
 
