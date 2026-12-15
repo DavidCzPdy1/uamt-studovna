@@ -327,7 +327,7 @@ const GUIDE='../subjects/bpc-uin/guide.html#';
 const O=Studovna.uinOriginals||null;
 document.head.insertAdjacentHTML('beforeend',`<style>
 #test [hidden],html.zt-on .stat,html.zt-on main.band:not(#test),html:not(.zt-on) #test{display:none!important}
-.zseg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.zseg button[aria-selected=true]{background:var(--acc2);color:var(--on-acc2);border-color:var(--acc2)}
+.zseg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.zseg button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.zseg button[aria-selected=true]{background:var(--acc2);color:var(--on-acc2);border-color:var(--acc2)}
 #test h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}#test h3{font:600 22px/1.2 "Source Serif 4",Georgia,serif;margin:26px 0 12px}.zt h4{font-size:17px;line-height:1.3}
 .zt table{border-collapse:collapse}.zt th,.zt td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line)}.zt th{background:var(--pan)}.zt svg{max-width:100%;height:auto}
 .zt details{border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-top:12px}.zt summary{cursor:pointer;font-weight:600;padding:10px 14px}.zt details>div{padding:0 14px 10px}
@@ -348,7 +348,7 @@ const own=p=>{const a=shuf(ST[p.k]),t=a.filter(x=>x[1]),f=a.filter(x=>!x[1]),n=M
 const items=[...(O?O.mc:[]).concat(MCQ).map((m,i)=>({id:'t-'+m[2]+'-'+m[3],ty:'t',te:m[0],an:m[1],src:m[2],h:m[3],q:m[4],o:m[5],j:m[6],...(m[7]||{no:''})})),
  ...(O?[]:POOLS).map(p=>({id:'p-'+p.k,ty:'t',te:p.t,an:p.a,src:p.s,h:p.h,q:'Která tvrzení platí? Vyber všechna správná.',fresh:()=>own(p),j:p.j,no:''})),
  ...GENS.map(g=>{const vs=O&&O.v[g.id];return{...g,id:'v-'+g.id,ty:'v',vs,no:vs?vs.map(x=>x.no).join(', '):''}}),
- ...(O?O.open:OPENQ).map(m=>({id:'o-'+m.h.slice(0,40),ty:'o',...m,a:m.a==='GA'?GA:m.a}))];
+ ...(O?O.open:OPENQ).map(m=>({id:'o-'+m.h,ty:'o',...m,a:m.a==='GA'?GA:m.a}))];
 const rank={u:0,uo:0,o:1,n:2},ord=x=>{const m=/\/(\d+)/.exec(x.no);return m&&x.src[0]==='u'?+m[1]:0};items.sort((a,b)=>rank[a.src]-rank[b.src]||ord(a)-ord(b));
 const parse=s=>{s=s.trim().replace(/−/g,'-').replace(/\s/g,'').replace(',','.');const m=s.match(/^(-?[\d.]+)\/([\d.]+)$/);return m?m[1]/m[2]:s===''?NaN:Number(s)},clean=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
 function shell(it){const c=document.createElement('article');c.className='zt';c.dataset.id=it.id;
@@ -392,12 +392,18 @@ $('#zB').onclick=()=>{const X=$('#zE'),T=t=>shuf(items.filter(i=>i.ty==='t'&&i.t
  const cs=S.map(i=>make(i,true));X.append(...cs);const d=document.createElement('div');d.className='zr';d.innerHTML='<button type="button" class="pri">Vyhodnotit testy</button><span class="res" role="status"></span>';X.append(d);
  $('button',d).onclick=()=>{let p=0,m=0;cs.forEach(c=>{if(c.eval){const[a,b]=c.eval();p+=a;m+=b}});$('.res',d).textContent=`Testy: ${F(p)} z ${m} bodů.`};$('.zv',X).onclick=()=>{X.hidden=true;X.innerHTML=''};X.scrollIntoView({behavior:'smooth'})};
 /* topics and the penzum filter are shared with the drill: read them from its topic buttons */
-const sync=()=>{const b=$$('button[data-c]',bar).filter(x=>x.dataset.c!=='all'),r=b.find(x=>x.dataset.c==='req');if(!b.length)return;flt.top=new Set(b.filter(x=>x!==r&&x.getAttribute('aria-pressed')==='true').map(x=>x.dataset.c));flt.req=!!r&&r.getAttribute('aria-pressed')==='true';apply()};
+const sync=()=>{const b=$$('button[data-c]',bar).filter(x=>x.dataset.c!=='all'),r=b.find(x=>x.dataset.c==='req');if(!b.length)return;flt.top=new Set(b.filter(x=>x!==r&&x.getAttribute('aria-pressed')==='true').map(x=>x.dataset.c));flt.req=!!r&&r.getAttribute('aria-pressed')==='true';marks();apply()};
+/* the three exam themes: each button selects its group of topics */
+const GRP={I:['prostor','slepe','heuristika'],II:['optimalizace','ga','de','hc12'],III:['neuron','mlp','podobnost','cnn','sekvence','keras']};
+$('.top',head).insertAdjacentHTML('afterend',`<div class="zseg" id="zG" role="group" aria-label="Kategorie"><button type="button" data-g="">Vše</button>${Object.entries(TEM).map(([k,v])=>`<button type="button" data-g="${k}">${v}</button>`).join('')}</div>`);
+const marks=()=>{const n=Object.values(GRP).flat().length;$$('#zG button').forEach(b=>{const g=GRP[b.dataset.g],on=g?flt.top.size===g.length&&g.every(t=>flt.top.has(t)):flt.top.size===n;b.setAttribute('aria-pressed',on)})};
+const press=c=>{const b=$(`button[data-c="${c}"]`,bar);if(b)b.click()};
+$('#zG').onclick=e=>{const b=e.target.closest('button');if(!b)return;const req=flt.req;press('all');(GRP[b.dataset.g]||[]).forEach(press);if(req)press('req')};
 new MutationObserver(sync).observe(bar,{childList:true});sync();
 /* switch: practice test / random questions */
 $('.top',head).insertAdjacentHTML('afterend','<div class="zseg" role="tablist" aria-label="Režim"><button type="button" role="tab" data-m="test">Zkušební test</button><button type="button" role="tab" data-m="rnd">Náhodné otázky</button></div>');
-const mode=m=>{document.documentElement.classList.toggle('zt-on',m==='test');$$('.zseg button',head).forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));$('#dTitle').textContent='BPC-UIN: '+(m==='test'?'zkušební test':'jedna otázka za druhou');mem.mode=m;save()};
-$$('.zseg button',head).forEach(b=>b.onclick=()=>mode(b.dataset.m));mode(mem.mode==='rnd'?'rnd':'test');
+const mode=m=>{document.documentElement.classList.toggle('zt-on',m==='test');$$('.zseg [data-m]',head).forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));$('#dTitle').textContent='BPC-UIN: '+(m==='test'?'zkušební test':'jedna otázka za druhou');mem.mode=m;save()};
+$$('.zseg [data-m]',head).forEach(b=>b.onclick=()=>mode(b.dataset.m));mode(mem.mode==='rnd'?'rnd':'test');
 /* the drill's answer shortcuts must not act on its hidden question */
 addEventListener('keydown',e=>{if(document.documentElement.classList.contains('zt-on')&&(e.key==='Enter'||/^[1-9]$/.test(e.key)))e.stopPropagation()},true);
 
