@@ -1,12 +1,10 @@
 <!DOCTYPE html>
-<!-- GUIDE TEMPLATE. After copying to subjects/<id>/ rewrite:
-     data-subject (= folder id), the header, navigation, chapters and footer.
-     Complete example: subjects/mpc-aup/guide.html -->
 <html lang="cs" data-subject="mpc-pov" data-page="guide">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPC-POV příprava ke zkoušce</title>
+<meta name="claude:search" content="Interaktivní studijní příručka k předmětu Počítačové vidění (MPC-POV): světlo a spektrum, termovize, osvětlení, objektivy a automatické ostření, snímače a hardwarové zpracování, předzpracování, segmentace, defektoskopie, měření v rovině a kalibrace, Houghova transformace, aktivní a pasivní triangulace, popis a klasifikace objektů, analýza pohybu, OCR a dopravní aplikace. Přehled 10 laboratorních úloh jako praktických aplikací, interaktivní kalkulačky a kartičky.">
 <link rel="stylesheet" href="../../engine/tokens.css">
 <link rel="stylesheet" href="../../engine/guide.css">
 <link rel="stylesheet" href="../../engine/content.css">
@@ -17,18 +15,1367 @@
 </head>
 <body>
 
+<style>
+#top{background:var(--bg)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:6px 12px;border-radius:0 0 6px 6px;margin-top:-1px}
+#top h1{font-size:clamp(34px,5.4vw,56px);margin:.35em 0 .25em}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:880px){.hero{grid-template-columns:1fr}}
+.warn{border:2px solid var(--red);border-radius:10px;padding:14px 16px;margin:14px 0}
+.warn b{color:var(--red)}
+svg g,svg [tabindex]{-webkit-tap-highlight-color:transparent}svg g:focus,svg [tabindex]:focus{outline:none}svg g:focus-visible rect{stroke:var(--red);stroke-width:3}
+#chain g{cursor:pointer}#chain g:hover rect,#chain g.sel rect{fill:var(--red);stroke:var(--red)}#chain g:hover text,#chain g.sel text{fill:#fff}
+#chainInfo{min-height:120px}
+nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
+nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 10px;border-radius:6px;white-space:nowrap}
+nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+/* shared pieces of this guide */
+.sh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.lab{border-left:4px solid var(--red);background:var(--pan2);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}
+.lab h4{margin:0 0 6px;color:var(--red);font-size:15px;text-transform:none}
+.lab ol,.lab ul{margin:.3em 0;padding-left:1.3em}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}
+.out{font:600 20px/1.3 Inter,sans-serif;color:var(--red)}
+.steps{display:grid;gap:6px;counter-reset:s}.steps>div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 10px;border-radius:8px;background:var(--pan2);border:1px solid var(--line)}
+.steps>div::before{counter-increment:s;content:counter(s);font:700 18px/1 "Source Serif 4",serif;color:var(--red)}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+canvas.cv{width:100%;height:auto;display:block;border-radius:8px;background:var(--bg);border:1px solid var(--line);touch-action:none}
+.rng{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0}
+.rng output{font-weight:700;text-align:right}
+.g2+.vs,.vs+.g2,.g2+.g2{margin-top:14px}
+</style>
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
 <span class="tab" data-no-gloss>MPC-POV · Počítačové vidění</span>
-<h1>Počítačové vidění</h1>
-<p style="font-size:18px">Pořizování a digitální zpracování obrazových dat: technické vybavení (optika, elektronika, kamery) a algoritmy a metody zpracování obrazu.</p>
-<div class="warn"><b>Zkouška:</b> laboratorní cvičení 40 b, písemná zkouška 49 b (90 min, bez pomůcek) a nepovinná ústní 11 b. Ke zkoušce je potřeba zápočet (účast na všech cvičeních a aspoň 50 % bodů), ke složení aspoň 50 % bodů z písemné části.</div>
-<p class="src">Zdroj: popis předmětu MPC-POV na vut.cz (2026/27). Obsah příručky zatím není zpracovaný.</p>
+<h1>Od fotonu k rozhodnutí</h1>
+<div class="hero">
+<div>
+<p style="font-size:18px">Každá úloha počítačového vidění je <b>řetězec</b>: světlo → optika → snímač → zpracování → rozhodnutí. Chyba na začátku řetězce se už na konci nespraví. Klikni na článek vpravo a uvidíš, co v něm řešíš a kde to najdeš. Každá kapitola začíná <b>hlavní myšlenkou</b>, detaily jsou v rozbalovacích blocích <b>+</b>. Červená tečka v menu = kapitola s tématem některé <b>laboratoře</b>.</p>
+<div class="warn"><b>Zkouška:</b> laboratoře 40 b (10 úloh po 4 b), zápočet = docházka a aspoň 20 b. Písemka 49 b (90 min, bez pomůcek), nepovinná ústní 11 b. <b>Ke složení je potřeba aspoň 25 b z písemky.</b> Penzum ani okruhy ke zkoušce nejsou zveřejněné, příručka je proto souhrn látky z přednášek. Pod tímto blokem je navíc přehled laboratorních úloh – praktických aplikací probírané látky.</div>
+<p class="src">Zdroje: přednášky MPC-POV (2026, Honec, Horák, Janáková, Petyovský, Richter) a návody k 10 laboratorním úlohám. Co v podkladech chybí a je doplněno ze standardní literatury, je u kapitoly označeno.</p>
+</div>
+<div>
+<div class="dia" style="padding:6px">
+<svg id="chain" viewBox="0 0 470 250" width="100%" role="img" aria-label="Řetězec počítačového vidění">
+<defs><marker id="chA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--mut)"/></marker></defs>
+<g fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#chA)"><path d="M110 40H124"/><path d="M228 40H240"/><path d="M344 40H356"/><path d="M410 62V88H59V112"/><path d="M110 136H124"/><path d="M228 136H240"/><path d="M344 136H356"/><path d="M410 158V184H236V198"/></g>
+<g data-i="0"><rect x="8" y="18" width="102" height="44" rx="8" fill="var(--pan)" stroke="var(--line)"/><text x="59" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Světlo, scéna</text></g>
+<g data-i="1"><rect x="126" y="18" width="102" height="44" rx="8" fill="var(--pan)" stroke="var(--line)"/><text x="177" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Optika</text></g>
+<g data-i="2"><rect x="242" y="18" width="102" height="44" rx="8" fill="var(--pan)" stroke="var(--line)"/><text x="293" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Snímač</text></g>
+<g data-i="3"><rect x="358" y="18" width="104" height="44" rx="8" fill="var(--pan)" stroke="var(--line)"/><text x="410" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Přenos, HW</text></g>
+<g data-i="4"><rect x="8" y="114" width="102" height="44" rx="8" fill="var(--pan)" stroke="var(--line)"/><text x="59" y="141" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Předzpracování</text></g>
+<g data-i="5"><rect x="126" y="114" width="102" height="44" rx="8" fill="var(--pan)" stroke="var(--line)"/><text x="177" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Segmentace</text></g>
+<g data-i="6"><rect x="242" y="114" width="102" height="44" rx="8" fill="var(--pan)" stroke="var(--line)"/><text x="293" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Popis</text></g>
+<g data-i="7"><rect x="358" y="114" width="104" height="44" rx="8" fill="var(--pan)" stroke="var(--line)"/><text x="410" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Klasifikace</text></g>
+<g data-i="8"><rect x="156" y="200" width="160" height="44" rx="8" fill="var(--pan)" stroke="var(--line)"/><text x="236" y="227" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Měření, rozhodnutí</text></g>
+</svg>
+</div>
+<div id="chainInfo" class="card" aria-live="polite"></div>
+</div>
+</div>
 </div>
 </header>
-<nav class="sec" aria-label="Kapitoly"></nav>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#labs" class="reql">Laboratoře</a><a href="#prednasky">Přednášky</a><a href="#retezec">Základy</a><a href="#svetlo" class="reql">Světlo</a><a href="#ir" class="reql">Termovize</a><a href="#osvetleni">Osvětlení</a><a href="#optika" class="reql">Optika · ostření</a><a href="#snimace" class="reql">Snímače · HW</a><a href="#predzpr">Předzpracování</a><a href="#segmentace">Segmentace</a><a href="#defekt" class="reql">Defektoskopie</a><a href="#mereni" class="reql">Měření v rovině</a><a href="#hough" class="reql">Hough</a><a href="#triangulace" class="reql">Akt. triangulace</a><a href="#stereo" class="reql">Stereo · 3D</a><a href="#popis" class="reql">Popis</a><a href="#klasifikace" class="reql">Klasifikace</a><a href="#pohyb" class="reql">Pohyb</a><a href="#ocr">OCR</a><a href="#doprava">Doprava</a><a href="#kviz">Kartičky</a>
+</nav>
 
-<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka k předmětu MPC-POV. Při rozporu mají přednost skripta, přednášky a pokyny vyučujícího.</p></div></footer>
+<style>
+#labs{background:var(--pan)}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.chk .card{background:var(--bg)}
+.chk label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;padding:6px 0;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:22px;flex:none;margin-top:1px;accent-color:var(--red)}
+.chk label a{font-size:13px;margin-left:auto;flex:none}
+#reqBar{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}#reqBar i{display:block;height:100%;width:0;background:var(--red)}
+#prednasky .q{columns:2 320px;column-gap:28px}#prednasky .q>div{break-inside:avoid;margin-bottom:18px}
+#prednasky ol{padding-left:1.4em;margin:.3em 0}#prednasky li{font-size:15px;margin:3px 0}#prednasky h4{margin:0 0 4px;color:var(--sl)}
+</style>
+<section id="labs" class="band">
+<div class="in">
+<h2>Laboratoře: látka v praxi</h2>
+<p>Deset laboratorních úloh ukazuje probíranou látku na praktických aplikacích. Ke každé úloze je tu, co je dobré umět vysvětlit (princip, vzorec, postup). Odškrtávej, co už zvládneš vysvětlit nahlas bez taháku; stav se pamatuje jen v tomto prohlížeči. Odkaz vpravo skočí na výklad.</p>
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0 18px"><div id="reqBar" style="flex:1"><i></i></div><b id="reqTxt">0 / 0</b></div>
+<div class="chk" id="chk"></div>
+</div>
+</section>
+
+<section id="prednasky" class="band">
+<div class="in">
+<h2>Přednášky a kde je najdeš v příručce</h2>
+<p>Témata 13 přednášek (2026). Oficiální otázky ke zkoušce v podkladech nejsou, tohle je jejich obsah rozdělený podle přednášek. Každé téma odkazuje na výklad.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<section id="retezec" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 1 (Úvod a motivace), přednáška 4 (aplikace)</span></div>
+<h2>Co je počítačové vidění a proč je těžké</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Počítačové vidění se snaží technickými prostředky napodobit lidské vidění: <b>získat z obrazu smysluplný popis</b> objektů ve scéně (co tam je, kde, jak velké, jestli je to v pořádku). Opačně funguje počítačová grafika: ta obraz z popisu <b>vytváří</b>. Vidění je těžké, protože se při projekci 3D → 2D ztrácí informace, jas závisí na mnoha věcech najednou a dat je hodně.</div>
+
+<div class="vs">
+<div class="card"><h4>Počítačové vidění</h4><ul><li>vstup: obraz <b>skutečného světa</b></li><li>obraz je zatížen šumem a zkreslením</li><li>cíl: porozumět obrazu (měřit, rozpoznat, rozhodnout), někdy i vizualizovat</li></ul></div>
+<div class="card"><h4>Počítačová grafika</h4><ul><li>vstup: <b>popis</b> objektů (primitiva: úsečky, kružnice, křivky)</li><li>data bez šumu</li><li>cíl: zobrazit informaci člověku</li></ul></div>
+<div class="card"><h4>Na pomezí: rozšířená realita</h4><p>Obraz skutečného prostředí doplněný o umělé objekty z paralelního digitálního světa. Mezistupeň mezi skutečnou a virtuální realitou.</p></div>
+</div>
+
+<h3 id="tezke">Proč je vidění těžké</h3>
+<div class="g2">
+<div class="card"><ul>
+<li><b>Ztráta informace projekcí</b> 3D → 2D a digitalizací (vzorkování, kvantování).</li>
+<li><b>Jas jednoho bodu závisí na všem najednou:</b> barvě a odrazivosti povrchu, jeho tvaru a natočení, poloze kamery, poloze a typu světla.</li>
+<li><b>Nejistota:</b> šum, zkreslení, poruchy.</li>
+<li><b>Rozmanitost světa:</b> barvy, tvary, textury, úhly pohledu, pozadí, částečné zakrytí, deformace.</li>
+<li><b>Množství dat</b> – spočítej si to vpravo.</li></ul></div>
+<div class="card"><h4>Kalkulačka: kolik dat proteče</h4>
+<div class="calc">
+<div><label for="dW">Šířka [px]</label><input id="dW" type="number" value="512" min="1"></div>
+<div><label for="dH">Výška [px]</label><input id="dH" type="number" value="512" min="1"></div>
+<div><label for="dB">Bitů na kanál</label><select id="dB"><option>8</option><option>10</option><option>12</option><option>16</option></select></div>
+<div><label for="dC">Kanály</label><select id="dC"><option value="1">1 (šedotón)</option><option value="3">3 (RGB)</option></select></div>
+<div><label for="dF">Snímků/s</label><input id="dF" type="number" value="25" min="0"></div>
+</div>
+<p class="out" id="dOut" aria-live="polite"></p>
+<p class="src">Příklad z přednášky: 512 × 512 × 8 bit = 256 kB, barevně 768 kB, při 25 snímcích/s 18,75 MB/s. (kB = 1024 B)</p></div>
+</div>
+
+<h3 id="vetve">Tradiční řetězec vs. umělá inteligence</h3>
+<p>Tradiční řetězec postupuje krok po kroku (předzpracování → segmentace → popis příznaky → klasifikace) a každý krok navrhne člověk. Větev AI (hluboké učení) se naučí <b>celou cestu z dat</b> („end-to-end“) včetně příznaků. V praxi se často kombinují v <b>hybridních systémech</b>.</p>
+<table class="stack"><thead><tr><th></th><th>Tradiční řetězec</th><th>AI větev</th></tr></thead><tbody>
+<tr><td>Výhody</td><td>nulové nebo malé nároky na trénovací data; 100% interpretovatelnost; nižší výpočetní nároky; rychlý vývoj pro řízené úlohy</td><td>automatická extrakce příznaků; vysoká robustnost v reálném světě; univerzálnost a znovupoužitelnost; škálovatelnost</td></tr>
+<tr><td>Nevýhody</td><td>pracný návrh příznaků, pravidel a mezí; citlivost na změny prostředí; nízká flexibilita</td><td>závislost na velkém datasetu; vysoké HW nároky; „černá skříňka“; zbytečně složité pro jednoduché úlohy; slabší v abstraktním uvažování a vkládání předchozích znalostí</td></tr>
+</tbody></table>
+
+<h3 id="navrh">Jak se navrhuje úloha a co přináší</h3>
+<div class="g2">
+<div class="card"><h4>Volba způsobu měření – co zvážit</h4><ul>
+<li>sledovaná vlastnost, rozměr objektu a vzdálenost, <b>požadovaná přesnost</b></li>
+<li>povrch předmětu (drsnost, odrazivost), typ scény a okolní světlo</li>
+<li>dostupný čas na snímání a zpracování</li>
+<li>přístup k objektu, místo na lince, jak objekt dostat do měřicí polohy (dopravník, polohování)</li>
+<li>možnost kalibrace a přenastavení pro podobné výrobky</li>
+<li>přesná definice požadavků a výstupů, náročnost vývoje, cena</li></ul></div>
+<div class="card"><h4>Výhody vizuálních systémů</h4><ul class="pros">
+<li>přesnost, konstantní parametry, neúnavnost</li>
+<li>rychlost a paralelní kontrola více parametrů (rozměr i barva najednou)</li>
+<li>bezkontaktní a nedestruktivní měření</li>
+<li>přestavba na jiný výrobek změnou softwaru, ne mechaniky</li>
+<li>vyšší počáteční cena se vrátí na provozu</li></ul></div>
+</div>
+<details><summary>Metodika vývoje zakázky (od nápadu po provoz)</summary><div>
+<div class="steps">
+<div><span><b>Myšlenka</b> – zákazník osloví firmu nebo integrátora, případně odborník navrhne řešení.</span></div>
+<div><span><b>Hrubé posouzení realizovatelnosti</b> – návštěva provozu, pochopení problému, hrubý návrh metody.</span></div>
+<div><span><b>Podrobná analýza</b> – požadavky se zákazníkem, experimenty s reálnými vzorky (s vadami i bez), odhad přesnosti, rychlosti, HW, ceny a času.</span></div>
+<div><span><b>Řešení</b> – HW a mechanika (model), testovací snímky a algoritmy (prototyp), uživatelské rozhraní, testy spolehlivosti.</span></div>
+<div><span><b>Zkušební provoz</b> – doladění, statistické vyhodnocení kvality měření.</span></div>
+<div><span><b>Reálný provoz</b> – sledování stavu a kvality, servis.</span></div>
+</div></div></details>
+<details><summary>Typické aplikace</summary><div><ul>
+<li>přítomnost a kompletnost výrobků, počítání objektů</li><li>měření v rovině: rozměry, poloha, orientace (<a href="#mereni">Měření v rovině</a>)</li>
+<li>klasifikace podle tvaru, barvy, povrchu (<a href="#klasifikace">Klasifikace</a>)</li><li>defektoskopie a inspekce (<a href="#defekt">Defektoskopie</a>)</li>
+<li>OCR, čtení SPZ a kódů (<a href="#ocr">OCR</a>)</li><li>3D měření, objem, digitální modely (<a href="#triangulace">triangulace</a>, <a href="#stereo">stereo</a>)</li>
+<li>navigace a polohování robotů</li><li>detekce a sledování pohybu, gesta (<a href="#pohyb">Pohyb</a>)</li>
+<li>doprava: měření rychlosti, průjezd na červenou (<a href="#doprava">Doprava</a>)</li><li>lékařské obrazy, biometrie, termokamery (<a href="#ir">Termovize</a>), letecké a astronomické snímky</li></ul></div></details>
+</div>
+</section>
+
+<section id="svetlo" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 1</span><span class="src">Zdroje: přednáška 2 (Fyzika v počítačovém vidění), návod k úloze 1 (Spektrální charakteristiky)</span></div>
+<h2>Světlo, spektrum a filtry</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Co kamera „vidí“, je <b>součin tří spekter</b>: spektra zdroje, propustnosti filtru (a odrazivosti objektu) a spektrální citlivosti snímače. Kdo chce vidět určitou vlastnost, vybírá právě tyhle tři křivky: vhodné světlo, filtr, který potlačí nepotřebné vlnové délky, a snímač citlivý tam, kde je informace. Spektrum zdroje popisuješ <b>dominantní vlnovou délkou</b>, <b>pološířkou (FWHM)</b> a <b>asymetrií</b>.</div>
+
+<div class="vs">
+<div class="card"><h4>Spektrum</h4><p>Závislost intenzity elektromagnetického záření na vlnové délce λ (nebo frekvenci f). Každá látka má svou kombinaci spektrálních čar. <b>Viditelné spektrum</b> je zhruba <b>380–780 nm</b>, <b>optická spektroskopie</b> pracuje v rozsahu 10–1000 nm a dělí se na <b>UV, VIS a IR</b>.</p></div>
+<div class="card"><h4>Tři děje, které mění spektrum</h4><ul><li><b>Absorpce</b> – záření prochází prostředím a část se pohltí (měří se v průchodu, transmisně).</li><li><b>Reflexe</b> – odraz na rozhraní dvou prostředí.</li><li><b>Luminiscence / fluorescence</b> – prostředí samo vyzařuje (třeba UV → viditelné).</li></ul></div>
+<div class="card"><h4>Vlna a foton</h4><p>Světlo je EM vlna (amplituda, frekvence, vlnová délka, polarizace; c = 3·10<sup>8</sup> m/s) a zároveň proud fotonů s energií \(E = h\nu = hc/\lambda\). Kratší vlnová délka = energetičtější foton (UV &gt; modrá &gt; červená &gt; IR).</p></div>
+</div>
+
+<h3 id="spektrum-lab">Interaktivně: zdroj → filtr → snímač</h3>
+<p>Vyber zdroj a filtr; posuvníky střed a šířka nastavují pásmovou propust (posunutím se na ni filtr přepne). Graf ukazuje spektrum zdroje, propustnost filtru a výsledné spektrum, které dopadne na snímač. Pod grafem se automaticky změří dominantní vlnová délka, pološířka a relativní asymetrie výsledného spektra – přesně to dělá skript v úloze 1, krok 10.</p>
+<div class="card">
+<div id="spCtl"></div>
+<div id="spPlot"></div>
+<p class="out" id="spOut" aria-live="polite"></p>
+<p class="src">Podbarvený pás = viditelná oblast 380–780 nm. Spektra jsou schematická (Gauss pro LED, Planck pro žárovku, modrý pík + luminofor pro bílou LED, čáry rtuti a luminoforů pro zářivku). Dominantní vlnová délka = globální maximum; FWHM a asymetrie se měří kolem něj.</p>
+</div>
+
+<h3 id="fwhm">Jak měřit spektrum: dominantní λ, pološířka, asymetrie</h3>
+<div class="g2">
+<div class="card">
+<ul>
+<li><b>Dominantní vlnová délka</b> – vlnová délka, ve které má emisní spektrum globální (nebo lokální) maximum.</li>
+<li><b>Pološířka (FWHM, full width at half maximum)</b> – šířka pásma v polovině výšky vrcholu. Malá FWHM = úzkopásmový, „čistý“ zdroj (laser, LED), velká = širokopásmový (žárovka, slunce).</li>
+<li><b>Relativní asymetrie</b> – v polovině výšky změříš vzdálenost <i>a</i> od levého okraje k vrcholu a <i>b</i> od vrcholu k pravému okraji:
+\[\text{asymetrie} = \frac{a-b}{\min(a,b)}\]
+Velikost říká, jak moc je pík nesouměrný, znaménko na kterou stranu.</li></ul></div>
+<div class="dia"><svg viewBox="0 0 360 210" width="100%" role="img" aria-label="Měření pološířky a asymetrie">
+<path d="M30 180H340" stroke="var(--mut)" stroke-width="1.4"/>
+<path d="M30.0 180.0 L31.0 180.0 L32.1 180.0 L33.1 180.0 L34.1 180.0 L35.2 180.0 L36.2 180.0 L37.2 180.0 L38.3 180.0 L39.3 180.0 L40.3 180.0 L41.4 180.0 L42.4 180.0 L43.4 180.0 L44.5 180.0 L45.5 180.0 L46.5 180.0 L47.6 180.0 L48.6 180.0 L49.6 180.0 L50.7 180.0 L51.7 180.0 L52.7 180.0 L53.8 180.0 L54.8 180.0 L55.8 180.0 L56.9 180.0 L57.9 180.0 L58.9 180.0 L60.0 180.0 L61.0 180.0 L62.0 180.0 L63.1 180.0 L64.1 180.0 L65.1 180.0 L66.2 180.0 L67.2 180.0 L68.2 180.0 L69.3 180.0 L70.3 180.0 L71.3 180.0 L72.4 180.0 L73.4 180.0 L74.4 179.9 L75.5 179.9 L76.5 179.9 L77.5 179.9 L78.6 179.9 L79.6 179.9 L80.6 179.9 L81.7 179.8 L82.7 179.8 L83.7 179.8 L84.8 179.7 L85.8 179.7 L86.8 179.6 L87.9 179.6 L88.9 179.5 L89.9 179.4 L91.0 179.3 L92.0 179.2 L93.0 179.1 L94.1 179.0 L95.1 178.8 L96.1 178.7 L97.2 178.5 L98.2 178.3 L99.2 178.1 L100.3 177.8 L101.3 177.5 L102.3 177.2 L103.4 176.8 L104.4 176.4 L105.4 176.0 L106.5 175.5 L107.5 174.9 L108.5 174.4 L109.6 173.7 L110.6 173.0 L111.6 172.2 L112.7 171.4 L113.7 170.4 L114.7 169.4 L115.8 168.3 L116.8 167.1 L117.8 165.9 L118.9 164.5 L119.9 163.0 L120.9 161.4 L122.0 159.8 L123.0 158.0 L124.0 156.0 L125.1 154.0 L126.1 151.8 L127.1 149.6 L128.2 147.2 L129.2 144.6 L130.2 142.0 L131.3 139.2 L132.3 136.3 L133.3 133.3 L134.4 130.2 L135.4 126.9 L136.4 123.6 L137.5 120.1 L138.5 116.6 L139.5 113.0 L140.6 109.3 L141.6 105.5 L142.6 101.7 L143.7 97.8 L144.7 93.9 L145.7 90.0 L146.8 86.1 L147.8 82.2 L148.8 78.3 L149.9 74.5 L150.9 70.7 L151.9 67.0 L153.0 63.4 L154.0 59.9 L155.0 56.5 L156.1 53.3 L157.1 50.2 L158.1 47.3 L159.2 44.5 L160.2 42.0 L161.2 39.7 L162.3 37.6 L163.3 35.7 L164.3 34.1 L165.4 32.8 L166.4 31.7 L167.4 30.9 L168.5 30.3 L169.5 30.0 L170.5 30.0 L171.6 30.1 L172.6 30.3 L173.6 30.5 L174.7 30.8 L175.7 31.3 L176.7 31.7 L177.8 32.3 L178.8 33.0 L179.8 33.7 L180.9 34.5 L181.9 35.4 L182.9 36.3 L184.0 37.4 L185.0 38.5 L186.0 39.6 L187.1 40.9 L188.1 42.2 L189.1 43.5 L190.2 45.0 L191.2 46.4 L192.2 48.0 L193.3 49.6 L194.3 51.2 L195.3 52.9 L196.4 54.7 L197.4 56.4 L198.4 58.3 L199.5 60.1 L200.5 62.0 L201.5 64.0 L202.6 65.9 L203.6 67.9 L204.6 70.0 L205.7 72.0 L206.7 74.1 L207.7 76.2 L208.8 78.3 L209.8 80.4 L210.8 82.5 L211.9 84.6 L212.9 86.7 L213.9 88.9 L215.0 91.0 L216.0 93.2 L217.0 95.3 L218.1 97.4 L219.1 99.5 L220.1 101.6 L221.2 103.7 L222.2 105.8 L223.2 107.8 L224.3 109.9 L225.3 111.9 L226.3 113.9 L227.4 115.9 L228.4 117.8 L229.4 119.8 L230.5 121.7 L231.5 123.5 L232.5 125.4 L233.6 127.2 L234.6 128.9 L235.6 130.7 L236.7 132.4 L237.7 134.1 L238.7 135.7 L239.8 137.3 L240.8 138.9 L241.8 140.4 L242.9 141.9 L243.9 143.4 L244.9 144.8 L246.0 146.2 L247.0 147.6 L248.0 148.9 L249.1 150.2 L250.1 151.4 L251.1 152.6 L252.2 153.8 L253.2 154.9 L254.2 156.0 L255.3 157.1 L256.3 158.1 L257.3 159.1 L258.4 160.0 L259.4 161.0 L260.4 161.9 L261.5 162.7 L262.5 163.5 L263.5 164.3 L264.6 165.1 L265.6 165.8 L266.6 166.6 L267.7 167.2 L268.7 167.9 L269.7 168.5 L270.8 169.1 L271.8 169.7 L272.8 170.2 L273.9 170.8 L274.9 171.3 L275.9 171.7 L277.0 172.2 L278.0 172.6 L279.0 173.0 L280.1 173.4 L281.1 173.8 L282.1 174.2 L283.2 174.5 L284.2 174.8 L285.2 175.1 L286.3 175.4 L287.3 175.7 L288.3 176.0 L289.4 176.2 L290.4 176.5 L291.4 176.7 L292.5 176.9 L293.5 177.1 L294.5 177.3 L295.6 177.4 L296.6 177.6 L297.6 177.8 L298.7 177.9 L299.7 178.1 L300.7 178.2 L301.8 178.3 L302.8 178.4 L303.8 178.5 L304.9 178.6 L305.9 178.7 L306.9 178.8 L308.0 178.9 L309.0 179.0 L310.0 179.1 L311.1 179.1 L312.1 179.2 L313.1 179.2 L314.2 179.3 L315.2 179.4 L316.2 179.4 L317.3 179.4 L318.3 179.5 L319.3 179.5 L320.4 179.6 L321.4 179.6 L322.4 179.6 L323.5 179.7 L324.5 179.7 L325.5 179.7 L326.6 179.7 L327.6 179.8 L328.6 179.8 L329.7 179.8 L330.7 179.8 L331.7 179.8 L332.8 179.8 L333.8 179.9 L334.8 179.9 L335.9 179.9 L336.9 179.9 L337.9 179.9 L339.0 179.9 L340.0 179.9" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M170 30V180" stroke="var(--mut)" stroke-dasharray="4 4"/>
+<path d="M40 105.0H141.7" stroke="var(--mut)" stroke-dasharray="3 3"/>
+<path d="M141.7 105.0H221.8" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M141.7 98.0V112.0M221.8 98.0V112.0M170 98.0V112.0" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="155.9" y="95.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" class="halo">a</text>
+<text x="195.9" y="95.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" class="halo">b</text>
+<text x="229.8" y="109.0" font-size="12" fill="var(--mut)" class="halo">FWHM = a + b</text>
+<text x="178" y="38" font-size="12" fill="var(--mut)" class="halo">max (dominantní λ)</text>
+<text x="34" y="99.0" font-size="12" fill="var(--mut)" class="halo">½ max</text>
+<text x="340" y="198" text-anchor="end" font-size="12" fill="var(--mut)">λ [nm]</text>
+</svg></div>
+</div>
+
+<h3 id="zdroje">Zdroje světla</h3>
+<p>Zdroj popisuješ <b>barvou</b> (vlnová délka, monochromatičnost), <b>intenzitou</b> a <b>směrem</b> (i polarizací). Vznik světla: tepelná emise (žárovka, slunce), přeskok elektronu mezi energetickými hladinami (LED, výbojky, laser), luminiscence (luminofory).</p>
+<table class="stack"><thead><tr><th>Zdroj</th><th>Spektrum</th><th>Poznámka pro vidění</th></tr></thead><tbody>
+<tr><td>Slunce</td><td>širokospektrální, na zemi s útlumovými pásy atmosféry</td><td>reference pro podání barev; venku se nedá řídit</td></tr>
+<tr><td>Žárovka (wolfram)</td><td>spojité, podle Plancka, převažuje žlutá až červená a IR</td><td>vysoké CRI (~95 %), nutné vyvážení bílé</td></tr>
+<tr><td>Zářivka</td><td>čáry rtuti + luminofory</td><td>bliká se síťovou frekvencí, ~80 % CRI</td></tr>
+<tr><td>LED</td><td>úzký pík (barevná), modrý pík + luminofor (bílá)</td><td>stabilní, rychle spínatelná (záblesk), levná</td></tr>
+<tr><td>Laser</td><td>velmi úzká čára, koherentní</td><td>triangulace, strukturované světlo</td></tr>
+<tr><td>Sodíková výbojka</td><td>téměř jedna čára (oranžová)</td><td>0 % CRI, vše oranžové; vhodná ke kalibraci</td></tr>
+</tbody></table>
+<details><summary>Černé těleso, barevná teplota, Wienův a Stefanův–Boltzmannův zákon</summary><div>
+<p>Absolutně černé těleso vyzařuje spektrum dané jen teplotou (Planckův zákon) – je to etalon pro srovnávání zdrojů. <b>Barevná teplota</b> zdroje [K] = teplota černého tělesa s podobnou barvou (žárovka ~3200 K, denní světlo ~5600 K).</p>
+<p><b>Wienův posunovací zákon:</b> s rostoucí teplotou se maximum posouvá ke kratším vlnovým délkám: \(\lambda_{max} = b/T\), \(b \approx 2{,}898\cdot10^{-3}\) m·K. Lidské tělo (~310 K) má maximum kolem 9,3 µm → proto termovize pracuje v dlouhovlnném IR.</p>
+<p><b>Stefanův–Boltzmannův zákon:</b> zářivý výkon \(P = \varepsilon\,\sigma\, S\, T^4\) (u černého tělesa ε = 1).</p>
+<div class="calc"><div><label for="wT">Teplota T [K]</label><input id="wT" type="number" value="310" min="1"></div><div><p class="out" id="wOut"></p></div></div>
+<p class="src">Hodnota konstanty b a příklad lidského těla jsou doplněny ze standardní fyziky.</p>
+</div></details>
+<details><summary>Podání barev: CRI, TLCI, vyvážení bílé, blikání</summary><div><ul>
+<li><b>CRI</b> (index podání barev) – věrnost barev oproti ideálnímu zdroji, v %. ~80 % je hranice kvalitního vnímání, náročné provozy (nemocnice, potravinářství) aspoň 90 %. <b>TLCI</b> hodnotí zdroj z pohledu digitálních snímačů a monitorů.</li>
+<li>Všechna světla ve scéně mají mít stejnou barevnou teplotu (3200 K pro žárovky, 5600 K pro denní světlo).</li>
+<li><b>Vyvážení bílé</b> – kamera se nastaví podle bílého nebo šedého vzoru v aktuálním světle.</li>
+<li>Světlo musí být stabilní: frekvence blikání musí být vyšší než frekvence snímání, jinak snímky „pulzují“.</li></ul></div></details>
+<details><summary>Radiometrie vs. fotometrie (W, cd, lm, lx, nit) + kalkulačka</summary><div>
+<div class="g2">
+<div><p><b>Radiometrie</b> popisuje skutečně přenášenou energii: zářivost [W/sr], zářivý tok [W], ozářenost [W/m²].</p>
+<p><b>Fotometrie</b> váží energii citlivostí průměrného lidského oka (maximum 555 nm): svítivost <b>cd</b> (do 1 sr), světelný tok <b>lm</b> = cd·sr, osvětlení <b>lx</b> = lm/m² (klesá s druhou mocninou vzdálenosti), jas <b>nit</b> = cd/m² (monitory, plošné zdroje).</p>
+<p>Přepočet svítivosti na tok pro kužel s vrcholovým úhlem β: \(\Phi = I\cdot 2\pi\,(1-\cos(\beta/2))\).</p></div>
+<div class="card"><h4>cd → lm → lx</h4>
+<div class="calc"><div><label for="lI">Svítivost I [cd]</label><input id="lI" type="number" value="33" min="0"></div><div><label for="lB">Úhel kužele β [°]</label><input id="lB" type="number" value="40" min="1" max="360"></div><div><label for="lR">Vzdálenost r [m]</label><input id="lR" type="number" value="1" min="0.01" step="0.1"></div></div>
+<p class="out" id="lOut"></p><p class="src">Příklad z přednášky: 33 cd do 40° = 12,6 lm, 33 lx v 1 m. Při stejném výkonu dá užší kužel vyšší svítivost.</p></div>
+</div></div></details>
+
+<h3 id="filtry">Filtry a jak mění obraz</h3>
+<div class="g2">
+<div class="card"><ul>
+<li><b>Pásmová propust</b> (barevný filtr) – propustí jen část spektra. Objekt v barvě filtru vyjde <b>světlý</b> (jako bílá), objekt v doplňkové barvě <b>tmavý</b>. Tak se zvyšuje kontrast mezi barvami, které chceš rozlišit, nebo se naopak barva „zneviditelní“.</li>
+<li><b>Šedý (neutrální, ND) filtr</b> – utlumí všechny vlnové délky stejně: <b>sníží amplitudu, ale zachová tvar spektra</b>. To je odpověď na otázku z úlohy 1, krok 8.</li>
+<li><b>IR-cut</b> – u barevných kamer odřízne IR, na které je křemík citlivý; <b>IR propust</b> naopak nechá jen IR (nezávislost na okolním světle).</li>
+<li><b>Polarizační</b> (lineární, kruhový) – potlačí odlesky.</li>
+<li><b>Úzkopásmový zdroj</b> se dá „poskládat“ kombinací filtrů: výsledná propustnost je <b>součin</b> propustností.</li></ul>
+<p>Zachycené světlo se ve filtru mění v teplo.</p></div>
+<div class="card"><h4>Transmitance (úloha 1, krok 8)</h4>
+<p>Propustnost filtru se měří ve třech krocích: spektrum <b>za tmy</b> D (šum a offset detektoru), spektrum <b>referenčního zdroje</b> R bez filtru a spektrum S s filtrem:</p>
+\[T(\lambda) = \frac{S(\lambda)-D(\lambda)}{R(\lambda)-D(\lambda)}\cdot 100\,\%\]
+<p>Spektrometr v úloze: Ocean Optics USB4000, 200–1100 nm. Parametry <b>integrační čas</b> (jak dlouho se sbírá světlo) a <b>průměrování</b> (potlačí šum) mění průběh, aniž by se ztratila informace.</p></div>
+</div>
+
+<h3 id="detektory">Detektory: oko vs. křemík</h3>
+<div class="g2">
+<div class="card"><ul>
+<li><b>Oko</b>: tyčinky (~130 mil., jas, citlivější) a čípky (~7 mil., tři typy, barvy). Maximum citlivosti za dne ~<b>555 nm</b>. Odezva je <b>logaritmická</b> → velký dynamický rozsah. <b>Purkyňův jev</b>: při ubývání světla převládnou tyčinky a slábne vnímání barev.</li>
+<li><b>Křemík</b> (CCD, CMOS): odezva <b>lineární</b> s intenzitou, maximum kolem <b>900 nm</b> (blízké IR!). Proto se pro zobrazení člověku dělá <b>gama korekce</b>.</li>
+<li><b>Barva</b> je subjektivní vjem z odezvy několika detektorů – musí se kalibrovat (CIE diagram, gamut).</li>
+<li>Termokamery používají <b>bolometry</b> (měří teplotu, ne fotony) – viz <a href="#ir">Termovize</a>.</li></ul></div>
+<div id="eyePlot"></div>
+</div>
+
+<div class="lab"><h4>Laboratoř 1 – co v ní děláš a proč</h4><ol>
+<li>Spektrometrem změříš <b>dominantní vlnovou délku LED</b> různých barev, <b>RGB elementů monitoru</b> a <b>zářivky</b>. Zářivka má čárové spektrum (rtuť + luminofory), denní světlo je spojité.</li>
+<li>Změříš <b>transmitanci filtrů</b> (tma → reference → filtr) a najdeš ten, který snižuje amplitudu a zachovává tvar spektra: <b>šedý (ND) filtr</b>.</li>
+<li>Kombinací filtrů složíš z bílého zdroje <b>úzkopásmový zdroj</b> a v MATLABu automaticky určíš dominantní λ, FWHM a asymetrii.</li>
+<li>Kamerou sleduješ barevný vzor přes barevné filtry: filtr dané barvy udělá z objektů téže barvy „bílé“ (splynou s bílou) a z doplňkových „černé“. Kde text splývá s pozadím v RGB, pomůže vybrat jen jednu barevnou složku nebo jiný model (např. HSV).</li></ol></div>
+</div>
+</section>
+
+<section id="ir" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 3</span><span class="src">Zdroje: návod k úloze 3 (Termovizní měření), přednáška 2 (IR kamera, černé těleso)</span></div>
+<h2>Termovize, detekce kůže a fúze dat</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Termokamera neměří teplotu přímo, měří <b>vyzářený výkon v infračervené oblasti</b> a z něj teplotu <b>dopočítá</b>. Aby to vyšlo, musíš jí říct <b>emisivitu</b> povrchu, teplotu okolí (odražené záření), vzdálenost a vlhkost. Člověk je v IR výrazný (kůže, ε ≈ 0,98), takže se dá segmentovat prahem teploty. Ve viditelném spektru se kůže hledá podle <b>barvy v modelu, který oddělí jas</b> (HSV, YCbCr). Spojením obou obrazů (<b>fúze dat</b>) dostaneš spolehlivější výsledek než z každého zvlášť.</div>
+
+<div class="g2">
+<div class="card"><h4>Bolometr – jak termokamera „vidí“</h4>
+<p>Bolometr měří celkový vyzářený tepelný výkon (princip pyrometrie). Dopadající IR záření ohřeje absorpční vrstvu (zlatá fólie) a teplotně vodivý nosník; na něm je napařený <b>odporový meandr</b>, jehož <b>odpor se mění s teplotou</b>. Miniaturní mikrobolometry tvoří matici na jednom čipu → výsledkem je 2D obraz (paleta šedotónová nebo barevná).</p>
+<p><b>Výhody:</b> bezkontaktní, rychlé, měří i vzdálené nebo nepřístupné povrchy a zařízení pod napětím. <b>Aplikace:</b> stavebnictví, elektro (přehřáté spoje), hasiči a armáda, hledání osob, medicína (zánět = vyšší prokrvení = vyšší teplota).</p></div>
+<div class="card"><h4>Co je potřeba nastavit</h4><ul>
+<li><b>Emisivita ε</b> (0–1) – kolik povrch vyzařuje proti černému tělesu se stejnou teplotou. Kůže ~0,98, lesklé kovy velmi málo (odrážejí okolí).</li>
+<li><b>Odražená (okolní) teplota</b> – povrch s ε &lt; 1 odráží záření okolí; kamera ho musí odečíst.</li>
+<li><b>Vzdálenost a vlhkost</b> – atmosféra záření tlumí.</li>
+<li>V úloze se parametry okolí měří přístrojem GFTB 100 (teplota, vlhkost, tlak).</li></ul></div>
+</div>
+
+<h3 id="emisivita">Interaktivně: co se stane se špatně nastavenou emisivitou</h3>
+<p>Kamera přijme výkon \(W = \varepsilon_{skut}\,\sigma T^4 + (1-\varepsilon_{skut})\,\sigma T_{okolí}^4\) a teplotu dopočítá s <b>nastavenou</b> emisivitou. Zkus změřit lesklý kov (ε ≈ 0,1) s výchozím nastavením 0,95.</p>
+<div class="card">
+<div class="calc">
+<div><label for="eT">Skutečná teplota [°C]</label><input id="eT" type="number" value="60"></div>
+<div><label for="eR">Skutečná emisivita</label><input id="eR" type="number" value="0.1" min="0.01" max="1" step="0.01"></div>
+<div><label for="eS">Nastavená emisivita</label><input id="eS" type="number" value="0.95" min="0.01" max="1" step="0.01"></div>
+<div><label for="eA">Okolí (odražená) [°C]</label><input id="eA" type="number" value="22"></div>
+</div>
+<p class="out" id="eOut" aria-live="polite"></p>
+<p class="src">Zjednodušený model přes celkový vyzářený výkon (Stefan–Boltzmann), bez útlumu atmosféry. Skutečná kamera počítá jen ve svém pásmu (typicky 8–14 µm), princip je stejný. Doplněno ze standardní literatury.</p>
+</div>
+
+<h3 id="kuze">Detekce kůže ve viditelném spektru</h3>
+<div class="g2">
+<div class="card"><ul>
+<li>Barva kůže je poměrně stálá → dá se vytvořit <b>barevný model kůže</b>.</li>
+<li>Vhodné prostory jsou <b>HSV</b> nebo <b>YCbCr</b>: oddělí jas (V, Y), který se mění s osvětlením, a model pracuje jen se dvěma barevnými složkami (HS nebo CbCr). Méně závislé na osvětlení a jednodušší výpočet.</li>
+<li><b>Fixní model</b> – průměrný model z databáze snímků kůže; musí odpovídat druhu osvětlení.</li>
+<li><b>Adaptivní model</b> – začne od minimálního modelu a upravuje ho (spojování a růst oblastí, Mean-shift).</li>
+<li>Model se staví z <b>2D histogramu</b> (CbCr nebo HS) trénovacích snímků: nejjednodušeji jako <b>meze min–max</b> pro prahování, spolehlivěji proložením <b>Gaussovým rozložením</b> – pak má každý pixel <b>pravděpodobnost</b>, že je kůže.</li></ul></div>
+<div class="card"><h4>Vyzkoušej: je tahle barva „kůže“?</h4>
+<div class="calc"><div><label for="skC">Barva</label><input id="skC" type="color" value="#d9a184"></div><div><div id="skSw" style="height:44px;border-radius:8px;border:1px solid var(--line)"></div></div></div>
+<p class="out" id="skOut" aria-live="polite"></p>
+<p>Převod RGB → YCbCr (ITU-R BT.601, 8 bit):</p>
+\[\begin{aligned}Y&=0{,}299R+0{,}587G+0{,}114B\\ C_b&=128-0{,}1687R-0{,}3313G+0{,}5B\\ C_r&=128+0{,}5R-0{,}4187G-0{,}0813B\end{aligned}\]
+<p class="src">Meze kůže Cb 77–127, Cr 133–173 jsou známé pravidlo z literatury (Chai, Ngan 1999), v podkladech nejsou – v úloze si meze odhadneš sám ze vzorku kůže. Všimni si, že změna jasu (světlejší/tmavší odstín) Cb a Cr skoro nemění.</p></div>
+</div>
+
+<h3 id="fuze">Fúze dat</h3>
+<p>Fúze = spojení dat z více zdrojů do jedné analýzy s <b>menší nejistotou</b>, než má každý zdroj sám. Nejjednodušší: dva stejné senzory a průměr (potlačí náhodný šum). Lepší: senzory s <b>různým principem</b>, které si navzájem kryjí slabiny (akcelerometr + magnetometr + GPS; kamera + radar/lidar/sonar; IR + VIS).</p>
+<div class="vs">
+<div class="card"><h4>IR + VIS: co řešit</h4><ul><li><b>rozdílné rozlišení</b> (IR obvykle menší) → převzorkovat (imresize)</li><li><b>rozdílné zorné pole</b> → oříznout na společnou část (imcrop)</li><li><b>paralaxa</b> – kamery nejsou v jednom bodě, posun závisí na vzdálenosti objektu</li><li>pak spojit masky <b>logickými operacemi</b> (AND = musí souhlasit obě, OR = stačí jedna)</li></ul></div>
+<div class="card"><h4>Proč se výsledky liší</h4><ul><li>IR najde i kůži jiného odstínu nebo ve stínu, ale také <b>teplé předměty</b> (hrnek, monitor), a nevidí přes sklo.</li><li>VIS najde i <b>studenou ruku</b>, ale splete si s kůží dřevo, béžové oblečení, a je citlivý na osvětlení.</li><li>AND obou masek odstraní falešné nálezy každého z nich.</li></ul></div>
+</div>
+
+<div class="lab"><h4>Laboratoř 3 – co v ní děláš a proč</h4><ol>
+<li>Nastavíš termokameru (emisivita, vlhkost, vzdálenost; šedotónová paleta, ruční úroveň a rozpětí) a vyfotíš ruku, obličej, scénu.</li>
+<li>V MATLABu z termosnímku uděláš <b>binární masku</b> těla (práh jasu; jas lze přepočítat na teplotu podle stupnice).</li>
+<li>Stejnou masku zkusíš ze snímku ve viditelném spektru prahováním v <b>YCbCr nebo HSV</b>; meze odhadneš ze vzorku kůže.</li>
+<li>Porovnáš výsledky a vysvětlíš rozdíly, pak provedeš <b>fúzi</b> (imresize, imcrop, logické operace).</li></ol></div>
+</div>
+</section>
+
+<section id="osvetleni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 3 (Optika v počítačovém vidění – osvětlení), návod k úloze 6 (Defektoskopie)</span></div>
+<h2>Osvětlení a metody snímání</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Osvětlení je nejlevnější „algoritmus“. Dobré osvětlení <b>zvýrazní žádanou vlastnost</b> (hranu, obrys, škrábanec, text) a <b>potlačí pozadí</b> a nevýznamné detaily. Co se nepodaří ukázat světlem, musí potom pracně a nespolehlivě dohánět software. Volíš tři věci: <b>geometrii</b> (odkud světlo jde vůči kameře), <b>spektrum</b> (barva, UV, IR) a <b>časování</b> (kontinuální, nebo záblesk).</div>
+
+<h3 id="geometrie">Interaktivně: geometrie osvětlení</h3>
+<div class="g2">
+<div class="dia"><svg id="litSv" viewBox="0 0 400 260" width="100%" role="img" aria-label="Uspořádání kamery, světla a objektu"></svg>
+<div class="qf" id="litB" role="group" aria-label="Typ osvětlení"></div></div>
+<div class="card" id="litInfo" aria-live="polite"></div>
+</div>
+
+<h3 id="reflexe-transmise">Reflexní vs. transmisní metoda</h3>
+<div class="vs">
+<div class="card"><h4>Reflexní metoda</h4><p>Kamera a světlo jsou <b>na stejné straně</b> objektu, kamera snímá odražené světlo. Vhodná pro <b>netransparentní a nezrcadlové</b> materiály. U láhve se tak snímá <b>hrdlo</b>.</p></div>
+<div class="card"><h4>Transmisní metoda (zadní světlo)</h4><p>Objekt je <b>mezi světlem a kamerou</b>, kamera snímá prošlé světlo. Vhodná pro <b>transparentní</b> materiály a pro <b>obrys</b> čehokoliv (silueta = snadná segmentace). U láhve se tak snímá <b>dno a stěna</b>.</p></div>
+<div class="card"><h4>Kompenzace různých výrobků</h4><p>Láhve mají různé barvy a odstíny skla → pro jasově uniformní snímky se u transmise <b>řídí expoziční doba</b>. U záblesku je expozice daná <b>amplitudou záblesku</b> a doba je konstantní.</p></div>
+</div>
+
+<h3 id="zdroje-prakticky">Zdroje v praxi a spektrum</h3>
+<table class="stack"><thead><tr><th>Zdroj</th><th>Plusy</th><th>Minusy</th></tr></thead><tbody>
+<tr><td>Žárovka, halogen</td><td>dobré podání barev (halogen lepší)</td><td>mírně bliká (AC), hřeje, velký příkon a náběhový proud, účinnost ~4 % (halogen ~8 %)</td></tr>
+<tr><td>Zářivka</td><td>dlouhá životnost</td><td>bliká (pomůže VF napájení, dosvit luminoforu), horší podání barev</td></tr>
+<tr><td>LED</td><td>modulovatelná, nehřeje, malá, dlouhá životnost, lze přebudit v záblesku, účinnost ~20 %+</td><td>pološířka typicky ~50 nm u barevných, nižší intenzita</td></tr>
+<tr><td>Laser</td><td>monochromatický, koherentní, téměř bodový, snadno se navede do optiky</td><td>bezpečnost (oči), speckle</td></tr>
+<tr><td>Xenonová výbojka</td><td>velký výkon pro záblesky (pulzně ~100 J)</td><td>velmi drahá</td></tr>
+<tr><td>Denní světlo</td><td>zadarmo</td><td>velké změny intenzity; slunce ~1000 W/m² (bodové), zataženo = difúzní</td></tr>
+</tbody></table>
+<div class="g2">
+<div class="card"><h4>Spektrum podle úlohy</h4><ul>
+<li><b>UV</b> – kontury na <b>kovových</b> materiálech, luminiscence na ostrých hranách, trhliny, chemické látky.</li>
+<li><b>IR</b> – <b>podpovrchové vady ve skle</b>; IR propust a IR světlo zbaví úlohu vlivu okolního světla.</li>
+<li><b>Barevné (úzkopásmové)</b> – kontrast mezi barvami (viz <a href="#filtry">filtry</a>).</li>
+<li>Ideální osvětlení se vždy volí podle objektu: absorpce, reflexe, rozptyl.</li></ul></div>
+<div class="card"><h4>Polarizace proti odleskům</h4>
+<p>Odražené světlo je částečně <b>polarizované</b>. Polarizační filtr na objektivu (případně i polarizátor na světle) natočený vhodně odfiltruje odlesk – stejně jako polarizační brýle rybářů. Prakticky je polarizační filtr tvořen rovnoběžnými dlouhými molekulami orientovanými jedním směrem.</p></div>
+</div>
+<details><summary>Kontinuální vs. zábleskové osvětlení a synchronizace</summary><div><ul>
+<li><b>Kontinuální</b> – svítí pořád, expozici řídí doba závěrky. Jednoduché, ale pohyblivý objekt se rozmaže.</li>
+<li><b>Záblesk</b> – krátký silný puls „zmrazí“ pohyb; LED se dá v pulzu přebudit. Musí být synchronizovaný se snímáním.</li>
+<li>Snímek se musí pořídit ve správný okamžik, kdy je výrobek na místě: <b>optická čidla</b> (závora) nebo softwarově <b>detekce stavu scény</b> z rozdílových snímků (viz <a href="#defekt">Defektoskopie</a>).</li>
+<li>Světlo musí blikat rychleji, než kamera snímá, jinak jas snímků kolísá.</li></ul></div></details>
+</div>
+</section>
+
+<section id="optika" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 5</span><span class="src">Zdroje: přednáška 3 (Optika – objektivy), přednáška 2 (objektivy, telecentrické), návod k úloze 5 (Automatické ostření)</span></div>
+<h2>Objektivy, clona a automatické ostření</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Objektiv promítne objekt na snímač. Vše podstatné plyne ze <b>zobrazovací rovnice čočky</b> \(\frac1u+\frac1v=\frac1f\): když se objekt přiblíží, obraz se vzdálí – a objektiv musí <b>přeostřit</b> (posunout čočky). <b>Clona</b> řídí množství světla i <b>hloubku ostrosti</b>. <b>Automatické ostření</b> v laboratoři je pasivní: projíždíš polohy ostření, pro každý snímek spočítáš <b>kritérium ostrosti</b> a vybereš maximum.</div>
+
+<h3 id="cocka">Zobrazovací rovnice a zvětšení</h3>
+<div class="g2">
+<div class="card">
+<p>u = předmětová vzdálenost (čočka–objekt), v = obrazová vzdálenost (čočka–obraz), f = ohnisková vzdálenost.</p>
+\[\frac1u+\frac1v=\frac1f\qquad Z=\frac{Y'}{Y}=\frac vu\qquad f=\frac{uZ}{Z+1}\]
+<p>Z poslední rovnice spočítáš, <b>jaké ohnisko potřebuješ</b>, když znáš vzdálenost objektu a požadované zvětšení (velikost snímače / velikost zorného pole).</p>
+<p><b>Ohnisková vzdálenost čočky</b> (rovnice výrobce čoček, n₂ čočka, n₁ okolí, r₁, r₂ poloměry křivosti): \(\frac1f=\left(\frac{n_2}{n_1}-1\right)\left(\frac1{r_1}-\frac1{r_2}\right)\). Spojka má f &gt; 0, rozptylka f &lt; 0.</p>
+<p>Ohnisko uvedené na objektivu platí <b>při zaostření na nekonečno</b>; na blízko je obrazová vzdálenost vždy o něco větší.</p></div>
+<div class="card"><h4>Kalkulačka s paprsky</h4>
+<div id="lensCtl"></div>
+<svg id="lensSv" viewBox="0 0 440 200" width="100%" role="img" aria-label="Konstrukce obrazu čočkou"></svg>
+<p class="out" id="lensOut" aria-live="polite"></p></div>
+</div>
+
+<h3 id="clona">Clona, světelnost a hloubka ostrosti</h3>
+<div class="g2">
+<div class="card">
+<p><b>Clonové číslo</b> \(z = f/d\) (d = průměr vstupního otvoru). <b>Světelnost</b> objektivu = nejmenší clonové číslo (největší otvor). Normalizovaná řada:</p>
+<p style="font:600 18px/1.4 Inter,sans-serif;letter-spacing:.02em">1 · 1,4 · 2 · 2,8 · 4 · 5,6 · 8 · 11 · 16 · 22</p>
+<p>Každý krok vynásobí číslo \(\sqrt2\) → plocha otvoru (a tedy světlo) se <b>zmenší na polovinu</b>. Řada začíná světelností: objektiv 3,5 má řadu 3,5 · 4 · 5,6 … (mezi 3,5 a 4 neplatí polovina).</p></div>
+<div class="card"><h4>Co clona dělá</h4>
+<table class="stack"><thead><tr><th></th><th>Otevřená (malé z)</th><th>Zavřená (velké z)</th></tr></thead><tbody>
+<tr><td>Světlo</td><td>hodně → krátká expozice</td><td>málo → dlouhá expozice / zesílení</td></tr>
+<tr><td>Hloubka ostrosti</td><td><b>malá</b></td><td><b>velká</b></td></tr>
+<tr><td>Ostrost (vady)</td><td>víc vad, vinětace</td><td>od určitého z rozmazání ohybem</td></tr></tbody></table>
+<p>Hloubka ostrosti dále roste s <b>menším ohniskem</b>, <b>větší vzdáleností</b> objektu a větším dovoleným rozmazáním (velikost pixelu).</p></div>
+</div>
+
+<h3 id="objektivy">Typy objektivů a parametry</h3>
+<div class="vs">
+<div class="card"><h4>Rozdělení</h4><ul><li>podle ohniska: <b>normální, širokoúhlé, teleobjektivy</b></li><li>podle změny ohniska: <b>pevné</b>, <b>zoom</b> (při změně ohniska drží zaostření), <b>varifocal</b> (po změně ohniska se musí přeostřit)</li><li>speciální: <b>mikroskopické</b>, <b>telecentrické</b>, s posuvem a náklonem (Canon TS-E)</li></ul></div>
+<div class="card"><h4>Telecentrický objektiv</h4><p>Clona je v <b>ohnisku</b>, takže projdou jen paprsky <b>rovnoběžné s osou</b> → <b>rovnoběžné promítání</b>: velikost obrazu <b>nezávisí na vzdálenosti</b> objektu a nevzniká perspektiva. Ideální pro přesné měření rozměrů (viz <a href="#mereni">kalibrace</a>). Nevýhody: zorné pole ≤ průměr čočky (velký a drahý objektiv), málo světla.</p></div>
+<div class="card"><h4>Parametry</h4><ul><li>ohnisková vzdálenost, rozlišení (čar/mm), bodová rozptylová funkce</li><li>světelnost, clona (pevná, lamelová), min. zaostřovací vzdálenost</li><li>závit: <b>C/CS-mount</b>, M42, Canon…</li><li>formát snímače: 1/4″, 1/3″, 1/2″, 2/3″, 1″, full frame 36×24 mm</li></ul></div>
+</div>
+<details><summary>Vady objektivu</summary><div><ul>
+<li><b>Geometrické zkreslení</b> – hlavně <b>soudkovité</b> (širokoúhlé) a poduškovité; přímky jsou na okrajích prohnuté. Opravuje se kalibrací (viz <a href="#zkresleni">Měření v rovině</a>).</li>
+<li><b>Chromatická aberace</b> – různé vlnové délky se lámou jinak → barevné lemy na hranách. Kompenzace nízkodisperzními (LD) skly.</li>
+<li><b>Vinětace</b> – tmavnutí rohů: <b>optická</b> (vlastnost objektivu) a <b>mechanická</b> (clonění objímkou, sluneční clonou).</li>
+<li>zpětné odrazy od okolí snímače, odlesky; omezují se antireflexními vrstvami.</li></ul></div></details>
+
+<h3 id="ostreni">Automatické ostření a kritérium ostrosti</h3>
+<div class="g2">
+<div class="card"><h4>Aktivní vs. pasivní AF</h4><ul>
+<li><b>Aktivní</b> – vzdálenost se <b>změří</b> (IR, ultrazvuk, laser) a objektiv se nastaví podle ní. Rychlé, funguje i ve tmě.</li>
+<li><b>Pasivní (kontrastní)</b> – hledá polohu, kde má obraz <b>největší kontrast na hranách</b>. Nepotřebuje další senzor, ale musí „hledat“ a potřebuje strukturu ve scéně. To děláš v laboratoři.</li>
+<li>Rychlost ostření: hlavně motorek (nejlepší <b>ultrazvukové</b> – rychlé, přesné, tiché). AF objektiv jde přepnout i na ruční (MF).</li></ul>
+<h4>Kritéria ostrosti</h4><p>Rozostření = dolní propust → mizí vysoké frekvence a gradienty. Kritérium proto měří, kolik je v obraze „hran“:</p><ul>
+<li><b>energie gradientu</b> \(\sum (\partial I/\partial x)^2+(\partial I/\partial y)^2\) (Tenengrad se Sobelem)</li>
+<li><b>součet |Laplaciánu|</b> nebo jeho rozptyl</li>
+<li><b>rozptyl jasu</b> \(\sum (I-\bar I)^2\) – nejjednodušší, méně strmé</li></ul>
+<p class="src">Konkrétní kritéria si v úloze navrhuješ sám; tahle tři jsou běžná v literatuře.</p></div>
+<div class="card"><h4>Interaktivně: projetí rozsahu ostření</h4>
+<div id="afCtl"></div>
+<canvas class="cv" id="afCv" width="560" height="70" aria-label="Testovací obrazec při aktuálním ostření"></canvas>
+<div id="afPlot"></div>
+<p class="out" id="afOut" aria-live="polite"></p></div>
+</div>
+
+<div class="lab"><h4>Laboratoř 5 – co v ní děláš a proč</h4><ol>
+<li>Objektiv Canon ovládáš modulem <b>Canon EF</b> po sériové lince (RS-232) z MATLABu: <code>S = serialport('COM3',9600)</code>, příkaz <code>fprintf(S,'\002x%s\003x','lfp0200')</code> (start znak 0x02, ID, příkaz, stop 0x03, CRC). <b>lfp</b> nastaví ostření v rozsahu <b>0000 (minimum) – 0400 (nekonečno)</b>, 0200 = polovina.</li>
+<li>Po zápisu <b>počkáš na odpověď</b> (<code>S.NumBytesAvailable</code> v cyklu, pak <code>fread</code>) nebo pevnou pauzu – příkaz trvá různě dlouho. Na konci port uzavřeš <code>delete(S)</code>, jinak ho nejde znovu otevřít.</li>
+<li>Ručně nastavíš clonu, zoom a ostření tak, aby byl ostřicí prstenec asi v polovině rozsahu.</li>
+<li>Napíšeš funkci <b>kritéria ostrosti</b>, v cyklu projedeš rozsah ostření, hodnoty uložíš do vektoru a najdeš <b>maximum</b>. Objektiv nastavíš na nejostřejší polohu, zobrazíš snímek a průběh kritéria. Ověříš změnou vzdálenosti obrazce.</li>
+<li>Pozor: napájení modulu <b>5 V</b>, víc ho zničí.</li></ol></div>
+</div>
+</section>
+
+<section id="snimace" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 4</span><span class="src">Zdroje: přednáška 3 (Optika – senzory), přednáška 4 (Elektronika v počítačovém vidění), návod k úloze 4 (Hardwarové zpracování obrazu)</span></div>
+<h2>Snímače, rozhraní, hardware a komprese videa</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Snímač převádí fotony na náboj (fotoelektrický jev) a ten na čísla. Přitom se informace vždy <b>ztrácí</b>: vzorkování (rozlišení), kvantování (bity), spektrum (barva), šum a rozmazání pohybem. Dva hlavní typy jsou <b>CCD</b> (náboj se vysouvá, nízký šum, global shutter) a <b>CMOS</b> (každý pixel se čte zvlášť, rychlý, levný, chytrá kamera na čipu). Video se kvůli objemu <b>komprimuje</b>: nejdřív se odstraní nadbytečnost uvnitř snímku (jako JPEG), pak mezi snímky – proto statická scéna potřebuje mnohem menší datový tok než pohyb.</div>
+
+<h3 id="ccd-cmos">CCD vs. CMOS</h3>
+<table class="stack"><thead><tr><th></th><th>CCD</th><th>CMOS</th></tr></thead><tbody>
+<tr><td>Princip čtení</td><td>náboj se <b>vysouvá</b> přes celý čip do jednoho výstupu (potřeba reset gate, sample &amp; hold)</td><td>každý pixel má vlastní zesilovač, <b>přímé adresování</b> – lze číst jen oblast zájmu</td></tr>
+<tr><td>Šum, linearita</td><td>nízký šum (integrace náboje), lineární; SNR ~60 dB</td><td>vyšší šum, nižší citlivost; může mít logaritmickou odezvu</td></tr>
+<tr><td>Kvantová účinnost</td><td>~40 %, zezadu osvětlený (back-illuminated) až 80 %</td><td>~30 % (moderní výrazně víc)</td></tr>
+<tr><td>Rychlost</td><td>pixelové hodiny max ~30 MHz, čte se celý čip</td><td>i 150 MHz na kanál</td></tr>
+<tr><td>Závěrka</td><td><b>global shutter</b> (všechny pixely naráz)</td><td>obvykle <b>rolling shutter</b> (řádek po řádku), některé global</td></tr>
+<tr><td>Integrace</td><td>samostatný čip</td><td>kamera i procesor na jednom čipu → <b>smart camera</b></td></tr>
+<tr><td>Dynamika</td><td>omezená kapacitou výstupního kondenzátoru, přetékání (blooming)</td><td>–</td></tr>
+</tbody></table>
+<p>Fill factor je díky <b>mikročočkám</b> prakticky 100 % (zvyšují ale vinětaci čipu). Typická velikost pixelu 2–20 µm.</p>
+
+<div class="g2">
+<div class="card"><h4>Interaktivně: global vs. rolling shutter</h4>
+<div id="rsCtl"></div>
+<canvas class="cv" id="rsCv" width="560" height="200" aria-label="Snímek pohybující se tyče"></canvas>
+<p class="src">Rolling shutter exponuje řádky postupně, takže svislá tyč jedoucí do strany se na snímku nakloní. Global shutter ji zachytí rovnou, rozmazanou jen délkou expozice.</p></div>
+<div class="card"><h4>Typy snímačů</h4><ul>
+<li><b>podle struktury</b>: <b>plošné</b> (maticové, běžně jednotky Mpx), <b>řádkové</b> (běžně ~7500 px; obraz vzniká pohybem objektu – pásy, válce, podvozky vozidel), <b>TDI</b> řádkové (víc řádků sčítá náboj pohybujícího se objektu → citlivost)</li>
+<li><b>podle spektra</b>: černobílé, barevné (jednočipové s maskou, tříčipové 3CCD s hranolem), speciální (UV, IR)</li>
+<li>rastr pixelů: čtvercový, hexagonální</li></ul>
+<h4>Jak volit snímač</h4><ul><li>dostatečné rozlišení (nejmenší detail ≥ 2 px – Shannon)</li><li>citlivost pro dané spektrum</li><li>rozhraní (délka kabelu, rychlost)</li><li>synchronizace s osvětlením (trigger)</li></ul></div>
+</div>
+
+<h3 id="bayer">Barva z jednoho čipu: Bayerova maska</h3>
+<div class="g2">
+<div class="dia"><svg id="bayerSv" viewBox="0 0 360 200" width="100%" role="img" aria-label="Bayerova maska"></svg></div>
+<div class="card"><ul>
+<li>Na každém pixelu je barevný filtr jen jedné složky, v uspořádání <b>RGGB</b>: <b>polovina pixelů zelená</b> (oko je na zelenou nejcitlivější a nese nejvíc jasové informace), čtvrtina červená, čtvrtina modrá. To je <b>aditivní</b> kódování; existuje i <b>subtraktivní CMYG</b>.</li>
+<li>Chybějící dvě složky v každém pixelu se <b>dopočítají interpolací</b> ze sousedů (demozaikování) → skutečné barevné rozlišení je menší a na ostrých hranách vznikají barevné artefakty.</li>
+<li>Pro měření se často volí <b>černobílá kamera</b>: plné rozlišení, vyšší citlivost, žádná interpolace. Barevný filtr se dá dát na objektiv.</li>
+<li>Procesor v úloze 4 (DM6446) umí přijímat surová data přímo v Bayerově kódování.</li></ul>
+<p class="src">Klikni do mřížky: ukáže se, ze kterých sousedů se dopočítá zelená v červeném pixelu.</p></div>
+</div>
+
+<h3 id="digitalizace">Digitalizace a degradace signálu</h3>
+<div class="vs">
+<div class="card"><h4>Vzorkování</h4><p>Platí <b>Shannonův–Kotelnikovův teorém</b>: detail menší než dva pixely se ztratí nebo vytvoří alias (moaré). Vzorkování je <b>synchronní</b> s pixely snímače.</p></div>
+<div class="card"><h4>Kvantování</h4><p>Omezený počet úrovní (8 bit = 256). Počet bitů volíš podle kvality vstupního signálu (víc bitů než šum nemá smysl) a požadavků zpracování.</p></div>
+<div class="card"><h4>Další ztráty</h4><p>aditivní šum, ztráta spektra (barvy), rozmazání pohybem při dlouhé expozici. Digitalizace <b>v kameře</b> (digitální kamera), nebo <b>mimo ni</b> (frame grabber u analogových kamer).</p></div>
+</div>
+
+<h3 id="rozhrani">Rozhraní kamer</h3>
+<table class="stack"><thead><tr><th>Rozhraní</th><th>Rychlost</th><th>Kabel</th><th>Poznámka</th></tr></thead><tbody>
+<tr><td>Analog (PAL/CCIR)</td><td>TV norma, půlsnímky</td><td>koax do 100 m, kroucená dvojlinka km</td><td>kompozitní signál, potřeba frame grabber</td></tr>
+<tr><td>Camera Link</td><td>Base ~2, Medium ~4, Full ~5,5 Gbit/s</td><td>max 10 m</td><td>LVDS; nejnáročnější aplikace, drahé</td></tr>
+<tr><td>USB 2.0 / 3.0</td><td>480 Mbit/s / 5 Gbit/s</td><td>5 m</td><td>USB 2 bez DMA (zatěžuje CPU), USB 3 s DMA</td></tr>
+<tr><td>FireWire 1394a/b</td><td>400 / 800 Mbit/s</td><td>4,5 m</td><td>DMA, dnes ustupuje</td></tr>
+<tr><td>Gigabit Ethernet (GigE)</td><td>1 Gbit/s (agregace 2×)</td><td><b>100 m</b> (kat. 6)</td><td>levné komponenty, zátěž TCP/IP stacku</td></tr>
+<tr><td>CoaXPress</td><td>6,25 Gbit/s, agregace 2–4×</td><td>68 m (169 m při 3,125)</td><td>napájení po koaxu (13 W)</td></tr>
+</tbody></table>
+
+<h3 id="hw">Kde obraz zpracovat</h3>
+<div class="vs">
+<div class="card"><h4>PC</h4><p>Snadné ladění a vizualizace, vysoký výkon, levné. Data se ale musí přenést.</p></div>
+<div class="card"><h4>Smart camera</h4><p>Zpracování přímo v kameře – nejjednodušší aplikace, odpadá přenos, předdefinované operace.</p></div>
+<div class="card"><h4>DSP, FPGA, embedded</h4><p>Složité a drahé ladění, ale výkon „na míru“, paralelní zpracování. Patří sem FPGA/FPOA, systolická pole, zákaznické obvody ASIC a signálové procesory <b>VLIW</b> s paralelismem na úrovni instrukcí (<b>SIMD</b>).</p></div>
+</div>
+<div class="g2">
+<div class="card"><h4>TI DaVinci DM6446 (úloha 4)</h4><ul>
+<li>dvě jádra: <b>DSP C64x+</b> na 600 MHz s <b>8 paralelními jednotkami</b> (VLIW) a <b>ARM9</b> na 300 MHz (řízení, Linux)</li>
+<li>v jednom taktu až 8 násobení 8×8 bit s akumulací (<b>MAC</b>) → <b>4800 milionů MAC/s</b> (8 × 600 MHz)</li>
+<li>HW jednotky pro video: vstup z CCD/CMOS v Bayerově kódování, změna měřítka, histogramy, výstup na displej</li>
+<li>špatné využití paralelních jednotek = ztráta výkonu až 1 : 100</li></ul></div>
+<div class="card"><h4>Komprese videa (H.264, MPEG-4)</h4>
+<div class="steps">
+<div><span><b>Prostorová redundance</b> – v jednom snímku se potlačí vysoké frekvence (transformace a kvantování, podobně jako JPEG).</span></div>
+<div><span><b>Časová redundance</b> – mezi po sobě jdoucími snímky se přenáší jen rozdíl (odhad pohybu, predikce).</span></div>
+</div>
+<p>Při <b>proměnném datovém toku</b> (VBR) proto bit rate závisí na obsahu scény: <b>statická, jednolitá scéna → malý tok</b>; hodně detailů, šum, <b>pohyb</b> kamery nebo objektů → velký tok. Při pevném toku (CBR) se místo toho mění kvalita.</p></div>
+</div>
+
+<div class="lab"><h4>Laboratoř 4 – co v ní děláš a proč</h4><ol>
+<li>Deska DM6446 nabootuje Linux; připojíš se přes telnet (PuTTY) nebo sériovou konzoli (COM1, 115200 Bd).</li>
+<li>V <code>/opt/dvevm/</code> spouštíš <code>./encode -v soubor.mpeg4</code> nebo <code>.264</code> a sleduješ, jak <b>obsah scény mění bit rate</b> (statická vs. pohyblivá, detailní vs. jednolitá).</li>
+<li>Měníš <b>rozlišení a bit rate</b> enkodéru a hodnotíš kvalitu; pak totéž pro dekodér (umí i MPEG-2).</li>
+<li>Pozor na elektrostatický výboj – nedotýkat se konektorů a obvodů.</li></ol></div>
+</div>
+</section>
+
+<section id="predzpr" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 5 (Předzpracování obrazu)</span></div>
+<h2>Předzpracování: jas, geometrie, filtrace, hrany, morfologie</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Předzpracování má <b>na vstupu i výstupu obraz</b>. Cílem je <b>potlačit šum, odstranit zkreslení a potlačit nebo zvýraznit rysy</b> tak, aby další krok (segmentace) fungoval. Využívá se nadbytečnosti dat: sousední pixely mají většinou podobný jas. Volba metody vždy závisí na tom, co chceš z obrazu dostat – a hodně se dá ušetřit dobrým nastavením scény, osvětlení a objektivu.</div>
+
+<div class="vs">
+<div class="card"><h4>Bodové jasové transformace</h4><p>Nový jas pixelu závisí jen na jasu <b>téhož</b> pixelu (u korekce i na jeho poloze): jasová korekce, inverze, prahování, roztažení a ekvalizace histogramu, kontrast.</p></div>
+<div class="card"><h4>Geometrické transformace</h4><p>Posun, otočení, měřítko, zkosení, odstranění zkreslení. Dva kroky: <b>transformace souřadnic</b> + <b>interpolace jasu</b>.</p></div>
+<div class="card"><h4>Lokální předzpracování</h4><p>Nový jas z <b>okolí</b> pixelu: <b>vyhlazování</b> (dolní propust, šum) a <b>detekce hran, ostření</b> (horní propust). Lineární (konvoluce) i nelineární (medián).</p></div>
+<div class="card"><h4>Další</h4><p>filtrace v čase (přes více snímků), ve frekvenční oblasti (Fourier), restaurace obrazu, matematická morfologie.</p></div>
+</div>
+
+<h3 id="sum">Šum a zkreslení</h3>
+<div class="g2">
+<div class="card"><h4>Typy šumu</h4><ul>
+<li><b>bílý</b> – všechny frekvence stejně, pro simulace nejhoršího případu</li>
+<li><b>Gaussův</b> – aproximace běžné degradace</li>
+<li><b>pepř a sůl</b> (impulsní) – osamělé černé a bílé body, „zrnění“</li>
+<li><b>aditivní</b> (snímání, přenos), <b>multiplikativní</b> (vodorovné pruhy TV rastru), <b>kvantizační</b> (málo úrovní)</li></ul></div>
+<div class="card"><h4>Zkreslení a jeho příčiny</h4><ul>
+<li>radiální (<b>soudek, poduška</b>) a tangenciální (snímač natočený k ose optiky)</li>
+<li>vada optiky, nelinearita snímače, <b>nerovnoměrné osvětlení</b>, pohyb, špatné zaostření, turbulence atmosféry</li></ul></div>
+</div>
+
+<h3 id="jas">Jasová korekce a histogram</h3>
+<div class="g2">
+<div class="card"><h4>Jasová korekce (systematické chyby)</h4>
+<p>Nestejná citlivost pixelů a nerovnoměrné osvětlení se modelují <b>multiplikativně</b>: \(f(i,j)=e(i,j)\,g(i,j)\). Korekce ze tří snímků – s objektem \(I_0\), bez objektu (jen osvětlení) \(I_f\) a za tmy (zakrytý objektiv) \(I_b\):</p>
+\[I_c(i,j)=M\cdot\frac{I_0(i,j)-I_b(i,j)}{I_f(i,j)-I_b(i,j)}\]
+<p>Odečtení \(I_b\) odstraní offset snímače, dělení odstraní nerovnoměrné osvětlení, konstanta M nastaví kontrast. Stejná myšlenka jako u měření <a href="#filtry">transmitance</a>.</p></div>
+<div class="card"><h4>Ekvalizace histogramu</h4>
+<p>Hledá monotónní transformaci jasu q = T(p) tak, aby výsledný histogram byl <b>co nejrovnoměrnější</b> → vyšší kontrast. Používá <b>kumulativní histogram</b>:</p>
+\[q=T(p)=\frac{q_k-q_0}{N\cdot M}\sum_{i=p_0}^{p}H(i)+q_0\]
+<p>Pozor: výsledek závisí na rozložení jasu v <b>celém</b> snímku, nejen v bodě. Interaktivní histogram je v kapitole <a href="#segmentace">Segmentace</a>.</p></div>
+</div>
+
+<h3 id="filtrace">Interaktivně: filtry a hrany</h3>
+<p>Vlevo testovací obraz se šumem, vpravo výsledek. Zkus pepř a sůl s průměrem a s mediánem, a pak hrany se šumem a bez něj.</p>
+<div class="card">
+<div id="fiCtl"></div>
+<div class="g2"><canvas class="cv" id="fiIn" width="256" height="192" aria-label="Vstupní obraz"></canvas><canvas class="cv" id="fiOut" width="256" height="192" aria-label="Výstupní obraz"></canvas></div>
+<p class="src" id="fiInfo" aria-live="polite"></p>
+</div>
+
+<h3 id="konvoluce">Konvoluce a vyhlazování</h3>
+<div class="g2">
+<div class="card">
+<p>Lineární lokální operace = <b>diskrétní konvoluce</b> s jádrem (maskou) h přes okolí O velikosti M×N:</p>
+\[f(i,j)=\sum_{m}\sum_{n}h(i-m,\,j-n)\,g(m,n)\]
+<p>Vyhlazování potlačí <b>vysoké frekvence</b> – náhodný šum, ale bohužel i hrany a tenké čáry.</p>
+\[h_{prům}=\frac19\begin{bmatrix}1&1&1\\1&1&1\\1&1&1\end{bmatrix}\quad h_{Gauss}=\frac1{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}\]</div>
+<div class="card"><ul>
+<li><b>Průměr</b> – jednoduchý, rozmazává hrany. Varianta s omezením změn povolí jen malé změny jasu.</li>
+<li><b>Gauss</b> – váhy podle normálního rozložení, σ určuje velikost okolí; separabilní (řádky, pak sloupce).</li>
+<li><b>Medián</b> (nelineární) – prostřední hodnota z uspořádaného okolí. <b>Odstraní pepř a sůl a nerozmaže hrany</b>, ale poškodí tenké čáry a ořeže ostré rohy.</li>
+<li>modus, minimum, maximum, konzervativní filtr</li>
+<li><b>Rotující maska</b> – z 8 poloh masky kolem bodu vybere tu s <b>nejmenším rozptylem</b> jasu a vezme její průměr → vyhladí a hranu nepřekročí (mírně ostří).</li></ul></div>
+</div>
+
+<h3 id="hrany">Detekce hran a ostření</h3>
+<div class="g2">
+<div class="card"><p>Hrana = místo, kde se jas <b>náhle mění</b>: velký modul gradientu. Má velikost a směr:</p>
+\[|\nabla g|=\sqrt{\left(\tfrac{\partial g}{\partial x}\right)^2+\left(\tfrac{\partial g}{\partial y}\right)^2},\qquad \psi=\operatorname{arctg}\frac{\partial g/\partial y}{\partial g/\partial x}\]
+<p>Derivace se nahrazují <b>diferencemi</b>. Zvýraznění hran zvýrazní i šum.</p>
+<p><b>Ostření:</b> \(f=g+C\cdot S\), kde S je strmost (gradient nebo Laplacián), C síla.</p>
+<p><b>Dobrý hranový detektor:</b> dobrá detekce (odolnost šumu), dobrá lokalizace (na středu hrany), jediná odezva na jednu hranu (Canny).</p></div>
+<div class="card"><table class="stack"><thead><tr><th>Operátor</th><th>Co aproximuje</th><th>Vlastnost</th></tr></thead><tbody>
+<tr><td>Roberts (2×2)</td><td>1. derivace</td><td>malé okolí, citlivý na šum</td></tr>
+<tr><td>Sobel, Prewittová, Kirsch</td><td>1. derivace</td><td>víc masek (natočení), směrové; Sobel váží střed 2×</td></tr>
+<tr><td>Laplacián h₄, h₈</td><td>2. derivace</td><td>jedna maska, <b>invariantní vůči rotaci</b>, hrana = průchod nulou, velmi citlivý na šum</td></tr>
+<tr><td>LoG (Marr–Hildreth), DoG</td><td>Laplacián Gaussovky</td><td>nejdřív vyhladí, pak derivuje; DoG = rozdíl dvou Gaussovek aproximuje LoG</td></tr>
+<tr><td>Canny</td><td>gradient po Gaussovi + ztenčení + hystereze</td><td>splňuje všechna tři kritéria</td></tr></tbody></table>
+\[\text{Sobel}_x=\begin{bmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{bmatrix}\quad h_4=\begin{bmatrix}0&1&0\\1&-4&1\\0&1&0\end{bmatrix}\]</div>
+</div>
+
+<h3 id="geom">Geometrické transformace a interpolace</h3>
+<div class="g2">
+<div class="card">
+<p><b>Plošná transformace</b> najde ke každému bodu nové (obecně neceločíselné) souřadnice. Vztahy jsou buď dané (otočení, měřítko), nebo se <b>kalibrují</b> ze sobě odpovídajících bodů metodou nejmenších čtverců; obvykle polynom do 3. stupně.</p>
+\[\text{afinní: }\;x'=a_0+a_1x+a_2y,\quad y'=b_0+b_1x+b_2y\]
+<p>a₀, b₀ = posun; a₁, a₂, b₁, b₂ = otočení (sin, cos); a₁, b₂ = měřítko; a₂, b₁ = zkosení. <b>Bilineární</b> přidá člen xy.</p>
+<p>Problémy: díry nebo víc pixelů na jedno místo, část obrazu mimo, transformace často není invertovatelná → v praxi se počítá <b>zpětně</b> (pro výstupní pixel se hledá zdroj).</p></div>
+<div class="card"><h4>Jasová interpolace</h4><ul>
+<li><b>nejbližší soused</b> – nejrychlejší, „schodovité“ hrany</li>
+<li>průměr 4 nejbližších</li>
+<li><b>bilineární</b> – postupná lineární interpolace v x a y, mírně rozmaže</li>
+<li><b>bikubická</b> a další – nejlepší kvalita, nejpomalejší</li></ul>
+<p>Otočení o násobek 90° = jen přeházení řádků a sloupců. Obecný úhel lze rozložit na dva průchody (řádky, pak sloupce).</p></div>
+</div>
+
+<details><summary>Filtrace v čase, ve frekvenční oblasti a restaurace obrazu</summary><div>
+<ul>
+<li><b>V čase:</b> statická scéna → průměr (medián) stejného pixelu přes n snímků; <b>nerozmazává hrany</b>. Pro pohyblivé objekty před statickým pozadím model pozadí s <b>lineárním zapomínáním</b> \(b=\alpha g_k+(1-\alpha)b\) (viz <a href="#pohyb">Pohyb</a>).</li>
+<li><b>Frekvenční oblast:</b> Fourierova (kosinová, vlnková) transformace, filtrace, zpětná transformace. <b>Konvoluční teorém</b>: konvoluce v obraze = součin spekter → oba způsoby dávají stejný výsledek. Dolní propust vyhlazuje, horní zvýrazňuje hrany.</li>
+<li><b>Restaurace:</b> model poruchy \(g=f*h+\nu\) (pohyb, rozostření, turbulence). Apriorní (parametry poruchy známe předem) vs. aposteriorní (odhadnou se z obrazu). <b>Inverzní filtr</b> zesílí šum na vysokých frekvencích („šumová katastrofa“) → pseudoinverzní, nebo <b>Wienerův</b> filtr (minimalizuje střední kvadratickou chybu, počítá se statistikou šumu).</li></ul></div></details>
+
+<h3 id="morfologie">Matematická morfologie</h3>
+<div class="g2">
+<div class="card"><p>Zpracování tvaru pomocí teorie množin: obraz se porovnává s malou množinou bodů – <b>strukturním elementem</b> (SE), kterým se systematicky posouvá po obraze.</p><ul>
+<li><b>Dilatace</b> (vektorový součet) – objekt <b>naroste</b>, zaplní malé díry a spojí blízké části.</li>
+<li><b>Eroze</b> (vektorový rozdíl) – objekt <b>se zmenší</b>, zmizí objekty menší než SE.</li>
+<li><b>Otevření</b> = eroze, pak dilatace – <b>odstraní malé objekty a výběžky</b>, velké tvary zachová.</li>
+<li><b>Uzavření</b> = dilatace, pak eroze – <b>zaplní malé díry a zálivy</b>.</li>
+<li>hit-or-miss, ztenčování, zesilování, kostra, konvexní obal</li></ul></div>
+<div class="card"><h4>K čemu</h4><ul><li>předzpracování binární masky po prahování (šum, díry)</li><li>zdůraznění struktury (kostra, ztenčení)</li><li>popis: plocha, obvod, projekce</li></ul><p>Vyzkoušej v interaktivním filtru výše volby <b>eroze, dilatace, otevření, uzavření</b> (pracují s prahovaným obrazem).</p><p>V MATLABu: <code>imerode</code>, <code>imdilate</code>, <code>imopen</code>, <code>imclose</code>, <code>strel('disk',3)</code>.</p></div>
+</div>
+</div>
+</section>
+
+<section id="segmentace" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 5 (Segmentace), návod k úloze 3 (barva kůže) a 9 (prahování v MATLABu)</span></div>
+<h2>Segmentace: prahování, hrany, oblasti</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Segmentace rozdělí obraz na části, které odpovídají <b>objektům a pozadí</b>: každému pixelu přiřadí index segmentu. Výsledkem je obvykle <b>binární obraz</b> (maska) nebo seznam oblastí. Nejjednodušší a v průmyslu nejčastější je <b>prahování</b> – funguje, když se objekt od pozadí liší jasem nebo barvou (a to zařídí dobré <a href="#osvetleni">osvětlení</a>). Když ne, hledají se <b>hranice</b> (hrany) nebo se rostou <b>oblasti</b>.</div>
+
+<div class="vs">
+<div class="card"><h4>Prahováním</h4><p>prosté, s více prahy, částečné, adaptivní (lokální), s hysterezí</p></div>
+<div class="card"><h4>Z obrazu hran</h4><p>prahování obrazu hran, Canny, sledování hranice, heuristické (grafy), aktivní kontury, level-set, Houghova transformace</p></div>
+<div class="card"><h4>Oblastmi</h4><p>spojování, štěpení, štěpení a spojování, watershed, shluková analýza (K-means, Mean-shift)</p></div>
+<div class="card"><h4>Další</h4><p>znalostní (srovnání se vzorem), hybridní (neuronové sítě, morfologie, amplitudová projekce)</p></div>
+</div>
+<p><b>Kompletní segmentace</b> = oblasti jednoznačně odpovídají objektům; <b>částečná</b> = oblasti jsou homogenní (jas, barva, textura), ale objektům přímo neodpovídají. Potíže: šum, nerovnoměrné osvětlení, překrývající se objekty; různé metody (i parametry) dávají různé výsledky a žádná nefunguje na všechno.</p>
+
+<h3 id="prahovani">Prahování</h3>
+<div class="g2">
+<div class="card">
+\[f(i,j)=\begin{cases}1 & g(i,j)>T\ \text{(objekt)}\\ 0 & g(i,j)\le T\ \text{(pozadí)}\end{cases}\]
+<ul>
+<li><b>S více prahy</b> – pixel dostane index podle intervalu jasu, do kterého padne.</li>
+<li><b>Částečné (poloprahování)</b> – pozadí se vynuluje, objekt si ponechá původní jas (nebo jas mezi dvěma prahy).</li>
+<li><b>Adaptivní (lokální)</b> – práh je <b>funkcí polohy</b>: pro každou oblast, nebo z okolí každého pixelu (např. střední hodnota okna 11×11). Řeší <b>nerovnoměrné osvětlení</b>. Pozor na velikost okna a na artefakty na hranicích oblastí (překryv, interpolace).</li>
+<li><b>S hysterezí</b> – dva prahy, viz Canny.</li>
+<li>Barevný obraz: práh na vybrané složce, na více složkách současně, nebo ve vhodnějším modelu (HSV, YCbCr – <a href="#kuze">kůže</a>).</li></ul></div>
+<div class="card"><h4>Jak určit práh</h4><ul>
+<li><b>experimentálně</b> (ručně)</li>
+<li><b>z histogramu</b> – pro <b>bimodální</b> histogram minimum mezi dvěma vrcholy, nebo polovina vzdálenosti vrcholů</li>
+<li><b>Otsu</b> – automaticky, i když se rozsahy překrývají: minimalizuje vnitřní rozptyl tříd, ekvivalentně <b>maximalizuje rozptyl mezi třídami</b>
+\[\sigma_b^2(T)=n_0(T)\,n_1(T)\,\big(\mu_0(T)-\mu_1(T)\big)^2\]
+n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední jasy</li>
+<li><b>procentní</b> – víš, kolik plochy objekt zabírá (např. 20 % stránky pokrývá text) → práh z kumulativního histogramu</li>
+<li><b>ze statistik</b> oblasti – průměr, medián, (max + min)/2</li>
+<li><b>z globální znalosti</b> – např. známá barva kůže</li></ul></div>
+</div>
+
+<h3 id="prah-lab">Interaktivně: histogram, práh a Otsu</h3>
+<div class="card">
+<div id="thCtl"></div>
+<div class="g2"><canvas class="cv" id="thIn" width="256" height="192" aria-label="Vstupní obraz"></canvas><canvas class="cv" id="thOut" width="256" height="192" aria-label="Binární obraz"></canvas></div>
+<div id="thPlot"></div>
+<p class="out" id="thOut2" aria-live="polite"></p>
+<p class="src">Zapni nerovnoměrné osvětlení: globální práh (i Otsu) selže, adaptivní (průměr okna 15×15 minus konstanta) ne. Tenká křivka v histogramu = \(\sigma_b^2(T)\) (v měřítku), její maximum je Otsuův práh.</p>
+</div>
+
+<h3 id="hranice">Segmentace z obrazu hran</h3>
+<div class="g2">
+<div class="card"><p>Požadavky: <b>minimum chyb</b> (žádná vynechaná ani falešná hrana), <b>přesnost</b> polohy, <b>jednoznačnost</b> (jedna hrana = jedna odezva). Problémy: hrana chybí tam, kde hranice je, a je tam, kde hranice není; dvojité hrany. Pomůže <b>apriorní znalost</b> (přibližný tvar, poloha, barva).</p>
+<h4>Cannyho detektor</h4>
+<div class="steps"><div><span><b>Potlačení šumu</b> (Gaussův filtr)</span></div><div><span><b>Velikost a směr gradientu</b> (např. Sobel)</span></div><div><span><b>Ztenčení</b> – ponechá jen lokální maxima ve směru gradientu</span></div><div><span><b>Prahování s hysterezí</b> – nad T<sub>H</sub> hrana hned; pod T<sub>L</sub> nikdy; mezi nimi jen, pokud sousedí s už uznanou hranou</span></div></div></div>
+<div class="card"><ul>
+<li><b>Sledování hranice</b> – známe barvu objektu: najdi první bod objektu po řádcích, v okolí 3×3 hledej další bod hranice, skonči v počátečním bodě. Hranice se zapíše <b>Freemanovým řetězovým kódem</b> (směry 0–7 v osmiokolí; 0 = vpravo, proti směru hodinových ručiček).</li>
+<li><b>Heuristické sledování</b> – hrany jako graf s cenami, hledá se nejlevnější cesta; <b>relaxace hran</b> iteračně zvyšuje nebo snižuje věrohodnost hrany podle sousedních hran.</li>
+<li><b>Ze znalosti polohy</b> – hledá silné hrany s podobným směrem v blízkosti předpokládané hranice; nebo ze známých koncových bodů postupným dělením spojnic.</li>
+<li><b>Aktivní kontury (snakes)</b> – uzavřená kontura se iterativně deformuje k minimu energie: vnitřní síly (hladkost), obrazové (k hranám), vnější (počáteční umístění).</li>
+<li><b>Level-set</b> – kontura je nulová hladina vícerozměrné funkce; zvládne složité tvary a změnu topologie.</li>
+<li><b>Houghova transformace</b> – samostatná kapitola <a href="#hough">Hough</a>.</li></ul></div>
+</div>
+
+<h3 id="oblasti">Metody orientované na oblasti a shlukování</h3>
+<p>Hledají <b>maximální souvislé homogenní oblasti</b> podle zvoleného kritéria (jas, barva, textura, poloha). Hodí se pro zašuměné obrazy, kde se hranice hledají těžko; s hranovými metodami nemusí dát stejný výsledek, často se kombinují.</p>
+<div class="g2">
+<div class="card"><ul>
+<li><b>Spojování oblastí</b> – začni s mnoha malými oblastmi (klidně po pixelu) a spojuj sousední, dokud to dovolí kritérium (např. rozdíl středních jasů &lt; 5). Oblasti musí být <b>homogenní</b> a <b>maximální</b> (sjednocení dvou sousedních už homogenní není). Výsledek závisí na počátečním rozdělení, kritériu, počátku a pořadí.</li>
+<li><b>Štěpení</b> – začni celým obrazem a dělíš, dokud podoblasti nejsou homogenní. <b>Štěpení a spojování</b> pracuje v pyramidě (kvadrantový strom): nehomogenní čtverec rozděl na 4, homogenní sousedy spoj.</li>
+<li><b>Watershed</b> (rozvodí) – jas = výška terénu, terén se zaplavuje z lokálních minim; kde by se voda dvou povodí slila, postaví se hráz. Na šumu dává příliš mnoho oblastí → předzpracování, minimální výška hráze, dodatečné spojení.</li></ul></div>
+<div class="card"><ul>
+<li><b>Shluková analýza</b> – každý pixel = vektor vlastností (barva, okolí, poloha; <b>normalizované</b>), v N-rozměrném prostoru tvoří shluky. Učení <b>bez učitele</b>. Vzdálenost Manhattan (k = 1), Eukleidovská (k = 2), Čebyševova (max).</li>
+<li><b>K-means</b> – zadáš počet shluků K. Opakuj: (a) přiřaď každý vzor nejbližšímu středu μⱼ, (b) přepočítej středy jako průměr přiřazených vzorů; skonči, když se žádný vzor nepřesune. Hranice mezi středy tvoří Voroného diagram.</li>
+<li><b>Mean-shift</b> – v okně kolem vzoru spočítej těžiště (maximum hustoty), posuň se tam a opakuj, dokud se poloha mění. Vzory, které dokonvergují do stejného maxima, tvoří shluk; počet shluků se nezadává. Prostor např. [x, y, jas] nebo [x, y, r, g, b].</li></ul></div>
+</div>
+<details><summary>Znalostní metody: srovnání se vzorem, AAM</summary><div>
+<p><b>Template matching</b> – hledá se poloha (a natočení, měřítko), kde obraz nejlépe odpovídá vzoru. Absolutní shoda nikdy nenastane, hledá se <b>maximum kritéria</b>, např. \(C_3(u,v)=1\big/\sum_{(i,j)\in V}\big(f(i+u,j+v)-h(i,j)\big)^2\), nebo vzájemná korelace (lze rychle přes Fourierovu transformaci). Použití i pro stereo a sledování pohybu (vzor z jednoho snímku se hledá v dalších). Srovnávat lze oblasti, kontury, modely (střední jas, velikost, momenty) i grafy.</p>
+<p><b>Active Appearance Models</b> – statistický model tvaru (význačné body) a textury z ručně anotovaných snímků (zarovnání, PCA). Rychle se přizpůsobí novému obrazu; potřebuje velkou anotovanou sadu a dobrou počáteční polohu.</p></div></details>
+<details><summary>Hybridní metody: projekce, Radonova transformace, neuronové sítě</summary><div><ul>
+<li><b>Amplitudová projekce</b> – součty jasu po řádcích \(V(y)=\sum_x f(x,y)\) a sloupcích \(H(x)=\sum_y f(x,y)\): rychlé oddělení řádků textu, znaků, objektů v řadě.</li>
+<li><b>Radonova transformace</b> – projekce pod obecným úhlem; soubor projekcí = sinogram. Detekce čar, orientace; přímou Radonovu transformaci „počítá“ tomograf (CT), řez se rekonstruuje filtrovanou zpětnou projekcí.</li>
+<li><b>Morfologie</b> – úprava binární masky (spojení, díry, rozklad, kostra, odstranění podle velikosti).</li>
+<li><b>Kohonenova mapa</b> (SOM) – samoorganizující se síť, učení bez učitele soutěží: vítězný neuron (nejbližší vahami) a jeho okolí posune váhy ke vzoru \(w\leftarrow w+\alpha(x-w)\).</li>
+<li><b>Konvoluční sítě (CNN)</b> – vstupem je obraz; konvoluční vrstvy se sdílenými vahami (učí se jádra), redukční (pooling max/mean), případně plně propojená klasifikační vrstva. Úlohy: <b>klasifikace</b> celého snímku (AlexNet, VGG, ResNet), <b>detekce objektů</b> s rámečky (dvoustupňové; jednostupňové YOLO), <b>sémantická segmentace</b> (třída pro každý pixel; enkodér–dekodér U-Net, SegNet; instance segmentation rozliší i jednotlivé kusy), <b>detekce anomálií</b> (klasifikátor s učitelem, nebo rekonstrukce: síť učená jen na dobrých kusech vadu nezrekonstruuje).</li></ul></div></details>
+<details><summary>Segmentace textur a barevná hloubka obrazu</summary><div>
+<p><b>Textura</b> = opakující se struktura se statistickými vlastnostmi, může mít víc úrovní rozlišení (textilie, potisk, dřevo, potraviny, dálkový průzkum). Histogram (tón, kontrast) nestačí – nepostihuje prostorovou strukturu. Popis: výkonové spektrum, autokorelace, <b>Haralickovy příznaky z kookurenční matice</b> (energie, entropie, kontrast, homogenita, korelace), morfologická zrnitost, Gáborovy filtry, Haarovy příznaky, <b>histogram LBP</b>. Segmentace pak shlukováním nebo porovnáním histogramů.</p>
+<p><b>Barevná hloubka:</b> binární (snadné, nepřesné) → šedotónový (256 úrovní; často hrubě binárně a upřesnit v šedém) → barevný (nejpřesnější s apriorní znalostí barvy, nejnáročnější). Barva → šedá: stejné váhy \(0{,}33(R+G+B)\) pro zpracování, nebo podle citlivosti oka \(0{,}299R+0{,}587G+0{,}114B\); případně jen dominantní složka nebo jiný model (HSV, YCbCr). Šedá → binární pro zobrazení: <b>rozptylování</b> (náhodné, maticové, distribuce chyby Floyd–Steinberg).</p></div></details>
+
+<h3 id="indexace">Indexace oblastí (barvení) – jak funguje bwlabel</h3>
+<div class="g2">
+<div class="card">
+<p>Každá souvislá oblast binárního obrazu dostane vlastní číslo 1…N (pozadí 0); největší číslo = počet objektů. Dvouprůchodový algoritmus:</p>
+<div class="steps">
+<div><span><b>1. průchod po řádcích</b>: pro každý pixel objektu se podívej na už obarvené sousedy (4-okolí: vlevo, nahoře; 8-okolí: i diagonály nahoře). Žádný → nová barva. Jedna barva → převezmi. Různé barvy → vezmi jednu a zapiš <b>kolizi</b> do tabulky ekvivalence.</span></div>
+<div><span><b>2. průchod</b>: přebarvi kolizní barvy podle tabulky ekvivalence (a případně přečísluj, aby čísla šla po sobě).</span></div></div>
+<p><b>4- vs. 8-spojitost</b>: diagonálně se dotýkající pixely jsou v 8-okolí jeden objekt, ve 4-okolí dva. Stejný princip má semínkové (záplavové) vyplňování.</p></div>
+<div class="card"><h4>Interaktivně: klikáním kresli objekty</h4><div id="lbCtl"></div><svg id="lbSv" viewBox="0 0 330 230" width="100%" role="img" aria-label="Indexace oblastí"></svg><p class="out" id="lbOut" aria-live="polite"></p></div>
+</div>
+</div>
+</section>
+
+<section id="defekt" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 6</span><span class="src">Zdroje: návod k úloze 6 (Defektoskopie), přednáška 3 (osvětlení), přednáška 10 (rozdílové snímky)</span></div>
+<h2>Defektoskopie: měřicí stav a lokalizace láhve</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Defektoskopie <b>lokalizuje výrobek a hledá vady</b> materiálu (cizí předměty, škrábance, nečistoty, špatné rozměry). Nejdřív se musí vyřešit <b>snímání a osvětlení</b> (u skla transmise s řízenou expozicí → jasově uniformní snímek). Pak dva kroky softwaru: <b>kdy měřit</b> (stavový automat z rozdílových snímků pozná, že láhev stojí na místě) a <b>kde je výrobek</b> (hrany po řádcích → středy → přímka osy metodou nejmenších čtverců). Teprve podle osy se určí oblasti, kde se hledají vady.</div>
+
+<div class="g2">
+<div class="card"><h4>Snímání lahví (z návodu)</h4><ul>
+<li><b>hrdlo</b> – <b>reflexní</b> metoda</li>
+<li><b>dno a stěna</b> – <b>transmisní</b> metoda s řízením expoziční doby (kompenzace barev a odstínů skla); v provozu přes optické vlákno a řídicí kartu</li>
+<li>podle materiálu UV (kontury na kovu) nebo IR (podpovrchové vady ve skle); kontinuální nebo zábleskový režim</li>
+<li>v laboratoři plošný transmisní zdroj (matnice) a <b>napařované zrcadlo</b> (nedotýkat se povrchu!)</li></ul>
+<p>Víc o geometrii osvětlení v kapitole <a href="#osvetleni">Osvětlení</a>.</p></div>
+<div class="card"><h4>Synchronizace: stavový automat</h4>
+<p>Kamera běží ve <b>volnoběžném režimu</b> (snímá pořád). Měřit se má jen ve správnou chvíli. Místo optické závory se stav pozná <b>rozdílovými snímky</b> (<a href="#rozdilove">Pohyb</a>):</p>
+<svg viewBox="0 0 360 170" width="100%" role="img" aria-label="Stavový automat měřicího stavu">
+<defs><marker id="dfA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker></defs>
+<rect x="10" y="20" width="110" height="44" rx="10" fill="var(--pan)" stroke="var(--ink)"/><text x="65" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">statická</text><text x="65" y="54" text-anchor="middle" font-size="12" fill="var(--ink)">prázdný stolek</text>
+<rect x="125" y="110" width="110" height="44" rx="10" fill="var(--pan)" stroke="var(--ink)"/><text x="180" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">dynamická</text><text x="180" y="144" text-anchor="middle" font-size="12" fill="var(--ink)">vkládání/odebírání</text>
+<rect x="240" y="20" width="110" height="44" rx="10" fill="var(--red)" fill-opacity=".14" stroke="var(--red)" stroke-width="2"/><text x="295" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">statická s lahví</text><text x="295" y="54" text-anchor="middle" font-size="12" fill="var(--ink)">= MĚŘICÍ STAV</text>
+<path d="M60 64L132 110" fill="none" stroke="var(--ink)" marker-end="url(#dfA)"/><path d="M146 110L74 64" fill="none" stroke="var(--ink)" stroke-dasharray="4 3" marker-end="url(#dfA)"/>
+<path d="M214 110L258 64" fill="none" stroke="var(--ink)" marker-end="url(#dfA)"/><path d="M276 64L232 110" fill="none" stroke="var(--ink)" stroke-dasharray="4 3" marker-end="url(#dfA)"/>
+<text x="92" y="100" text-anchor="end" font-size="11" fill="var(--mut)" class="halo">pohyb</text><text x="118" y="82" font-size="11" fill="var(--mut)" class="halo">klid</text>
+<text x="232" y="82" text-anchor="end" font-size="11" fill="var(--mut)" class="halo">klid</text><text x="260" y="100" font-size="11" fill="var(--mut)" class="halo">pohyb</text>
+</svg>
+<p>Rozdíl <b>dvou posledních snímků</b> rozliší pohyb × klid; rozdíl <b>vůči snímku prázdného stolku</b> rozliší prázdno × láhev. Snímky mimo měřicí stav slouží jen k určení stavu.</p></div>
+</div>
+
+<h3 id="lokalizace">Lokalizace osy láhve</h3>
+<div class="g2">
+<div class="card"><div class="steps">
+<div><span>Ručně urči meze <b>spodní válcové části</b> láhve, kde budeš hledat okraje (snímky jsou otočené o 90°, proto meze x<sub>min</sub>, x<sub>max</sub>).</span></div>
+<div><span>Po kroku <b>10 px</b> spočítej v každém sloupci (řádku) gradient konvolucí s 1D maskou <b>[1 1 1 0 −1 −1 −1]</b>: maska je derivace s vyhlazením, extrém = hrana. Jeden extrém (kladný) dá okraj b<sub>1</sub>, druhý (záporný) okraj b<sub>2</sub>.</span></div>
+<div><span>Střed: \(c=\tfrac12(b_1+b_2)\) pro každý krok.</span></div>
+<div><span>Osu prolož <b>regresní přímkou</b> <code>polyfit</code>: \(y=kx+q\) (nejmenší čtverce; víc bodů potlačí chybu jednotlivých hran).</span></div>
+<div><span>Vykresli hranice a osu (<code>line</code>), ověř na všech lahvích i při mírném naklonění a posunu; pak hledej vady ve zvolené oblasti podle osy.</span></div></div></div>
+<div class="card"><h4>Interaktivně</h4><div id="dfCtl"></div><canvas class="cv" id="dfCv" width="320" height="170" aria-label="Snímek láhve s nalezenou osou"></canvas><p class="out" id="dfOut" aria-live="polite"></p></div>
+</div>
+<details><summary>Proč maska [1 1 1 0 −1 −1 −1] a ne jen [1 −1]</summary><div>
+<p>Rozdíl dvou sousedních pixelů [1 −1] je derivace, ale velmi citlivá na šum. Maska [1 1 1 0 −1 −1 −1] odečítá <b>součet tří pixelů na jedné straně od tří na druhé</b> – je to derivace z průměrů, tedy vyhlazení + derivace v jednom (stejná myšlenka jako Sobel nebo Canny). Široká maska je odolnější vůči šumu a drobným vadám skla, za cenu horší lokalizace velmi blízkých hran. Znaménko odezvy říká, jestli jas přechází ze světlé do tmavé, nebo opačně → rozliší horní a dolní okraj.</p></div></details>
+
+<div class="lab"><h4>Laboratoř 6 – shrnutí</h4><ol>
+<li>Plošné kontinuální osvětlení, kamera, napařované zrcadlo, 5 lahví; MATLAB smyčka kontinuálního snímání.</li>
+<li>Doplníš <b>detekci měřicího stavu</b> (rozdílové snímky + stavový automat) a stav graficky indikuješ.</li>
+<li>Doplníš <b>lokalizaci osy</b>: meze, gradient maskou po 10 px, vektory hran b₁, b₂, střed c, <code>polyfit</code> → y = kx + q.</li>
+<li>Ověříš na všech lahvích (naklonění, posun) a ve vybrané části hledáš vady (nejlépe automaticky při malém natáčení láhve).</li></ol></div>
+</div>
+</section>
+
+<section id="mereni" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 7</span><span class="src">Zdroje: přednáška 5 (Měření v rovině, Richter), přednáška 5 (Předzpracování – geometrické transformace), návod k úloze 7 (Kalibrace mikroskopu)</span></div>
+<h2>Měření v rovině: měřítko, zkreslení, homogenní souřadnice, subpixel</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Když všechny měřené body leží v <b>jedné známé rovině</b>, stačí jedna kamera a z pixelů se stanou milimetry. Je-li rovina <b>kolmá k ose kamery</b>, kalibrace je jen <b>měřítko</b> v ose x a y – ale platí <b>jen v té jedné vzdálenosti</b> (pokud nemáš telecentrický objektiv). Není-li rovina kolmá, přibude <b>perspektiva</b> (transformace rovina–rovina v homogenních souřadnicích) a vždy je potřeba nejdřív odstranit <b>zkreslení objektivu</b>. Přesnost pod jeden pixel dává <b>subpixelové</b> určení hrany.</div>
+
+<div class="vs">
+<div class="card"><h4>Typy úloh</h4><p>přítomnost, počítání, tvar (čtverec × kruh; lžička × vidlička × nůž), orientace, poloha (→ rychlost), rozměry s tolerančními poli.</p></div>
+<div class="card"><h4>Absolutní vs. relativní měření</h4><p><b>Absolutní</b> = v metrických jednotkách vůči souřadnému systému, vztah se získá <b>kalibrací</b>. <b>Relativní</b> = srovnání s referenčním modelem (výkres, nebo naměřený vzor).</p></div>
+<div class="card"><h4>Apriorní znalost</h4><p>objekty leží v definované rovině → <b>poloha</b> objektu známé velikosti, nebo <b>velikost</b> objektu ve známé poloze; za známých podmínek i 3D z jedné kamery.</p></div>
+</div>
+
+<h3 id="meritko">Kalibrace měřítka (úloha 7)</h3>
+<div class="g2">
+<div class="card"><ul>
+<li>Úloha se zjednoduší na <b>rovinu kolmou k ose kamery</b> → kalibrace = <b>měřítko v obou osách</b> [µm/px].</li>
+<li>Měřítko v x a y zvlášť: pixel nemusí být čtvercový, nebo signál nemusí být digitalizován přesně v poměru k pixelům čipu.</li>
+<li>Bez telecentrického objektivu platí měřítko <b>jen v kalibrované vzdálenosti</b> (u mikroskopu v rovině zaostření).</li>
+<li>Rovina není kolmá → měřítko se mění po ploše snímku (<b>perspektiva</b>) a navíc nebude vše ostré (hloubka ostrosti). Lze řešit i HW: naklonění čipu (Scheimpflug, Canon TS-E).</li>
+<li><b>Kalibrační vzor</b> v úloze nese číslo = <b>počet dvojic čar (černá + bílá) na 1 mm</b>. Čáry najdeš hranovým detektorem a <b>Houghovou transformací</b> (<a href="#hough">Hough</a>); z jejich vzdálenosti v pixelech plyne měřítko.</li></ul></div>
+<div class="card"><h4>Kalkulačka měřítka</h4>
+<div class="calc">
+<div><label for="mLp">Dvojic čar na mm</label><input id="mLp" type="number" value="10" min="0.1" step="0.1"></div>
+<div><label for="mPx">Naměřená perioda [px]</label><input id="mPx" type="number" value="38.4" min="0.1" step="0.1"></div>
+<div><label for="mN">Rozměr objektu [px]</label><input id="mN" type="number" value="512" min="0"></div>
+</div>
+<p class="out" id="mOut" aria-live="polite"></p>
+<p class="src">Perioda = vzdálenost dvou sousedních stejných hran (černá → bílá) = 1 dvojice čar. Přesnější je změřit přes mnoho period a vydělit jejich počtem. Pozor: <code>houghpeaks</code> vrací index, hodnotu ρ je třeba přepočítat podle rozlišení zvoleného ve funkci <code>hough</code>.</p></div>
+</div>
+
+<h3 id="zkresleni">Zkreslení objektivu a jeho korekce</h3>
+<div class="g2">
+<div class="card">
+<p>Zkreslení je <b>nelineární</b>: přímky v rovině se na čipu zakřiví. Korekce je <b>první krok</b>, teprve pak se dají použít lineární (projektivní) transformace.</p>
+\[\begin{aligned}x_d&=x\,(1+k_1r^2+k_2r^4+k_3r^6)\\y_d&=y\,(1+k_1r^2+k_2r^4+k_3r^6)\end{aligned}\qquad r^2=x^2+y^2\]
+<p>(radiální, souměrné kolem středu; k₁ &lt; 0 soudek, k₁ &gt; 0 poduška). Tangenciální (čip natočený k optice):</p>
+\[\begin{aligned}x_d&=x+2p_1xy+p_2(r^2+2x^2)\\y_d&=y+p_1(r^2+2y^2)+2p_2xy\end{aligned}\]
+<p>Koeficienty se určí <b>metodou nejmenších čtverců</b> z kalibračního vzoru (mřížka, šachovnice). Kvalitu ukáže <b>rozložení chyb</b> v kříženích čar: málo koeficientů → chyba má systematický trend; dost koeficientů → chyba je náhodná.</p></div>
+<div class="card"><h4>Interaktivně: radiální zkreslení mřížky</h4><div id="dsCtl"></div><svg id="dsSv" viewBox="0 0 300 220" width="100%" role="img" aria-label="Zkreslená mřížka"></svg></div>
+</div>
+
+<h3 id="homogenni">Homogenní souřadnice a projektivní transformace</h3>
+<div class="g2">
+<div class="card"><ul>
+<li>Přidá se jeden rozměr navíc: bod v rovině \((x,y)\) → \((x,y,1)\), obecně \((wx,wy,w)\). Skutečné souřadnice dostaneš vydělením poslední složkou.</li>
+<li>Projektivní transformace (perspektiva, rovina → rovina) je v homogenních souřadnicích <b>lineární</b> – jedno násobení maticí 3×3:
+\[\begin{bmatrix}wx'\\wy'\\w\end{bmatrix}=\begin{bmatrix}h_{11}&h_{12}&h_{13}\\h_{21}&h_{22}&h_{23}\\h_{31}&h_{32}&1\end{bmatrix}\begin{bmatrix}x\\y\\1\end{bmatrix}\]
+8 neznámých → stačí <b>4 odpovídající si body</b> (žádné 3 na přímce); víc bodů + nejmenší čtverce potlačí šum.</li>
+<li>Transformace se <b>skládají násobením matic</b> (posun, otočení, měřítko, perspektiva, i zrcadla).</li>
+<li>Bod a přímka jsou <b>duální</b>: přímka dvěma body \(l=p_1\times p_2\), průsečík dvou přímek \(p=l_1\times l_2\); bod p leží na přímce l, když \(l^\top p=0\) – stejné výpočty pro body i přímky.</li></ul></div>
+<div class="card"><h4>Proč se rovnice přenásobují jmenovatelem</h4>
+<p>V 1D: \(a=\frac{t_{11}b+t_{12}}{t_{21}b+t_{22}}\). Kdybys minimalizoval tuhle chybu přímo, hrozí dělení nulou. Proto se rovnice přenásobí jmenovatelem a minimalizuje se
+\[Q=\sum_i\big(a_i(t_{21}b_i+t_{22})-(t_{11}b_i+t_{12})\big)^2\]
+– to je <b>lineární</b> v neznámých t a řeší se nejmenšími čtverci (s podmínkou t₂₂ = 1, nebo přes vlastní čísla). Stejný trik je v <a href="#kalibrace-mnc">kalibraci triangulace</a>.</p>
+<h4>Rektifikace, warping, morphing</h4><ul>
+<li><b>Rektifikace</b> – převod snímku do pohledu „z jiného směru“ (letecké snímky, stereo s rovnoběžnými epipolárními liniemi). Vysoké objekty mimo rovinu vyjdou chybně → spíš malé korekce.</li>
+<li><b>Warping</b> – změna tvaru obrazu podle dvojic bodů (trojúhelníky, thin plate spline: lineární transformace + lokální korekce + penalizace změny).</li>
+<li><b>Morphing</b> – plynulý přechod: warping obou snímků po krocích + prolínání.</li></ul></div>
+</div>
+
+<h3 id="subpixel">Subpixelové měření</h3>
+<div class="g2">
+<div class="card">
+<p>Hrana objektu většinou neleží přesně na hranici pixelu. Z průběhu jasu přes několik pixelů lze její polohu určit <b>přesněji než na 1 px</b> (typicky desetiny pixelu):</p><ul>
+<li><b>inflexní bod</b> průběhu hrany = maximum derivace; poloha maxima se zpřesní proložením paraboly třemi body nebo těžištěm derivace</li>
+<li><b>víc pixelů</b> – poloha z mnoha hodnot (např. proložení přímky celou hranou, plocha objektu)</li>
+<li>nejdřív <b>snížit šum</b>: průměrování snímků (vyšší bitová hloubka), „široké“ filtry, lepší HW</li>
+<li>správně nastavený detektor: rozmazat a derivovat = filtr pro <b>střední frekvence</b> (zvýrazní hranu, ne šum)</li></ul>
+<p>Přesnost polohy dále závisí na velikosti objektu v px, bitové hloubce a kvalitě optiky. Difúzní světlo zpřesní polohu hrany.</p></div>
+<div class="card"><h4>Interaktivně: kde přesně je hrana</h4><div id="spxCtl"></div><div id="spxPlot"></div><p class="out" id="spxOut" aria-live="polite"></p></div>
+</div>
+
+<div class="lab"><h4>Laboratoř 7 – co v ní děláš a proč</h4><ol>
+<li>Mikroskop s kamerou: nastavíš zvětšení a ručně zaostříš.</li>
+<li>Kalibrační vzor natočíš tak, aby čáry šly co nejlépe najít v ose x (pak v ose y).</li>
+<li><b>Hranový detektor</b> → binární snímek hran → <code>hough</code> a <code>houghpeaks</code> najdou čáry → z jejich vzdáleností <b>šířka čar a měřítko</b> (vzor: dvojic čar na mm).</li>
+<li>Totéž pro osu y; pak změříš testovací vzorek (čarový obrazec, hologram) a ověříš posuvným měřítkem.</li></ol></div>
+</div>
+</section>
+
+<section id="hough" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 7</span><span class="src">Zdroje: přednáška 5 (Segmentace – Houghova transformace), návod k úloze 7 (Kalibrace mikroskopu)</span></div>
+<h2>Houghova transformace: přímky, kružnice a obecné tvary</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Každý hranový bod <b>hlasuje</b> pro všechny přímky (kružnice…), které jím mohou procházet. Hlasy se sčítají v <b>akumulátoru</b> v prostoru parametrů. Přímka, na které leží hodně bodů, dostane hodně hlasů → <b>maximum akumulátoru = nalezená přímka</b>. Bod v obraze se mapuje na křivku v prostoru parametrů a přímka v obraze na bod. Funguje i s přerušenou hranou, šumem a částečným zakrytím; vstupem je nejlépe <b>binární snímek hran</b>.</div>
+
+<h3 id="hough-primka">Přímka: proč normálový tvar</h3>
+<div class="g2">
+<div class="card">
+<p>Ve tvaru \(y = kx + q\) se přímka zobrazí na bod [k, q] a bod na přímku v prostoru kq. Nevýhoda: směrnice k může být <b>libovolné reálné číslo</b> (svislá přímka má k = ∞) – akumulátor nejde omezit.</p>
+<p>Proto <b>normálový tvar</b>:</p>
+\[r = x\cos\theta + y\sin\theta\]
+<p>r = délka normály z počátku, θ = úhel normály s osou x. Oba parametry jsou omezené: θ ∈ ⟨0; 360), r ∈ ⟨0; úhlopříčka obrazu⟩. Bod obrazu se zobrazí na <b>sinusoidu</b> v prostoru (θ, r), přímka na bod – <b>průsečík sinusoid</b>.</p></div>
+<div class="card"><h4>Algoritmus</h4>
+<div class="steps">
+<div><span>Pro všechny body binárního hranového snímku, kde I(x, y) = 1:<br>pro θ od 0 do 359 spočítej \(r = x\cos\theta+y\sin\theta\) a do akumulátoru H[θ, r] přičti 1.</span></div>
+<div><span>Najdi maximum (maxima) akumulátoru H.</span></div>
+<div><span>Každé maximum (θ, r) je jedna přímka.</span></div></div>
+<p>V MATLABu: <code>[H,T,R] = hough(BW)</code>, <code>P = houghpeaks(H,n)</code>, <code>houghlines</code>. Pozor: <code>houghpeaks</code> vrací <b>indexy</b>, skutečné ρ a θ jsou <code>R(P(:,1))</code>, <code>T(P(:,2))</code> (podle zvoleného kroku).</p></div>
+</div>
+
+<h3 id="hough-lab">Interaktivně: akumulátor</h3>
+<p>Klikni do levého obrazu a přidej body (nebo zvol předvolbu). Vpravo je akumulátor (θ vodorovně 0–359°, r svisle), světlejší = víc hlasů. Kroužek = maximum, červeně nalezená přímka.</p>
+<div class="card">
+<div id="hgCtl"></div>
+<div class="g2"><canvas class="cv" id="hgIm" width="240" height="180" aria-label="Obrazový prostor – kliknutím přidej bod"></canvas><canvas class="cv" id="hgAcc" width="360" height="180" aria-label="Houghův prostor"></canvas></div>
+<p class="out" id="hgOut" aria-live="polite"></p>
+</div>
+
+<h3 id="hough-kruznice">Kružnice a zobecněná HT</h3>
+<div class="g2">
+<div class="card"><h4>Kružnice</h4>
+\[(x-a)^2+(y-b)^2=r^2\quad\text{nebo}\quad x=a+r\cos\varphi,\ y=b+r\sin\varphi\]
+<p>Hledané parametry a, b, r → <b>trojrozměrný</b> akumulátor, výrazně víc výpočtů. Velmi pomůže, když <b>jeden parametr znáš</b> (poloměr) nebo omezíš interval: pak každý hranový bod hlasuje kružnicí o poloměru r kolem sebe a maximum je ve <b>středu</b> hledané kružnice.</p></div>
+<div class="card"><h4>Zobecněná HT</h4>
+<p>Pro tvary bez jednoduchého analytického popisu: hranice vzoru se uloží jako <b>tabulka (LUT)</b> relativních poloh bodů hranice k referenčnímu bodu (těžiště). Každý hranový bod pak hlasuje pro polohy referenčního bodu podle tabulky. Změna měřítka a natočení = další dimenze akumulátoru.</p></div>
+</div>
+<div class="g2">
+<div class="card"><h4 class="pros">Výhody</h4><ul class="pros"><li>málo citlivá na šum</li><li>nevadí přerušená hranice</li><li>funguje i při částečném zakrytí</li></ul></div>
+<div class="card"><h4>Nevýhody</h4><ul class="cons"><li>diskretizace: blízké rovnoběžky splynou v jedno maximum</li><li>zkreslení objektivu „zakřiví“ přímku → víc maxim</li><li>tlustá hrana = víc přímek (proto ztenčit)</li><li>dá <b>přímku, ne úsečku</b> (nic o začátku a konci)</li><li>výpočetně náročná – zrychlení: náhodný výběr bodů (<b>RHT</b>, Monte Carlo), <b>pyramidy</b> (hrubě, pak zpřesnit v zajímavých oblastech)</li></ul></div>
+</div>
+</div>
+</section>
+
+<section id="triangulace" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 2</span><span class="src">Zdroje: návod k úloze 2 (Aktivní triangulace), přednáška 12 (Optické 3D měření), přednáška 5 (Měření v rovině)</span></div>
+<h2>Aktivní triangulace: laser + kamera = dálkoměr</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Laser, kamera a osvětlený bod tvoří <b>triangulační trojúhelník</b>. Známe <b>bázi</b> b (vzdálenost laser–kamera) a úhel laseru α; úhel β na straně kamery plyne z toho, <b>na kterém pixelu</b> se světlý bod objeví. Ze dvou úhlů a strany se dopočítá vzdálenost. „Aktivní“ = scénu osvětlujeme my, takže víme, kde světlo je. V praxi se geometrie neměří, ale <b>kalibruje</b>: změříš několik známých vzdáleností a metodou nejmenších čtverců najdeš převod pixel → vzdálenost.</div>
+
+<h3 id="tri-geometrie">Geometrie a vzorce (úloha 2)</h3>
+<div class="g2">
+<div class="dia"><svg viewBox="0 0 380 260" width="100%" role="img" aria-label="Triangulační trojúhelník">
+<defs><marker id="tA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--red)"/></marker></defs>
+<path d="M30 40H350" stroke="var(--line)" stroke-width="10"/><text x="190" y="22" text-anchor="middle" font-size="12" fill="var(--mut)">stěna / měřený objekt</text>
+<rect x="44" y="210" width="40" height="22" rx="3" fill="var(--red)"/><text x="64" y="250" text-anchor="middle" font-size="12" fill="var(--ink)">laser</text>
+<rect x="264" y="206" width="56" height="30" rx="4" fill="var(--sl)"/><text x="292" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">kamera</text>
+<path d="M64 221L296 47" stroke="var(--red)" stroke-width="2" marker-end="url(#tA)"/>
+<path d="M300 44L292.7 206" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="6 4"/>
+<circle cx="300" cy="44" r="5" fill="var(--red)"/>
+<path d="M264 221H336" stroke="var(--mut)" stroke-dasharray="3 3"/><path d="M84 221H264" stroke="var(--ink)" stroke-width="1.6"/>
+<text x="178" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" class="halo">b (báze)</text>
+<path d="M110 221A46 46 0 0 0 100.8 193.4" fill="none" stroke="var(--ink)"/><text x="116" y="210" font-size="13" fill="var(--ink)" class="halo">α</text>
+<path d="M252 221A40 40 0 0 1 293.8 181" fill="none" stroke="var(--ink)"/><text x="250" y="196" font-size="13" fill="var(--ink)" class="halo">β</text>
+<path d="M330 44V221" stroke="var(--mut)" stroke-dasharray="3 3"/><path d="M300 44H336" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="338" y="140" font-size="13" font-weight="700" fill="var(--ink)" class="halo">l</text>
+</svg></div>
+<div class="card">
+<p>Světlý bod dopadne na pixel k z celkového počtu pxl, c = délka čipu [mm], f = ohnisko:</p>
+\[a=\frac{c\,k}{pxl}\qquad \beta=\operatorname{arctg}\frac{c/2-a}{f}+90^\circ\]
+\[l=\frac{b\,\sin\alpha\,\sin\beta}{\sin(180^\circ-\alpha-\beta)}\]
+<p>Bližší objekt → menší β → větší projekce a → bod se posune na čipu (v návodu doprava).</p>
+<p><b>Přesnost je lepší</b> s větší bází b, větším rozlišením pxl a delším ohniskem f. <b>Horší</b> s větším čipem c (větší pixely) a s větší vzdáleností l.</p>
+<p>Pro označení povrchu se používá <b>paprsek</b> (1D, bod), <b>pruh</b> (2D, profil – svary, formy) nebo <b>strukturované světlo</b> (3D: vzor, barevný kód, moiré, fázový posuv).</p></div>
+</div>
+
+<h3 id="tri-lab">Interaktivně: převodní křivka a rozlišení</h3>
+<div class="card">
+<div id="trCtl"></div>
+<div id="trPlot"></div>
+<p class="out" id="trOut" aria-live="polite"></p>
+<p class="src">Laser svírá s bází pevný úhel α = 60°, čip má pxl pixelů po 14 µm. Strmá část křivky = velká vzdálenost = jeden pixel odpovídá velkému kusu vzdálenosti (horší rozlišení).</p>
+</div>
+
+<h3 id="kalibrace-mnc">Kalibrace nejmenšími čtverci</h3>
+<div class="g2">
+<div class="card">
+<p>Výpočet z geometrie je citlivý na přesnost změření b, f, c a je výpočetně náročný. Proto <b>kalibrace</b>. Zobrazení 1D → 1D (vzdálenost l ↔ pixel k) je projektivní, v homogenních souřadnicích:</p>
+\[\begin{bmatrix}h\,l\\h\end{bmatrix}=\begin{bmatrix}t_1&t_2\\t_3&1\end{bmatrix}\begin{bmatrix}k\\1\end{bmatrix}\quad\Rightarrow\quad l=\frac{k\,t_1+t_2}{k\,t_3+1}\]
+<p>Prvek t₂₂ je volitelné měřítko, proto = 1. Po vynásobení jmenovatelem je rovnice <b>lineární</b> v neznámých:</p>
+\[k\,t_1+t_2-l\,k\,t_3=l\]
+<p>Každý kalibrační bod (k<sub>i</sub>, l<sub>i</sub>) dá jeden řádek soustavy \(B\,t=L\):</p>
+\[\begin{bmatrix}k_1&1&-l_1k_1\\ \vdots&\vdots&\vdots\\ k_N&1&-l_Nk_N\end{bmatrix}\begin{bmatrix}t_1\\t_2\\t_3\end{bmatrix}=\begin{bmatrix}l_1\\ \vdots\\ l_N\end{bmatrix}\qquad t=B^+L=(B^\top B)^{-1}B^\top L\]
+<p>Tři neznámé → aspoň <b>3 body</b>; víc bodů potlačí chyby měření.</p></div>
+<div class="card"><h4>Interaktivně: kalibrace se šumem</h4><div id="clCtl"></div><div id="clPlot"></div><p class="out" id="clOut" aria-live="polite"></p></div>
+</div>
+
+<div class="lab"><h4>Laboratoř 2 – co v ní děláš a proč</h4><ol>
+<li>Hlavice: <b>4 bodové lasery + řádková kamera</b> (Line 531, objektiv 50 mm). Signál kamery sleduješ <b>osciloskopem</b>: záporné pulzy = synchronizace řádku, kladné pulzy = světlé body laserů.</li>
+<li>Určíš <b>řádkovou periodu</b>; poloha laseru v řádku = <b>čas</b> od synchronizačního pulzu (čas ~ pixel k).</li>
+<li>Pro <b>10 vzdáleností</b> od stěny zapíšeš časy všech 4 laserů; MATLAB vypočte matice T₁…T₄ nejmenšími čtverci. Zkontroluješ shodu a součet kvadrátů odchylek.</li>
+<li>Ověříš na jiné vzdálenosti (pásmo) a vysvětlíš rozdíl; změříš testovací objekt.</li>
+<li><b>Bezpečnost:</b> laser nesmí zasáhnout oko, ani odrazem od lesklých ploch (hodinky, prsteny).</li></ol></div>
+
+<details><summary>Kde je triangulace v širším přehledu 3D metod (přednáška 12)</summary><div>
+<p>Optické měření vzdálenosti má tři principy: <b>triangulace</b>, <b>interferometrie</b>, <b>doba letu (ToF)</b>. Triangulační metody: aktivní triangulace, pasivní (stereo, tvar z pohybu), fokusovací techniky, teodolity, „shape-from-X“ (stínování, silueta, textura), hluboké učení. Podrobněji v kapitole <a href="#stereo">Stereo a 3D</a>.</p>
+<p><b>Úskalí aktivní triangulace:</b> konkávní místa (zastínění laseru nebo kamery), plochy kolmé na obrazovou rovinu a rovnoběžné se světlem, povrch (lesk, barva, průhlednost).</p></div></details>
+</div>
+</section>
+
+<section id="stereo" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 8</span><span class="src">Zdroje: návod k úloze 8 (Pasivní triangulace), přednáška 12 (Optické 3D měření)</span></div>
+<h2>Pasivní triangulace (stereo) a další 3D metody</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Projekcí do kamery se ztratí hloubka. Dvě kamery vidí tentýž bod <b>z různých míst</b>, takže se jeho obraz v levém a pravém snímku <b>posune</b> – to je <b>paralaxa</b> (disparita) p. Čím je bod blíž, tím je posun větší: \(Z = f\,b/p\). „Pasivní“ = nepotřebuje vlastní zdroj světla, jen <b>najít stejný bod v obou snímcích</b> (korespondence). Přesnost roste s <b>větší bází</b>, ale zmenšuje se <b>společně viditelný prostor</b>.</div>
+
+<h3 id="stereo-vzorce">Rovnoběžné osy (úloha 8)</h3>
+<div class="g2">
+<div class="card">
+<p>Dvě stejné kamery s <b>rovnoběžnými optickými osami</b>, báze b<sub>x</sub>, zobrazovací konstanta f (v pixelech). Bod P(X, Y, Z) se promítne do prvního snímku na x′, y′ a do druhého na x″:</p>
+\[p=x'-x''\qquad X=x'\,\frac{b_x}{p}\qquad Y=y'\,\frac{b_x}{p}\qquad Z=f\,\frac{b_x}{p}\]
+<p>(x′, y′ se měří od středu snímku, X a Y vůči první kameře.) Výpočet je jednoduchý a při pečlivém nastavení <b>není třeba znát úhly natočení</b>; báze určuje jen <b>měřítko</b> – bez ní dostaneš tvar, ale ne velikost.</p>
+<p><b>Chyba hloubky</b> z chyby paralaxy o 1 px: \(\Delta Z\approx \dfrac{Z^2}{f\,b_x}\,\Delta p\) – roste s <b>kvadrátem vzdálenosti</b>, klesá s bází a ohniskem. (Odvozeno derivací Z = f b/p.)</p></div>
+<div class="card"><h4>Interaktivně: pohled shora</h4><div id="stCtl"></div><svg id="stSv" viewBox="0 0 420 270" width="100%" role="img" aria-label="Stereo – pohled shora"></svg><p class="out" id="stOut" aria-live="polite"></p></div>
+</div>
+
+<h3 id="stereo-obecne">Obecné stereo: kalibrace, epipolární geometrie, disparita</h3>
+<div class="vs">
+<div class="card"><h4>Projekční model</h4>
+\[x = P\,X = K\,(R\,|\,t)\,X\]
+<p><b>Vnitřní parametry</b> K (kamera sama): zobrazovací konstanty, střed projekce, zkosení, + nelineární zkreslení. <b>Vnější parametry</b> (R | t): poloha a natočení kamery. Kalibrace obou → přesná rekonstrukce pro statickou soustavu; nebo vnitřní kalibrovat a vnější počítat průběžně; nebo autokalibrace.</p></div>
+<div class="card"><h4>Epipolární geometrie</h4><p>Bod nalezený v jednom snímku leží ve druhém snímku na <b>epipolární přímce</b> (průmět paprsku „ohnisko – bod – nekonečno“). Hledání korespondence se tak zúží <b>z 2D na 1D</b>. Matematicky <b>fundamentální matice</b> F: \(x_R^\top F\,x_L=0\). Závisí jen na parametrech kamer, ne na scéně.</p></div>
+<div class="card"><h4>Korespondence a hustá mapa</h4><p>Významné body (SIFT, SURF, ORB, BRISK) → filtrace chybných párů (<b>RANSAC</b>) → fundamentální matice → vnější parametry → triangulace. Hustá rekonstrukce: <b>rektifikace</b> (korespondence ve stejném řádku) a <b>mapa disparity</b> pro skoro každý pixel.</p></div>
+</div>
+<p>Varianty pasivní triangulace: víc kamer (známá orientace nebo samokalibrace), <b>jedna kamera v různých polohách</b> (structure from motion, multi-view stereo), jedna kamera a pohybující se objekt. Úhlová paralaxa γ (úhel sdružených paprsků) je pro bližší body větší a nesmí klesnout pod určité minimum.</p>
+
+<h3 id="metody3d">Přehled optických 3D metod</h3>
+<table class="stack"><thead><tr><th>Princip</th><th>Metody</th><th>Pro a proti</th></tr></thead><tbody>
+<tr><td><b>Triangulace</b></td><td>aktivní (paprsek, pruh, strukturované světlo), pasivní (stereo, SfM, MVS), fokusovací, teodolity, shape-from-X, hluboké učení</td><td>nejpoužívanější v počítačovém vidění; úskalí: zákryty, lesklé a netexturované povrchy</td></tr>
+<tr><td><b>Fokusovací</b></td><td>konfokální mikroskopie, <b>shape-from-focus</b> (série snímků přes ostření, hloubka = rovina max. ostrosti – stejné kritérium jako v <a href="#ostreni">úloze 5</a>), depth-from-defocus</td><td>rozlišení v z dané hloubkou ostrosti a aperturou</td></tr>
+<tr><td><b>Teodolity</b></td><td>2 a víc teodolitů měří úhly</td><td>relativní chyba pod 10⁻⁶, ale pomalé (stavebnictví, geodézie)</td></tr>
+<tr><td><b>Shape-from-X</b></td><td>ze stínování (normály z jasu, známé světlo a kamera), ze siluety, z textury</td><td>jedna kamera, předpoklady o povrchu</td></tr>
+<tr><td><b>Interferometrie</b></td><td>Michelson; více vlnových délek, bílé světlo, holografická, skvrnová (speckle)</td><td>extrémně přesná, ale jednoznačná jen v rozsahu λ/2 (nevíš, zda roste, či klesá); deformace, povrchy</td></tr>
+<tr><td><b>Doba letu (ToF)</b></td><td><b>dToF</b>: \(d=c\,\tau/2\) (pulz; LiDAR, dálkoměry); <b>iToF</b>: fázový posun modulovaného světla (3D ToF kamery)</td><td>dToF velký dosah, drahá pikosekundová elektronika; iToF vysoké rozlišení na krátkou vzdálenost, fázová nejednoznačnost, rušení</td></tr>
+<tr><td><b>Hluboké učení</b></td><td>hluboké stereo a MVS, monokulární odhad hloubky, NeRF, 3D Gaussian splatting</td><td>husté pokrytí i hladkých ploch; monokulárně <b>nejednoznačné měřítko</b>, „halucinace“ zakrytých částí</td></tr>
+</tbody></table>
+
+<details><summary>Chyba diskretizace a reprezentace těles</summary><div>
+<p><b>Chyba diskretizace:</b> všechny body, které se promítnou do jednoho pixelu, mají jednu hodnotu → nejistota polohy dx, dy, dz roste se vzdáleností od čipu a od středu snímku; závisí na velikosti pixelu, f, bázi D.</p>
+<p><b>Reprezentace těles:</b></p><ul>
+<li><b>hraniční</b> (popis povrchu, nejčastější výsledek měření): vrcholová (mračno bodů, nejednoznačná), hranová (drátový model), plošková (síť – mesh, výšková mapa), strukturovaná (okřídlená hrana, půlhrana); plochy i jako Bézier, B-spline, NURBS</li>
+<li><b>objemová</b>: voxely (3D pole obsazeno/prázdno), oktalové stromy (adaptivní dělení na 8)</li>
+<li><b>šablonování</b> (sweeping): profil tažený po páteři – translační, rotační, obecné</li>
+<li><b>CSG</b>: primitiva (kvádr, koule, válec…) + množinové operace + transformace, uloženo jako strom</li></ul></div></details>
+<details><summary>3D transformace v homogenních souřadnicích</summary><div>
+<p>Bod [X, Y, Z] → [x, y, z, w], X = x/w atd. Transformace = matice 4×4, skládání = násobení matic (<b>záleží na pořadí</b>), inverzní transformace = inverzní matice. V přednášce se používá řádkový vektor \(P'=P\cdot A\), takže posun je v <b>posledním řádku</b>.</p><ul>
+<li><b>posun</b> (X<sub>T</sub>, Y<sub>T</sub>, Z<sub>T</sub> v posledním řádku), <b>otočení</b> kolem os x, y, z (sin, cos), otočení kolem bodu R = posun do počátku · otočení · zpětný posun</li>
+<li><b>měřítko</b> S<sub>x</sub>, S<sub>y</sub>, S<sub>z</sub> na diagonále; <b>souměrnosti</b> = měřítko s koeficienty ±1</li>
+<li><b>zkosení</b>; <b>promítání</b> rovnoběžné (zanedbá z) a středové \(x'=x\,\frac{d}{d-z}\) (vzdálenější menší; 1-, 2-, 3bodová perspektiva)</li></ul>
+<p>Použití: navádění robotů, montáž, svařování, 3D mapy, navigace.</p></div></details>
+
+<div class="lab"><h4>Laboratoř 8 – co v ní děláš a proč</h4><ol>
+<li>Dvě kamery 1280×960 px (1/2″ CCD), objektivy 12 mm. Ověříš, že měřená scéna je vidět z obou kamer; nastavíš clonu a ostření a už je neměníš.</li>
+<li><b>Rovnoběžné osy</b>: značky na zdi s roztečí rovnou bázi se musí zobrazit <b>do středů snímků</b> (značky a středy kamer tvoří obdélník).</li>
+<li>Určíš <b>zobrazovací konstantu f v pixelech</b>, např. z poměru: vzdálenost stěny / šířka viditelné plochy = f / šířka snímku v px.</li>
+<li>Nasnímáš prostorový útvar, ručně najdeš odpovídající body, spočítáš X, Y, Z a v MATLABu vykreslíš tři čtyřúhelníky stěn (mají být kolmé). Ověříš aspoň tři vzdálenosti metrem.</li></ol></div>
+</div>
+</section>
+
+<section id="popis" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 9</span><span class="src">Zdroje: přednáška 8 (Popis objektů, Horák), návod k úloze 9 (Popis a klasifikace)</span></div>
+<h2>Popis objektů: příznaky, momenty, tvar</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Každý segmentovaný objekt se změří a převede na <b>příznakový vektor</b> X = [x₁, x₂, …] (plocha, obvod, kompaktnost, barva…). Klasifikátor pak rozhoduje <b>jen podle tohoto vektoru</b>, takže příznaky musí být <b>podobné pro objekty stejné třídy</b> a <b>rozdílné pro různé třídy</b> – a ideálně se nemají měnit s posunem, otočením a velikostí. Vybrat dobré příznaky je hlavní a nejtěžší část návrhu.</div>
+
+<div class="vs">
+<div class="card"><h4>Požadavky na příznaky</h4><ul>
+<li><b>invariantnost</b> – nezávislost na jasu, kontrastu, posunu, otočení, měřítku</li>
+<li><b>spolehlivost</b> – stejná třída → podobné hodnoty</li>
+<li><b>diskriminabilita</b> – různé třídy → různé hodnoty</li>
+<li><b>efektivita výpočtu</b> – dobrá detekovatelnost</li>
+<li><b>časová invariance</b> – stabilní hodnota ve videu</li></ul></div>
+<div class="card"><h4>Členění příznaků</h4><ul>
+<li>podle domény: <b>radiometrické</b> (geometrie: velikost, obvod, tvar) × <b>fotometrické</b> (jas, barva, histogram, momenty jasu)</li>
+<li>podle oblasti výpočtu: z <b>regionu</b> (pixely objektu) × z <b>hranice</b> (řetězový kód)</li>
+<li>podle rozsahu: <b>globální obrazu</b> (FT, DCT celého snímku) × <b>globální objektu</b> (potřebuje přesnou segmentaci) × <b>lokální objektu</b> (rohy, hrany, textura – nepotřebuje segmentaci)</li></ul></div>
+<div class="card"><h4>Redukce dimenze</h4><p>Příznaků se dá spočítat hodně, ale jen některé jsou užitečné. <b>Selekce</b> vybere podmnožinu (význam zůstane, něco informace se ztratí). <b>Extrakce</b> vytvoří nové příznaky jako funkce původních – silnější, ale bez fyzikálního významu (např. <b>PCA</b> = dekorelace dat s minimální ztrátou informace; Karhunenova–Loèveova transformace).</p></div>
+</div>
+<p><b>Příznakový prostor</b> = grafické zobrazení vektorů (každý příznak jedna osa); potřebuje metriku vzdálenosti. Na něm je dobře vidět, jestli se třídy oddělí – viz <a href="#klasifikace">Klasifikace</a>.</p>
+
+<h3 id="radiometricke">Radiometrické (tvarové) deskriptory</h3>
+<div class="g2">
+<div class="card"><table class="stack"><thead><tr><th>Příznak</th><th>Definice</th><th>Poznámka</th></tr></thead><tbody>
+<tr><td>Velikost (plocha)</td><td>počet pixelů oblasti</td><td>s rozlišením se blíží skutečné ploše</td></tr>
+<tr><td>Obvod</td><td>počet hraničních pixelů (4- nebo 8-okolí); diagonální krok × √2</td><td>závisí na rozlišení (roste s ním)</td></tr>
+<tr><td>Kompaktnost</td><td>obvod² / velikost</td><td>minimum má kruh: 4π ≈ 12,6 (v přednášce uvedeno „4“); čtverec 16</td></tr>
+<tr><td>Konvexnost</td><td>velikost / plocha konvexního obalu</td><td>⟨0; 1⟩, 1 = konvexní objekt</td></tr>
+<tr><td>Hlavní a vedlejší osa</td><td>osy elipsy se stejnými centrálními momenty 2. řádu</td><td>délka, poměr</td></tr>
+<tr><td>Orientace</td><td>úhel hlavní osy s osou x</td><td><b>není</b> invariantní na rotaci – použití: kontrola uložení na pásu</td></tr>
+<tr><td>Výstřednost</td><td>vzdálenost ohnisek / hlavní osa té elipsy</td><td>0 = kruh, → 1 = úsečka</td></tr>
+<tr><td>Podlouhlost, pravoúhlost</td><td>poměr stran / plnění opsaného obdélníku <b>minimální plochy</b> (hledá se natáčením)</td><td>pravoúhlost → 1 = obdélník</td></tr>
+<tr><td>Eulerovo číslo</td><td>počet souvislých částí − počet děr</td><td>topologicky invariantní</td></tr>
+<tr><td>Vektor tvaru</td><td>délky paprsků z těžiště k hranici</td><td>cyklický posun → rotace, normalizace → měřítko</td></tr>
+</tbody></table></div>
+<div class="card"><h4>Interaktivně: spočítej příznaky</h4><div id="shCtl"></div><canvas class="cv" id="shCv" width="240" height="240" aria-label="Objekt s těžištěm a hlavní osou"></canvas><div id="shTab"></div></div>
+</div>
+<p class="src">Otoč a zvětši objekt: plocha a obvod se mění s měřítkem, kompaktnost, konvexnost, výstřednost, Eulerovo číslo a Huovy invarianty skoro ne (drobné změny způsobuje rastr). Orientace se mění s otočením.</p>
+
+<h3 id="hranicni">Deskriptory hranice</h3>
+<div class="vs">
+<div class="card"><h4>Řetězový (Freemanův) kód</h4><p>Hranice jako řetězec směrů: 4 symboly (4-okolí) nebo 8 symbolů (8-okolí). Délka hranice = délka kódu, v 8-okolí diagonální směry (liché) × √2. Klasifikace = korelace kódu neznámého objektu se vzorem.</p></div>
+<div class="card"><h4>Fourierovy deskriptory</h4><p>Body hranice jako komplexní čísla vůči těžišti \(s(n)=(x_n-x_t)+j(y_n-y_t)\), na ně DFT → z(u). Otočení = cyklický posun s(n) = změna <b>fáze</b> → |z(u)| je invariantní na rotaci. Měřítko: normalizace \(F(u)=|z(u)|/|z(1)|\). Posun: dán těžištěm.</p></div>
+<div class="card"><h4>B-spline</h4><p>Hranice aproximovaná po částech B-spline křivkami (obvykle 3. stupně); koeficienty (řídicí body, váhy) se korelují se vzorem.</p></div>
+</div>
+
+<h3 id="fotometricke">Fotometrické deskriptory a momenty</h3>
+<div class="g2">
+<div class="card"><ul>
+<li>průměrný, minimální, maximální jas objektu Ω, rozsah \(B_{max}-B_{min}\), <b>rozdíl jasu objektu a okolí</b> \(B_{mean}(\Omega)-B_{mean}(\Phi)\), rozptyl</li>
+<li><b>z histogramu</b> h(q): průměr, kontrast (rozptyl), energie \(\sum h^2\), entropie \(-\sum h\log_2 h\)</li>
+<li><b>geometrické momenty</b> \(m_{pq}=\sum_x\sum_y x^p y^q\,s(x,y)\) (s = binární maska nebo jas); řád p + q; vysoké řády citlivé na šum</li>
+<li><b>těžiště</b> \(x_t=m_{10}/m_{00}\), \(y_t=m_{01}/m_{00}\)</li></ul></div>
+<div class="card"><h4>Jak se dosáhne invariance</h4>
+<div class="steps">
+<div><span><b>Posun</b> – centrální momenty vůči těžišti: \(\mu_{pq}=\sum\sum (x-x_t)^p(y-y_t)^q\,s(x,y)\)</span></div>
+<div><span><b>Měřítko</b> – normované momenty: \(\nu_{pq}=\mu_{pq}/m_{00}^{(p+q)/2+1}\)</span></div>
+<div><span><b>Rotace</b> – <b>momentové invarianty</b> (Hu, 1962, sedm): \(\varphi_1=\nu_{20}+\nu_{02}\), \(\varphi_2=(\nu_{20}-\nu_{02})^2+4\nu_{11}^2\), …</span></div></div>
+<p class="src">Přednáška píše invarianty přes μ; invariantní na měřítko jsou až po normalizaci (ν), jak je uvedeno zde.</p></div>
+</div>
+
+<div class="lab"><h4>Laboratoř 9 – segmentace, popis a klasifikace v MATLABu</h4><ol>
+<li>Zvolíš <b>podložku a osvětlení</b> tak, aby segmentace byla co nejsnazší a spolehlivá, a volbu zdůvodníš. Objekty se nesmí dotýkat ani překrývat.</li>
+<li>Segmentuješ – zvaž vhodný <b>barevný model</b> (HSV) a složku. Masku upravíš <b>morfologií</b>: <code>strel</code>, <code>imdilate</code>, <code>imclose</code>, <code>bwareaopen</code> (odstraní malé objekty), <code>imfill</code> (zaplní díry).</li>
+<li>Objekty <b>indexuješ</b> (<code>bwlabel</code>, viz <a href="#indexace">indexace</a>) a změříš příznaky (<code>regionprops</code>: Area, Perimeter, Eccentricity, Solidity = konvexnost, MajorAxisLength…), případně z barevného obrazu (průměrný odstín).</li>
+<li>Postavíš <b>podmínkový klasifikátor</b> (if/else = rozhodovací strom „ručně“) a výsledek zobrazíš (popisky, obarvení). Ověříš na přesunutých vzorcích.</li></ol></div>
+</div>
+</section>
+
+<section id="klasifikace" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 9</span><span class="src">Zdroje: přednáška 9 (Klasifikátory, strojové učení, automatické třídění, Petyovský), návod k úloze 9</span></div>
+<h2>Klasifikace a strojové učení</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Klasifikátor je algoritmus, který podle <b>příznakového vektoru</b> X rozhodne, do které z předem daných <b>tříd</b> objekt patří: \(Y=d(X)\). Rozhodovací pravidlo se <b>naučí</b> z trénovacích dat, <b>ověří</b> na jiných datech a pak běží v provozu. Kvalitu klasifikace ale určuje celý řetězec před ním – chyba ze segmentace nebo osvětlení se nese až sem.</div>
+
+<div class="vs">
+<div class="card"><h4>Postup</h4><div class="steps"><div><span><b>Učení</b> – z trénovací množiny vznikne znalost (model)</span></div><div><span><b>Ověření</b> – na <b>jiných</b> datech, výpočet přesnosti \(\delta=100\cdot N_{ok}/N_{celk}\) [%]</span></div><div><span><b>Klasifikace</b> – běžný provoz</span></div></div>
+<p>Dvě třídy (ano/ne) = <b>dichotomická</b> úloha; 50 % chyb = nenaučený klasifikátor (hádá).</p></div>
+<div class="card"><h4>Kompletní × konzistentní × přeučený</h4><ul>
+<li><b>Kompletní</b> model pokryje všechny pozitivní případy (a možná i nějaké negativní).</li>
+<li><b>Konzistentní</b> nepokryje žádný negativní (a možná vynechá nějaký pozitivní).</li>
+<li><b>Přetrénování (overfitting)</b>: příliš přesný popis trénovací množiny (včetně šumu a chyb měření) → horší výsledek na reálných datech. Netrvat na konzistenci, když to není nutné.</li></ul></div>
+<div class="card"><h4>Rozdělení klasifikátorů</h4><ul>
+<li>dle učení: <b>dávkové</b> (celá množina naráz), <b>inkrementální</b> (postupně), inkrementální se zapomínáním</li>
+<li><b>symbolické</b> – rozhodovací stromy (ID3, C4.5)</li>
+<li><b>subsymbolické</b> – neuronové sítě, genetické algoritmy</li>
+<li><b>statistické</b> – Bayes, regrese</li>
+<li><b>paměťové</b> – ukládají instance (IBL, nejbližší soused)</li></ul></div>
+</div>
+
+<h3 id="klas-lab">Interaktivně: příznakový prostor a hranice tříd</h3>
+<p>Tři třídy objektů ve 2D příznakovém prostoru. Klikni a přidej neznámý vzor – barva pozadí ukazuje, kam by ho klasifikátor zařadil. Porovnej minimální vzdálenost od etalonu, nejbližšího souseda (paměťový) a ručně nastavená pravidla (rozhodovací strom jako v úloze 9).</p>
+<div class="card">
+<div id="clsCtl"></div>
+<canvas class="cv" id="clsCv" width="560" height="320" aria-label="Příznakový prostor – kliknutím přidej vzor"></canvas>
+<p class="out" id="clsOut" aria-live="polite"></p>
+</div>
+
+<h3 id="linearni">Lineární klasifikátor a minimální vzdálenost</h3>
+<div class="g2">
+<div class="card">
+<p>Prostor příznaků se rozdělí <b>nadrovinami</b>: \(s=g_1x_1+g_2x_2+\dots+g_nx_n\), o třídě rozhodne znaménko (sign). Učení = volba vah g. Když jde třídy oddělit s nulovou chybou, prostor je <b>lineárně separabilní</b>.</p>
+<p>Jiný pohled: každou třídu zastupuje <b>etalon</b> V<sub>s</sub> (reprezentant, třeba průměr třídy) a vzor patří k <b>nejbližšímu</b> etalonu (Eukleidovská vzdálenost). Protože \(X^\top X\) je pro všechny etalony stejné, stačí hledat
+\[\max_s\Big(V_s^\top X-\tfrac12\,V_s^\top V_s\Big)\]
+– člen \(\tfrac12 V_s^\top V_s\) se spočítá předem. Hranice mezi dvěma etalony je pak <b>přímka (nadrovina)</b> – osa jejich spojnice. Pro dvě třídy stačí znaménko rozdílu.</p></div>
+<div class="card"><h4>Rozhodovací stromy</h4><p>Nejjednodušší a nejrychlejší: strom podmínek (booleovská logika), přehledný, snadno rozšiřitelný. Pravidla se učí z trénovací množiny se známou třídou → <b>učení s učitelem</b> (ID3, C4.5). Nevýhoda: když se vzor trochu liší od trénovacích, strom snadno selže; dobře natrénovaná neuronová síť lépe zobecňuje.</p>
+<p>V úloze 9 píšeš strom ručně: <code>if kompaktnost &lt; 14 → kruh; elseif konvexnost &lt; 0,9 → hvězda; …</code></p></div>
+</div>
+
+<h3 id="bayes">Bayesův klasifikátor</h3>
+<div class="g2">
+<div class="card">
+<p>Statistický, učí se dávkově i inkrementálně. Znalost = <b>tabulka četností</b> z trénovací množiny: kolikrát se vyskytla třída C<sub>i</sub> společně s hodnotou příznaku V<sub>j,k</sub>. Vybere se třída s <b>nejvyšší pravděpodobností</b>. Předpokládá <b>statistickou nezávislost příznaků</b> („naivní“ Bayes):</p>
+\[P(C_i\,|\,V_{1,a},\dots,V_{N,q})=P(C_i)\prod_{j=1}^{N}\frac{P(C_i\,|\,V_{j,k})}{P(C_i)}\]
+<p>S málo daty (chybějící kombinace → nulová pravděpodobnost) se používá odhad podle Cestnika: \(P(C_i)=\frac{T_i+1}{T+M}\), \(P(C_i|V_{j,k})=\frac{N_{i,j,k}+M\,P(C_i)}{T_{j,k}+M}\), doporučeno M = 2.</p></div>
+<div class="card"><h4>Příklad z přednášky: nastartuje auto?</h4>
+<table class="stack"><thead><tr><th>Hodnota</th><th>+ (nastartovalo)</th><th>− (ne)</th><th>T<sub>j,k</sub></th></tr></thead><tbody>
+<tr><td>baterie P (nabitá)</td><td>4</td><td>2</td><td>6</td></tr><tr><td>baterie W (slabá)</td><td>3</td><td>1</td><td>4</td></tr>
+<tr><td>kontakty C (čisté)</td><td>4</td><td>1</td><td>5</td></tr><tr><td>kontakty D (špinavé)</td><td>3</td><td>2</td><td>5</td></tr>
+<tr><td>T<sub>i</sub></td><td>7</td><td>3</td><td>10</td></tr></tbody></table>
+<div class="calc"><div><label for="bB">Baterie</label><select id="bB"><option value="W">W – slabá</option><option value="P">P – nabitá</option></select></div><div><label for="bK">Kontakty</label><select id="bK"><option value="D">D – špinavé</option><option value="C">C – čisté</option></select></div><div><label for="bM">Odhad</label><select id="bM"><option value="0">základní (5)</option><option value="2">Cestnik, M = 2</option></select></div></div>
+<p class="out" id="bOut" aria-live="polite"></p>
+<p class="src">Součet obou výsledků není 100 % – trénovací data nesplňují dokonale nezávislost příznaků.</p></div>
+</div>
+
+<h3 id="boosting">Boosting, PCA/LDA, Markovovy modely</h3>
+<div class="vs">
+<div class="card"><h4>AdaBoost</h4><p>Meta-algoritmus: spojí mnoho <b>slabých klasifikátorů</b> (jen o kousek lepších než náhoda) do jednoho silného \(K(x)=\operatorname{sign}\sum_t\alpha_t h_t(x)\). V každém kole vybere slabý klasifikátor s nejmenší <b>váženou</b> chybou ε<sub>t</sub> (musí být &lt; 0,5), dá mu váhu \(\alpha_t=\tfrac12\ln\frac{1-\varepsilon_t}{\varepsilon_t}\) a <b>zvýší váhy špatně klasifikovaných vzorů</b>, aby se jim další kolo věnovalo. Jednoduchý (i v HW), ale citlivý na šum a přeučení.</p></div>
+<div class="card"><h4>PCA a LDA</h4><p>Předzpracování příznaků – otočení souřadnic a omezení dimenze. <b>PCA</b> nepoužívá informaci o třídách a zachová <b>největší rozptyl</b> dat (komprese). <b>LDA</b> používá třídy: maximalizuje rozdíl <b>mezi</b> třídami a minimalizuje rozptyl <b>uvnitř</b> tříd → vhodnější pro klasifikaci. Zahozená osa vždy nese nějakou informaci.</p></div>
+<div class="card"><h4>Markovovy modely</h4><p>Stavový automat s pravděpodobnostmi přechodů; <b>Markovova vlastnost</b>: další stav závisí jen na současném. Ergodický (vše propojeno) nebo levo-pravý (řeč). <b>Skrytý (HMM)</b> λ = (N, M, A, B, π): stavy nevidíme, jen pozorování.</p>
+<div class="calc"><div><label for="mkS">Posloupnost (D déšť, Z zataženo, S slunečno); 1. den je známý</label><input id="mkS" type="text" value="SSSDDSZS"></div></div><p class="out" id="mkOut"></p><p class="src">Matice přechodů z přednášky: D → (0,4; 0,3; 0,3), Z → (0,2; 0,6; 0,2), S → (0,1; 0,1; 0,8).</p></div>
+</div>
+<details><summary>Strojové učení: znalost a inference</summary><div><ul>
+<li><b>Znalost</b>: mělká (z pozorování) × hloubková (zákonitosti, Ohmův zákon); deklarativní (pravidla) × procedurální (cvikem, řízení auta).</li>
+<li><b>Inference</b> – teorie T, fakta F, závěr C: <b>dedukce</b> (F + T → C, vždy správně), <b>abdukce</b> (C + T → F, nejisté: y = x², y = 9 → x = ±3), <b>indukce</b> (F + C → T, nejisté – to je učení z příkladů).</li>
+<li>Úkoly: zvolit příznaky, klasifikační metodu, metodu učení a vyhodnocení chyb, interpretovat výsledky a realizovat klasifikátor v aplikaci.</li></ul></div></details>
+</div>
+</section>
+
+<section id="pohyb" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Laboratoř 10</span><span class="src">Zdroje: přednáška 10 (Analýza pohybu, Horák), návod k úloze 10 (Detekce pohybu v dopravní úloze), přednáška 5 (filtrace v čase)</span></div>
+<h2>Analýza pohybu: rozdílové snímky a model pozadí</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Pohyb v obraze najdeš tak, že <b>porovnáš snímky v čase</b>: kde se jas pixelu změní víc než o práh ε, něco se pohnulo. Rozdíl dvou po sobě jdoucích snímků ale nevidí <b>vnitřek jednolitého objektu</b> (jas se tam nemění) – proto se porovnává s <b>modelem pozadí</b> (scéna bez objektů). Pozadí se mění (světlo, počasí), takže se model <b>průběžně aktualizuje</b>, ale jen když je scéna klidná: \(b=\alpha f+(1-\alpha)\,b\).</div>
+
+<div class="vs">
+<div class="card"><h4>Kdy jde analyzovat pohyb</h4><ol><li>kamera i objekt v klidu – <b>ne</b></li><li>kamera v klidu, objekt se pohybuje</li><li>kamera se pohybuje, objekt v klidu</li><li>pohybuje se obojí</li></ol><p>Jeden snímek nenese informaci o čase → potřebuješ <b>sekvenci</b> (dynamický obraz f(x, y, t)).</p></div>
+<div class="card"><h4>Problémy</h4><ul><li><b>aperturní</b> – malý výřez neřekne skutečný směr pohybu (u hrany vidíš jen složku kolmou na ni)</li><li><b>projekční</b> – přibližování a vzdalování mění velikost obrazu</li><li>falešný pohyb: šum, <b>stíny</b>, změna osvětlení; dočasně stojící a překrývající se objekty</li></ul></div>
+<div class="card"><h4>Zjednodušující předpoklady (tuhá tělesa)</h4><ul><li><b>maximální rychlost</b> – v dalším snímku je objekt jen v okolí v·dt</li><li><b>maximální zrychlení</b> – změna polohy se mění omezeně</li><li><b>pohybová korespondence</b> – topologie objektu se nemění</li></ul></div>
+</div>
+<p><b>Reprezentace pohybu:</b> <b>binární mapa</b> (1 = pohyb, 0 = pozadí) nebo <b>rychlostní pole</b> (každému bodu vektor rychlosti – optický tok). <b>Nezávislá</b> analýza (bez segmentace, po pixelech nebo blocích) × <b>závislá</b> (po segmentaci objektů). Snímání ekvidistantní, nebo spouštěné událostí (optická závora).</p>
+
+<h3 id="rozdilove">Rozdílové snímky</h3>
+<div class="g2">
+<div class="card"><table class="stack"><thead><tr><th>Typ</th><th>Definice (binární)</th><th>Vlastnosti</th></tr></thead><tbody>
+<tr><td>Jednostranný</td><td>\(\operatorname{trunc}(f_1-f_2)\ge\varepsilon\) (záporné → 0)</td><td>pohyb jen tam, kde f₁ &gt; f₂; d(f₁, f₂) ≠ d(f₂, f₁); bez směru</td></tr>
+<tr><td>Oboustranný</td><td>\(|f_1-f_2|\ge\varepsilon\)</td><td>všude, kde se jas změnil; operandy lze zaměnit; bez směru</td></tr>
+<tr><td>Kumulovaný</td><td>\(d_{kum}=\sum_i w_i\,d_i\) (průměr: \(w_i=\tfrac1{N-1}\))</td><td><b>nese informaci o směru</b> pohybu (stopa „slábne“ do minulosti)</td></tr>
+</tbody></table>
+<p>Významný rozdíl v pixelu vzniká, když se tam vystřídá objekt a pozadí, dva různé objekty, různě jasná místa téhož objektu – nebo <b>šum</b>. Práh ε se dá určit z histogramu rozdílového snímku (<a href="#prah-lab">Otsu</a>).</p></div>
+<div class="card"><h4>Model prostředí (pozadí) b(x, y)</h4>
+<p><b>Statický</b> model: snímek čisté scény bez objektů; <b>průměr nebo medián</b> série snímků (medián je robustnější, objekty „zmizí“); naivně <b>první snímek</b> sekvence.</p>
+<p><b>Dynamický</b> model – na začátku statický, pak průběžně:</p>
+<div class="steps">
+<div><span>d₁ = rozdíl posledních dvou snímků f<sub>i</sub>, f<sub>i−1</sub>. Významná změna → scéna je <b>dynamická</b>, model <b>neaktualizuj</b>, další snímek.</span></div>
+<div><span>Scéna je statická: d₂ = rozdíl f<sub>i</sub> a modelu b.</span></div>
+<div><span>Bez významných lokálních změn (žádný objekt) → <b>aktualizuj</b>: \(b=\alpha f_i+(1-\alpha)\,b\), α = 0,01 (úloha 10; v přednášce 0,001).</span></div></div>
+<p>Malé α = pomalé, stabilní přizpůsobení (pomalé změny světla); velké α = rychlé, ale do modelu se „zapíšou“ i pomalé nebo stojící objekty.</p></div>
+</div>
+
+<h3 id="pohyb-lab">Interaktivně: auto na silnici</h3>
+<div class="card">
+<div id="mvCtl"></div>
+<div class="g2"><canvas class="cv" id="mvIn" width="320" height="120" aria-label="Vstupní snímek"></canvas><canvas class="cv" id="mvOut" width="320" height="120" aria-label="Detekovaný pohyb"></canvas></div>
+<p><button type="button" id="mvPlay">▶ Přehrát</button> <button type="button" id="mvStep">Krok</button> <button type="button" id="mvLight">Rozsvítit / zhasnout scénu</button></p>
+<p class="out" id="mvOut2" aria-live="polite"></p>
+<p class="src">Auto má jednolitou karoserii: rozdíl sousedních snímků najde jen přední a zadní okraj, rozdíl s modelem pozadí celé auto. Po změně osvětlení statický model „vidí pohyb“ všude; dynamický se během klidné scény přizpůsobí.</p>
+</div>
+
+<h3 id="optickytok">Optický tok</h3>
+<div class="g2">
+<div class="card"><p>Optický tok = pole vektorů rychlosti \(\Phi(x,y)=(v_1,v_2)\) pro každý bod obrazu. Odvození: jas bodu se při pohybu <b>nemění</b>, \(f(x+dx,y+dy,t+dt)=f(x,y,t)\); rozvoj do Taylorovy řady prvního řádu dá
+\[f_x\frac{dx}{dt}+f_y\frac{dy}{dt}=-f_t\]
+– jedna rovnice, dvě neznámé (aperturní problém) → potřeba dalších předpokladů.</p></div>
+<div class="card"><ul><li>závisí na aperturním problému a na změně osvětlení</li><li>zaznamená i nevýznamný pohyb</li><li>výpočet přímo z definice je velmi náročný → rozdílovými metodami najdi místa pohybu a tok počítej jen tam</li><li>algoritmy: <b>Lucas–Kanade</b> (předpoklad stejného pohybu v malém okně), <b>Horn–Schunck</b> (hladkost pole), Buxton–Buxton</li></ul></div>
+</div>
+
+<h3 id="useky">Úsekové měření rychlosti (úloha 10)</h3>
+<div class="g2">
+<div class="card"><p>Dvě kamery sledují dvě místa silnice ve známé vzdálenosti d. Každá zaznamená čas průjezdu (okamžik, kdy rozdílový snímek v její oblasti zájmu překročí práh); rychlost \(v=d/(t_2-t_1)\). Chyba měření času (perioda snímků, nejistota detekce) se projeví v chybě rychlosti – proto delší úsek a vyšší snímková frekvence.</p></div>
+<div class="card"><div class="calc"><div><label for="vD">Vzdálenost d [m]</label><input id="vD" type="number" value="0.8" step="0.05" min="0.01"></div><div><label for="vT">Čas t₂ − t₁ [s]</label><input id="vT" type="number" value="1.6" step="0.01" min="0.001"></div><div><label for="vF">Snímků/s</label><input id="vF" type="number" value="30" min="1"></div></div><p class="out" id="vOut"></p></div>
+</div>
+
+<div class="lab"><h4>Laboratoř 10 – co v ní děláš a proč</h4><ol>
+<li>Model křižovatky s autíčky a semafory, dvě kamery <b>GigE</b> (Manta); nastavení ve Vimba Viewer, v MATLABu <code>gigecamlist</code>. Autíčka ovládáš ručně, nebo po sériové lince příkazy (<code>CXSYY</code> rychlost auta, <code>TSXPY</code>/<code>TCPY</code> semafory, potvrzení LF CR).</li>
+<li>Zvolíš rozdílovou metodu, určíš <b>práh binarizace</b> rozdílového snímku (z histogramu) a <b>práh detekce pohybu</b> (kolik pixelů musí být „1“).</li>
+<li>Přidáš druhou kameru a realizuješ <b>úsekové měření rychlosti</b>.</li>
+<li>Pro jednu kameru detekce s <b>dynamickou aktualizací modelu prostředí</b>.</li>
+<li>Vyzkoušíš jiné autíčko a vysvětlíš rozdíl (barva a kontrast vůči silnici, jednolitost karoserie, velikost).</li></ol></div>
+</div>
+</section>
+
+<section id="ocr" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 11 (Strojové rozpoznávání kódů a znaků, Petyovský)</span></div>
+<h2>OCR, čárové kódy, Braillovo písmo, registrační značky</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Čtení znaků i kódů má vždy stejnou kostru: <b>najdi oblast</b> → <b>vyrovnej geometrii</b> (natočení, měřítko, zkosení) a <b>jas</b> → <b>rozděl na prvky</b> (řádky, slova, znaky, čáry, body) → <b>rozpoznej každý prvek</b> (klasifikace) → <b>zkontroluj syntaxi</b> (kontrolní součet, pravidla, slovník). Kódy jsou navržené pro stroj (snadné a spolehlivé), běžný tištěný text je dnes vyřešený (~99 %), rukopis a jiná písma jsou stále výzkum.</div>
+
+<h3 id="ocr-postup">OCR tištěného textu</h3>
+<div class="g2">
+<div class="card"><div class="steps">
+<div><span>Najdi <b>bloky</b> textu a odvoď <b>tok textu</b> (návaznost bloků).</span></div>
+<div><span>Geometrická transformace bloku (natočení, měřítko, skew), kompenzace nerovnoměrného osvětlení.</span></div>
+<div><span>Rozpoznej <b>řádky</b>, pak <b>slova</b> (amplitudová projekce – <a href="#oblasti">segmentace</a>).</span></div>
+<div><span><b>Segmentuj znaky</b> (případně ligatury) – hranovým filtrem (průchod nulou 2. derivace) nebo <b>procentním prahováním</b> (poměr ploch znaků a pozadí je u tisku empiricky známý).</span></div>
+<div><span>Rozpoznej znaky; sporné případy rozhodni <b>slovníkem</b>. Segmentace a rozpoznávání se často iterují.</span></div></div></div>
+<div class="card"><h4>Jak rozpoznat znak</h4><ul>
+<li><b>Podle vzoru (etalonu)</b>: rozdíl \(\Delta=\sum_i\sum_j|f_{znak}(i,j)-f_{etalon}(i,j)|\) (případně vážený), vítězí etalon s nejmenším rozdílem. Výpočetně nenáročné, nepotřebuje další klasifikátor, ale <b>silně závislé na geometrickém a jasovém zkreslení</b> → jen pro kvalitní předlohy.</li>
+<li><b>Popis tvaru – řetězový kód</b>: hranice znaku jako řetězec směrů (A = „0007666666222444446662222221“). Nezávislý na posunu, umí zpětnou rekonstrukci; nutný stejný počátek a směr. <b>Diferenciální</b> zápis (rozdíly sousedních směrů) je nezávislý na otočení po 45°.</li>
+<li><b>Statistické příznaky – momenty</b>: centrální (posun), normované (měřítko), sedm <b>Huových invariantů</b> (rotace) – viz <a href="#fotometricke">Popis</a>. Malý objem dat, ale výpočetně náročnější.</li></ul></div>
+</div>
+
+<h3 id="ocr-lab">Interaktivně: srovnání se vzorem</h3>
+<div class="g2">
+<div class="card"><p>Neznámý znak 5×7 (klikáním měň pixely). Pro každý etalon se spočítá Δ = počet rozdílných pixelů; vítězí nejmenší. Zkus znak posunout o 1 px – rozdíly prudce vzrostou (citlivost na geometrii).</p>
+<div class="qf" id="ocB" role="group" aria-label="Předvolba znaku"></div>
+<svg id="ocSv" viewBox="0 0 130 170" width="180" role="img" aria-label="Neznámý znak"></svg></div>
+<div class="card"><div id="ocRes"></div></div>
+</div>
+
+<h3 id="carove">Čárové kódy: EAN-13</h3>
+<div class="g2">
+<div class="card">
+<p>Kódy pro automatickou identifikaci (AIDC); 1D (lineární, čárové), 2D (maticové: QR, Data Matrix), barevné maticové (HCCB). <b>EAN-13</b>: 12 číslic + kontrolní. P1–P3 prefix (ČR <b>859</b>), O číslo organizace, V výrobek, K kontrolní.</p>
+<p>První číslice se do čar <b>nekóduje přímo</b>: určí ji <b>vzor parit</b> (A/B) šesti číslic levé poloviny (tabulka v přednášce: 0 → AAAAAA, 1 → AABABB …). Pravá polovina má vždy paritu C. Každá číslice = 7 modulů (2 čáry + 2 mezery), okraje 101, střed 01010.</p>
+<p><b>Kontrolní číslice:</b> součet číslic na sudých pozicích × 3 + součet na lichých pozicích; K = doplněk do nejbližšího násobku 10.</p>
+<p>Čtení: najdi kód → vyrovnej geometrii → rozděl na čáry → převeď skupiny čar na číslice (a parity) → z parit urči P1 → ověř kontrolní součet.</p></div>
+<div class="card"><h4>Generátor a kontrola</h4><div class="calc"><div><label for="eanIn">Prvních 12 číslic</label><input id="eanIn" type="text" value="859123456789" maxlength="13" inputmode="numeric"></div></div>
+<p class="out" id="eanOut" aria-live="polite"></p><svg id="eanSv" viewBox="0 0 230 90" width="100%" role="img" aria-label="Čárový kód EAN-13"></svg>
+<p class="src">Příklad z přednášky: 001234567890 → 20·3 + 25 = 85 → K = 5.</p></div>
+</div>
+
+<div class="vs">
+<div class="card"><h4>Braillovo písmo</h4><p>Znak = 6 bodů (přítomen / chybí) → 63 znaků + mezera; víc znaků přes <b>prefixy</b> měnící význam následujících znaků. Postup: digitalizace → geometrická a jasová kompenzace → segmentace <b>bodů</b> → segmentace <b>znaků</b> → syntaktická analýza (prefixy) → slovník pro sporné případy.</p></div>
+<div class="card"><h4>Registrační značky (LPR)</h4><p>Najdi RZ → vyrovnej → segmentuj znaky → rozpoznej → <b>syntaktická kontrola</b> (regulární výrazy, povolené znaky na pozicích). Úspěch = <b>všech</b> 7 znaků správně (ČR). Proto se některé znaky nepoužívají (Q) nebo jen na některých pozicích (I), případně se upravuje jejich tvar (Nizozemsko 90. léta).</p></div>
+<div class="card"><h4>Typické problémy</h4><p>slité nebo rozpadlé znaky po segmentaci, nečistoty, odlesky, perspektiva, rozmazání pohybem, různé fonty. Řeší se lepším snímáním (osvětlení, záblesk, IR), normalizací znaku a robustními příznaky.</p></div>
+</div>
+</div>
+</section>
+
+<section id="doprava" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="src">Zdroje: přednáška 13 (Zpracování obrazu v dopravních aplikacích, Petyovský), přednáška 4 (aplikace UAMT), návod k úloze 10</span></div>
+<h2>Dopravní aplikace</h2>
+
+<div class="big"><b class="k">Hlavní myšlenka.</b> Doprava je dynamický systém s mnoha vstupy a výstupy; <b>dopravní telematika</b> (ITS) ho sleduje a řídí, aby byl provoz plynulejší, bezpečnější a šetrnější. Kamera v ní slouží jako <b>senzor</b>: detekuje vozidla (rozdílové snímky, hrany, model pozadí), čte registrační značky (OCR) a z času a polohy počítá rychlost. Pro represivní systémy (červená, rychlost) je klíčová <b>prokazatelnost</b> a známá <b>nejistota měření</b>.</div>
+
+<div class="vs">
+<div class="card"><h4>Telematika (TELEkomunikace + inforMATIKA)</h4><ul><li><b>technické prostředky</b>: senzory (indukční smyčky, optické/IR, mikrovlnné, piezo vážení za jízdy, <b>videodetekce</b>), komunikace, <b>akční členy</b> (semafory, proměnné značky, informační tabule)</li><li><b>řízení</b>: algoritmy, strategie, software</li><li><b>organizace a legislativa</b>: orgány, normy</li></ul></div>
+<div class="card"><h4>Vrstvy řízení</h4><ul><li><b>nejvyšší</b> – centrální řízení aglomerace, převážně statické scénáře</li><li><b>střední</b> – lokalita (křižovatky, tunely, mýtné), zpracuje příkazy shora a data zdola</li><li><b>lokální</b> – sběr dat ze snímačů, ovládání akčních členů, kontrola jejich funkce</li></ul></div>
+<div class="card"><h4>Průjezd na červenou (UAMT)</h4><p>Detekce vozidla (RZ) v oblasti vozovky, kde v daném okamžiku být nemá. Požadavky: automatický provoz, zpracování v reálném čase, variabilní a opakovatelná instalace, <b>prokazatelnost</b> dokumentu o přestupku, distribuovatelnost.</p></div>
+</div>
+
+<h3 id="usekove">Úsekové měření rychlosti a jeho přesnost</h3>
+<div class="g2">
+<div class="card">
+<p>Totéž vozidlo (RZ) se detekuje na <b>dvou stanovištích</b> ve známé vzdálenosti s; průměrná rychlost \(v=s/t\). Překročení průměrné rychlosti znamená, že vozidlo aspoň v jednom okamžiku jelo touto rychlostí → <b>překročilo i okamžitou</b>.</p>
+<p>Maximální nejistota (totální diferenciál):</p>
+\[\Delta v_{max}=\left|\frac{\partial v}{\partial s}\right|\Delta s_{max}+\left|\frac{\partial v}{\partial t}\right|\Delta t_{max}=\frac{\Delta s_{max}}{t}+\frac{s}{t^2}\,\Delta t_{max}\]
+<p>Je-li chyba času dána <b>lineární odchylkou oscilátoru</b> časové základny \(\Delta t_{max}=\sigma\,t\), je druhý člen \(\sigma\,v\) – konstantní poměrná chyba. První člen (a pevná chyba okamžiku detekce) s rostoucím t klesá → <b>delší úsek = přesnější měření</b>.</p>
+<p>Instalace: Praha (Zlíchov–Radlická, Mrázovka, Strahov), Brno (Svitavská radiála), Zlín, Ústí nad Labem; musí reagovat na proměnné značení a fungovat i za špatného světla (IR záblesk, noční segmentace RZ).</p></div>
+<div class="card"><h4>Interaktivně: nejistota vs. délka úseku</h4><div id="sgCtl"></div><div id="sgPlot"></div><p class="out" id="sgOut" aria-live="polite"></p></div>
+</div>
+
+<h3 id="hustota">Hustota provozu a mýtné</h3>
+<div class="g2">
+<div class="card"><h4>Automatické měření hustoty provozu</h4>
+<p>5 stupňů: 1 plynulý, 2 houstnoucí, 3 silný, 4 tvorba kolon, 5 kolaps. Kamerová varianta vznikla na UAMT v roce 1995 (projekt Policie ČR): (1) orientační počet a rychlost vozidel v pruzích – stačí statistika, ne přesný počet; (2) detekce <b>krizových situací</b> – každá znamená zastavení nebo výrazné zpomalení v pruhu.</p><ul>
+<li><b>detekce hran</b>: vozidla = oblasti s hranami <b>kolmými na směr jízdy</b> v pruhu</li>
+<li><b>aktualizace barevného modelu</b>: vozidlo = barevná odlišnost od dlouhodobého průměrného snímku vozovky (<a href="#rozdilove">model pozadí</a>)</li></ul>
+<p>Pražský systém dnes kombinuje různé detektory pro 266 úseků (aktualizace po 5 a 15 min), data jdou na web a do navigací přes RDS-TMC.</p></div>
+<div class="card"><h4>Elektronický výběr mýtného (ETC)</h4><p>Výkonové zpoplatnění podle ujeté vzdálenosti bez omezení rychlosti (free-flow), komunikace s jednotkou ve vozidle (<b>OBU</b>):</p><ul><li><b>DSRC</b> – mikrovlnný nebo IR přenos krátkého dosahu (mýtné brány)</li><li><b>GNSS/CN</b> – satelitní navigace + mobilní síť</li><li><b>LSVA</b> – DSRC + GNSS + digitální tachograf</li></ul><p>Kamery a LPR slouží ke kontrole (vozidla bez OBU).</p>
+<h4>Další aplikace (UAMT)</h4><p>vážení vozidel za jízdy s klasifikací do 39 tříd, snímání podvozků řádkovou kamerou, rozpoznání tabulek ADR (nebezpečný náklad), měření dojezdových dob, identifikace řidiče v noci (záblesk), UnirailOCR (identifikace železničních vozů).</p></div>
+</div>
+</div>
+</section>
+
+
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči).</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka vytvořená z přednášek a návodů k laboratořím předmětu MPC-POV. Při rozporu mají přednost přednášky, návody a pokyny vyučujících. Části označené jako doplněné z literatury v podkladech nejsou – ověř si je.</p></div></footer>
 
 <!-- components (math, code, plots, simulations) – before the subject's guide.js and before the glossary -->
 <script src="../../engine/content.js"></script>

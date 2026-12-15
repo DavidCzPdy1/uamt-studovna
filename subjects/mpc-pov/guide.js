@@ -1,11 +1,572 @@
-/* MPC-POV – data for the shared parts of the guide (engine/guide.js). Content not written yet. */
+/* MPC-POV – data for the shared parts of the guide (engine/guide.js) */
 Studovna.guide={
-/* required: [group, [[item, anchor], …]] */
-required:[],
-/* exam questions: [topic, [[question, anchor], …]] */
-exam:[],
+/* required = laboratory topics (label set in subject.js): [group, [[item, anchor], …]] */
+required:[
+ ['1 · Spektrální charakteristiky',[['Spektrum, viditelná oblast 380–780 nm, UV / VIS / IR','svetlo'],['Dominantní vlnová délka, pološířka (FWHM), relativní asymetrie','fwhm'],['Měření transmitance: tma, reference, filtr','filtry'],['Šedý (ND) vs. barevný filtr – co udělají se spektrem a s obrazem','filtry'],['Citlivost oka (555 nm) vs. křemíku (~900 nm)','detektory']]],
+ ['2 · Aktivní triangulace',[['Triangulační trojúhelník, báze, úhly α a β','tri-geometrie'],['Vzorce a = ck/pxl, β, l a na čem závisí přesnost','tri-geometrie'],['Proč kalibrace místo výpočtu z geometrie','kalibrace-mnc'],['Model l = (k·t₁ + t₂)/(k·t₃ + 1) a soustava Bt = L','kalibrace-mnc'],['Nejmenší čtverce t = B⁺L, minimálně 3 body','kalibrace-mnc']]],
+ ['3 · Termovize',[['Bolometr – princip měření','ir'],['Emisivita, odražená teplota, vzdálenost – proč je nastavovat','emisivita'],['Detekce kůže v HSV / YCbCr, fixní vs. adaptivní model','kuze'],['Fúze dat IR + VIS: rozlišení, zorné pole, paralaxa','fuze']]],
+ ['4 · Hardwarové zpracování',[['CCD vs. CMOS, global vs. rolling shutter','ccd-cmos'],['Bayerova maska a demozaikování','bayer'],['PC vs. smart kamera vs. DSP/FPGA','hw'],['DSP DM6446: VLIW, 8 jednotek, MAC','hw'],['Komprese videa: prostorová a časová redundance, bit rate podle scény','hw']]],
+ ['5 · Automatické ostření',[['Zobrazovací rovnice čočky, zvětšení, f = uZ/(Z+1)','cocka'],['Clonové číslo, řada clon, hloubka ostrosti','clona'],['Aktivní vs. pasivní (kontrastní) AF','ostreni'],['Kritérium ostrosti a hledání maxima projetím rozsahu','ostreni']]],
+ ['6 · Defektoskopie',[['Reflexní vs. transmisní metoda snímání','reflexe-transmise'],['Stavový automat měřicího stavu z rozdílových snímků','defekt'],['Hrany maskou [1 1 1 0 −1 −1 −1], středy, polyfit osy','lokalizace']]],
+ ['7 · Kalibrace mikroskopu',[['Měřítko v ose x a y a kdy platí (vzdálenost, telecentrický objektiv)','meritko'],['Kalibrační vzor: dvojice čar na mm','meritko'],['Houghova transformace přímek: normálový tvar, akumulátor','hough-primka']]],
+ ['8 · Pasivní triangulace',[['Paralaxa a vzorce X, Y, Z = f·b/p','stereo-vzorce'],['Báze vs. společné zorné pole, chyba hloubky','stereo-vzorce'],['Nastavení rovnoběžných os a zobrazovací konstanta v pixelech','stereo']]],
+ ['9 · Popis a klasifikace',[['Požadavky na příznaky (invariance, spolehlivost, diskriminabilita…)','popis'],['Radiometrické příznaky: plocha, obvod, kompaktnost, konvexnost…','radiometricke'],['Momenty a jak se dosáhne invariance','fotometricke'],['Indexace oblastí (bwlabel), 4- vs. 8-okolí','indexace'],['Typy klasifikátorů, rozhodovací strom, minimální vzdálenost','klasifikace']]],
+ ['10 · Detekce pohybu',[['Čtyři případy kamera / objekt','pohyb'],['Jednostranný, oboustranný, kumulovaný rozdílový snímek','rozdilove'],['Statický a dynamický model pozadí, lineární zapomínání','rozdilove'],['Úsekové měření rychlosti dvěma kamerami','useky']]]],
+/* lectures and their topics: [lecture, [[topic, anchor], …]] */
+exam:[
+ ['1 · Úvod a motivace',[['Vidění vs. grafika, proč je vidění těžké','retezec'],['Tradiční řetězec vs. AI, volba metody měření','vetve'],['Metodika vývoje zakázky, aplikace','navrh']]],
+ ['2 · Fyzika v počítačovém vidění',[['Zdroje světla, spektrum, černé těleso','zdroje'],['Radiometrie a fotometrie','zdroje'],['Filtry, detektory, barva, IR kamera','filtry']]],
+ ['3 · Optika',[['Osvětlení podle zdroje, rozložení a spektra, polarizace','osvetleni'],['Objektivy, parametry a vady','objektivy'],['Senzory CCD a CMOS','ccd-cmos']]],
+ ['4 · Elektronika',[['Digitalizace, kvantování','digitalizace'],['Rozhraní kamer','rozhrani'],['Kde zpracovat obraz','hw']]],
+ ['5 · Předzpracování',[['Šum a zkreslení','sum'],['Jasové transformace, histogram','jas'],['Geometrické transformace a interpolace','geom'],['Vyhlazování, hrany, morfologie','filtrace']]],
+ ['5 · Segmentace',[['Prahování a určení prahu (Otsu)','prahovani'],['Hranové metody, Canny, sledování hranice','hranice'],['Houghova transformace','hough']]],
+ ['5 · Měření v rovině',[['Měřítko a kalibrace','meritko'],['Zkreslení a jeho korekce','zkresleni'],['Homogenní souřadnice, rektifikace','homogenni'],['Subpixelové měření','subpixel']]],
+ ['6 · Segmentace II',[['Oblasti, shlukování (K-means, Mean-shift)','oblasti'],['Srovnání se vzorem, neuronové sítě, textury','oblasti'],['Indexace oblastí','indexace']]],
+ ['8 · Popis objektů',[['Příznakový vektor a prostor, redukce dimenze','popis'],['Radiometrické a hraniční deskriptory','radiometricke'],['Fotometrické deskriptory, momenty','fotometricke']]],
+ ['9 · Klasifikace',[['Učení, ověření, přeučení','klasifikace'],['Lineární klasifikátor, etalony','linearni'],['Bayes, AdaBoost, PCA/LDA, Markov','bayes']]],
+ ['10 · Analýza pohybu',[['Úlohy a problémy analýzy pohybu','pohyb'],['Rozdílové metody a model prostředí','rozdilove'],['Optický tok','optickytok']]],
+ ['11 · OCR a kódy',[['Postup OCR a rozpoznání znaku','ocr-postup'],['EAN-13 a kontrolní číslice','carove'],['Braille, registrační značky','carove']]],
+ ['12 · Optické 3D měření',[['Aktivní triangulace','triangulace'],['Stereo, epipolární geometrie','stereo-obecne'],['Interferometrie, ToF, další metody','metody3d']]],
+ ['13 · Dopravní aplikace',[['Telematika, červená','doprava'],['Úsekové měření a nejistota','usekove'],['Hustota provozu, mýtné','hustota']]]],
 /* flashcard topics */
-cardTopics:{},
-/* flashcards: [topic, required 0/1, question, answer] */
-cards:[]
-};
+cardTopics:{uvod:'Základy',svetlo:'Světlo · filtry',ir:'Termovize',optika:'Optika · ostření',snimace:'Snímače · HW',predzpr:'Předzpracování',segm:'Segmentace',mereni:'Měření · Hough',tri:'Triangulace · stereo',popis:'Popis',klas:'Klasifikace',pohyb:'Pohyb',ocr:'OCR · doprava'},
+/* flashcards: [topic, lab topic 0/1, question, answer] */
+cards:[
+['uvod',0,'Čím se liší počítačové vidění od počítačové grafiky?','Vidění: vstupem je obraz skutečného světa (se šumem a zkreslením), cílem je popis a porozumění. Grafika: z popisu (primitiv) vytváří obraz bez šumu pro člověka. Na pomezí je rozšířená realita.'],
+['uvod',0,'Proč je počítačové vidění těžké?','Projekce 3D → 2D ztrácí hloubku; jas závisí na barvě, odrazivosti, tvaru a natočení povrchu, poloze kamery i světla; šum a zkreslení; obrovská rozmanitost světa; velké množství dat.'],
+['uvod',0,'Výhody a nevýhody tradičního řetězce oproti AI (hlubokému učení)?','Tradiční: málo dat, plná interpretovatelnost, menší výpočetní nároky; ale pracný návrh příznaků a citlivost na změny prostředí. AI: příznaky se naučí sama, robustní, univerzální; ale potřebuje velký dataset, výkonný HW a je to černá skříňka.'],
+['svetlo',1,'Jaký je rozsah viditelného spektra a na jaké části se dělí optická spektroskopie?','VIS přibližně 380–780 nm. Optická spektroskopie 10–1000 nm: UV, VIS a IR.'],
+['svetlo',1,'Co je dominantní vlnová délka, FWHM a relativní asymetrie?','Dominantní λ = vlnová délka maxima spektra. FWHM = šířka pásma v polovině výšky vrcholu. Asymetrie = (a − b)/min(a, b), kde a, b jsou vzdálenosti vrcholu od levého a pravého okraje v polovině výšky.'],
+['svetlo',1,'Jak se měří transmitance filtru spektrometrem?','Uloží se spektrum za tmy D, spektrum referenčního zdroje R bez filtru a spektrum S s filtrem; T = (S − D)/(R − D).'],
+['svetlo',1,'Který filtr sníží amplitudu spektra, ale zachová jeho tvar? Proč?','Šedý (neutrální, ND) filtr – tlumí všechny vlnové délky stejně.'],
+['svetlo',1,'Jak se v obraze projeví barevný filtr?','Objekty v barvě filtru vyjdou světlé (jako bílá), objekty v doplňkové barvě tmavé. Tím se zvýší kontrast mezi barvami, nebo se barva naopak „zneviditelní“.'],
+['svetlo',1,'Kde má maximum citlivosti oko a kde křemíkový snímač?','Oko ve dne ~555 nm (logaritmická odezva). Křemík ~900 nm v blízkém IR (lineární odezva) – proto IR-cut filtr a gama korekce.'],
+['svetlo',0,'Co říká Wienův posunovací zákon?','Maximum vyzařování černého tělesa se s rostoucí teplotou posouvá ke kratším vlnovým délkám: λmax = b/T, b ≈ 2,9·10⁻³ m·K.'],
+['svetlo',0,'Rozdíl radiometrie a fotometrie? Jednotky cd, lm, lx.','Radiometrie: skutečná energie (W, W/sr, W/m²). Fotometrie: vážená citlivostí oka. cd = svítivost do 1 sr, lm = cd·sr (tok), lx = lm/m² (osvětlení, klesá s kvadrátem vzdálenosti).'],
+['svetlo',0,'Co je CRI?','Index podání barev – věrnost barev oproti ideálnímu zdroji v %. ~80 % hranice kvalitního vnímání, náročné provozy ≥ 90 %, sodíková výbojka 0 %.'],
+['ir',1,'Jak funguje bolometr?','IR záření ohřeje absorpční vrstvu a nosník s odporovým meandrem; jeho odpor se mění s teplotou. Matice mikrobolometrů na čipu dá obraz.'],
+['ir',1,'Proč se u termokamery nastavuje emisivita a odražená teplota?','Kamera měří vyzářený výkon. Povrch s ε < 1 vyzařuje méně a odráží záření okolí; bez správné ε a teploty okolí kamera spočítá špatnou teplotu (lesklý kov vyjde „studený“ nebo ukáže okolí).'],
+['ir',1,'Proč se kůže ve viditelném spektru hledá v HSV nebo YCbCr?','Oddělí jas (V, Y), který se mění s osvětlením; model pracuje jen s barevnými složkami (HS, CbCr) – menší závislost na světle a jednodušší výpočet.'],
+['ir',1,'Fixní vs. adaptivní model barvy kůže?','Fixní: průměrný model z databáze (musí odpovídat osvětlení). Adaptivní: vychází z minimálního modelu a upravuje ho (růst oblastí, Mean-shift).'],
+['ir',1,'Co je fúze dat a co se řeší při spojení IR a VIS obrazu?','Spojení dat z více senzorů s menší nejistotou. Řeší se různé rozlišení (IR menší), různé zorné pole a paralaxa; masky se pak spojí logickými operacemi.'],
+['optika',1,'Zobrazovací rovnice čočky a příčné zvětšení?','1/u + 1/v = 1/f; Z = Y′/Y = v/u; odtud f = uZ/(Z + 1).'],
+['optika',1,'Co je clonové číslo a jak se mění světlo mezi sousedními clonami?','z = f/d. Řada 1 · 1,4 · 2 · 2,8 · 4 · 5,6 · 8 · 11 · 16 · 22 – každý krok propustí polovinu světla.'],
+['optika',1,'Jak clona ovlivní hloubku ostrosti?','Zavřená clona (velké z) = větší hloubka ostrosti, ale méně světla. Otevřená = malá hloubka ostrosti.'],
+['optika',1,'Aktivní vs. pasivní automatické ostření?','Aktivní: změří vzdálenost (IR, ultrazvuk, laser). Pasivní: hledá polohu s maximálním kontrastem na hranách (kritérium ostrosti).'],
+['optika',1,'Jak funguje automatické ostření v laboratoři 5?','Objektiv se po sériové lince nastavuje na polohy v rozsahu (lfp 0000–0400), pro každý snímek se spočítá kritérium ostrosti (např. energie gradientu), vybere se maximum a objektiv se na něj nastaví.'],
+['optika',1,'Proč kritérium ostrosti funguje?','Rozostření je dolní propust – ubírá vysoké frekvence a gradienty. Ostrý snímek má největší energii gradientu (Laplaciánu, rozptyl jasu).'],
+['optika',0,'Co je telecentrický objektiv a proč se hodí pro měření?','Clona v ohnisku propustí jen paprsky rovnoběžné s osou → rovnoběžné promítání; velikost obrazu nezávisí na vzdálenosti, bez perspektivy. Nevýhoda: velký, drahý, málo světla.'],
+['optika',0,'Jaké jsou vady objektivu?','Geometrické zkreslení (soudek, poduška), chromatická aberace, vinětace (optická, mechanická), odlesky.'],
+['snimace',1,'Hlavní rozdíly CCD a CMOS?','CCD: náboj se vysouvá, nízký šum, lineární, global shutter, pomalejší čtení celého čipu. CMOS: přímé adresování pixelů (ROI), rychlý, levný, procesor na čipu (smart kamera), vyšší šum, často rolling shutter.'],
+['snimace',1,'Co způsobí rolling shutter?','Řádky se exponují postupně, rychle se pohybující objekty jsou zkosené nebo deformované.'],
+['snimace',1,'Co je Bayerova maska?','Barevné filtry RGGB nad pixely: 50 % zelených, 25 % červených, 25 % modrých; chybějící složky se interpolují (demozaikování).'],
+['snimace',1,'Čím je výkonný DSP DM6446 a kolik MAC zvládne?','Dvojjádro: DSP C64x+ 600 MHz s 8 paralelními jednotkami (VLIW) + ARM9 300 MHz. Až 8 MAC za takt → 4800 milionů MAC/s.'],
+['snimace',1,'Proč při kompresi videa závisí bit rate na obsahu scény?','Komprese odstraňuje prostorovou (uvnitř snímku) a časovou redundanci (mezi snímky). Statická jednolitá scéna se zkomprimuje hodně, pohyb, detaily a šum zvyšují tok.'],
+['snimace',0,'Porovnej rozhraní GigE, USB 3, Camera Link, CoaXPress.','GigE 1 Gbit/s do 100 m, levné. USB 3 5 Gbit/s do 5 m. Camera Link až ~5,5 Gbit/s, max 10 m, drahé. CoaXPress 6,25 Gbit/s na kabel, desítky m, napájení po koaxu.'],
+['predzpr',0,'Jaké jsou typy šumu?','Bílý, Gaussův, pepř a sůl (impulsní), aditivní, multiplikativní, kvantizační.'],
+['predzpr',0,'Jak se provede jasová korekce ze tří snímků?','Ic = M·(I0 − Ib)/(If − Ib): I0 s objektem, If bez objektu (osvětlení), Ib za tmy.'],
+['predzpr',0,'Průměrový vs. mediánový filtr?','Průměr (lineární) potlačí šum, ale rozmaže hrany; na pepř a sůl nestačí. Medián (nelineární) odstraní pepř a sůl a zachová hrany, poškodí tenké čáry a rohy.'],
+['predzpr',0,'Sobel vs. Laplacián?','Sobel: 1. derivace, směrové masky, velikost a směr hrany. Laplacián: 2. derivace, jedna maska, invariantní vůči rotaci, hrana = průchod nulou, velmi citlivý na šum.'],
+['predzpr',0,'Kroky Cannyho detektoru?','Gaussovo vyhlazení → velikost a směr gradientu → ztenčení (lokální maxima) → prahování s hysterezí (TH, TL).'],
+['predzpr',0,'Otevření a uzavření v morfologii?','Otevření = eroze + dilatace (odstraní malé objekty a výběžky). Uzavření = dilatace + eroze (zaplní malé díry a zálivy).'],
+['predzpr',0,'Co je ekvalizace histogramu?','Monotónní transformace jasu podle kumulativního histogramu, aby byl výsledný histogram co nejrovnoměrnější – zvýší kontrast.'],
+['segm',0,'Jak funguje Otsuova metoda?','Projde všechny prahy T a vybere ten, který maximalizuje rozptyl mezi třídami n0·n1·(μ0 − μ1)² (ekvivalentně minimalizuje vnitřní rozptyl).'],
+['segm',0,'Kdy použít adaptivní prahování?','Při nerovnoměrném osvětlení – práh je funkcí polohy (z okolí pixelu nebo oblasti).'],
+['segm',0,'Co je procentní prahování?','Práh z kumulativního histogramu podle známého podílu plochy objektu (např. text pokrývá 20 % stránky).'],
+['segm',0,'Jak funguje K-means?','Zvol K středů; opakuj: přiřaď vzory nejbližšímu středu, přepočítej středy jako průměr; dokud se přiřazení mění.'],
+['segm',1,'Jak funguje dvouprůchodová indexace oblastí?','1. průchod: pixel převezme barvu obarvených sousedů nebo dostane novou, kolize se zapíší do tabulky ekvivalence. 2. průchod: přebarvení podle tabulky. Výsledek závisí na 4- nebo 8-okolí.'],
+['mereni',1,'Kdy platí měřítko získané kalibrací v rovině kolmé k ose kamery?','Jen v kalibrované vzdálenosti (bez telecentrického objektivu). Při nekolmé rovině se navíc uplatní perspektiva.'],
+['mereni',1,'Co znamená číslo na kalibračním vzoru mikroskopu?','Počet dvojic čar (černá + bílá) na 1 mm.'],
+['mereni',1,'Proč Houghova transformace přímek používá normálový tvar r = x·cosθ + y·sinθ?','Ve tvaru y = kx + q je směrnice neomezená (svislá přímka). Normálový tvar má omezené parametry θ a r.'],
+['mereni',1,'Princip Houghovy transformace?','Každý hranový bod hlasuje do akumulátoru pro všechny přímky, které jím procházejí (sinusoida v prostoru θ, r). Maximum akumulátoru = přímka.'],
+['mereni',0,'Výhody a nevýhody Houghovy transformace?','Odolná vůči šumu, přerušení hran a zakrytí. Nevýhody: diskretizace, víc maxim pro tlusté nebo zkreslené hrany, dá přímky místo úseček, výpočetně náročná.'],
+['mereni',0,'Kolik bodů je potřeba k určení projektivní transformace rovina–rovina a proč?','4 body (8 neznámých matice 3×3 s h33 = 1, každý bod dá 2 rovnice).'],
+['mereni',0,'Co je subpixelové měření?','Určení polohy hrany přesněji než na 1 pixel z průběhu jasu přes několik pixelů (inflexní bod, parabola, proložení mnoha bodů).'],
+['tri',1,'Na čem závisí přesnost aktivní triangulace?','Lepší s větší bází, vyšším rozlišením a delším ohniskem; horší s větším čipem (pixely) a větší vzdáleností.'],
+['tri',1,'Jaký kalibrační model se používá v úloze 2 a jak se řeší?','l = (k·t1 + t2)/(k·t3 + 1) → k·t1 + t2 − l·k·t3 = l → Bt = L → t = (BᵀB)⁻¹BᵀL. Aspoň 3 body.'],
+['tri',1,'Vzorce pro stereo s rovnoběžnými osami?','p = x′ − x″; X = x′·b/p; Y = y′·b/p; Z = f·b/p.'],
+['tri',1,'Jak ovlivní báze stereo měření?','Větší báze = větší paralaxa = přesnější hloubka, ale menší společně viditelný prostor. Volí se největší, při které obě kamery vidí celý objekt.'],
+['tri',1,'Jak roste chyba hloubky se vzdáleností ve stereu?','ΔZ ≈ Z²/(f·b)·Δp – s kvadrátem vzdálenosti.'],
+['tri',0,'Co je epipolární přímka?','Průmět paprsku z jedné kamery do druhé; korespondující bod leží na ní → hledání z 2D na 1D. Popisuje ji fundamentální matice.'],
+['tri',0,'dToF vs. iToF?','dToF měří dobu letu pulzu (d = cτ/2), velký dosah, drahá elektronika. iToF měří fázový posun modulovaného světla, vysoké rozlišení na krátkou vzdálenost, fázová nejednoznačnost.'],
+['popis',1,'Jaké jsou požadavky na příznaky?','Invariantnost, spolehlivost, diskriminabilita, efektivita výpočtu, časová invariance.'],
+['popis',1,'Co je kompaktnost a konvexnost?','Kompaktnost = obvod²/plocha (minimum má kruh, 4π). Konvexnost = plocha/plocha konvexního obalu (1 = konvexní).'],
+['popis',1,'Jak se z momentů dosáhne invariance na posun, měřítko a rotaci?','Posun: centrální momenty vůči těžišti. Měřítko: normalizace m00. Rotace: momentové invarianty (Hu).'],
+['popis',1,'Selekce vs. extrakce příznaků?','Selekce vybere podmnožinu (význam zůstane). Extrakce vytvoří nové příznaky z původních (např. PCA) – silnější, ale bez fyzikálního významu.'],
+['popis',0,'Co je Eulerovo číslo?','Počet souvislých částí − počet děr; topologicky invariantní.'],
+['popis',0,'Proč jsou absolutní hodnoty Fourierových deskriptorů invariantní na rotaci?','Rotace = cyklický posun bodů hranice = změna fáze spektra; amplituda se nemění.'],
+['klas',1,'Jaké jsou typy klasifikátorů podle metody?','Symbolické (rozhodovací stromy ID3, C4.5), subsymbolické (neuronové sítě, genetické algoritmy), statistické (Bayes), paměťové (IBL).'],
+['klas',1,'Výhody a nevýhody rozhodovacích stromů?','Rychlé, přehledné, jednoduché, snadno rozšiřitelné; učení s učitelem. Selžou, když se vzor mírně liší od trénovacích.'],
+['klas',1,'Jak klasifikuje klasifikátor podle minimální vzdálenosti?','Každá třída má etalon; vzor patří k nejbližšímu (Eukleidovsky). Hranice mezi dvěma etalony je nadrovina.'],
+['klas',0,'Co je přetrénování?','Klasifikátor se přizpůsobí i šumu v trénovacích datech a na nových datech je horší.'],
+['klas',0,'Jaký předpoklad má naivní Bayesův klasifikátor?','Statistickou nezávislost příznaků.'],
+['klas',0,'Princip AdaBoost?','Postupně vybírá slabé klasifikátory s nejmenší váženou chybou, dává jim váhu α = ½·ln((1 − ε)/ε) a zvyšuje váhu špatně klasifikovaných vzorů; výsledek sign(Σ α·h).'],
+['klas',0,'PCA vs. LDA?','PCA bez informace o třídách zachová největší rozptyl (komprese). LDA maximalizuje rozdíl mezi třídami a minimalizuje rozptyl uvnitř tříd (klasifikace).'],
+['pohyb',1,'Jednostranný, oboustranný a kumulovaný rozdílový snímek?','Jednostranný: trunc(f1 − f2) ≥ ε, jen kde f1 > f2. Oboustranný: |f1 − f2| ≥ ε, operandy zaměnitelné. Kumulovaný: vážený součet, nese směr pohybu.'],
+['pohyb',1,'Proč rozdíl dvou po sobě jdoucích snímků nestačí?','Nedetekuje vnitřek jednolitého pohybujícího se objektu, kde se jas nemění → model pozadí.'],
+['pohyb',1,'Jak se získá statický model pozadí?','Snímek čisté scény, průměr nebo medián série snímků, nebo naivně první snímek.'],
+['pohyb',1,'Algoritmus dynamické aktualizace modelu pozadí?','Rozdíl posledních dvou snímků: dynamická → neaktualizuj. Statická: rozdíl s modelem; bez lokálních změn → b = α·f + (1 − α)·b (α = 0,01).'],
+['pohyb',1,'Jak se měří úseková rychlost dvěma kamerami?','Každá kamera zaznamená čas průjezdu svým místem; v = d/(t2 − t1). Delší úsek = menší relativní chyba.'],
+['pohyb',0,'Co je aperturní problém?','Přes malý výřez nelze určit skutečný směr pohybu (u hrany vidíme jen složku kolmou na hranu).'],
+['pohyb',0,'Rovnice optického toku?','fx·dx/dt + fy·dy/dt = −ft (z předpokladu konstantního jasu bodu); jedna rovnice pro dvě neznámé.'],
+['ocr',0,'Postup OCR tištěného textu?','Bloky a tok textu → geometrická a jasová korekce → řádky → slova → segmentace znaků → rozpoznání → slovník.'],
+['ocr',0,'Jak se počítá kontrolní číslice EAN-13?','Součet číslic na sudých pozicích × 3 + součet na lichých; K = doplněk do nejbližšího násobku 10.'],
+['ocr',0,'Rozpoznání znaku srovnáním se vzorem – výhody a nevýhody?','Jednoduché, výpočetně nenáročné, bez dalšího klasifikátoru; silně citlivé na geometrické a jasové zkreslení.'],
+['ocr',0,'Proč delší úsek zpřesňuje úsekové měření rychlosti?','Δv = Δs/t + s/t²·Δt; pevné chyby polohy a času se dělí delší dobou průjezdu.'],
+['ocr',0,'Jaké jsou metody elektronického výběru mýtného?','DSRC (mikrovlnná / IR komunikace s OBU), GNSS/CN (satelitní navigace + mobilní síť), LSVA (DSRC + GNSS + tachograf).']
+]};
+
+/* MPC-POV – interactive guide widgets */
+{
+const S=Studovna,$=s=>document.querySelector(s),fmt=S.fmt;
+const on=(id,f)=>{const e=document.getElementById(id);if(e){e.addEventListener('input',f);e.addEventListener('change',f)}};
+const num=id=>+document.getElementById(id).value;
+const nf=(v,d=2)=>(Math.round(v*10**d)/10**d).toLocaleString('cs-CZ').replace('-','−');
+
+/* ---------- Processing chain (header) ---------- */
+{const sv=$('#chain'),info=$('#chainInfo');
+ const CH=[
+  ['Světlo a scéna','Co se má na obraze ukázat a jak to nasvítit. Zdroj, jeho spektrum a směr, odraz nebo průchod předmětem. Nejlevnější místo, kde se dá zvýšit kontrast.',[['svetlo','Světlo, spektrum, filtry'],['osvetleni','Osvětlení a metody snímání'],['ir','Termovize']]],
+  ['Optika','Objektiv promítne scénu na snímač: zvětšení, zorné pole, ostrost, hloubka ostrosti, zkreslení. Clona řídí světlo i hloubku ostrosti.',[['optika','Objektivy, clona, ostření']]],
+  ['Snímač','Převod fotonů na náboj a čísla: CCD/CMOS, maticový nebo řádkový, barevný (Bayerova maska), rozlišení, dynamika, expozice.',[['snimace','Snímače, rozhraní, HW']]],
+  ['Přenos a hardware','Rozhraní (GigE, USB, Camera Link), komprese videa, zpracování na DSP, FPGA nebo v chytré kameře.',[['snimace','HW zpracování a komprese']]],
+  ['Předzpracování','Úprava obrazu bez ztráty důležité informace: histogram, filtrace šumu, zvýraznění hran, morfologie, geometrické korekce.',[['predzpr','Předzpracování']]],
+  ['Segmentace','Rozdělení obrazu na objekty a pozadí: prahování, barva, hrany, oblasti, rozdílové snímky.',[['segmentace','Segmentace'],['defekt','Defektoskopie'],['pohyb','Pohyb']]],
+  ['Popis','Každý objekt se změří: plocha, obvod, kompaktnost, momenty, barva, textura → vektor příznaků.',[['popis','Popis objektů'],['hough','Hough – přímky a kružnice']]],
+  ['Klasifikace','Podle příznaků se rozhodne, do které třídy objekt patří: pravidla, minimální vzdálenost, Bayes, rozhodovací strom, neuronová síť.',[['klasifikace','Klasifikace'],['ocr','OCR']]],
+  ['Měření a rozhodnutí','Výstup úlohy: rozměr v mm, 3D poloha, dobrý/vadný kus, rychlost vozidla, přečtený text.',[['mereni','Měření v rovině'],['triangulace','Aktivní triangulace'],['stereo','Stereo a 3D'],['doprava','Doprava']]]];
+ const show=i=>{sv.querySelectorAll('g[data-i]').forEach(g=>g.classList.toggle('sel',+g.dataset.i===i));const c=CH[i];
+  info.innerHTML=`<h4>${c[0]}</h4><p>${c[1]}</p><p>${c[2].map(([a,t])=>`<a href="#${a}">${t}</a>`).join(' · ')}</p>`};
+ sv.querySelectorAll('g[data-i]').forEach(g=>{g.setAttribute('tabindex','0');g.setAttribute('role','button');
+  g.addEventListener('click',()=>show(+g.dataset.i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(+g.dataset.i)}})});
+ show(0)}
+
+/* ---------- Data rate ---------- */
+{const f=()=>{const B=num('dW')*num('dH')*num('dC')*num('dB')/8,fps=num('dF');const u=b=>b>=1048576?nf(b/1048576)+' MB':nf(b/1024)+' kB';
+  $('#dOut').textContent=`snímek ${u(B)}`+(fps>0?` · tok ${u(B*fps)}/s`:'')};['dW','dH','dB','dC','dF'].forEach(i=>on(i,f));f()}
+
+/* ---------- Spectra ---------- */
+const LAM=S.linspace(350,1000,651);
+const gauss=(l,c,w)=>Math.exp(-0.5*((l-c)/w)**2);
+const planck=(l,T)=>{const x=l*1e-9;return 1/(x**5*(Math.exp(1.4388e-2/(x*T))-1))};
+const SRC={
+ red:l=>gauss(l,630,9),green:l=>gauss(l,525,15),blue:l=>gauss(l,465,10),ir:l=>gauss(l,850,18),
+ white:l=>gauss(l,450,10)+.55*gauss(l,560,45)+.25*gauss(l,620,40),
+ bulb:l=>planck(l,3200)/planck(906,3200),
+ fluo:l=>.9*gauss(l,436,3)+gauss(l,546,3)+.85*gauss(l,611,4)+.25*gauss(l,490,5)+.18*gauss(l,580,6)+.05,
+ sun:l=>planck(l,5800)/planck(500,5800)*(1-.25*gauss(l,760,4)-.35*gauss(l,940,15))};
+const FIL={none:l=>1,nd:l=>.4,
+ red:l=>1/(1+Math.exp(-(l-600)/8)),green:l=>.85*gauss(l,530,30),blue:l=>.85/(1+Math.exp((l-500)/10)),
+ yellow:l=>1/(1+Math.exp(-(l-500)/8)),irc:l=>1/(1+Math.exp((l-680)/10)),irp:l=>1/(1+Math.exp(-(l-760)/10)),bp:null};
+function measure(y){let im=0;y.forEach((v,i)=>{if(v>y[im])im=i});const M=y[im],h=M/2;if(M<=1e-6)return null;
+ let i=im;while(i>0&&y[i]>h)i--;let j=im;while(j<y.length-1&&y[j]>h)j++;
+ const li=i<im?LAM[i]+(h-y[i])/(y[i+1]-y[i])*(LAM[i+1]-LAM[i]):LAM[0],ri=j>im?LAM[j-1]+(y[j-1]-h)/(y[j-1]-y[j])*(LAM[j]-LAM[j-1]):LAM[LAM.length-1];
+ const a=LAM[im]-li,b=ri-LAM[im];return {dom:LAM[im],fw:a+b,a,b,as:(a-b)/Math.max(Math.min(a,b),1e-9),edge:i===0||j===y.length-1}}
+if($('#spPlot')){
+ const host=$('#spPlot');
+ const V=S.ui.controls($('#spCtl'),[
+  {id:'s',label:'Zdroj',value:'white',options:[['red','LED červená'],['green','LED zelená'],['blue','LED modrá'],['ir','LED IR 850 nm'],['white','LED bílá (modrá + luminofor)'],['bulb','Žárovka 3200 K'],['fluo','Zářivka'],['sun','Slunce (5800 K)']]},
+  {id:'f',label:'Filtr',value:'none',options:[['none','bez filtru'],['nd','šedý (ND, 40 %)'],['red','červený (horní propust 600 nm)'],['yellow','žlutý (horní propust 500 nm)'],['green','zelený'],['blue','modrý'],['irc','IR-cut'],['irp','IR propust'],['bp','pásmová propust (nastav)']]},
+  {id:'c',label:'Střed propusti',min:400,max:900,step:5,value:560,unit:'nm',digits:3},
+  {id:'w',label:'Šířka propusti (FWHM)',min:10,max:200,step:5,value:40,unit:'nm',digits:3}],(v,id)=>{
+   /* the band-pass sliders only make sense for the adjustable filter: moving them switches the filter to it */
+   if((id==='c'||id==='w')&&V.f!=='bp'){V.f='bp';$('#spCtl').querySelectorAll('select')[1].value='bp'}draw()});
+ const bpUi=()=>{const L=$('#spCtl').children;for(const i of [2,3])if(L[i]){L[i].style.opacity=V.f==='bp'?1:.55;L[i].title=V.f==='bp'?'':'Posunutím se filtr přepne na pásmovou propust'}};
+ const P=S.plot(host,{h:300,legend:true,x:{label:'λ [nm]',min:350,max:1000},y:{label:'relativní intenzita [–]',min:0,max:1.05},series:[]});
+ function draw(){const src=SRC[V.s],fl=V.f==='bp'?(l=>gauss(l,V.c,V.w/2.3548)):FIL[V.f];
+  const ys=LAM.map(src),m=Math.max(...ys),s=ys.map(v=>v/m),t=LAM.map(fl),o=s.map((v,i)=>v*t[i]);
+  const r=measure(o);
+  P.update({h:300,legend:true,x:{label:'λ [nm]',min:350,max:1000},y:{label:'relativní intenzita [–]',min:0,max:1.05},
+   areas:[{x0:380,x1:780,y0:0,y1:1.05,c:6}],
+   series:[{data:LAM.map((l,i)=>[l,s[i]]),c:3,label:'zdroj',thin:true},{data:LAM.map((l,i)=>[l,t[i]]),c:2,dash:'dash',label:'propustnost filtru'},{data:LAM.map((l,i)=>[l,o[i]]),c:1,area:true,label:'na snímač'}],
+   marks:r?[{x:r.dom,y:Math.max(...o),shape:'o',c:1}]:[]});
+  bpUi();$('#spOut').textContent=r?`dominantní λ ${nf(r.dom,0)} nm · FWHM ${nf(r.fw,0)} nm · asymetrie ${r.edge?'– (pík sahá mimo rozsah)':nf(r.as,2)}`:'Filtr nepropustí nic z tohoto zdroje.'}
+ draw()}
+/* Wien */
+{const f=()=>{const T=num('wT');if(!(T>0))return;const l=2.898e-3/T;$('#wOut').textContent=`λmax = ${l>=1e-6?nf(l*1e6,2)+' µm':nf(l*1e9,0)+' nm'}`};on('wT',f);f()}
+/* cd → lm → lx */
+{const f=()=>{const I=num('lI'),b=num('lB')*Math.PI/180,r=num('lR');const sr=2*Math.PI*(1-Math.cos(b/2)),lm=I*sr;
+  $('#lOut').textContent=`prostorový úhel ${nf(sr,3)} sr · tok ${nf(lm,1)} lm · osvětlení ${nf(I/(r*r),1)} lx`};['lI','lB','lR'].forEach(i=>on(i,f));f()}
+/* eye vs silicon */
+if($('#eyePlot')){const L=S.linspace(350,1100,300);
+ S.plot($('#eyePlot'),{h:250,legend:true,x:{label:'λ [nm]',min:350,max:1100},y:{label:'relativní citlivost [–]',min:0,max:1.05},
+  series:[{data:L.map(l=>[l,gauss(l,555,42)]),c:2,label:'oko, den (555 nm)'},{data:L.map(l=>[l,gauss(l,507,38)]),c:4,dash:'dash',label:'oko, noc (507 nm)'},{data:L.map(l=>[l,Math.exp(-(((l-880)/(l<880?330:150))**2))]),c:1,label:'křemík (max ~900 nm)'}]})}
+/* ---------- Emissivity ---------- */
+{const f=()=>{const sg=5.670e-8,T=num('eT')+273.15,er=Math.min(1,Math.max(.01,num('eR'))),es=Math.min(1,Math.max(.01,num('eS'))),Ta=num('eA')+273.15;
+  const W=er*sg*T**4+(1-er)*sg*Ta**4,x=(W-(1-es)*sg*Ta**4)/(es*sg);
+  $('#eOut').textContent=x>0?`kamera ukáže ${nf(x**.25-273.15,1)} °C (skutečně ${nf(T-273.15,1)} °C)`:'nastavená emisivita dává nesmyslný výsledek'};
+ ['eT','eR','eS','eA'].forEach(i=>on(i,f));f()}
+/* ---------- Skin colour YCbCr ---------- */
+{const f=()=>{const h=$('#skC').value,R=parseInt(h.slice(1,3),16),G=parseInt(h.slice(3,5),16),B=parseInt(h.slice(5,7),16);
+  const Y=.299*R+.587*G+.114*B,Cb=128-.1687*R-.3313*G+.5*B,Cr=128+.5*R-.4187*G-.0813*B,ok=Cb>=77&&Cb<=127&&Cr>=133&&Cr<=173;
+  $('#skSw').style.background=h;$('#skOut').innerHTML=`Y ${nf(Y,0)} · Cb ${nf(Cb,0)} · Cr ${nf(Cr,0)} → ${ok?'<b>kůže</b>':'není kůže'}`};on('skC',f);f()}
+/* ---------- Lighting geometry ---------- */
+if($('#litSv')){const sv=$('#litSv');
+ const cam=`<rect x="172" y="8" width="56" height="34" rx="5" fill="var(--sl)"/><path d="M184 42h32l-6 14h-20z" fill="var(--sl)"/><text x="200" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">kamera</text>`;
+ const defs=`<defs><marker id="lA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--red)"/></marker></defs>`;
+ const ray=(d,dash)=>`<path d="${d}" fill="none" stroke="var(--red)" stroke-width="1.8" ${dash?'stroke-dasharray="5 4"':''} marker-end="url(#lA)"/>`;
+ const lbl=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" fill="var(--ink)" class="halo">${t}</text>`;
+ const part=`<rect x="130" y="170" width="140" height="26" rx="3" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.4"/><path d="M190 170l6 -6l6 6" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`;
+ const L=[
+  ['Přímé (bodové)',`${part}<circle cx="60" cy="60" r="16" fill="var(--red)"/>${lbl(60,34,'bodový zdroj')}${ray('M70.8 71.8L158.6 168.5')}${ray('M160 170L256 64.4',1)}${lbl(262,58,'odlesk mimo kameru','start')}${lbl(200,222,'objekt (drsný povrch, vryp)')}`,
+   'Jeden malý zdroj svítí šikmo. <b>Zdůrazní drsnost a reliéf povrchu</b> (stíny), ale dělá <b>silné odlesky</b> na lesklých plochách. Hodí se, když chceš vidět texturu nebo výstupky; na lesklé díly je nevhodné.'],
+  ['Difúzní',`${part}<path d="M90 170A110 110 0 0 1 310 170" fill="none" stroke="var(--red)" stroke-width="6" stroke-opacity=".5"/>${ray('M110 120L170 166')}${ray('M290 120L230 166')}${ray('M140 88L185 164')}${ray('M260 88L215 164')}${lbl(330,110,'difuzor (kopule)','end')}${lbl(200,222,'objekt (lesklý, zakřivený)')}`,
+   'Světlo přichází <b>ze všech směrů</b> (kopule, zatažená obloha, odraz od bílé stěny). <b>Potlačí odlesky a stíny</b>, rovnoměrně osvětlí i lesklé a zakřivené povrchy – dobré pro čtení potisku na lesklém obalu nebo kontrolu barvy. Naopak skryje jemný reliéf.'],
+  ['Zadní (transmisní)',`<rect x="110" y="210" width="180" height="14" fill="var(--red)" fill-opacity=".7"/>${lbl(200,246,'plošný zdroj + matnice')}<path d="M175 200V140q0-14 10-22v-26h30v26q10 8 10 22v60z" fill="var(--ink)" fill-opacity=".85"/>${ray('M140 206L140 70')}${ray('M260 206L260 70')}${lbl(300,150,'silueta','start')}`,
+   'Objekt je <b>mezi světlem a kamerou</b>. Neprůhledný objekt dá <b>ostrou černou siluetu na bílém pozadí</b> → nejjednodušší segmentace, přesné měření obrysu a rozměrů. Průhledný (sklo) ukáže vnitřní vady, nečistoty a bubliny. Nevidíš ale povrch ani barvu.'],
+  ['Temné pole',`${part}<rect x="52" y="146" width="34" height="12" fill="var(--red)"/><rect x="306" y="146" width="34" height="12" fill="var(--red)"/>${lbl(69,178,'nízký úhel')}${lbl(323,178,'nízký úhel')}${ray('M86 155.8L148 169.6')}${ray('M150 170L286 139.8',1)}${lbl(214,126,'odraz mimo kameru','start')}${ray('M306 154.1L203 166.7')}${ray('M196.2 162L200 66',1)}${lbl(200,236,'do kamery jde jen světlo rozptýlené na vrypu')}`,
+   'Světlo dopadá pod <b>velmi nízkým úhlem</b>, takže z hladké plochy se odráží <b>mimo kameru</b> (pozadí je tmavé). Do kamery se dostane jen světlo <b>rozptýlené na hranách, rýhách, prachu a vadách</b> – ty září na černém pozadí. Typicky gravírování, škrábance na skle nebo leštěném kovu.']];
+ let cur=0;const draw=()=>{sv.innerHTML=defs+cam+L[cur][1];$('#litInfo').innerHTML=`<h4>${L[cur][0]}</h4><p>${L[cur][2]}</p>`;
+  $('#litB').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.setAttribute('aria-pressed',i===cur)})};
+ $('#litB').innerHTML=L.map((x,i)=>`<button type="button" data-i="${i}">${x[0]}</button>`).join('');
+ $('#litB').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;draw()}});draw()}
+/* ---------- Thin lens ---------- */
+if($('#lensSv')){const sv=$('#lensSv');
+ const V=S.ui.controls($('#lensCtl'),[{id:'f',label:'Ohnisko f',min:8,max:100,step:1,value:25,unit:'mm'},{id:'u',label:'Vzdálenost objektu u',min:10,max:600,step:1,value:80,unit:'mm'}],()=>draw());
+ function draw(){const f=V.f,u=V.u,Y0=100;let h=`<defs><marker id="lnA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker></defs><path d="M8 ${Y0}H432" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+  if(u<=f*1.02){sv.innerHTML=h+`<text x="220" y="60" text-anchor="middle" font-size="13" fill="var(--ink)">u ≤ f: skutečný obraz nevznikne (lupa, neostrý)</text>`;$('#lensOut').textContent='Objekt je v ohnisku nebo blíž – objektiv nezaostří.';return}
+  const v=1/(1/f-1/u),Z=v/u,s=Math.min(3,400/(u+v)),lx=20+u*s,ox=lx-u*s,ix=lx+v*s,fx=f*s;
+  const h0=Math.min(60,80/Math.max(Z,1e-9)),hi=-h0*Z;
+  const ty=Y0-h0,iy=Y0-hi;
+  h+=`<path d="M${lx} 14V186" stroke="var(--sl)" stroke-width="3"/><path d="M${lx-8} 22L${lx} 12L${lx+8} 22M${lx-8} 178L${lx} 188L${lx+8} 178" fill="none" stroke="var(--sl)" stroke-width="3"/>`;
+  for(const x of [lx-fx,lx+fx])h+=`<circle cx="${x}" cy="${Y0}" r="3.5" fill="var(--sl)"/>`;
+  h+=`<text x="${lx-fx}" y="${Y0+18}" text-anchor="middle" font-size="12" fill="var(--sl)" class="halo">F</text><text x="${lx+fx}" y="${Y0+18}" text-anchor="middle" font-size="12" fill="var(--sl)" class="halo">F′</text>`;
+  const r='fill="none" stroke="var(--red)" stroke-width="1.4"';
+  h+=`<path d="M${ox} ${ty}H${lx}L${ix} ${iy}" ${r}/><path d="M${ox} ${ty}L${ix} ${iy}" ${r}/>`;
+  const yl=Y0-(Y0-ty)*0+(iy-Y0)*0;const ky=iy;h+=`<path d="M${ox} ${ty}L${lx} ${ky}H${ix}" ${r} stroke-dasharray="5 3"/>`;
+  h+=`<path d="M${ox} ${Y0}V${ty+2}" stroke="var(--ink)" stroke-width="2.4" marker-end="url(#lnA)"/><path d="M${ix} ${Y0}V${iy+(hi>0?2:-2)}" stroke="var(--ink)" stroke-width="2.4" marker-end="url(#lnA)"/>`;
+  h+=`<text x="${(ox+lx)/2}" y="196" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">u</text><text x="${(lx+ix)/2}" y="196" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">v</text>`;
+  h+=`<text x="${ox}" y="${ty-6}" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">objekt</text><text x="${ix}" y="${Math.min(194,iy+16)}" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">obraz</text>`;
+  sv.innerHTML=h;$('#lensOut').textContent=`v = ${nf(v,1)} mm · zvětšení Z = v/u = ${nf(Z,3)} · obraz převrácený`}
+ draw()}
+/* ---------- Autofocus sweep ---------- */
+if($('#afPlot')){
+ const N=280,base=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0;i<N;i++){const bars=[[20,26],[40,44],[60,62],[80,81],[100,112],[130,134],[150,152],[170,171],[190,191],[206,210]];let v=.15;for(const[a,b]of bars)if(i>=a&&i<b)v=.9;if(i>=220)v=.15+.7*(i-220)/60;base.push(v+.02*(rnd()-.5))}
+ const blur=(sg)=>{const R=Math.ceil(3*sg),k=[];let sk=0;for(let j=-R;j<=R;j++){const w=Math.exp(-.5*(j/sg)**2);k.push(w);sk+=w}
+  return base.map((_,i)=>{let s=0;for(let j=-R;j<=R;j++)s+=k[j+R]*base[Math.min(N-1,Math.max(0,i+j))];return s/sk})};
+ const CR={grad:y=>{let s=0;for(let i=1;i<y.length;i++)s+=(y[i]-y[i-1])**2;return s},lap:y=>{let s=0;for(let i=1;i<y.length-1;i++)s+=Math.abs(y[i-1]-2*y[i]+y[i+1]);return s},
+  vari:y=>{const m=y.reduce((a,b)=>a+b)/y.length;return y.reduce((a,b)=>a+(b-m)**2,0)}};
+ const V=S.ui.controls($('#afCtl'),[{id:'d',label:'Vzdálenost obrazce',min:0,max:1,step:.01,value:.35,digits:2},{id:'p',label:'Aktuální ostření (lfp)',min:0,max:400,step:5,value:100,digits:3},
+  {id:'n',label:'Počet kroků projetí',min:3,max:41,step:1,value:9,digits:3},{id:'c',label:'Kritérium',value:'grad',options:[['grad','energie gradientu'],['lap','součet |Laplaciánu|'],['vari','rozptyl jasu']]}],()=>draw());
+ const P=S.plot($('#afPlot'),{h:220,x:{label:'poloha ostření [lfp]',min:0,max:400},y:{label:'kritérium [–]',min:0,max:1.05},series:[]});
+ const cv=$('#afCv'),g=cv.getContext('2d');
+ function draw(){const p0=40+320*V.d,sg=p=>.5+Math.abs(p-p0)*.025,c=CR[V.c];
+  const xs=S.linspace(0,400,81),ys=xs.map(p=>c(blur(sg(p)))),m=Math.max(...ys),yn=ys.map(y=>y/m);
+  const st=S.linspace(0,400,V.n),sy=st.map(p=>c(blur(sg(p)))/m);let bi=0;sy.forEach((y,i)=>{if(y>sy[bi])bi=i});
+  P.update({h:220,x:{label:'poloha ostření [lfp]',min:0,max:400},y:{label:'kritérium [–]',min:0,max:1.05},
+   series:[{data:xs.map((x,i)=>[x,yn[i]]),c:3,thin:true}],marks:[...st.map((x,i)=>({x,y:sy[i],shape:'dot',c:2})),{x:st[bi],y:sy[bi],shape:'o',c:1}],lines:[{x:V.p,c:4,label:'teď'},{x:p0,c:6}]});
+  const y=blur(sg(V.p)),w=cv.width/N;for(let i=0;i<N;i++){const l=Math.round(255*Math.max(0,Math.min(1,y[i])));g.fillStyle=`rgb(${l},${l},${l})`;g.fillRect(i*w,0,w+1,cv.height)}
+  $('#afOut').textContent=`projetí ${V.n} kroky vybere lfp ${nf(st[bi],0)}, skutečné maximum ${nf(p0,0)} (chyba ${nf(Math.abs(st[bi]-p0),0)}) · aktuální kritérium ${nf(c(blur(sg(V.p)))/m,2)}`}
+ draw()}
+/* ---------- Rolling shutter ---------- */
+if($('#rsCv')){const cv=$('#rsCv'),g=cv.getContext('2d');
+ const V=S.ui.controls($('#rsCtl'),[{id:'m',label:'Závěrka',value:'roll',options:[['roll','rolling (řádek po řádku)'],['glob','global (všechny naráz)']]},{id:'v',label:'Rychlost tyče',min:0,max:300,step:5,value:120,unit:'px/snímek'},{id:'e',label:'Expozice',min:0,max:.3,step:.01,value:.03,unit:'snímku',digits:2}],()=>draw());
+ function draw(){const W=cv.width,H=cv.height,css=getComputedStyle(document.documentElement);g.fillStyle=S.color('pan');g.fillRect(0,0,W,H);
+  g.fillStyle=S.color('red');for(let y=0;y<H;y++){const t=V.m==='roll'?y/H:0,x=180+V.v*t,w=14+V.v*V.e;g.globalAlpha=1;g.fillRect(x,y,w,1)}
+  const t=V.m==='roll'?'řádky čtené shora dolů → šikmá tyč':'všechny řádky ve stejném okamžiku → rovná tyč';g.font='13px Inter,sans-serif';g.lineWidth=4;g.strokeStyle=S.color('pan');g.strokeText(t,12,20);g.fillStyle=S.color('ink');g.fillText(t,12,20)}
+ draw();document.addEventListener('studovna:theme',draw)}
+/* ---------- Bayer ---------- */
+if($('#bayerSv')){const sv=$('#bayerSv'),n=6,c=30,o=12;let sel=[2,2];
+ const col=(r,k)=>r%2===0?(k%2===0?'R':'G'):(k%2===0?'G':'B'),FC={R:'#d9443a',G:'#3a9b4a',B:'#3a66d9'};
+ function draw(){let h='';const[sr,sk]=sel,me=col(sr,sk);const need={};
+  const add=(r,k)=>{if(r>=0&&k>=0&&r<n&&k<n)need[r+','+k]=1};
+  for(const[dr,dk]of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]])add(sr+dr,sk+dk);
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++){const t=col(r,k),s=r===sr&&k===sk,u=need[r+','+k];
+   h+=`<g data-r="${r}" data-k="${k}" style="cursor:pointer"><rect x="${o+k*c}" y="${o+r*c}" width="${c-2}" height="${c-2}" rx="3" fill="${FC[t]}" fill-opacity="${s?1:u?.75:.3}" stroke="${s?'var(--ink)':'none'}" stroke-width="2.5"/><text x="${o+k*c+14}" y="${o+r*c+19}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${t}</text></g>`}
+  const miss=['R','G','B'].filter(x=>x!==me),txt=me==='G'?['zelený pixel:','R a B z 2 sousedů','(vodorovně/svisle)']:[`${me==='R'?'červený':'modrý'} pixel:`,'G z 4 sousedů (kříž)',`${miss.find(x=>x!=='G')} z 4 diagonálních`];
+  txt.forEach((t,i)=>h+=`<text x="204" y="${80+i*20}" font-size="12" fill="var(--ink)">${t}</text>`);
+  h+=`<text x="204" y="160" font-size="12" fill="var(--mut)">G: 50 % pixelů</text><text x="204" y="180" font-size="12" fill="var(--mut)">R, B: po 25 %</text>`;
+  sv.innerHTML=h}
+ sv.addEventListener('click',e=>{const q=e.target.closest('g[data-r]');if(q){sel=[+q.dataset.r,+q.dataset.k];draw()}});draw()}
+/* ---------- Image toolkit (shared by several widgets) ---------- */
+const IMG={
+ make(W,H,f){const a=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)a[y*W+x]=f(x,y);return {W,H,a}},
+ conv(im,k,n){const{W,H,a}=im,r=(n-1)/2,o=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const xx=Math.min(W-1,Math.max(0,x+i)),yy=Math.min(H-1,Math.max(0,y+j));s+=k[(j+r)*n+i+r]*a[yy*W+xx]}o[y*W+x]=s}return {W,H,a:o}},
+ rank(im,n,f){const{W,H,a}=im,r=(n-1)/2,o=new Float32Array(W*H),b=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){b.length=0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const xx=Math.min(W-1,Math.max(0,x+i)),yy=Math.min(H-1,Math.max(0,y+j));b.push(a[yy*W+xx])}o[y*W+x]=f(b)}return {W,H,a:o}},
+ map(im,f){return {W:im.W,H:im.H,a:im.a.map(f)}},
+ draw(cv,im,scale=1){const c=document.createElement('canvas');c.width=im.W;c.height=im.H;const x=c.getContext('2d'),d=x.createImageData(im.W,im.H);
+  for(let i=0;i<im.a.length;i++){const v=Math.round(255*Math.max(0,Math.min(1,im.a[i]*scale)));d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=v;d.data[4*i+3]=255}
+  x.putImageData(d,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,cv.width,cv.height)}};
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const gn=r=>()=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+/* ---------- Filter demo ---------- */
+if($('#fiIn')){
+ const W=128,H=96;const scene=IMG.make(W,H,(x,y)=>{let v=.25+.1*x/W;if(x>12&&x<50&&y>14&&y<54)v=.8;if((x-90)**2+(y-34)**2<20**2)v=.75;if(Math.abs(y-72-.25*(x-64))<1&&x>14&&x<110)v=.95;if(x>16&&x<40&&y>66&&y<84&&((x>>2)+(y>>2))%2)v=.05;return v});
+ const K={avg:[[1,1,1,1,1,1,1,1,1].map(v=>v/9),3],gauss:[[1,4,6,4,1,4,16,24,16,4,6,24,36,24,6,4,16,24,16,4,1,4,6,4,1].map(v=>v/256),5],
+  sx:[[-1,0,1,-2,0,2,-1,0,1],3],sy:[[-1,-2,-1,0,0,0,1,2,1],3],lap:[[0,1,0,1,-4,1,0,1,0],3]};
+ const INFO={none:'Bez filtru.',avg:'Průměr 3×3 – šum zeslábne, ale hrany a tenká čára se rozmažou; pepř a sůl jen rozmaže do šedých skvrn.',gauss:'Gauss 5×5 – hladší než průměr, hrany taky rozmaže.',
+  med:'Medián 3×3 – pepř a sůl zmizí skoro úplně a hrany zůstanou ostré. Tenká čára a rohy šachovnice trpí.',sobel:'Velikost gradientu (Sobel) – hrany svítí; se šumem svítí i šum. Zkus nejdřív vyhladit (volba „Gauss + Sobel“).',
+  gsobel:'Gauss + Sobel – vyhlazení před derivací potlačí šum (myšlenka LoG a Cannyho detektoru).',lap:'|Laplacián| – jedna maska pro všechny směry, ale extrémně citlivý na šum.',sharp:'Ostření f = g − C·Laplacián – strmější hrany, zesílený šum.',
+  ero:'Eroze 3×3 (po prahování 0,5) – objekty se zmenší, tenká čára a malé body zmizí.',dil:'Dilatace 3×3 – objekty narostou, díry zarostou, bílý šum naroste.',open:'Otevření = eroze + dilatace: zmizí malé světlé body, velké tvary zůstanou.',close:'Uzavření = dilatace + eroze: zaplní malé tmavé díry v objektech.'};
+ const V=S.ui.controls($('#fiCtl'),[{id:'n',label:'Šum',value:'sp',options:[['none','žádný'],['gauss','Gaussův'],['sp','pepř a sůl']]},{id:'a',label:'Síla šumu',min:0,max:.3,step:.01,value:.06,digits:2},
+  {id:'f',label:'Filtr',value:'med',options:[['none','žádný'],['avg','průměr 3×3'],['gauss','Gauss 5×5'],['med','medián 3×3'],['sobel','Sobel (|gradient|)'],['gsobel','Gauss + Sobel'],['lap','|Laplacián|'],['sharp','ostření'],['ero','eroze'],['dil','dilatace'],['open','otevření'],['close','uzavření']]}],()=>draw());
+ function draw(){const r=rng(11),g=gn(r);let im=IMG.map(scene,v=>V.n==='gauss'?v+V.a*g():V.n==='sp'?(r()<V.a?(r()<.5?0:1):v):v);
+  const bin=i=>IMG.map(i,v=>v>.5?1:0),mn=b=>Math.min(...b),mx=b=>Math.max(...b),grad=i=>{const a=IMG.conv(i,...K.sx),b=IMG.conv(i,...K.sy);return {W,H,a:a.a.map((v,k)=>Math.hypot(v,b.a[k])/3)}};
+  let o=im,sc=1;switch(V.f){case'avg':o=IMG.conv(im,...K.avg);break;case'gauss':o=IMG.conv(im,...K.gauss);break;case'med':o=IMG.rank(im,3,b=>b.sort((p,q)=>p-q)[4]);break;
+   case'sobel':o=grad(im);sc=1.5;break;case'gsobel':o=grad(IMG.conv(im,...K.gauss));sc=2;break;case'lap':o=IMG.map(IMG.conv(im,...K.lap),Math.abs);sc=1.2;break;
+   case'sharp':{const l=IMG.conv(im,...K.lap);o={W,H,a:im.a.map((v,k)=>v-.8*l.a[k])};break}
+   case'ero':o=IMG.rank(bin(im),3,mn);break;case'dil':o=IMG.rank(bin(im),3,mx);break;case'open':o=IMG.rank(IMG.rank(bin(im),3,mn),3,mx);break;case'close':o=IMG.rank(IMG.rank(bin(im),3,mx),3,mn);break}
+  IMG.draw($('#fiIn'),im);IMG.draw($('#fiOut'),o,sc);$('#fiInfo').textContent=INFO[V.f]}
+ draw()}
+/* ---------- Threshold / Otsu ---------- */
+if($('#thIn')){const W=128,H=96;
+ const V=S.ui.controls($('#thCtl'),[{id:'m',label:'Metoda',value:'otsu',options:[['man','ruční práh'],['otsu','Otsu'],['pct','procentní'],['ad','adaptivní (lokální průměr)']]},{id:'t',label:'Práh T (ruční)',min:0,max:255,step:1,value:120,digits:3},
+  {id:'p',label:'Plocha objektu (procentní)',min:5,max:60,step:1,value:25,unit:'%',digits:3},{id:'g',label:'Nerovnoměrné osvětlení',type:'check',value:false},{id:'n',label:'Šum σ',min:0,max:.15,step:.01,value:.05,digits:2}],()=>draw());
+ const P=S.plot($('#thPlot'),{h:200,x:{label:'jas [0–255]',min:0,max:255},y:{label:'četnost [–]',min:0},series:[]});
+ function draw(){const r=rng(5),g=gn(r);
+  let nObj=0;const im=IMG.make(W,H,(x,y)=>{let o=((x-36)**2+(y-40)**2<17**2)||(x>70&&x<112&&y>22&&y<48)||(x>62&&x<104&&y>60&&y<84&&(x-62)<(y-60)*1.7);if(o)nObj++;let v=o?.62:.32;
+   if(V.g)v*=.45+1.1*x/W;return Math.max(0,Math.min(1,v+V.n*g()))});
+  const L=im.a.map(v=>Math.round(v*255)),h=new Array(256).fill(0);L.forEach(v=>h[v]++);const N=L.length;
+  const sb=[];let best=0,bT=0;for(let T=1;T<256;T++){let n0=0,s0=0;for(let i=0;i<T;i++){n0+=h[i];s0+=i*h[i]}const n1=N-n0;let s1=0;for(let i=T;i<256;i++)s1+=i*h[i];
+   const v=n0&&n1?(n0/N)*(n1/N)*(s0/n0-s1/n1)**2:0;sb.push([T,v]);if(v>best){best=v;bT=T}}
+  let T=V.t,out,lbl;
+  if(V.m==='otsu'){T=bT;lbl=`Otsu: T = ${bT}`}else if(V.m==='pct'){let c=0,k=255;for(;k>0;k--){c+=h[k];if(c>=N*V.p/100)break}T=k;lbl=`procentní (${V.p} % nejjasnějších): T = ${k}`}else lbl=`ruční: T = ${T}`;
+  if(V.m==='ad'){const R=7,m=IMG.conv(im,new Array((2*R+1)**2).fill(1/(2*R+1)**2),2*R+1);out=IMG.map(im,(v,i)=>v>m.a[i]+.04?1:0);lbl='adaptivní: pixel > průměr okna 15×15 + 10';T=null}
+  else out=IMG.map(im,v=>Math.round(v*255)>T?1:0);
+  IMG.draw($('#thIn'),im);IMG.draw($('#thOut'),out);
+  const hm=Math.max(...h),bm=Math.max(...sb.map(p=>p[1]));
+  P.update({h:200,x:{label:'jas [0–255]',min:0,max:255},y:{label:'četnost [–]',min:0,max:hm*1.08},series:[{data:h.map((v,i)=>[i,v]),c:1,step:true,area:true},{data:sb.map(([t,v])=>[t,v/bm*hm]),c:6,thin:true}],lines:T==null?[]:[{x:T,c:2,label:'T'}]});
+  const obj=out.a.reduce((a,b)=>a+b,0)/N;$('#thOut2').textContent=`${lbl} · objekt ${nf(100*obj,0)} % plochy (skutečně ${nf(100*nObj/N,0)} %)`}
+ draw()}
+/* ---------- Scale ---------- */
+{const f=()=>{const lp=num('mLp'),px=num('mPx'),n=num('mN');if(!(lp>0&&px>0))return;const s=1000/(lp*px);
+  $('#mOut').textContent=`měřítko ${nf(s,3)} µm/px (${nf(1/s*1000,1)} px/mm) · objekt ${nf(n*s/1000,3)} mm`};['mLp','mPx','mN'].forEach(i=>on(i,f));f()}
+/* ---------- Radial distortion grid ---------- */
+if($('#dsSv')){const sv=$('#dsSv');
+ const V=S.ui.controls($('#dsCtl'),[{id:'k1',label:'k₁',min:-.35,max:.35,step:.01,value:-.2,digits:2},{id:'k2',label:'k₂',min:-.2,max:.2,step:.01,value:0,digits:2},{id:'o',label:'Ukázat nezkreslenou mřížku',type:'check',value:true}],()=>draw());
+ function draw(){const d=(x,y)=>{const r2=x*x+y*y,f=1+V.k1*r2+V.k2*r2*r2;return [x*f,y*f]};
+  let m=1;for(const[x,y]of [[1,.75],[1,0],[0,.75]]){const p=d(x,y);m=Math.max(m,Math.abs(p[0]),Math.abs(p[1])/.75)}
+  const S0=125/m,P=([x,y])=>`${(150+x*S0).toFixed(1)} ${(110-y*S0).toFixed(1)}`;let h='';
+  const line=(pts,st)=>`<path d="M${pts.map(P).join('L')}" fill="none" ${st}/>`;
+  for(let i=-4;i<=4;i++){const xs=[],ys=[],xu=[],yu=[];for(let j=0;j<=40;j++){const t=-1+j/20;xs.push(d(i/4,t*.75));ys.push(d(t,i/4*.75));xu.push([i/4,t*.75]);yu.push([t,i/4*.75])}
+   if(V.o)h+=line(xu,'stroke="var(--mut)" stroke-width=".8" stroke-dasharray="3 3"')+line(yu,'stroke="var(--mut)" stroke-width=".8" stroke-dasharray="3 3"');
+   h+=line(xs,'stroke="var(--red)" stroke-width="1.4"')+line(ys,'stroke="var(--red)" stroke-width="1.4"')}
+  h+=`<text x="150" y="214" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">${V.k1<-.005?'soudkovité (k₁ < 0)':V.k1>.005?'poduškovité (k₁ > 0)':'bez radiálního zkreslení'}</text>`;sv.innerHTML=h}
+ draw()}
+/* ---------- Subpixel edge ---------- */
+if($('#spxPlot')){const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
+ const V=S.ui.controls($('#spxCtl'),[{id:'e',label:'Skutečná hrana',min:9,max:11,step:.01,value:10.37,unit:'px',digits:4},{id:'b',label:'Rozmazání σ',min:.3,max:2.5,step:.1,value:1,unit:'px',digits:2},{id:'n',label:'Šum',min:0,max:.08,step:.005,value:.01,digits:2}],()=>draw());
+ const P=S.plot($('#spxPlot'),{h:220,x:{label:'pixel [px]',min:4,max:16},y:{label:'jas [–]',min:-.1,max:1.1},series:[]});
+ function draw(){const r=rng(3),g=gn(r),xs=[...Array(21).keys()];const I=xs.map(i=>.1+.8*(.5+.5*erf((i+.5-V.e)/(V.b*Math.SQRT2)))+V.n*g());
+  /* pixel i covers [i, i+1], value sampled at centre i+0.5 */
+  const D=xs.slice(1).map(i=>I[i]-I[i-1]);let k=0;D.forEach((v,i)=>{if(v>D[k])k=i});const p0=k+1;
+  const a=D[k-1]??D[k],b=D[k],c=D[k+1]??D[k],den=a-2*b+c,par=p0+(den?.5*(a-c)/den:0);
+  let c50=null;for(let i=1;i<21;i++)if(I[i-1]<.5&&I[i]>=.5){c50=i-.5+(.5-I[i-1])/(I[i]-I[i-1]);break}
+  P.update({h:220,x:{label:'pixel [px]',min:4,max:16},y:{label:'jas [–]',min:-.1,max:1.1},series:[{data:xs.map(i=>[i+.5,I[i]]),c:1,step:false},{data:D.map((v,i)=>[i+1,v]),c:3,dash:'dot',label:'derivace'}],
+   marks:xs.map(i=>({x:i+.5,y:I[i],shape:'dot',c:1})),lines:[{x:V.e,c:2,label:'skutečná'},{x:par,c:4}]});
+  $('#spxOut').textContent=`celý pixel: ${p0} (chyba ${nf(Math.abs(p0-V.e),2)} px) · parabola: ${nf(par,2)} (chyba ${nf(Math.abs(par-V.e),2)}) · 50 % jasu: ${c50==null?'–':nf(c50,2)+' (chyba '+nf(Math.abs(c50-V.e),2)+')'}`}
+ draw()}
+/* ---------- Two-pass labelling ---------- */
+if($('#lbSv')){const sv=$('#lbSv'),C=12,R=8,c=26,ox=8,oy=8;
+ const P=['............','.##....###..','.##...#..#..','..#..##..#..','.....#...#..','.##.....##..','.#..#.......','.....##.....'];
+ let B=P.map(r=>[...r].map(ch=>ch==='#'?1:0));
+ const V=S.ui.controls($('#lbCtl'),[{id:'n',label:'Okolí',value:8,options:[[4,'4-okolí'],[8,'8-okolí']]},{id:'p',label:'Zobrazit',value:2,options:[[1,'po 1. průchodu'],[2,'po 2. průchodu']]}],()=>draw());
+ const PAL=['#d9443a','#3a66d9','#3a9b4a','#c98a1a','#8a4ad9','#1a9bab','#d94a9b','#6b7a2a','#7a4a2a','#2a5a7a'];
+ function label(){const L=B.map(r=>r.map(()=>0)),eq={};let n=0;const find=a=>{while(eq[a]&&eq[a]!==a)a=eq[a];return a};
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){if(!B[y][x])continue;const nb=[];const ad=(yy,xx)=>{if(yy>=0&&xx>=0&&xx<C&&L[yy][xx])nb.push(L[yy][xx])};
+   ad(y,x-1);ad(y-1,x);if(+V.n===8){ad(y-1,x-1);ad(y-1,x+1)}
+   if(!nb.length){L[y][x]=++n;eq[n]=n}else{const m=Math.min(...nb);L[y][x]=m;for(const k of nb){const a=find(k),b=find(m);if(a!==b)eq[Math.max(a,b)]=Math.min(a,b)}}}
+  const first=L.map(r=>r.slice()),col={};let k=0;for(let i=1;i<=n;i++){const r=find(i);if(!(r in col))col[r]=++k}
+  const second=L.map(r=>r.map(v=>v?col[find(v)]:0));const coll=[];for(let i=1;i<=n;i++)if(find(i)!==i)coll.push(`${i}→${find(i)}`);return {first,second,n,k,coll}}
+ function draw(){const r=label(),M=+V.p===1?r.first:r.second;let h='';
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){const v=M[y][x];h+=`<g data-x="${x}" data-y="${y}" style="cursor:pointer"><rect x="${ox+x*c}" y="${oy+y*c}" width="${c-2}" height="${c-2}" rx="3" fill="${v?PAL[(v-1)%PAL.length]:'var(--pan)'}" stroke="var(--line)"/>${v?`<text x="${ox+x*c+12}" y="${oy+y*c+17}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${v}</text>`:''}</g>`}
+  sv.innerHTML=h;$('#lbOut').textContent=+V.p===1?`1. průchod: ${r.n} barev · kolize: ${r.coll.length?r.coll.join(', '):'žádné'}`:`2. průchod: ${r.k} objektů (${V.n}-okolí)`}
+ sv.addEventListener('click',e=>{const q=e.target.closest('g[data-x]');if(q){B[+q.dataset.y][+q.dataset.x]^=1;draw()}});draw()}
+/* ---------- Hough accumulator ---------- */
+if($('#hgIm')){const ci=$('#hgIm'),ca=$('#hgAcc'),gi=ci.getContext('2d'),ga=ca.getContext('2d'),W=120,H=90,RM=Math.ceil(Math.hypot(W,H));let pts=[];
+ const preset=k=>{const r=rng(9);pts=[];const line=(x0,y0,x1,y1,n,gap)=>{for(let i=0;i<=n;i++){if(gap&&i%4>1)continue;const t=i/n;pts.push([x0+(x1-x0)*t+(r()-.5)*1.2,y0+(y1-y0)*t+(r()-.5)*1.2])}};
+  if(k==='one'){line(10,75,105,20,24);for(let i=0;i<12;i++)pts.push([r()*W,r()*H])}
+  if(k==='two'){line(10,70,110,62,22);line(30,8,70,85,22);for(let i=0;i<8;i++)pts.push([r()*W,r()*H])}
+  if(k==='gap'){line(8,20,112,48,40,true);for(let i=0;i<20;i++)pts.push([r()*W,r()*H])}
+  if(k==='grid'){for(const x of [20,45,70,95])line(x,8,x,82,18)}};
+ const V=S.ui.controls($('#hgCtl'),[{id:'p',label:'Předvolba',value:'one',options:[['one','přímka + šum'],['two','dvě přímky'],['gap','přerušená přímka + hodně šumu'],['grid','svislé čáry (vzor)'],['none','prázdné – klikej']]},{id:'n',label:'Počet hledaných přímek',min:1,max:4,step:1,value:1,digits:1}],(v,id)=>{if(id==='p')preset(v.p);draw()});
+ preset('one');
+ function draw(){const A=new Float32Array(360*RM),cs=[],sn=[];for(let t=0;t<360;t++){cs.push(Math.cos(t*Math.PI/180));sn.push(Math.sin(t*Math.PI/180))}
+  for(const[x,y]of pts)for(let t=0;t<360;t++){const r=Math.round(x*cs[t]+y*sn[t]);if(r>=0&&r<RM)A[r*360+t]++}
+  const peaks=[],B=A.slice();for(let k=0;k<V.n;k++){let m=0,mi=0;for(let i=0;i<B.length;i++)if(B[i]>m){m=B[i];mi=i}if(m<3)break;const t=mi%360,r=(mi-t)/360;peaks.push([t,r,m]);
+   for(let dr=-6;dr<=6;dr++)for(let dt=-8;dt<=8;dt++){const rr=r+dr,tt=(t+dt+360)%360;if(rr>=0&&rr<RM)B[rr*360+tt]=0}
+   /* the same line appears also at θ±180 with r<0 → not stored; nothing else to suppress */}
+  const css=getComputedStyle(document.documentElement),red=S.color('red'),ink=S.color('ink'),pan=S.color('pan');
+  const sx=ci.width/W;gi.fillStyle=pan;gi.fillRect(0,0,ci.width,ci.height);gi.fillStyle=ink;for(const[x,y]of pts){gi.beginPath();gi.arc(x*sx,y*sx,2.6,0,7);gi.fill()}
+  gi.strokeStyle=red;gi.lineWidth=2;for(const[t,r]of peaks){const c=cs[t],s=sn[t];gi.beginPath();if(Math.abs(s)>.5){gi.moveTo(0,r/s*sx);gi.lineTo(ci.width,(r-W*c)/s*sx)}else{gi.moveTo(r/c*sx,0);gi.lineTo((r-H*s)/c*sx,ci.height)}gi.stroke()}
+  let mx=1;for(const v of A)if(v>mx)mx=v;const img=ga.createImageData(360,RM);for(let i=0;i<A.length;i++){const v=Math.round(255*Math.pow(A[i]/mx,.45));img.data[4*i]=v;img.data[4*i+1]=v;img.data[4*i+2]=v;img.data[4*i+3]=255}
+  const tmp=document.createElement('canvas');tmp.width=360;tmp.height=RM;tmp.getContext('2d').putImageData(img,0,0);ga.imageSmoothingEnabled=false;ga.drawImage(tmp,0,0,ca.width,ca.height);
+  const ky=ca.height/RM;ga.font='12px Inter,sans-serif';ga.lineWidth=3;ga.strokeStyle='#000';ga.strokeText('θ →',ca.width-34,ca.height-6);ga.fillStyle='#fff';ga.fillText('θ →',ca.width-34,ca.height-6);ga.strokeText('r ↓',4,14);ga.fillText('r ↓',4,14);ga.strokeStyle=red;ga.lineWidth=2;for(const[t,r]of peaks){ga.beginPath();ga.arc(t,r*ky,7,0,7);ga.stroke()}
+  $('#hgOut').textContent=peaks.length?peaks.map(([t,r,m],i)=>`přímka ${i+1}: θ = ${t}°, r = ${r} px (${m} hlasů)`).join(' · '):'Akumulátor nemá výrazné maximum – přidej body.'}
+ ci.addEventListener('click',e=>{const b=ci.getBoundingClientRect();pts.push([(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H]);draw()});
+ draw();document.addEventListener('studovna:theme',draw)}
+/* ---------- Active triangulation ---------- */
+const triL=(k,p)=>{const a=p.c*k/p.pxl,be=Math.atan((p.c/2-a)/p.f)+Math.PI/2,al=p.al*Math.PI/180,g=Math.PI-al-be;return g>0?p.b*Math.sin(al)*Math.sin(be)/Math.sin(g):NaN};
+if($('#trPlot')){
+ const V=S.ui.controls($('#trCtl'),[{id:'b',label:'Báze b',min:40,max:250,step:5,value:100,unit:'mm'},{id:'f',label:'Ohnisko f',min:16,max:100,step:1,value:50,unit:'mm'},{id:'pxl',label:'Pixelů pxl',min:256,max:4096,step:256,value:2048,digits:4},{id:'l',label:'Měřená vzdálenost',min:100,max:1500,step:5,value:300,unit:'mm',digits:4}],()=>draw());
+ const P=S.plot($('#trPlot'),{h:240,x:{label:'pixel k [–]'},y:{label:'vzdálenost l [mm]'},series:[]});
+ function draw(){const p={b:V.b,f:V.f,pxl:V.pxl,c:V.pxl*.014,al:60};const ks=S.linspace(0,p.pxl,300),d=ks.map(k=>[k,triL(k,p)]).filter(q=>q[1]>0&&q[1]<4000);
+  let k0=null;for(let i=1;i<d.length;i++)if((d[i-1][1]-V.l)*(d[i][1]-V.l)<=0){k0=d[i-1][0]+(V.l-d[i-1][1])/(d[i][1]-d[i-1][1])*(d[i][0]-d[i-1][0]);break}
+  P.update({h:240,x:{label:'pixel k [–]',min:0,max:p.pxl},y:{label:'vzdálenost l [mm]',min:0,max:Math.min(4000,Math.max(...d.map(q=>q[1]))*1.05)},series:[{data:d,c:1}],lines:[{y:V.l,c:2}],marks:k0!=null?[{x:k0,y:V.l,shape:'o',c:2}]:[]});
+  if(k0==null){$('#trOut').textContent=`Vzdálenost ${V.l} mm je mimo měřicí rozsah (${nf(Math.min(...d.map(q=>q[1])),0)}–${nf(Math.max(...d.map(q=>q[1])),0)} mm).`;return}
+  const dl=Math.abs(triL(k0+.5,p)-triL(k0-.5,p));$('#trOut').textContent=`bod padne na pixel ${nf(k0,1)} · 1 pixel ≈ ${nf(dl,dl<1?3:2)} mm (rozlišení v této vzdálenosti)`}
+ draw()}
+if($('#clPlot')){
+ const V=S.ui.controls($('#clCtl'),[{id:'n',label:'Kalibračních bodů',min:3,max:15,step:1,value:6,digits:2},{id:'s',label:'Šum určení pixelu σ',min:0,max:10,step:.5,value:2,unit:'px',digits:2}],()=>draw());
+ const P=S.plot($('#clPlot'),{h:220,x:{label:'pixel k [–]'},y:{label:'l [mm]'},series:[]});const p={b:100,f:50,pxl:2048,c:2048*.014,al:60};
+ function draw(){const r=rng(21),g=gn(r),ls=S.linspace(130,330,V.n),pts=ls.map(l=>{let lo=0,hi=p.pxl;for(let i=0;i<50;i++){const m=(lo+hi)/2;(triL(m,p)>l)?lo=m:hi=m}return [(lo+hi)/2+V.s*g(),l]});
+  /* least squares: rows [k,1,-l k] t = l */
+  const A=[[0,0,0],[0,0,0],[0,0,0]],y=[0,0,0];for(const[k,l]of pts){const row=[k,1,-l*k];for(let i=0;i<3;i++){y[i]+=row[i]*l;for(let j=0;j<3;j++)A[i][j]+=row[i]*row[j]}}
+  const sol=(M,b)=>{M=M.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let m=i;for(let j=i+1;j<3;j++)if(Math.abs(M[j][i])>Math.abs(M[m][i]))m=j;[M[i],M[m]]=[M[m],M[i]];for(let j=0;j<3;j++)if(j!==i){const f=M[j][i]/M[i][i];for(let k=i;k<4;k++)M[j][k]-=f*M[i][k]}}return M.map((r,i)=>r[3]/r[i])};
+  const t=sol(A,y),fit=k=>(k*t[0]+t[1])/(k*t[2]+1);const ks=S.linspace(Math.min(...pts.map(q=>q[0]))-80,Math.max(...pts.map(q=>q[0]))+80,120);
+  const rms=Math.sqrt(pts.reduce((a,[k,l])=>a+(fit(k)-l)**2,0)/pts.length);const tk=S.linspace(0,p.pxl,200).map(k=>[k,triL(k,p)]).filter(q=>q[1]>100&&q[1]<360);
+  P.update({h:220,legend:true,x:{label:'pixel k [–]',min:0,max:p.pxl},y:{label:'l [mm]',min:100,max:360},series:[{data:tk,c:6,dash:'dash',label:'skutečnost'},{data:ks.map(k=>[k,fit(k)]).filter(q=>q[1]>100&&q[1]<360),c:1,label:'kalibrační model'}],marks:pts.map(([k,l])=>({x:k,y:l,shape:'x',c:2}))});
+  $('#clOut').textContent=`t₁ = ${nf(t[0],4)}, t₂ = ${nf(t[1],1)}, t₃ = ${t[2].toExponential(2).replace('.',',')} · RMS odchylka ${nf(rms,2)} mm`}
+ draw()}
+/* ---------- Stereo top view ---------- */
+if($('#stSv')){const sv=$('#stSv');
+ const V=S.ui.controls($('#stCtl'),[{id:'b',label:'Báze bₓ',min:50,max:800,step:10,value:300,unit:'mm',digits:3},{id:'X',label:'Bod X',min:-600,max:600,step:10,value:100,unit:'mm',digits:3},{id:'Z',label:'Bod Z',min:400,max:2500,step:10,value:1500,unit:'mm',digits:4}],()=>draw());
+ const fpx=12/.00465,HW=640,s=200/2500,cx=210,cy=222,P=(X,Z)=>`${(cx+X*s).toFixed(1)} ${(cy-Z*s).toFixed(1)}`;
+ function draw(){const b=V.b,X=V.X,Z=V.Z,xl=-b/2,xr=b/2,t=HW/fpx,ZM=2600;
+  const x1=fpx*(X-xl)/Z,x2=fpx*(X-xr)/Z,p=x1-x2,in1=Math.abs(x1)<=HW,in2=Math.abs(x2)<=HW;
+  let h=`<polygon points="${P(xl,0)} ${P(xl-ZM*t,ZM)} ${P(xl+ZM*t,ZM)}" fill="var(--red)" fill-opacity=".1"/><polygon points="${P(xr,0)} ${P(xr-ZM*t,ZM)} ${P(xr+ZM*t,ZM)}" fill="var(--sl)" fill-opacity=".1"/>`;
+  const zc=b/(2*t);if(zc<ZM)h+=`<polygon points="${P(0,zc)} ${P(xr-ZM*t,ZM)} ${P(xl+ZM*t,ZM)}" fill="var(--ink)" fill-opacity=".12"/><text x="8" y="18" font-size="12" fill="var(--ink)" class="halo">společný prostor (šedě) od Z = ${nf(zc,0)} mm</text>`;
+  h+=`<path d="M${P(xl,0)}L${P(X,Z)}" stroke="var(--red)" stroke-width="1.6"/><path d="M${P(xr,0)}L${P(X,Z)}" stroke="var(--sl)" stroke-width="1.6"/>`;
+  h+=`<circle cx="${cx+X*s}" cy="${cy-Z*s}" r="5" fill="${in1&&in2?'var(--ink)':'var(--mut)'}"/><text x="${cx+X*s+8}" y="${cy-Z*s-6}" font-size="12" fill="var(--ink)" class="halo">P</text>`;
+  for(const[x,c,l]of [[xl,'var(--red)','L'],[xr,'var(--sl)','P']])h+=`<rect x="${cx+x*s-9}" y="${cy-2}" width="18" height="14" rx="2" fill="${c}"/><text x="${cx+x*s}" y="${cy+9}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${l}</text>`;
+  h+=`<path d="M${cx+xl*s} ${cy+22}H${cx+xr*s}" stroke="var(--ink)"/><path d="M${cx+xl*s} ${cy+18}v8M${cx+xr*s} ${cy+18}v8" stroke="var(--ink)"/><text x="${cx}" y="${cy+40}" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">bₓ = ${b} mm</text>`;
+  sv.innerHTML=h;
+  $('#stOut').textContent=!(in1&&in2)?`Bod není vidět z ${in1?'pravé':in2?'levé':'žádné'} kamery – paralaxu nelze změřit.`:`x′ = ${nf(x1,1)} px, x″ = ${nf(x2,1)} px · p = ${nf(p,1)} px · Z = f·b/p = ${nf(fpx*b/p,0)} mm · chyba 1 px v p ≈ ${nf(Z*Z/(fpx*b),1)} mm`}
+ draw()}
+/* ---------- Shape descriptors ---------- */
+if($('#shCv')){const N=120,cv=$('#shCv'),g=cv.getContext('2d');
+ const SH={circle:(u,v)=>u*u+v*v<1,square:(u,v)=>Math.abs(u)<.8&&Math.abs(v)<.8,rect:(u,v)=>Math.abs(u)<1&&Math.abs(v)<.4,ellipse:(u,v)=>u*u+(v/.5)**2<1,
+  star:(u,v)=>{const r=Math.hypot(u,v),a=Math.atan2(v,u);return r<.55+.4*Math.cos(5*a)**2*.0+(.45*Math.max(0,Math.cos(2.5*a))**4)},ring:(u,v)=>{const r=u*u+v*v;return r<1&&r>.3},
+  L:(u,v)=>(u>-.8&&u<-.2&&v>-.8&&v<.8)||(u>-.8&&u<.8&&v>-.8&&v<-.2),two:(u,v)=>(u+.5)**2+v*v<.16||(u-.5)**2+v*v<.16};
+ const V=S.ui.controls($('#shCtl'),[{id:'s',label:'Tvar',value:'rect',options:[['circle','kruh'],['square','čtverec'],['rect','obdélník'],['ellipse','elipsa'],['star','hvězda'],['L','tvar L'],['ring','mezikruží (díra)'],['two','dva kruhy']]},
+  {id:'r',label:'Otočení',min:0,max:180,step:5,value:30,unit:'°',digits:3},{id:'k',label:'Měřítko',min:.4,max:1.2,step:.05,value:.9,digits:2}],()=>draw());
+ function draw(){const f=SH[V.s],a=V.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),B=new Uint8Array(N*N);let m00=0,m10=0,m01=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=(x+.5-N/2)/(N/2*V.k*.8),Y=-(y+.5-N/2)/(N/2*V.k*.8),u=c*X+s*Y,v=-s*X+c*Y;if(f(u,v)){B[y*N+x]=1;m00++;m10+=x;m01+=y}}
+  if(!m00)return;const xt=m10/m00,yt=m01/m00;let u20=0,u02=0,u11=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(B[y*N+x]){u20+=(x-xt)**2;u02+=(y-yt)**2;u11+=(x-xt)*(y-yt)}
+  const n=(mu,p,q)=>mu/m00**((p+q)/2+1),n20=n(u20,2,0),n02=n(u02,0,2),n11=n(u11,1,1),phi1=n20+n02,phi2=(n20-n02)**2+4*n11**2;
+  const L1=(u20+u02+Math.sqrt((u20-u02)**2+4*u11*u11))/2/m00,L2=(u20+u02-Math.sqrt((u20-u02)**2+4*u11*u11))/2/m00,th=.5*Math.atan2(-2*u11,u20-u02);
+  /* perimeter: boundary pixels of 8-connected outline, steps 1 / √2 via crack-free approx: count boundary pixel transitions */
+  const at=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&B[y*N+x];let P=0;const bd=(x,y)=>at(x,y)&&(!at(x+1,y)||!at(x-1,y)||!at(x,y+1)||!at(x,y-1));
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(bd(x,y)){if(bd(x+1,y))P+=.5;if(bd(x-1,y))P+=.5;if(bd(x,y+1))P+=.5;if(bd(x,y-1))P+=.5;const d=[[1,1],[1,-1],[-1,1],[-1,-1]];for(const[dx,dy]of d)if(bd(x+dx,y+dy)&&!bd(x+dx,y)&&!bd(x,y+dy))P+=Math.SQRT2/2}
+  /* convex hull of pixel corners */
+  const pts=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(B[y*N+x]&&bd(x,y))pts.push([x,y],[x+1,y],[x,y+1],[x+1,y+1]);pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(const p of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}const H=lo.slice(0,-1).concat(up.slice(0,-1));
+  let ha=0;for(let i=0;i<H.length;i++){const p=H[i],q=H[(i+1)%H.length];ha+=p[0]*q[1]-q[0]*p[1]}ha=Math.abs(ha)/2;
+  /* Euler: components (8) − holes (background components not touching border, 4-connected) */
+  const lab=(val,nb)=>{const L=new Int32Array(N*N);let k=0,touch=[];for(let i=0;i<N*N;i++){if((B[i]===val)&&!L[i]){k++;let t=false;const st=[i];L[i]=k;while(st.length){const j=st.pop(),x=j%N,y=(j-x)/N;if(x===0||y===0||x===N-1||y===N-1)t=true;
+    for(const[dx,dy]of nb){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const jj=yy*N+xx;if(B[jj]===val&&!L[jj]){L[jj]=k;st.push(jj)}}}touch.push(t)}}return touch};
+  const N8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],N4=N8.slice(0,4),comp=lab(1,N8).length,holes=lab(0,N4).filter(t=>!t).length;
+  const css=getComputedStyle(document.documentElement),sc=cv.width/N;g.fillStyle=S.color('pan');g.fillRect(0,0,cv.width,cv.height);g.fillStyle=S.color('ink');
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(B[y*N+x])g.fillRect(x*sc,y*sc,sc+.5,sc+.5);
+  g.strokeStyle=S.color('mut');g.setLineDash([4,3]);g.beginPath();H.forEach((p,i)=>i?g.lineTo(p[0]*sc,p[1]*sc):g.moveTo(p[0]*sc,p[1]*sc));g.closePath();g.stroke();g.setLineDash([]);
+  const red=S.color('red'),R=2*Math.sqrt(L1)*sc;g.strokeStyle=red;g.lineWidth=2.5;g.beginPath();g.moveTo((xt+.5)*sc-R*Math.cos(th),(yt+.5)*sc+R*Math.sin(th));g.lineTo((xt+.5)*sc+R*Math.cos(th),(yt+.5)*sc-R*Math.sin(th));g.stroke();
+  g.fillStyle=red;g.beginPath();g.arc((xt+.5)*sc,(yt+.5)*sc,4,0,7);g.fill();
+  const rows=[['Plocha',nf(m00,0)+' px'],['Obvod',nf(P,1)+' px'],['Kompaktnost obvod²/plocha',nf(P*P/m00,2)],['Konvexnost',nf(m00/ha,3)],['Hlavní / vedlejší osa',nf(4*Math.sqrt(L1),1)+' / '+nf(4*Math.sqrt(Math.max(L2,0)),1)+' px'],
+   ['Orientace',nf((th*180/Math.PI+180)%180,1)+'°'],['Výstřednost',nf(Math.sqrt(Math.max(0,1-L2/L1)),3)],['Eulerovo číslo',`${comp} − ${holes} = ${comp-holes}`],['Hu φ₁ / φ₂',nf(phi1,4)+' / '+nf(phi2,4)]];
+  $('#shTab').innerHTML=`<table class="stack"><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>`}
+ draw();document.addEventListener('studovna:theme',draw)}
+/* ---------- Classifier in a 2D feature space ---------- */
+if($('#clsCv')){const cv=$('#clsCv'),g=cv.getContext('2d'),X0=10,X1=32,Y0=.5,Y1=1.02;
+ const CL=[['kruh','#3a66d9',13,.97,.6,.012],['čtverec','#3a9b4a',16.5,.95,.9,.015],['hvězda','#d9443a',24,.68,2.5,.06]];
+ const r=rng(17),gg=gn(r),T=[];CL.forEach((c,i)=>{for(let k=0;k<14;k++)T.push([c[2]+c[4]*gg(),c[3]+c[5]*gg(),i])});let U=[[20,.85]];
+ const V=S.ui.controls($('#clsCtl'),[{id:'m',label:'Klasifikátor',value:'md',options:[['md','minimální vzdálenost (etalon = průměr)'],['nn','nejbližší soused (1-NN)'],['knn','5 nejbližších sousedů'],['rule','pravidla (strom)']]},
+  {id:'z',label:'Normalizovat příznaky',type:'check',value:false},{id:'a',label:'Pravidlo: kompaktnost <',min:12,max:20,step:.1,value:14.8,digits:3},{id:'b',label:'Pravidlo: konvexnost <',min:.6,max:1,step:.01,value:.85,digits:2}],()=>draw());
+ const sx=(X1-X0),sy=(Y1-Y0),mean=CL.map((_,i)=>{const p=T.filter(t=>t[2]===i);return [p.reduce((a,b)=>a+b[0],0)/p.length,p.reduce((a,b)=>a+b[1],0)/p.length]});
+ const sd=[0,1].map(j=>{const m=T.reduce((a,b)=>a+b[j],0)/T.length;return Math.sqrt(T.reduce((a,b)=>a+(b[j]-m)**2,0)/T.length)});
+ const dist=(p,q)=>V.z?Math.hypot((p[0]-q[0])/sd[0],(p[1]-q[1])/sd[1]):Math.hypot(p[0]-q[0],p[1]-q[1]);
+ const cls=p=>{if(V.m==='rule')return p[1]<V.b?2:p[0]<V.a?0:1;if(V.m==='md'){let b=0;mean.forEach((m,i)=>{if(dist(p,m)<dist(p,mean[b]))b=i});return b}
+  const k=V.m==='nn'?1:5,nb=T.map(t=>[dist(p,t),t[2]]).sort((a,b)=>a[0]-b[0]).slice(0,k),cnt=[0,0,0];nb.forEach(n=>cnt[n[1]]++);return cnt.indexOf(Math.max(...cnt))};
+ const px=x=>40+(x-X0)/sx*(cv.width-50),py=y=>cv.height-30-(y-Y0)/sy*(cv.height-40),ix=X=>X0+(X-40)/(cv.width-50)*sx,iy=Y=>Y0+(cv.height-30-Y)/(cv.height-40)*sy;
+ function draw(){const css=getComputedStyle(document.documentElement),ink=S.color('ink'),bg=S.color('bg');g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);
+  const st=8;g.globalAlpha=.16;for(let Y=10;Y<cv.height-30;Y+=st)for(let X=40;X<cv.width-10;X+=st){g.fillStyle=CL[cls([ix(X+st/2),iy(Y+st/2)])][1];g.fillRect(X,Y,st,st)}g.globalAlpha=1;
+  g.strokeStyle=ink;g.lineWidth=1;g.beginPath();g.moveTo(40,10);g.lineTo(40,cv.height-30);g.lineTo(cv.width-10,cv.height-30);g.stroke();
+  g.fillStyle=ink;g.font='12px Inter,sans-serif';g.textAlign='center';for(const x of [12,16,20,24,28,32]){g.fillText(x,px(x),cv.height-14)}g.fillText('kompaktnost obvod²/plocha',cv.width/2+20,cv.height-1);
+  g.textAlign='right';for(const y of [.6,.7,.8,.9,1])g.fillText(String(y).replace('.',','),34,py(y)+4);g.save();g.translate(11,cv.height/2-10);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('konvexnost',0,0);g.restore();
+  for(const t of T){g.fillStyle=CL[t[2]][1];g.beginPath();g.arc(px(t[0]),py(t[1]),4,0,7);g.fill()}
+  if(V.m==='md')mean.forEach((m,i)=>{g.strokeStyle=CL[i][1];g.lineWidth=3;g.beginPath();g.arc(px(m[0]),py(m[1]),9,0,7);g.stroke()});
+  for(const u of U){const c=cls(u);g.strokeStyle=CL[c][1];g.lineWidth=3;const X=px(u[0]),Y=py(u[1]);g.beginPath();g.moveTo(X-7,Y-7);g.lineTo(X+7,Y+7);g.moveTo(X+7,Y-7);g.lineTo(X-7,Y+7);g.stroke()}
+  g.textAlign='left';CL.forEach((c,i)=>{g.fillStyle=c[1];g.fillRect(cv.width-110,14+i*18,10,10);g.fillStyle=ink;g.fillText(c[0],cv.width-95,23+i*18)});
+  const ok=T.filter(t=>cls([t[0],t[1]])===t[2]).length;$('#clsOut').textContent=`úspěšnost na trénovacích vzorech ${nf(100*ok/T.length,0)} % · poslední vzor → ${CL[cls(U[U.length-1])][0]}`+(V.m!=='rule'&&!V.z?' · Bez normalizace rozhoduje skoro jen kompaktnost (má větší rozsah čísel).':'')}
+ cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),X=(e.clientX-b.left)/b.width*cv.width,Y=(e.clientY-b.top)/b.height*cv.height;U.push([ix(X),iy(Y)]);if(U.length>8)U.shift();draw()});
+ draw();document.addEventListener('studovna:theme',draw)}
+/* ---------- Bayes ---------- */
+{const f=()=>{const N={P:[4,2],W:[3,1],C:[4,1],D:[3,2]},Ti=[7,3],T=10,M=+$('#bM').value,b=$('#bB').value,k=$('#bK').value;
+  const pc=i=>M?(Ti[i]+1)/(T+M):Ti[i]/T,pcv=(i,v)=>{const n=N[v][i],tj=N[v][0]+N[v][1];return M?(n+M*pc(i))/(tj+M):n/tj};
+  const p=[0,1].map(i=>pc(i)*pcv(i,b)/pc(i)*pcv(i,k)/pc(i));
+  $('#bOut').textContent=`P(+ | ${b}, ${k}) = ${nf(100*p[0],1)} % · P(− | ${b}, ${k}) = ${nf(100*p[1],1)} % → ${p[0]>p[1]?'nastartuje':'nenastartuje'}`};if($('#bB')){['bB','bK','bM'].forEach(i=>on(i,f));f()}}
+/* ---------- Markov chain ---------- */
+{const A={D:{D:.4,Z:.3,S:.3},Z:{D:.2,Z:.6,S:.2},S:{D:.1,Z:.1,S:.8}};const f=()=>{const s=$('#mkS').value.toUpperCase().replace(/[^DZS]/g,'');if(s.length<2){$('#mkOut').textContent='Zadej aspoň dva dny.';return}
+  let p=1;const parts=[];for(let i=1;i<s.length;i++){const a=A[s[i-1]][s[i]];p*=a;parts.push(String(a).replace('.',','))}$('#mkOut').textContent=`P = ${parts.join(' · ')} = ${p.toExponential(3).replace('.',',')}`};if($('#mkS')){on('mkS',f);f()}}
+/* ---------- Motion detection ---------- */
+if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut');
+ const BG=IMG.make(W,H,(x,y)=>{let v=y<18?.75:.38;if(y>=18&&Math.abs(y-39)<1&&(x%16)<9)v=.9;if((x-20)**2+(y-8)**2<36)v=.3;return v});
+ const V=S.ui.controls($('#mvCtl'),[{id:'m',label:'Metoda',value:'dyn',options:[['two','oboustranný rozdíl f(t) − f(t−1)'],['one','jednostranný rozdíl'],['cum','kumulovaný (5 snímků)'],['stat','rozdíl s modelem – statický (1. snímek)'],['dyn','rozdíl s modelem – dynamický']]},
+  {id:'e',label:'Práh ε',min:.02,max:.3,step:.01,value:.08,digits:2},{id:'a',label:'α (zapomínání)',min:.005,max:.3,step:.005,value:.05,digits:3},{id:'v',label:'Rychlost auta',min:0,max:4,step:.5,value:2,unit:'px/snímek',digits:2}],()=>render());
+ let t=0,x=-40,light=1,lightT=1,F=[],b=null,b0=null,hist=[],timer=null,lastStatic=false,upd=false,park=0;
+ const frame=()=>{const r=rng(1000+t),g=gn(r);return IMG.make(W,H,(px,py)=>{let v=BG.a[py*W+px];const cx=px-x;if(cx>=0&&cx<36&&py>=26&&py<38){v=.62;if(py<30&&cx>8&&cx<26)v=.85}return Math.max(0,Math.min(1,v*light+.015*g()))})};
+ function step(){t++;light+=(lightT-light)*.25;if(Math.abs(lightT-light)<.01)light=lightT;x+=V.v;if(x>W+20){x=-40;park=0}
+  const f=frame();F.push(f);if(F.length>6)F.shift();if(!b){b=new Float32Array(f.a);b0=new Float32Array(f.a)}
+  /* dynamic model update rule from the lab */
+  upd=false;if(F.length>1){const p=F[F.length-2];let n1=0;for(let i=0;i<f.a.length;i++)if(Math.abs(f.a[i]-p.a[i])>=V.e)n1++;lastStatic=n1<20;
+   if(lastStatic){let n2=0;for(let i=0;i<f.a.length;i++)if(Math.abs(f.a[i]-b[i])>=V.e)n2++;if(n2<W*H*.6||true){/* update even with differences spread over the scene (light change) but not a local object */
+     let loc=0;for(let i=0;i<f.a.length;i++)if(Math.abs(f.a[i]-b[i])>=V.e)loc++;const global=loc>W*H*.5;if(loc<20||global){for(let i=0;i<f.a.length;i++)b[i]=V.a*f.a[i]+(1-V.a)*b[i];upd=true}}}}
+  render()}
+ function render(){if(!F.length)return;const f=F[F.length-1],p=F.length>1?F[F.length-2]:f;let o;
+  switch(V.m){case'two':o=IMG.map(f,(v,i)=>Math.abs(v-p.a[i])>=V.e?1:0);break;case'one':o=IMG.map(f,(v,i)=>v-p.a[i]>=V.e?1:0);break;
+   case'cum':{const n=F.length-1;o=IMG.map(f,(_,i)=>{let s=0;for(let k=1;k<=n;k++)if(Math.abs(F[k].a[i]-F[k-1].a[i])>=V.e)s+=k/n;return Math.min(1,s/1.5)});break}
+   case'stat':o=IMG.map(f,(v,i)=>Math.abs(v-b0[i])>=V.e?1:0);break;default:o=IMG.map(f,(v,i)=>Math.abs(v-b[i])>=V.e?1:0)}
+  IMG.draw(ci,f);IMG.draw(co,o);const n=o.a.reduce((a,c)=>a+(c>.5),0);
+  $('#mvOut2').textContent=`snímek ${t} · pixelů s pohybem ${n}`+(V.m==='dyn'?` · scéna ${lastStatic?'statická':'dynamická'} · model ${upd?'aktualizován':'beze změny'}`:'')}
+ const play=()=>{if(timer){clearInterval(timer);timer=null;$('#mvPlay').textContent='▶ Přehrát'}else{timer=setInterval(step,90);$('#mvPlay').textContent='❚❚ Pozastavit'}};
+ $('#mvPlay').addEventListener('click',play);$('#mvStep').addEventListener('click',()=>{if(timer)play();step()});$('#mvLight').addEventListener('click',()=>{lightT=lightT===1?.7:1;if(!timer)step()});
+ for(let i=0;i<12;i++)step()}
+/* ---------- Section speed ---------- */
+{const f=()=>{const d=num('vD'),T=num('vT'),fps=num('vF');if(!(T>0&&d>0))return;const v=d/T,dt=1/fps,vmin=d/(T+dt),vmax=d/Math.max(T-dt,1e-6);
+  $('#vOut').textContent=`v = ${nf(v,3)} m/s (${nf(v*3.6,2)} km/h) · s nejistotou ±1 snímek: ${nf(vmin,3)} až ${nf(vmax,3)} m/s`};if($('#vD')){['vD','vT','vF'].forEach(i=>on(i,f));f()}}
+/* ---------- OCR template matching ---------- */
+if($('#ocSv')){const F={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],
+  '3':['11110','00001','00001','01110','00001','00001','11110'],'5':['11111','10000','11110','00001','00001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'B':['11110','10001','10001','11110','10001','10001','11110']};
+ const K=Object.keys(F),toA=k=>F[k].map(r=>[...r].map(Number));let U=toA('8');U[0][0]=1;U[3][2]=0;
+ const P=[['8 se šumem',()=>{const a=toA('8');a[0][0]=1;a[3][2]=0;return a}],['3',()=>toA('3')],['B',()=>toA('B')],['1 posunutá',()=>toA('1').map(r=>[0,...r.slice(0,4)])],['prázdné',()=>toA('1').map(r=>r.map(()=>0))]];
+ $('#ocB').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');$('#ocB').addEventListener('click',e=>{const b=e.target.closest('button');if(b){U=P[+b.dataset.i][1]();draw()}});
+ function draw(){let h='';for(let y=0;y<7;y++)for(let x=0;x<5;x++)h+=`<rect data-x="${x}" data-y="${y}" x="${8+x*23}" y="${6+y*23}" width="21" height="21" rx="3" fill="${U[y][x]?'var(--ink)':'var(--pan)'}" stroke="var(--line)" style="cursor:pointer"/>`;$('#ocSv').innerHTML=h;
+  const d=K.map(k=>{const a=toA(k);let s=0;for(let y=0;y<7;y++)for(let x=0;x<5;x++)s+=Math.abs(a[y][x]-U[y][x]);return [k,s]}).sort((a,b)=>a[1]-b[1]);
+  $('#ocRes').innerHTML=`<table class="stack"><thead><tr><th>Etalon</th><th>Δ (rozdílných pixelů)</th></tr></thead><tbody>${d.map((r,i)=>`<tr><td>${i?'':'<b>'}${r[0]}${i?'':' ← vítěz</b>'}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>`+(d[1][1]-d[0][1]<=1?'<p class="src">Rozdíl mezi prvním a druhým je malý – rozhodnutí je nejisté (tady by pomohl slovník nebo jiný příznak).</p>':'')}
+ $('#ocSv').addEventListener('click',e=>{const r=e.target.closest('rect');if(r){U[+r.dataset.y][+r.dataset.x]^=1;draw()}});draw()}
+/* ---------- EAN-13 ---------- */
+if($('#eanSv')){const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],G=['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'],R=L.map(c=>[...c].map(b=>b==='0'?'1':'0').join(''));
+ const PAR=['AAAAAA','AABABB','AABBAB','AABBBA','ABAABB','ABBAAB','ABBBAA','ABABAB','ABABBA','ABBABA'];
+ const f=()=>{const s=$('#eanIn').value.replace(/\D/g,'');if(s.length<12){$('#eanOut').textContent='Zadej 12 číslic.';$('#eanSv').innerHTML='';return}const d=[...s.slice(0,12)].map(Number);
+  const ev=d.filter((_,i)=>i%2===1).reduce((a,b)=>a+b,0),od=d.filter((_,i)=>i%2===0).reduce((a,b)=>a+b,0),sum=3*ev+od,K=(10-sum%10)%10;
+  let txt=`sudé pozice ${ev} · 3 = ${3*ev}, liché ${od}, součet ${sum} → K = ${K}`;if(s.length>=13)txt+=Number(s[12])===K?' · 13. číslice sedí ✓':` · zadaná 13. číslice ${s[12]} je ŠPATNĚ`;$('#eanOut').textContent=txt;
+  const all=[...d,K],p=PAR[all[0]];let bits='101';for(let i=1;i<=6;i++)bits+=(p[i-1]==='A'?L:G)[all[i]];bits+='01010';for(let i=7;i<=12;i++)bits+=R[all[i]];bits+='101';
+  let h='',x=10;const guard=i=>i<3||(i>=45&&i<50)||i>=92;[...bits].forEach((b,i)=>{if(b==='1')h+=`<rect x="${x+i*2.2}" y="6" width="2.2" height="${guard(i)?70:62}" fill="var(--ink)"/>`});
+  h+=`<text x="4" y="82" font-size="11" fill="var(--ink)">${all[0]}</text><text x="${10+3*2.2+46.2}" y="82" text-anchor="middle" font-size="11" fill="var(--ink)" letter-spacing="2">${all.slice(1,7).join('')}</text><text x="${10+50*2.2+46.2}" y="82" text-anchor="middle" font-size="11" fill="var(--ink)" letter-spacing="2">${all.slice(7).join('')}</text>`;
+  $('#eanSv').innerHTML=h};on('eanIn',f);f()}
+/* ---------- Section speed uncertainty ---------- */
+if($('#sgPlot')){const V=S.ui.controls($('#sgCtl'),[{id:'v',label:'Rychlost',min:30,max:150,step:5,value:90,unit:'km/h',digits:3},{id:'ds',label:'Nejistota polohy Δs',min:0,max:5,step:.1,value:1,unit:'m',digits:2},{id:'dt',label:'Nejistota okamžiku Δt',min:0,max:.2,step:.01,value:.04,unit:'s',digits:2},{id:'s',label:'Délka úseku',min:50,max:5000,step:50,value:500,unit:'m',digits:4}],()=>draw());
+ const P=S.plot($('#sgPlot'),{h:220,x:{label:'délka úseku s [m]',min:50,max:5000,ticks:[1000,2000,3000,4000]},y:{label:'Δv [km/h]',min:0},series:[]});const sig=1e-5;
+ const dv=(s,v)=>{const t=s/v;return (V.ds/t+s/(t*t)*(V.dt+sig*t))*3.6};
+ function draw(){const v=V.v/3.6,xs=S.linspace(50,5000,200),ys=xs.map(s=>dv(s,v)),cur=dv(V.s,v);
+  P.update({h:220,x:{label:'délka úseku s [m]',min:50,max:5000,ticks:[1000,2000,3000,4000]},y:{label:'Δv [km/h]',min:0,max:Math.min(30,Math.max(...ys))*1.05},series:[{data:xs.map((s,i)=>[s,Math.min(ys[i],40)]),c:1}],marks:[{x:V.s,y:Math.min(cur,40),shape:'o',c:2}]});
+  $('#sgOut').textContent=`úsek ${nf(V.s,0)} m projede za ${nf(V.s/v,2)} s · nejistota ±${nf(cur,2)} km/h (${nf(100*cur/V.v,2)} %)`}
+ draw()}
+/* ---------- Bottle axis ---------- */
+if($('#dfCv')){const W=160,H=85,cv=$('#dfCv'),g=cv.getContext('2d');
+ const V=S.ui.controls($('#dfCtl'),[{id:'a',label:'Naklonění',min:-12,max:12,step:1,value:5,unit:'°',digits:3},{id:'d',label:'Posun',min:-15,max:15,step:1,value:4,unit:'px',digits:3},{id:'n',label:'Šum',min:0,max:.15,step:.01,value:.04,digits:2},{id:'k',label:'Krok',min:4,max:20,step:1,value:10,unit:'px',digits:3}],()=>draw());
+ function draw(){const a=V.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),cx=70,cy=42+V.d,r=rng(4),gg=gn(r);
+  const im=IMG.make(W,H,(x,y)=>{const u=(x-cx)*c+(y-cy)*s,v=-(x-cx)*s+(y-cy)*c;let R=u<40?24:u<60?24-(u-40)*.7:10;let val=.92;
+   if(u>-62&&u<88&&Math.abs(v)<R){val=Math.abs(v)>R-3?.22:.5}if(u>70&&u<74&&Math.abs(v)<11)val=.3;return val+V.n*gg()});
+  const xmin=20,xmax=100,mask=[1,1,1,0,-1,-1,-1],pts=[];
+  for(let x=xmin;x<=xmax;x+=V.k){let best=[-1e9,0],worst=[1e9,0];for(let y=3;y<H-3;y++){let sum=0;for(let j=-3;j<=3;j++)sum+=mask[j+3]*im.a[(y+j)*W+x];if(sum>best[0])best=[sum,y];if(sum<worst[0])worst=[sum,y]}
+   pts.push([x,best[1],worst[1]])}
+  const C=pts.map(p=>[p[0],(p[1]+p[2])/2]),n=C.length,mx=C.reduce((a,p)=>a+p[0],0)/n,my=C.reduce((a,p)=>a+p[1],0)/n;let sxy=0,sxx=0;C.forEach(p=>{sxy+=(p[0]-mx)*(p[1]-my);sxx+=(p[0]-mx)**2});const k=sxy/sxx,q=my-k*mx;
+  IMG.draw(cv,im);const sc=cv.width/W,css=getComputedStyle(document.documentElement),red=S.color('red');
+  g.strokeStyle='#36c3d1';g.lineWidth=1;g.setLineDash([3,3]);for(const x of [xmin,xmax]){g.beginPath();g.moveTo(x*sc,0);g.lineTo(x*sc,cv.height);g.stroke()}g.setLineDash([]);
+  g.fillStyle='#3a9b4a';pts.forEach(p=>{g.fillRect(p[0]*sc-3,p[1]*sc-3,6,6);g.fillRect(p[0]*sc-3,p[2]*sc-3,6,6)});g.fillStyle=red;C.forEach(p=>{g.beginPath();g.arc(p[0]*sc,p[1]*sc,3,0,7);g.fill()});
+  g.strokeStyle=red;g.lineWidth=2;g.beginPath();g.moveTo(0,q*sc);g.lineTo(cv.width,(k*W+q)*sc);g.stroke();
+  $('#dfOut').textContent=`${n} kroků · osa y = ${nf(k,3)}·x + ${nf(q,1)} → úhel ${nf(Math.atan(k)*180/Math.PI,1)}° (skutečně ${V.a}°)`}
+ draw()}
+}
