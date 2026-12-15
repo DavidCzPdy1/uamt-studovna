@@ -27,9 +27,9 @@ const T=D.cardTopics||{};
 const C=D.cards;
 let known=S.store.get('cards',{}),flt='all';
 function cards(){const list=C.map((c,i)=>[c,i]).filter(([c])=>flt==='all'||(flt==='req'?c[1]:c[0]===flt));
- $('#cards').innerHTML=list.map(([c,i])=>`<div class="fc ${known[i]?'known':''}" data-i="${i}" data-no-gloss><div class="t">${T[c[0]].replace('&','&amp;')}${c[1]?`<em>${S.req().tag}</em>`:''}</div><div class="q">${c[2]}</div><div class="a">${c[3]}</div><div class="b"><button type="button" data-a="o">Odpověď</button><button type="button" data-a="k">${known[i]?'Neumím':'Umím'}</button></div></div>`).join('');
+ $('#cards').innerHTML=list.map(([c,i])=>`<div class="fc ${known[i]?'known':''}" data-i="${i}" data-no-gloss><div class="t">${T[c[0]].replace('&','&amp;')}${c[1]&&!S.req().none?`<em>${S.req().tag}</em>`:''}</div><div class="q">${c[2]}</div><div class="a">${c[3]}</div><div class="b"><button type="button" data-a="o">Odpověď</button><button type="button" data-a="k">${known[i]?'Neumím':'Umím'}</button></div></div>`).join('');
  const n=list.filter(([,i])=>known[i]).length;$('#qStat').textContent=`${list.length} karet, umíš ${n}.`}
-$('#qf').innerHTML=[['all','Vše'],['req',S.req().only],...Object.entries(T)].map(([k,v])=>`<button type="button" data-f="${k}">${v.replace('&','&amp;')}</button>`).join('');
+$('#qf').innerHTML=[['all','Vše'],...(S.req().none?[]:[['req',S.req().only]]),...Object.entries(T)].map(([k,v])=>`<button type="button" data-f="${k}">${v.replace('&','&amp;')}</button>`).join('');
 $('#qf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;flt=b.dataset.f;$$('#qf button').forEach(x=>x.classList.toggle('on',x===b));cards()});
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const card=b.closest('.fc'),i=+card.dataset.i;
  if(b.dataset.a==='o'){card.classList.toggle('open');const op=card.classList.contains('open');b.textContent=op?'Skrýt':'Odpověď';

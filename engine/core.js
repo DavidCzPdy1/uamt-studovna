@@ -102,7 +102,7 @@ S.studyChips=m=>{const s=(m&&m.study)||{},c=[];if(m&&S.GROUPS[m.group])c.push({k
  if(S.STUDY.kind[s.kind])c.push({k:'kind',t:S.STUDY.kind[s.kind]});if(s.state===true)c.push({k:'state',t:'státnicový'});return c};
 /* name of the subject's must-know set (guide.js required, drill add(…, required, …)): penzum by default,
    a subject may rename it in subject.js → required:{name:'Laboratoře', tag:'laboratoř'} */
-S.req=()=>{const r=(S.meta&&S.meta.required)||{};const name=r.name||'Penzum',tag=r.tag||name.toLowerCase();
+S.req=()=>{if(S.meta&&S.meta.required===false)return {none:true,name:'',tag:'',only:'',dot:''};/* required:false = no highlighted set */const r=(S.meta&&S.meta.required)||{};const name=r.name||'Penzum',tag=r.tag||name.toLowerCase();
  return {name,tag,only:'Jen '+name.charAt(0).toLowerCase()+name.slice(1),dot:'obsahuje '+(r.dotTitle||tag)}};
 S.defineSubject=m=>{S.subjects[m.id]=m;for(const e of S.studyErrors(m))console.warn(m.id+': '+e);if(m.id!==S.subject)return;S.meta=m;
  for(const [k,v] of S.colorDecls(m.colors))root.style.setProperty(k,v);

@@ -27,6 +27,7 @@ Studovna.defineSubject({
   // colors: { acc: ['#0a7d55', '#2fbf8a'], acc2: ['#7a4fb0', '#b99cf0'], onAcc2: ['#ffffff', '#10191e'] },
   // Name of the must-know set (optional, default 'Penzum'), e.g. when the subject has no penzum but lab topics everyone must know:
   // required: { name: 'Laboratoře', tag: 'laboratoř', dotTitle: 'téma z laboratoří' },
+  // required: false,         // no highlighted set at all (no penzum, nothing meaningful to highlight) – hides the „Jen …“ filters; never highlight „what was in a sample exam“
   // Custom formula macros (optional):
   // texMacros: { '\\Kp': 'K_\\mathrm{p}' },
   updated: '2026-12'

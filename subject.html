@@ -120,8 +120,8 @@ F.drill.src='engine/drill.html?p='+encodeURIComponent(S.subject);
 let toc={items:[],cur:''},tops=null;
 function drawList(){const L=$('#list'),H=$('#lh');
  if(tab==='guide'){H.innerHTML='Kapitoly';
-  L.innerHTML=toc.items.map(x=>`<a href="#${esc(x.a)}" data-a="${esc(x.a)}"${x.a===toc.cur?' class="on" aria-current="location"':''}><span>${esc(x.t)}</span>${x.req?`<span class="dot" title="${esc(S.req().dot)}"></span>`:''}</a>`).join('')}
- else{H.innerHTML=`Témata drillu${tops?`<button type="button" data-c="req" aria-pressed="${tops.req}" title="${esc(S.req().only)}">${esc(S.req().only)}</button>`:''}`;
+  L.innerHTML=toc.items.map(x=>`<a href="#${esc(x.a)}" data-a="${esc(x.a)}"${x.a===toc.cur?' class="on" aria-current="location"':''}><span>${esc(x.t)}</span>${x.req&&!S.req().none?`<span class="dot" title="${esc(S.req().dot)}"></span>`:''}</a>`).join('')}
+ else{H.innerHTML=`Témata drillu${tops&&!S.req().none?`<button type="button" data-c="req" aria-pressed="${tops.req}" title="${esc(S.req().only)}">${esc(S.req().only)}</button>`:''}`;
   L.innerHTML=tops?`<button type="button" class="all" data-c="all">Vybrat vše</button>`+tops.items.map(x=>`<button type="button" data-c="${esc(x.k)}" aria-pressed="${x.on}"><span class="ck"></span><span>${esc(x.t)}</span><span class="pc" title="${x.ok} z ${x.n} správně">${x.n?Math.round(100*x.ok/x.n)+' %':'–'}</span></button>`).join(''):''}}
 function markCur(){const L=$('#list');if(tab!=='guide')return;L.querySelectorAll('a').forEach(a=>{const on=a.dataset.a===toc.cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')});
  const a=L.querySelector('a.on');if(a){const r=a.getBoundingClientRect(),l=L.getBoundingClientRect();if(r.top<l.top||r.bottom>l.bottom)a.scrollIntoView({block:'nearest'})}}
