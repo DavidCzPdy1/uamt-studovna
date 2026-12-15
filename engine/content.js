@@ -133,10 +133,12 @@ const el=(n,a,p)=>{const e=D.createElementNS(NS,n);for(const k in a||{})if(a[k]!
 /* text with simple notation: F_R(p), x^2, \omega_n, K_{p} */
 const GREEK={alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',lambda:'λ',mu:'μ',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',Sigma:'Σ',tau:'τ',phi:'φ',varphi:'φ',psi:'ψ',omega:'ω',Omega:'Ω'};
 function stext(parent,str,attrs){const t=el('text',attrs,parent);str=String(str).replace(/\\([A-Za-z]+)/g,(m,g)=>GREEK[g]||m);
- const re=/([_^])(\{[^}]*\}|.)/g;let i=0,m;
- const add=(s,shift)=>{if(!s)return;const ts=el('tspan',shift?{'baseline-shift':shift,'font-size':'72%'}:{},t);ts.textContent=s};
- while((m=re.exec(str))){add(str.slice(i,m.index));let v=m[2];if(v[0]==='{')v=v.slice(1,-1);add(v,m[1]==='_'?'sub':'super');i=re.lastIndex}
- add(str.slice(i));return t}
+ /* recursive, so an index inside an exponent works too: e^{-T_d p}, \omega_n^2 */
+ const put=(host,s)=>{let i=0;while(i<s.length){const c=s[i];
+   if((c==='_'||c==='^')&&i+1<s.length){let v,j;if(s[i+1]==='{'){let d=1;j=i+2;while(j<s.length&&d){if(s[j]==='{')d++;else if(s[j]==='}')d--;j++}v=s.slice(i+2,j-1)}else{v=s[i+1];j=i+2}
+    put(el('tspan',{'baseline-shift':c==='_'?'sub':'super','font-size':'72%'},host),v);i=j;continue}
+   let j=i;while(j<s.length&&s[j]!=='_'&&s[j]!=='^')j++;if(j===i)j++;const ts=el('tspan',{},host);ts.textContent=s.slice(i,j);i=j}};
+ put(t,str);return t}
 S.svg={el,text:stext};
 
 /* ---------- block diagram ----------
@@ -146,13 +148,31 @@ S.svg={el,text:stext};
      edges:[['w','s',{sign:'+'}],['s','R',{label:'e'}],['R','S',{label:'u'}],['S','b'],['b','y'],
             ['b','s',{via:[[520,170],[110,170]],sign:'−'}]]})
    t: 'blk' (default, optional w/h) | 'sum' | 'pt' (branch point) | 'io' (input/output without a box)
-   label may contain _ and ^ (F_R(p)) and Greek letters (\omega). */
+      Simulink-like blocks (label = caption above the block):
+      'int' integrator 1/p | 'der' derivative p | 'tf' transfer function (num, den) | 'gain' triangle (k, dir: right/left/up/down)
+      'sat' saturation | 'dz' dead zone | 'relay' relay with hysteresis | 'step' step source | 'const' constant (text)
+      'scope' scope | 'mul' product | 'delay' transport delay (text, default e^{-τp}) | 'zoh' zero-order hold
+   label, num, den, text may contain _ and ^ (F_R(p)) and Greek letters (\omega). */
 S.blocks=(host,spec)=>{
  const W=spec.w||640,H=spec.h||220,N=spec.nodes||{};host.classList.add('dg-host');
  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'dg blocks',role:'img','aria-label':spec.alt||'Blokové schéma'});
- const id='ar'+Math.random().toString(36).slice(2,8);
+ host.replaceChildren(svg);const id='ar'+Math.random().toString(36).slice(2,8);
  const defs=el('defs',{},svg),mk=el('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:8,markerHeight:8,orient:'auto-start-reverse'},defs);el('path',{d:'M0,1 L10,5 L0,9 z',class:'dg-arrow'},mk);
- const box=n=>{const t=n.t||'blk';return t==='blk'?{w:n.w||Math.max(70,String(n.label||'').length*9+24),h:n.h||42}:t==='sum'?{r:13}:{r:0}};
+ const tl=v=>String(v==null?'':v).replace(/\\[A-Za-z]+/g,'x').replace(/[_^{}]/g,'').length;
+ const ICON={sat:'M-14,9H-6L6,-9H14',dz:'M-14,9L-5,0H5L14,-9',relay:'M-14,8H4V-8M-4,8V-8H14',step:'M-13,9H-2V-9H13',zoh:'M-14,9H-7V3H0V-3H7V-9H14',scope:'M-12,-9H12V9H-12ZM-9,4L-4,-3L1,2L5,-5L9,0'};
+ /* sizes: one standard block (52×44) for everything short – integrator, derivative, gain, icons, constant, product –
+    and a block grows only when its text needs it. Text is measured in the page (fallback: estimate), so a letter
+    with an index (K_p, T_d) always fits inside. */
+ const meas=str=>{const t=stext(svg,str,{class:'dg-txt',x:0,y:-999});let w=0;try{w=t.getBBox().width}catch(e){}t.remove();return w>0?w:tl(str)*9};
+ const MW={},mw=(k,str)=>MW[k]!=null?MW[k]:(MW[k]=meas(str));
+ const BW=52,BH=44,txt=(n,t)=>t==='der'?(n.text||'p'):t==='mul'?'×':t==='delay'?(n.text||'e^{-\\tau p}'):t==='const'?(n.text!=null?n.text:'1'):t==='gain'?(n.k!=null?n.k:'K'):'';
+ const box=n=>{const t=n.t||'blk',k=n.id;if(t==='sum')return {r:13};if(t==='pt'||t==='io')return {r:0};let w=BW,h=BH;
+  if(t==='blk')w=Math.max(70,mw(k,n.label!=null?n.label:k)+24);
+  else if(t==='int'||t==='tf'){const a=mw(k+'n',n.num!=null?n.num:'1'),c=mw(k+'d',n.den||'p');w=Math.max(t==='tf'?60:BW,Math.max(a,c)+24);h=t==='tf'?56:52}
+  else if(t==='gain'){const v=n.dir==='up'||n.dir==='down',tw=mw(k,txt(n,t));const L=Math.max(BW+4,tw/.45+12),S=Math.max(BH+4,tw*.9+22);w=v?S:L;h=v?L:S}
+  else if(txt(n,t))w=Math.max(BW,mw(k,txt(n,t))+22);
+  return {w:n.w||w,h:n.h||h}};
+ for(const [k,n] of Object.entries(N))n.id=n.id||k;
  const clip=(n,px,py)=>{const b=box(n),dx=px-n.x,dy=py-n.y;if(!dx&&!dy)return [n.x,n.y];
   if(b.r!=null){const L=Math.hypot(dx,dy);return [n.x+dx/L*b.r,n.y+dy/L*b.r]}
   const sx=dx?(b.w/2)/Math.abs(dx):1e9,sy=dy?(b.h/2)/Math.abs(dy):1e9,s=Math.min(sx,sy);return [n.x+dx*s,n.y+dy*s]};
@@ -168,11 +188,19 @@ S.blocks=(host,spec)=>{
    el('text',{x:hor?B.x+ux*(r+9):B.x+11,y:hor?B.y-9:B.y+uy*(r+9)+5,class:'dg-sign','text-anchor':'middle'},svg).textContent=o.sign.replace('-','−')}}
  for(const [k,n] of Object.entries(N)){const t=n.t||'blk',b=box(n);
   if(t==='blk'){el('rect',{x:n.x-b.w/2,y:n.y-b.h/2,width:b.w,height:b.h,rx:3,class:'dg-blk'},svg);stext(svg,n.label!=null?n.label:k,{x:n.x,y:n.y+6,class:'dg-txt','text-anchor':'middle'})}
+  else if(t==='gain'){const dir=n.dir||'right',a={right:0,down:90,left:180,up:270}[dir]||0,v=dir==='up'||dir==='down',hw=(v?b.h:b.w)/2,hh=(v?b.w:b.h)/2;
+   el('path',{d:`M${-hw},${-hh}L${hw},0L${-hw},${hh}Z`,class:'dg-blk',transform:`translate(${n.x},${n.y}) rotate(${a})`},svg);
+   const o=(v?hh:hw)*.3,vx=dir==='right'?-o:dir==='left'?o:0,vy=dir==='down'?-o:dir==='up'?o:0;stext(svg,txt(n,t),{x:n.x+vx,y:n.y+vy+6,class:'dg-txt','text-anchor':'middle'})}
+  else if(t!=='sum'&&t!=='pt'&&t!=='io'){el('rect',{x:n.x-b.w/2,y:n.y-b.h/2,width:b.w,height:b.h,rx:3,class:'dg-blk'},svg);
+   const fr=(num,den)=>{stext(svg,num,{x:n.x,y:n.y-8,class:'dg-txt','text-anchor':'middle'});el('path',{d:`M${n.x-b.w/2+7},${n.y+1}H${n.x+b.w/2-7}`,class:'dg-wire thin'},svg);stext(svg,den,{x:n.x,y:n.y+19,class:'dg-txt','text-anchor':'middle'})};
+   if(t==='int')fr(n.num||'1',n.den||'p');else if(t==='tf')fr(n.num!=null?n.num:'1',n.den||'p');
+   else if(t==='der'||t==='const'||t==='delay'||t==='mul')stext(svg,txt(n,t),{x:n.x,y:n.y+6,class:'dg-txt','text-anchor':'middle'});
+   else if(ICON[t]){if(t!=='scope'&&t!=='step'&&t!=='zoh')el('path',{d:'M-15,0H15M0,-12V12',class:'dg-grid',transform:`translate(${n.x},${n.y})`},svg);el('path',{d:ICON[t],class:'dg-wire',transform:`translate(${n.x},${n.y})`},svg)}}
   else if(t==='sum'){el('circle',{cx:n.x,cy:n.y,r:b.r,class:'dg-blk'},svg);const d=b.r*.7071;el('path',{d:`M${n.x-d},${n.y-d}L${n.x+d},${n.y+d}M${n.x+d},${n.y-d}L${n.x-d},${n.y+d}`,class:'dg-wire thin'},svg)}
   else if(t==='pt')el('circle',{cx:n.x,cy:n.y,r:3.5,class:'dg-dot'},svg);
   if(t==='io'&&n.label!=null){const r=n.side==='right';stext(svg,n.label,{x:n.x+(r?6:-6),y:n.y+5,class:'dg-txt','text-anchor':r?'start':'end'})}
-  else if(t!=='blk'&&n.label)stext(svg,n.label,{x:n.x,y:n.y-16,class:'dg-lbl','text-anchor':'middle'})}
- host.replaceChildren(svg);return svg};
+  else if(t!=='blk'&&n.label)stext(svg,n.label,{x:n.x,y:(b.r!=null?n.y-b.r:n.y-b.h/2)-7,class:'dg-lbl','text-anchor':'middle'})}
+ return svg};
 
 /* ---------- timing diagram ----------
    Studovna.wave(el,{tick:'t [s]', signals:[{name:'START',d:'0111000011'},{name:'Q',d:'0011111000',c:2},
@@ -194,6 +222,31 @@ S.wave=(host,spec)=>{const sig=spec.signals||[],n=Math.max(...sig.map(s=>s.d.len
  if(spec.tick){for(let i=0;i<=n;i+=spec.every||1)el('text',{x:lw+i*cw,y:H-6,class:'dg-lbl','text-anchor':'middle'},svg).textContent=String(i*(spec.dt||1)).replace('.',',');
   el('text',{x:lw-10,y:H-6,class:'dg-lbl','text-anchor':'end'},svg).textContent=spec.tick}
  host.replaceChildren(svg);return svg};
+
+/* ---------- electrical symbols (ČSN EN 60617) ----------
+   One shared set for every <svg class="sch">: <use href="#sch-no" x="400" y="116"/> puts the symbol with its upper pin at (400,116).
+   Every symbol is drawn vertically, 40 units long, pins at y = 0 and y = 40 (except sch-gnd and sch-term); rotate the <use> for horizontal ones.
+   Colours come from the <use> (CSS in content.css), so symbols follow the light / dark mode. */
+const SCH={
+ 'sch-no':'<path fill="none" d="M0 0V12M0 40V28L-10 13"/>',
+ 'sch-nc':'<path fill="none" d="M0 0V12H9M0 40V28L11 10"/>',
+ 'sch-btn-no':'<path fill="none" d="M0 0V12M0 40V28L-10 13"/><path fill="none" stroke-dasharray="3 2.5" d="M-5 20.5H-17"/><path fill="none" d="M-20 15V26M-20 15H-17M-20 26H-17"/>',
+ 'sch-btn-nc':'<path fill="none" d="M0 0V12H9M0 40V28L11 10"/><path fill="none" stroke-dasharray="3 2.5" d="M5 19H-12"/><path fill="none" d="M-15 14V24M-15 14H-12M-15 24H-12"/>',
+ 'sch-coil':'<path fill="none" d="M0 0V11M0 29V40"/><rect x="-12" y="11" width="24" height="18"/>',
+ 'sch-fuse':'<rect x="-5" y="8" width="10" height="24"/><path fill="none" d="M0 0V40"/>',
+ 'sch-ol':'<path fill="none" d="M0 0V11M0 29V40"/><rect x="-10" y="11" width="20" height="18"/><path fill="none" d="M0 11V15H-4V20H4V25H0V29"/>',
+ 'sch-lamp':'<path fill="none" d="M0 0V10M0 30V40"/><circle cy="20" r="10"/><path fill="none" d="M-7 13L7 27M7 13L-7 27"/>',
+ 'sch-res':'<path fill="none" d="M0 0V8M0 32V40"/><rect x="-5" y="8" width="10" height="24"/>',
+ 'sch-cap':'<path fill="none" d="M0 0V18M0 22V40M-10 18H10M-10 22H10"/>',
+ 'sch-diode':'<path fill="none" d="M0 0V40M-8 26H8"/><path fill="currentColor" d="M-8 14H8L0 26Z"/>',
+ 'sch-motor':'<path fill="none" d="M0 0V4M0 36V40"/><circle cy="20" r="16"/>',
+ 'sch-gnd':'<path fill="none" d="M0 0V10M-11 10H11M-7 15H7M-3 20H3"/>',
+ 'sch-term':'<circle r="3.2"/>'};
+S.SCH=Object.keys(SCH);
+S.schematic=()=>{if(D.getElementById('sch-defs'))return;const h=D.createElementNS(NS,'svg');h.id='sch-defs';h.setAttribute('aria-hidden','true');
+ h.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
+ h.innerHTML='<defs>'+Object.entries(SCH).map(([id,g])=>`<symbol id="${id}" overflow="visible">${g}</symbol>`).join('')+'</defs>';(D.body||D.documentElement).appendChild(h)};
+S.typesetHooks.push(root=>{if(root.querySelector&&root.querySelector('svg.sch'))S.schematic()});
 
 /* ---------- typeset ---------- */
 S.typeset=root=>{root=root||D.body;if(!root)return;

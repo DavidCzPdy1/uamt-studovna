@@ -93,6 +93,20 @@ svg.blocks text{font-family:"Source Serif 4",Georgia,serif;font-size:16px}svg.bl
 .dg-sign{fill:var(--ink);font:700 15px Inter,system-ui,sans-serif}
 .dg-acc{stroke:var(--acc);fill:none;stroke-width:2}.dg-acc2{stroke:var(--acc2);fill:none;stroke-width:2}
 .dg-grid{stroke:var(--line);stroke-width:1}
+/* electrical and similar schematics: <svg class="sch">, symbols from Studovna.schematic (content.js) */
+svg.sch{font:12px Inter,system-ui,sans-serif;overflow:visible}
+svg.sch text{fill:var(--ink)}
+.sch-w{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sch-w.pe{stroke-dasharray:10 3 2 3}.sch-w.bus{stroke-width:2.6}.sch-w.sig{stroke-dasharray:6 4;stroke-width:1.4}
+.sch-f{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+.sch-n{fill:var(--ink);stroke:none}
+svg.sch use{color:var(--ink);stroke:currentColor;stroke-width:1.8;fill:var(--bg);stroke-linecap:round;stroke-linejoin:round}
+svg.sch .sch-tag{font-weight:600}
+svg.sch .sch-pin,svg.sch .sch-note,svg.sch .sch-col{fill:var(--mut);font-size:11px}
+svg.sch .sch-ref{fill:var(--acc2);font-size:11px}
+svg.sch .sch-big{font-size:16px;font-weight:700}
+/* highlight a path or a part (e.g. the energised circuit) */
+svg.sch use.hot,svg.sch .sch-w.hot{color:var(--acc);stroke:var(--acc)}svg.sch .sch-f.hot{stroke:var(--acc)}
 svg.wave .dg-txt{font:600 13px Inter,system-ui,sans-serif;font-style:normal}
 svg.wave .dg-lbl{font:12px Inter,system-ui,sans-serif;font-style:normal}
 .dg-sig{fill:none;stroke-width:2;stroke:var(--c1)}.dg-sig.bus{fill:var(--pan2)}
