@@ -54,6 +54,7 @@ subjects/
     glossary.js            slovníček zkratek
 templates/new-subject/    šablona pro nový předmět
 tools/new_subject.py       založí předmět ze šablony a zapíše ho do registru
+tools/build_components.py  vygeneruje stránku komponent engine/components.html
 AGENTS.md, CLAUDE.md       pokyny pro AI agenty (co číst, postup, kdy je hotovo)
 ```
 

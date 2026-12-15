@@ -17,6 +17,7 @@ subjects/registry.js          seznam předmětů na rozcestníku
 subjects/<id>/                subject.js, guide.html, guide.js, questions.js, glossary.js
 templates/new-subject/        šablona předmětu
 tools/new_subject.py          založí předmět ze šablony a zapíše ho do registru
+tools/build_components.py     vygeneruje engine/components.html (ukázky komponent)
 materials/                    podklady uživatele (git je ignoruje) – čti, nikdy necommituj
 ```
 
@@ -75,8 +76,13 @@ Zeptej se najednou, jen na to, co chybí:
 - **Popisek nikdy na čáře ani na šipce.** Popisky vztahů (1 : N, Start, e, +/−) dej vedle spojnice nebo nad ni. Mezi tvary, mezi kterými je popisek, nech aspoň 50–60 px. Vnořené rámečky po 20 px, ať má každý popisek vlastní pruh.
 - **Nic mimo `viewBox`.** Raději zvětši `viewBox` (i do záporných souřadnic), než aby text vyčníval. Pozor na `text-anchor="middle"` u okraje.
 - **Čáry navazují.** Konce čar počítej z geometrie tvaru (hrana obdélníku, kruhu), ne „od oka“. Složené symboly kresli tak, aby se části překrývaly (např. boky čepice začínají pod deskou a deska se kreslí přes ně), ne aby se jen dotýkaly v bodě.
+- **Bloková schémata** (regulace, „Simulink“) jen přes `Studovna.blocks` s typy uzlů ze stránky komponent (`int`, `tf`, `gain`, `sat`…), ne ručně kreslené SVG.
+- **Elektrická schémata** jen ze sdílené knihovny: `<svg class="sch">`, značky `<use href="#sch-…">`, třídy `sch-*` (viz CONTRIBUTING a stránka komponent). Žádné vlastní kreslení kontaktů ani lokální CSS v předmětu; chybějící značka patří do `engine/content.js`.
 - **Halo.** Popisek, který musí křížit čáru nebo křivku, dostane třídu `halo` (u `Studovna.plot`, blokových schémat a simulací je automaticky). Na jiném pozadí než `--bg` nastav `--halo`.
 - **Velikost.** Písmo v obrázku aspoň 11 jednotek `viewBox`. Velká schémata (P&ID, elektro, stavové diagramy) mají `min-width` a na mobilu se posouvají, nezmenšují do nečitelna.
+- **Chybí značka nebo blok?** Když schéma potřebuje značku, která v knihovně není (např. stykač se zhášením, frekvenční měnič, snímač; v blokovém schématu PID, Mux, diskrétní přenos), **doplň ji do knihovny**, ne do předmětu: značku do `SCH` v `engine/content.js` (svisle, vývody v 0 a 40, barvy jen z `<use>`), typ bloku do `Studovna.blocks` (rozměr v `box()`, kreslení, případně ikona v `ICON`). Pak ji přidej do přehledu na stránce komponent (`tools/build_components.py` → `python tools/build_components.py`) a do tabulky v CONTRIBUTING.
+- **Úplně nový druh obrázku** (stavový automat, Petriho síť, ladder, logická hradla, P&ID, Gantt…): nejdřív zkontroluj stránku komponent, jestli ho nepokryje existující komponenta nebo její nová volba – rozšíření má přednost před novou komponentou. Pokud ne a jde o **ustálený druh zápisu**, který se bude hodit i jinde, udělej ho **obecně**: funkce `Studovna.<nazev>(host, spec)` s daty v objektu (a `data-<nazev>` s JSON pro použití bez skriptu), barvy jen z tokenů, oba režimy, halo u popisků, popis v hlavičkovém komentáři souboru, ukázka na stránce komponent, řádek v tabulce CONTRIBUTING. Jen čistě jednorázový obrázek patří jako SVG s třídami `dg-*` do předmětu.
+- Změny enginu (nová značka, typ bloku, komponenta) dávej do **samostatného commitu** `engine: …`, odděleně od obsahu předmětu.
 - **Kontrola:** `engine/check.html` hlásí překrývající se a vyčnívající popisky (řádek „Obrázky“). Neodhalí ale popisek na čáře ani špatně navazující čáry – každý obrázek si prohlédni zvětšený, v obou režimech a v úzkém okně.
 
 **Otázky do drillu**
@@ -87,7 +93,8 @@ Zeptej se najednou, jen na to, co chybí:
 - Matematika jde do textu, možností i vysvětlení; **ne** do pravé strany otázek „přiřaď“ (je v rozbalovacím seznamu).
 
 **Co neměnit**
-- `engine/` kvůli jednomu předmětu. Chybí-li něco všem, navrhni změnu enginu zvlášť (samostatný PR, viz CONTRIBUTING → Změny v enginu).
+- `engine/` jen kvůli jednomu předmětu (lokální výjimky, styly, hacky). Obecně použitelné doplnění – nová značka, typ bloku, druh obrázku – do enginu naopak patří (viz Obrázky a schémata a CONTRIBUTING → Změny v enginu), v samostatném commitu.
+- `engine/components.html` ručně – generuje ho `tools/build_components.py`.
 - Kotvy, id předmětu a klíče úložiště po zveřejnění (uživatelé by přišli o odkazy a pokrok).
 - Jiné předměty, než na kterém pracuješ.
 

@@ -86,9 +86,10 @@ Studovna.defineSubject({
 | tabulka vzorců | `<table class="formulas">` |
 | kód | `<pre><code class="language-python" data-file="…">` (c, cpp, csharp, matlab, st…) |
 | fotka, obrázek | `<figure class="fig">` + `<figcaption>` se zdrojem; soubory v `subjects/<id>/img/` |
-| regulační smyčka, toky signálů | `Studovna.blocks` (nebo `data-blocks`) |
+| regulační smyčka, toky signálů, schéma jako v Simulinku | `Studovna.blocks` (nebo `data-blocks`): blok, součet, rozbočení + integrátor, derivace, přenos, zesílení, saturace, necitlivost, relé, skok, konstanta, osciloskop, násobení, zpoždění, ZOH |
 | logické signály, PLC | `Studovna.wave` (nebo `data-wave`) |
-| P&ID, elektro, mechanika | vlastní inline SVG s třídami `dg-*` |
+| elektrické schéma (silové, ovládací, PLC) | `<svg class="sch">` + značky `<use href="#sch-no" x y>`, třídy `sch-*` |
+| P&ID, mechanika, ostatní | vlastní inline SVG s třídami `dg-*` |
 | Bode, Nyquist, odezva, póly/nuly, GMK | `<div class="ctrl" data-plot="…">` nebo `Studovna.ctrl` |
 | jiný graf | `Studovna.plot` |
 | 2D simulace, robotika v rovině | `Studovna.sim` |
@@ -100,6 +101,8 @@ Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\
 **Řízení:** obecný přenos značíme `F(p)` s Laplaceovou proměnnou `p` (ne `G(s)`): `F(p) = Y(p)/U(p)`, frekvenční přenos `F(jω)`, póly a nuly v rovině `p`. Členy smyčky rozliš indexem – `F_R(p)` regulátor, `F_S(p)` soustava. `Studovna.ctrl.tex()` i osy grafů (Bode, Nyquist, póly a nuly) to dodrží samy; u `tf` v Pythonu a MATLABu pojmenuj proměnnou `F`.
 
 `engine/check.html` hlásí i chybné vzorce (v otázkách i v příručce), obrázky bez `alt`, kód bez jazyka a popisky v obrázcích, které se překrývají nebo vyčnívají z `viewBox`.
+
+**Elektrická schémata** kresli vždy ze sdílené knihovny (přehled značek je na stránce komponent v části Schémata), ne vlastními čarami a lokálním CSS: `<svg class="sch">`, vodiče `sch-w` (PE `sch-w pe`), uzly `sch-n`, přístroje a karty PLC `sch-f`, značky `<use href="#sch-…" x y>` – každá svisle, horní vývod v `x, y`, spodní o 40 níž. Označení podle EN 81346 (`-KM1`, `-F2`) třídou `sch-tag` vpravo od značky, svorky `sch-note`, křížové odkazy `sch-ref`, čísla sloupců `sch-col`. Napájení nahoře, návrat dole, kontakty v klidovém stavu. Chybějící značku přidej do `SCH` v `engine/content.js`, ne do předmětu.
 
 **Popisky v obrázcích:** text se vejde do svého tvaru s okrajem, neleží na čáře ani na šipce a nevyčnívá z `viewBox` (raději ho zvětši). Čáry končí přesně na hraně tvaru. Popisek, který musí křížit čáru nebo křivku, dostane třídu `halo` (u grafů, blokových schémat a simulací je automaticky; na jiném pozadí než `--bg` nastav proměnnou `--halo`). Překryv s čarou kontrola nepozná – obrázek si prohlédni zvětšený.
 
@@ -185,6 +188,8 @@ Klíč je přesný tvar v textu (rozlišují se velká písmena). Pro jiné pád
 Do repozitáře **nedávej** skripta, slajdy ani jiné cizí materiály (PDF, kopírované texty, obrázky). Vlastní podklady si můžeš nechat ve složce `materials/` v kořeni repozitáře – git ji (i všechna PDF) ignoruje. Piš výtahy vlastními slovy a vlastní otázky; zdroje uváděj jménem. U kapitol doplněných mimo oficiální podklady to napiš do řádku se zdroji.
 
 ## Změny v enginu
+
+Engine se má rozrůstat o to, co se hodí víc předmětům: chybějící značka do knihovny elektrotechnických značek (`SCH` v `engine/content.js`), nový typ bloku do `Studovna.blocks`, nový druh obrázku jako obecná komponenta `Studovna.<nazev>(host, spec)`. Ke každému doplnění patří ukázka na stránce komponent – ta se generuje z `tools/build_components.py` (`python tools/build_components.py`), `engine/components.html` ručně neupravuj.
 
 - Musí fungovat pro všechny předměty – po změně projdi `engine/check.html` a studovnu každého předmětu.
 - Neměň klíče úložiště (`studovna:<id>:…`) a tvar uložených dat bez převodu starých dat – uživatelé by přišli o pokrok.
