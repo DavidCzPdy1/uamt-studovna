@@ -184,9 +184,9 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 
 <style>
 #pid{background:var(--pan2)}
-.sym{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.sym{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
 .sym figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
-.sym figcaption{font-size:13px;line-height:1.25;color:var(--mut);min-height:2.5em}
+.sym figcaption{font-size:13px;line-height:1.25;color:var(--mut);min-height:2.5em;hyphens:auto;overflow-wrap:anywhere}
 .sym svg{width:100%;height:78px}
 .ps{stroke:var(--ink);stroke-width:2;fill:none}.pf{fill:var(--bg);stroke:var(--ink);stroke-width:2}
 #dec{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:start}
@@ -321,8 +321,8 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="dia"><svg viewBox="0 0 760 360" width="100%" style="display:block;max-width:1100px;margin:0 auto" role="img" aria-label="Silový a ovládací obvod motoru s PLC">
 <g font-size="12" fill="var(--ink)">
 <g fill="var(--mut)"><text x="140" y="14" text-anchor="middle">1</text><text x="400" y="14" text-anchor="middle">2</text><text x="500" y="14" text-anchor="middle">3</text><text x="600" y="14" text-anchor="middle">4</text><text x="700" y="14" text-anchor="middle">5</text></g>
-<g class="el"><line x1="30" y1="30" x2="300" y2="30"/><line x1="30" y1="42" x2="300" y2="42"/><line x1="30" y1="54" x2="300" y2="54"/><line x1="30" y1="66" x2="300" y2="66" stroke-dasharray="10 3 2 3"/></g>
-<text x="4" y="34">L1</text><text x="4" y="46">L2</text><text x="4" y="58">L3</text><text x="4" y="70">PE</text>
+<g class="el"><line x1="30" y1="30" x2="262" y2="30"/><line x1="30" y1="42" x2="262" y2="42"/><line x1="30" y1="54" x2="262" y2="54"/><line x1="30" y1="66" x2="262" y2="66" stroke-dasharray="10 3 2 3"/></g>
+<g font-size="10.5"><text x="4" y="33.5">L1</text><text x="4" y="45.5">L2</text><text x="4" y="57.5">L3</text><text x="4" y="69.5">PE</text></g>
 <g id="ph"></g>
 <text x="62" y="108">-F1</text><text x="40" y="122" font-size="11" fill="var(--mut)">pojistky</text>
 <text x="50" y="170">-KM1</text><text x="40" y="184" font-size="11" fill="var(--mut)">stykač</text>
@@ -601,7 +601,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <p>Funkční model toků dat obsahuje <b>12 funkcí</b> (10 číslovaných elips 1.0–10.0 + Marketing a prodej + Výzkum, vývoj a inženýring, které se do analýzy nepočítají) a mezi nimi <b>přibližně 30 toků dat</b> (přesné číslo se neuvádí, důležité je, že jich je hodně a dají se seskupit). Oblast MOM prochází funkcemi jen <b>částečně</b>. Vyber pilíř:</p>
 <div id="pilBtns" role="group" aria-label="Pilíř MOM"></div>
 <div style="display:grid;gap:16px">
-<div class="dia"><svg id="f12" style="display:block;max-width:1000px;margin:0 auto" viewBox="0 0 800 410" width="100%" role="img" aria-label="Model 12 funkcí podniku"></svg></div>
+<div class="dia"><svg id="f12" style="display:block;max-width:1000px;margin:0 auto" viewBox="-10 0 830 410" width="100%" role="img" aria-label="Model 12 funkcí podniku"></svg></div>
 <div class="card" id="pilInfo" aria-live="polite"></div>
 </div>
 <h3>4 kategorie informačních toků „podnik ↔ řízení výroby“</h3>
@@ -662,7 +662,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <p><b>Forma výměny:</b> zprávy (dokumenty) ve formátu <b>XML</b> podle schémat <b>B2MML</b>, přenášené middlewarem, webovými službami nebo frontou zpráv. Část 5 ISA-95 definuje <b>transakce</b> se slovesy (GET, SHOW, PROCESS, ACKNOWLEDGE, CHANGE, CANCEL, SYNC, RESPOND). Typický cyklus: požadavky na materiál a výrobu z ERP po směnách/dnech, hlášení z MES po dokončení operace či zakázky.</p>
 <p><b>UML</b> – standardní jazyk pro specifikaci a vizualizaci systémů; v ISA-95 popisuje objektové modely (třídy, vztahy, atributy), dříve se osvědčil v S88. <b>XML</b> – textový, strukturovaný, na platformě i dodavateli nezávislý formát; dokument je stabilní napříč generacemi technologií. <b>XSD</b> (XML Schema) je dohoda, jak data v XML musí vypadat (typy, povinné prvky) – robustnější než DTD, podporuje datové typy a namespace.</p>
 <p><b>B2MML</b> (Business To Manufacturing Markup Language) = <b>XML implementace ISA-95</b>: sada XSD schémat (jedno pro každý model), vytvořila ji asociace MESA (2001). <b>Výhody:</b> standardní, otevřený, nezávislý na dodavateli ERP/MES, validovatelný proti schématu, snižuje cenu a riziko integrace (např. mapování do SAP).</p>
-<pre>&lt;MaterialLot&gt;
+<pre><code class="language-xml" data-file="material-lot.xml">&lt;MaterialLot&gt;
   &lt;ID&gt;W89&lt;/ID&gt;
   &lt;Description&gt;A lot of material&lt;/Description&gt;
   &lt;MaterialDefinitionID&gt;WXE908&lt;/MaterialDefinitionID&gt;
@@ -671,7 +671,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
   &lt;MaterialLotProperty&gt;
     &lt;ID&gt;Quality Status&lt;/ID&gt;&lt;Value&gt;Good&lt;/Value&gt;
   &lt;/MaterialLotProperty&gt;
-&lt;/MaterialLot&gt;</pre>
+&lt;/MaterialLot&gt;</code></pre>
 <p class="src">Příklad B2MML dokumentu pro šarži materiálu podle skript (MaterialLot, MaterialSublot, MaterialDefinition, MaterialClass).</p></div></details>
 </div>
 </section>
@@ -716,15 +716,15 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 </div>
 <h3>Hvězda, sněhová vločka, fakta a dimenze</h3>
 <div class="g2">
-<div class="dia"><svg viewBox="0 0 440 260" width="100%" role="img" aria-label="Hvězdicové a vločkové schéma">
+<div class="dia"><svg viewBox="0 0 440 296" width="100%" role="img" aria-label="Hvězdicové a vločkové schéma">
 <g font-size="12" fill="var(--ink)" text-anchor="middle">
-<g stroke="var(--line)" stroke-width="2"><line x1="220" y1="130" x2="80" y2="50"/><line x1="220" y1="130" x2="360" y2="50"/><line x1="220" y1="130" x2="80" y2="210"/><line x1="220" y1="130" x2="360" y2="210"/><line x1="360" y1="210" x2="360" y2="250" stroke-dasharray="4 3"/></g>
+<g stroke="var(--line)" stroke-width="2"><line x1="220" y1="130" x2="80" y2="50"/><line x1="220" y1="130" x2="360" y2="50"/><line x1="220" y1="130" x2="80" y2="210"/><line x1="220" y1="130" x2="360" y2="210"/><line x1="360" y1="230" x2="360" y2="258" stroke-dasharray="4 3"/></g>
 <rect x="150" y="98" width="140" height="64" fill="var(--red)" rx="6"/><text x="220" y="120" fill="#fff" font-weight="700">FAKTA: Výroba</text><text x="220" y="137" fill="#fff" font-size="11">kusy, zmetky, čas běhu,</text><text x="220" y="151" fill="#fff" font-size="11">energie + FK dimenzí</text>
 <rect x="20" y="30" width="120" height="40" class="pf"/><text x="80" y="55">dim. Čas</text>
 <rect x="300" y="30" width="120" height="40" class="pf"/><text x="360" y="55">dim. Stroj</text>
 <rect x="20" y="190" width="120" height="40" class="pf"/><text x="80" y="215">dim. Směna</text>
 <rect x="300" y="190" width="120" height="40" class="pf"/><text x="360" y="215">dim. Výrobek</text>
-<text x="360" y="258" fill="var(--sl)" font-size="11">vločka: → Kategorie výrobku</text>
+<rect x="300" y="258" width="120" height="30" fill="none" stroke="var(--sl)" stroke-dasharray="4 3"/><text x="360" y="277" fill="var(--sl)" font-size="11">Kategorie výrobku</text><text x="290" y="277" fill="var(--sl)" font-size="11" text-anchor="end">vločka →</text>
 </g></svg></div>
 <div><ul>
 <li><b>Fakta</b> – měřitelné, sčitatelné hodnoty událostí (množství, doba, cena, energie) + cizí klíče na dimenze. Tabulka faktů je velká a roste.</li>
@@ -814,12 +814,12 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <div class="dia"><svg viewBox="0 0 440 220" width="100%" role="img" aria-label="Schéma virtuálního zprovoznění">
 <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--red)"/></marker></defs>
 <g font-size="12" fill="var(--ink)" text-anchor="middle">
-<rect x="14" y="30" width="130" height="70" class="pf" rx="6"/><text x="79" y="58" font-weight="700">PLC</text><text x="79" y="76" font-size="11">reálné (HiL)</text><text x="79" y="90" font-size="11">nebo virtuální (SiL)</text>
-<rect x="296" y="30" width="130" height="70" fill="var(--pan)" stroke="var(--ink)" rx="6"/><text x="361" y="54" font-weight="700">Virtuální model</text><text x="361" y="72" font-size="11">kinematika, senzory,</text><text x="361" y="86" font-size="11">fyzika (Process Simulate)</text>
-<line x1="148" y1="52" x2="292" y2="52" stroke="var(--red)" stroke-width="2" marker-end="url(#ar2)"/><text x="220" y="45" font-size="11">výstupy (DO, AO)</text>
-<line x1="292" y1="80" x2="148" y2="80" stroke="var(--red)" stroke-width="2" marker-end="url(#ar2)"/><text x="220" y="96" font-size="11">vstupy (DI, AI)</text>
+<rect x="10" y="30" width="140" height="70" class="pf" rx="6"/><text x="80" y="58" font-weight="700">PLC</text><text x="80" y="76" font-size="11">reálné (HiL)</text><text x="80" y="90" font-size="11">nebo virtuální (SiL)</text>
+<rect x="290" y="30" width="140" height="70" fill="var(--pan)" stroke="var(--ink)" rx="6"/><text x="360" y="54" font-weight="700">Virtuální model</text><text x="360" y="72" font-size="11">kinematika, senzory,</text><text x="360" y="86" font-size="11">fyzika (Process Simulate)</text>
+<line x1="154" y1="52" x2="286" y2="52" stroke="var(--red)" stroke-width="2" marker-end="url(#ar2)"/><text x="220" y="45" font-size="11">výstupy (DO, AO)</text>
+<line x1="286" y1="80" x2="154" y2="80" stroke="var(--red)" stroke-width="2" marker-end="url(#ar2)"/><text x="220" y="96" font-size="11">vstupy (DI, AI)</text>
 <rect x="150" y="140" width="140" height="50" class="pf" rx="6"/><text x="220" y="162" font-weight="700">HMI / robot</text><text x="220" y="178" font-size="11">programy, bezpečnost</text>
-<line x1="79" y1="100" x2="160" y2="140" stroke="var(--line)" stroke-width="2"/><line x1="361" y1="100" x2="280" y2="140" stroke="var(--line)" stroke-width="2"/>
+<line x1="80" y1="100" x2="160" y2="140" stroke="var(--line)" stroke-width="2"/><line x1="360" y1="100" x2="280" y2="140" stroke="var(--line)" stroke-width="2"/>
 <text x="220" y="212" fill="var(--mut)" font-size="11">stejný program pak běží na reálném zařízení</text>
 </g></svg></div>
 <div><p><b>Mechanismus:</b> vezmu klasické PLC (Hardware-in-the-Loop) nebo virtuální PLC (Software-in-the-Loop) a jeho I/O signály posílám do a z <b>virtuálního (kinematického) modelu</b> stroje. Model musí být postaven tak, aby <b>stejný program</b> šlo pak použít na reálném zařízení. Ověřuje se mechanická část (kinematika, robotické dráhy, layout, čas cyklu) i programová (I/O, logika, blokování, HMI, diagnostika, funkční bezpečnost).</p>
@@ -853,7 +853,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 </div>
 <h3>ER diagram: jak ho navrhnout</h3>
 <div class="g2">
-<div class="dia"><svg viewBox="0 0 460 250" width="100%" role="img" aria-label="ER diagram objednávek">
+<div class="dia"><svg viewBox="0 0 530 276" width="100%" role="img" aria-label="ER diagram objednávek">
 <g font-size="12" fill="var(--ink)">
 <g id="er"></g>
 </g></svg></div>
@@ -862,7 +862,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 <h3 id="nf">Normalizace krok za krokem (příklad ze slajdů)</h3>
 <div class="nf" id="nfBtns" role="group" aria-label="Normální forma"></div>
 <div id="nfOut" class="card" aria-live="polite"></div>
-<details><summary>Základní SQL (DDL a DML) na příkladu</summary><div><pre>CREATE TABLE Zakaznik (
+<details><summary>Základní SQL (DDL a DML) na příkladu</summary><div><pre><code class="language-sql" data-file="customers.sql">CREATE TABLE Zakaznik (
   ZakaznikID INT PRIMARY KEY,
   Jmeno      VARCHAR(50) NOT NULL,
   Mesto      VARCHAR(50),
@@ -876,7 +876,7 @@ DELETE FROM Zakaznik WHERE ZakaznikID = 1;
 SELECT o.ID, z.Jmeno, SUM(p.Mnozstvi * p.Cena) AS Celkem
 FROM Objednavka o JOIN Zakaznik z ON o.ZakaznikID = z.ZakaznikID
 JOIN Polozka p ON p.ObjID = o.ID
-GROUP BY o.ID, z.Jmeno;</pre></div></details>
+GROUP BY o.ID, z.Jmeno;</code></pre></div></details>
 </div>
 </section>
 
@@ -897,7 +897,7 @@ GROUP BY o.ID, z.Jmeno;</pre></div></details>
 </div>
 <h3>Řídicí logika v ST: čištění tanku vodou a louhem</h3>
 <p>Typický příklad: sekvence kroků jako stavový automat <code>CASE</code>. Ventily V1–V10, čerpadlo, snímač vodivosti C (4–20 mA) a horní hladina MAX v nádobě čisté vody.</p>
-<pre>CASE Krok OF
+<pre><code class="language-st" data-file="tank-cleaning.st">CASE Krok OF
  0: (* výchozí stav: vše zavřeno *)
     V1:=FALSE; V2:=FALSE; V3:=FALSE; V4:=FALSE; V5:=FALSE; V6:=FALSE; V7:=FALSE; Cerpadlo:=FALSE;
     IF Start THEN Krok := 1; END_IF
@@ -918,7 +918,7 @@ GROUP BY o.ID, z.Jmeno;</pre></div></details>
 END_CASE
 (* doplňování čisté vody: V10 se otevře se zpožděním T4 po odkrytí MAX, zavře při zakrytí *)
 tonMax(IN:=NOT MAX, PT:=T4);
-IF tonMax.Q THEN V10 := TRUE; ELSIF MAX THEN V10 := FALSE; END_IF</pre>
+IF tonMax.Q THEN V10 := TRUE; ELSIF MAX THEN V10 := FALSE; END_IF</code></pre>
 <p class="src">Vodivost se v PLC nejdřív destandardizuje z raw hodnoty 4–20 mA (viz kalkulačka v Základech). IEC 61131-3 jazyky: LD (žebříček), FBD (bloky), ST (strukturovaný text), SFC (sekvenční diagram), IL (zrušen). POU: PROGRAM, FUNCTION_BLOCK (má paměť instance), FUNCTION (bez paměti).</p>
 </div>
 </section>
