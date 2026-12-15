@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="engine/tokens.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<script>/* self-heal after a deploy: the browser may combine this page with older cached engine files (GitHub Pages caches ~10 min).
+   On the first script error, fetch this page's files again past the cache and reload – at most once a minute; not on file://. */
+addEventListener('error',function(e){if(!(e instanceof ErrorEvent)||location.protocol==='file:')return;try{var k='studovna:heal',t=+sessionStorage.getItem(k)||0;if(Date.now()-t<6e4)return;sessionStorage.setItem(k,String(Date.now()))}catch(_){return}
+ var u=[location.href.split('#')[0]];document.querySelectorAll('script[src],link[rel=stylesheet][href]').forEach(function(n){var s=n.src||n.href;if(s.indexOf(location.origin)===0)u.push(s)});
+ Promise.all(u.map(function(x){return fetch(x,{cache:'reload'}).catch(function(){})})).then(function(){location.reload()})});</script>
 <script src="engine/core.js"></script>
 <style>
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}

@@ -17,6 +17,10 @@ S.key=n=>'studovna:'+(S.subject||'_')+':'+n;
 const LEGACY={required:'penzum',cards:'karticky',scroll:'pozice'};
 S.store={get(k,d){try{let v=localStorage.getItem(S.key(k));if(v==null&&LEGACY[k]){const o=localStorage.getItem(S.key(LEGACY[k]));if(o!=null){v=o;localStorage.setItem(S.key(k),o);localStorage.removeItem(S.key(LEGACY[k]))}}return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(S.key(k),JSON.stringify(v))}catch(e){}}};
 S.inFrame=window.parent!==window;
+/* self-heal after a deploy (see index.html): on the first script error refetch this page's files past the cache and reload, at most once a minute */
+if(location.protocol!=='file:')addEventListener('error',e=>{if(!(e instanceof ErrorEvent))return;try{const k='studovna:heal',t=+sessionStorage.getItem(k)||0;if(Date.now()-t<6e4)return;sessionStorage.setItem(k,String(Date.now()))}catch(_){return}
+ const u=[location.href.split('#')[0],...[...document.querySelectorAll('script[src],link[rel=stylesheet][href]')].map(n=>n.src||n.href).filter(x=>x.startsWith(location.origin))];
+ Promise.all(u.map(x=>fetch(x,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())});
 S.post=(type,data)=>{if(S.inFrame)parent.postMessage(Object.assign({studovna:type},data||{}),'*')};
 const H={};S.onMessage=(type,fn)=>{(H[type]=H[type]||[]).push(fn)};
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||typeof d.studovna!=='string')return;if(S.inFrame&&e.source!==parent)return;(H[d.studovna]||[]).forEach(f=>f(d,e))});
