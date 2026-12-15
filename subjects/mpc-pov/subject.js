@@ -9,7 +9,8 @@ Studovna.defineSubject({
     format: 'cvičení 40 b, písemná 49 b (90 min, bez pomůcek), nepovinná ústní 11 b',
     note: 'Ke složení aspoň 50 % bodů z písemné části.'
   },
-  tags: ['magisterské studium', 'počítačové vidění'],
+  group: 'vision',
+  tags: ['magisterské studium'],
   // MPC-POV accents: teal + violet (optics); neutral tones are the shared defaults.
   colors: {
     acc:  ['#0a7f8c', '#36c3d1'],   // subject teal

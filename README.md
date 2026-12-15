@@ -69,5 +69,5 @@ Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: `python tools/new_subject.py
 
 | Kód | Předmět | Stav |
 |---|---|---|
-| MPC-AUP | Automatizace průmyslu | příručka i drill |
+| MPC-AUP | Automatizace procesů | příručka i drill |
 | MPC-POV | Počítačové vidění | zatím jen popis předmětu |
