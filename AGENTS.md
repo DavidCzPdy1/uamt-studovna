@@ -18,6 +18,7 @@ subjects/<id>/                subject.js, guide.html, guide.js, questions.js, gl
 templates/new-subject/        šablona předmětu
 tools/new_subject.py          založí předmět ze šablony a zapíše ho do registru
 tools/build_components.py     vygeneruje engine/components.html (ukázky komponent)
+tools/pdf_to_text.py          převede PDF z materials/<id>/ na text (materials/<id>/text/)
 materials/                    podklady uživatele (git je ignoruje) – čti, nikdy necommituj
 ```
 
@@ -43,18 +44,24 @@ Zeptej se najednou, jen na to, co chybí:
 3. `engine/drill-api.js` – stavebnice otázek.
 4. Jen když je potřeba: hlavičkový komentář `engine/content.js` (vzorce, kód, obrázky, schémata), `engine/plot.js` (grafy, teorie řízení), `engine/sim.js` (simulace, 3D) a odpovídající sekce `engine/components.html`.
 5. `subjects/mpc-aup/` (jediný předmět s plným obsahem) **jen cíleně** (grep na konkrétní vzor: interaktivní prvek, typ otázky, struktura kapitoly).
-6. Podklady uživatele v `materials/`.
+6. Podklady v `materials/<id>/`: nejdřív `poznamky.md` a `zkouska/` (priority, penzum, otázky), pak **text** z `materials/<id>/text/` – PDF nečti přímo, viz Podklady níže.
 
 ### 3. Co nečíst
 - `engine/vendor/` (KaTeX, highlight.js),
 - vnitřek enginu: `core.js`, `drill.js`, `guide.js`, `glossary.js`, `search.js`, `*.css`, `check.html` – pro nový předmět se nemění,
 - celé soubory MPC-AUP (`guide.html` má 120 kB, `questions.js` 80 kB) a celou `components.html`.
 
+### Podklady a velký předmět
+- **Kde:** `materials/<id>/` (git ji ignoruje, nic odtud necommituj). Doporučené členění: `prednasky/`, `cviceni/`, `zkouska/` (otázky, vzorové písemky, penzum) a `poznamky.md` – priority uživatele (co je penzum, co vyučující zdůrazňoval, co vynechat). Když podklady nejsou rozdělené, nepřesouvej je – jen si je projdi.
+- **PDF převeď na text jednou, hned na začátku:** `python tools/pdf_to_text.py <id>` → `materials/<id>/text/…md` se značkami `=== strana N ===` (na strany se dá odkazovat). Dál pracuj **jen s textem**; PDF (obrázek strany) otevírej jen kvůli obrázku nebo schématu, které text nepopíše. Strany, které skript ohlásí „bez textu (sken?)“, uživateli vyjmenuj a zeptej se, jestli je potřeba je číst. Skript potřebuje `pdftotext` nebo `pip install pypdf`.
+- **Velký předmět rozděl:** osnovu (kapitoly, kotvy, penzum, které podklady ke které kapitole) ulož do `materials/<id>/plan.md` a nech ji schválit. Pak **jedna kapitola = jedna konverzace**: přečti `plan.md`, podklady jen k té kapitole a příslušné místo v `guide.html`; po dokončení v `plan.md` odškrtni kapitolu a zapiš, co zbývá (otázky do drillu, slovníček, otevřené věci). Další agent tak naváže bez předchozí konverzace.
+- Šetři kontext: nečti všechny podklady najednou, nečti znovu, co už je v textu příručky, a velké soubory prohledávej (grep), místo abys je četl celé.
+
 ### 4. Postup
 1. **Založ předmět:** `python tools/new_subject.py <id> "<KÓD>" "<Název>"` (zkopíruje šablonu, doplní id/kód/název, zapíše do registru). Vyplň `subject.js` (`exam`, `description`, `group`, `study`, `tags`, případně `colors`). Do `study` dej jen to, co víš jistě (stupeň, ročník, semestr, povinnost, státnicový) – hodnoty viz CONTRIBUTING; neznámé vynech.
 2. **Osnova – a schválení uživatelem, než začneš psát obsah.** Z podkladů navrhni kapitoly, jejich kotvy (`id`, ASCII, krátké) a co je penzum. Kotvy používá penzum, otázky ke zkoušce i drill – později se nemění.
 3. **Příručka** `guide.html`: kapitolu po kapitole podle kostry v CONTRIBUTING (hlavní myšlenka, karty, detaily v `<details>`, zdroje). Seznam kapitol `nav.sec` se sám zobrazí v levém panelu studovny (spolu s „Úvodem“ z `<header id="top">`) – nic dalšího se nedoplňuje.
-4. **Data** `guide.js`: `required` (penzum), `exam` (otázky ke zkoušce), `cardTopics` + `cards` – vše odkazuje na existující kotvy.
+4. **Data** `guide.js`: `required` (penzum), `exam` (otázky ke zkoušce), `cardTopics` + `cards` – vše odkazuje na existující kotvy. Nemá-li předmět penzum, ale dává smysl zvýraznit jiný výběr (např. témata laboratoří), dej ho do `required` a pojmenuj v `subject.js` (`required:{name, tag, dotTitle}`, viz CONTRIBUTING). Slovo „penzum“ pak v příručce nepoužívej a netvrď nic o zkoušce, co v podkladech nestojí (třeba že se z laboratoří zkouší).
 5. **Slovníček** `glossary.js`: zkratky a pojmy z textu (klíč = přesný tvar v textu, pro jiné pády další klíč).
 6. **Drill** `questions.js`: `topics()`, `sections()` (názvy kotev) a generátory přes `add(téma, penzum, váha, kotva, fn)`.
 7. **Ověř** (viz Hotovo) a uživateli shrň, co vzniklo a co je potřeba zkontrolovat věcně.

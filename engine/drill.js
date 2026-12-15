@@ -34,7 +34,7 @@ function nextQ(){queue.forEach(x=>x.due--);const qi=queue.findIndex(x=>x.due<=0&
 /* typeset math, code and plots (engine/content.js) – always before the glossary */
 const TS=r=>{if(Studovna.typeset)Studovna.typeset(r)};
 function render(q){cur=q;done=false;sel=new Set();Studovna.glossHide&&Studovna.glossHide();
- $('#meta').innerHTML=`<span class="t">${esc(TOP[q.t])}</span><span>${TYP[q.type]}</span>${q.req?'<span class="p">penzum</span>':''}${q.rep?'<span class="r">↻ opakování chyby</span>':''}`;
+ $('#meta').innerHTML=`<span class="t">${esc(TOP[q.t])}</span><span>${TYP[q.type]}</span>${q.req?`<span class="p">${esc(Studovna.req().tag)}</span>`:''}${q.rep?'<span class="r">↻ opakování chyby</span>':''}`;
  $('#q').innerHTML=q.stmt?esc(q.stmt):q.q;
  $('#hint').textContent=q.stmt?'Pravda, nebo nepravda?':{single:'Vyber jednu odpověď.',multi:'Více správných odpovědí – vyber všechny.',match:'Ke každé položce vyber odpovídající možnost (některé možnosti mohou přebývat).',order:'Seřaď šipkami ↑ ↓.',num:`Zadej číslo${q.unit?' v '+q.unit:''}; tolerance ±${fmt(q.tol,q.tol<1?2:0)}.`}[q.type];
  $('#fig').innerHTML=q.fig||'';
@@ -74,7 +74,7 @@ document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return
  if(tag==='INPUT'||tag==='SELECT')return;if(/^[1-9]$/.test(e.key)&&cur&&(cur.type==='single'||cur.type==='multi')){toggle(+e.key-1)}});
 function stats(){$('#sOk').textContent=st.ok;$('#sN').textContent=st.n;$('#sP').textContent=st.n?Math.round(100*st.ok/st.n)+' %':'–';$('#sStreak').textContent=st.streak;$('#sQ').textContent=queue.length;publish();
  $('#tstat').innerHTML=Object.keys(TOP).map(t=>{const p=st.per[t]||{ok:0,n:0},pc=p.n?p.ok/p.n:0;return `<div class="tb"><span>${esc(TOP[t])}</span><span><i style="width:${pc*100}%;background:${pc<.6?'var(--red)':'var(--sl)'}"></i></span><span>${p.n?Math.round(pc*100)+' %':'–'} (${p.ok}/${p.n})</span></div>`}).join('')+`<p style="font-size:13px;color:var(--mut)">V generátoru je ${G.length} typů otázek; konkrétní položky, čísla a pořadí odpovědí se pokaždé losují.</p>`}
-function chips(){$('#chips').innerHTML=`<button type="button" data-c="all">Vše</button>`+Object.entries(TOP).map(([k,v])=>`<button type="button" data-c="${k}" class="${topics.has(k)?'on':''}" aria-pressed="${topics.has(k)}">${esc(v)}</button>`).join('')+`<button type="button" data-c="req" class="req ${reqOnly?'on':''}" aria-pressed="${reqOnly}">Jen penzum</button>`;publish()}
+function chips(){$('#chips').innerHTML=`<button type="button" data-c="all">Vše</button>`+Object.entries(TOP).map(([k,v])=>`<button type="button" data-c="${k}" class="${topics.has(k)?'on':''}" aria-pressed="${topics.has(k)}">${esc(v)}</button>`).join('')+`<button type="button" data-c="req" class="req ${reqOnly?'on':''}" aria-pressed="${reqOnly}">${esc(Studovna.req().only)}</button>`;publish()}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickTopic(b.dataset.c)});
 /* topic filter: 'all' | 'req' | topic key; also driven from the frame's side panel */
 function pickTopic(c){if(c!=='all'&&c!=='req'&&!TOP[c])return;
