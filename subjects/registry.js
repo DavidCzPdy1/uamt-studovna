@@ -2,5 +2,6 @@
 Studovna.registry = [
   'mpc-aup',
   'mpc-pov',
-  'bpc-ppa'
+  'bpc-ppa',
+  'bpc-uin'
 ];
