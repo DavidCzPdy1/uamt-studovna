@@ -43,6 +43,7 @@ Studovna.defineSubject({
 });
 ```
 
+- **Dlaždice na rozcestníku** má u všech předmětů stejnou kostru: kód, název, tlačítko, štítek rozsahu, text (pevně 7 řádků), řádek se statistikou drillu, štítky (`tags`) dole. Text = `exam.format`, `exam.note` a `description` pod sebou; co se do 7 řádků nevejde, skončí „…“. Piš je proto stručně: `format` = forma a body, `note` = jedna věc, kterou je dobré vědět (podmínky zápočtu a podobné detaily patří do příručky), `description` = jedna až dvě věty.
 - **`exam.scope`** říká, co se ke zkoušce ví, a rozcestník podle toho ukáže štítek:
   - `'required'` – povinné minimum, penzum (kapitoly s penzem označ `data-req="1"` a vyplň `required` v `guide.js`);
   - `'topics'` – vyučující dal jen přibližné okruhy (sekci penza v příručce přejmenuj na „Okruhy ke zkoušce“, nebo ji vynech);

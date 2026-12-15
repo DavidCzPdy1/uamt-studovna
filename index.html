@@ -29,22 +29,30 @@ header p{max-width:72ch;font-size:18px;margin:0}
 #q{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--pan2);color:var(--ink);min-height:44px;width:min(420px,100%)}
 #q:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
-.subj{display:flex;flex-direction:column;gap:12px;background:var(--pan2);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:0 0 12px 12px;padding:18px 20px}
+/* every tile has the same skeleton: code, name, button, scope, text (fixed 7 lines), drill line, tags at the bottom.
+   subgrid lines the rows up across the tiles of one grid row (a longer name does not shift the rest) */
+.subj{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:12px;align-content:start;background:var(--pan2);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:0 0 12px 12px;padding:18px 20px}
+@supports not (grid-template-rows:subgrid){.subj{grid-template-rows:auto auto auto auto auto auto 1fr}}
 .subj .code{font:800 13px/1 Inter,sans-serif;color:var(--acc);letter-spacing:.04em;text-transform:uppercase}
 .subj h2{font:600 26px/1.1 "Source Serif 4",Georgia,serif}
 .open{display:flex;flex-direction:column;gap:8px}
 .open a.main{font:700 16px/1 Inter,sans-serif;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--acc2);color:var(--on-acc2)}
 .open a.main:hover{filter:brightness(1.1)}
-.exam{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;font-size:15px}
-.scope{display:inline-block;font:700 12.5px/1 Inter,sans-serif;padding:6px 9px;border-radius:99px;justify-self:start}
+.scope-row{border-top:1px solid var(--line);padding-top:12px}
+/* exam + note + description: always 7 lines high, the rest is cut off with „…“ */
+.txt{--lh:1.5;font-size:15px;line-height:var(--lh);height:calc(7em*var(--lh));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;line-clamp:7;overflow:hidden}
+.txt .muted{font-size:inherit}
+/* one column (phone): nothing to line up, so only the 7-line limit stays */
+@media (max-width:760px){.txt{height:auto;max-height:calc(7em*var(--lh))}}
+.scope{display:inline-block;vertical-align:top;font:700 12.5px/1 Inter,sans-serif;padding:6px 9px;border-radius:99px;justify-self:start}
 .scope.required{background:var(--acc);color:var(--on-acc)}
 .scope.topics{background:var(--acc2);color:var(--on-acc2)}
 .scope.summary{background:var(--pan);color:var(--mut);border:1px solid var(--line)}
 .subj p{margin:0}
 .desc{font-size:15px}
 .muted{color:var(--mut);font-size:14px}
-.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:12.5px;font-weight:600;background:var(--pan);border:1px solid var(--line);padding:3px 8px;border-radius:99px}
-.prog{font-size:14px;color:var(--mut)}.prog b{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-self:end;align-content:flex-end}.tags span{font-size:12.5px;font-weight:600;background:var(--pan);border:1px solid var(--line);padding:3px 8px;border-radius:99px}
+.prog{font-size:14px;line-height:1.5;min-height:1.5em;color:var(--mut)}.prog b{color:var(--ink)}
 .empty{color:var(--mut)}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 code{font:13px ui-monospace,Consolas,monospace;background:var(--pan);padding:1px 5px;border-radius:4px}
@@ -74,14 +82,16 @@ const S=Studovna,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ids=(S.registry||[]).filter(id=>/^[a-z0-9][a-z0-9-]{0,40}$/.test(id));
 const SCOPE={required:'Povinné penzum',topics:'Přibližné okruhy',summary:'Souhrn látky'};
-const prog=id=>{try{const d=JSON.parse(localStorage.getItem('studovna:'+id+':drill')||'null');const st=d&&d.st;if(!st||!st.n)return '';return `<p class="prog">Drill: <b>${st.ok}</b> z <b>${st.n}</b> správně (${Math.round(100*st.ok/st.n)} %)</p>`}catch(e){return ''}};
+/* drill line: always present (empty until the drill has been used), so the tags stay aligned */
+const prog=id=>{let t='';try{const d=JSON.parse(localStorage.getItem('studovna:'+id+':drill')||'null');const st=d&&d.st;if(st&&st.n)t=`Drill: <b>${st.ok}</b> z <b>${st.n}</b> správně (${Math.round(100*st.ok/st.n)} %)`}catch(e){}return `<p class="prog">${t}</p>`};
 function exam(m){let e=m.exam;if(!e)e={};if(typeof e==='string')e={format:e};const sc=SCOPE[e.scope]?e.scope:'summary';
- return `<div class="exam"><span class="scope ${sc}">${SCOPE[sc]}</span>${e.format?`<p><b>Zkouška:</b> ${esc(e.format)}</p>`:''}${e.note?`<p class="muted">${esc(e.note)}</p>`:''}</div>`}
+ const lines=[e.format?`<b>Zkouška:</b> ${esc(e.format)}`:'',e.note?`<span class="muted">${esc(e.note)}</span>`:'',m.description?esc(m.description):''].filter(Boolean);
+ return `<div class="scope-row"><span class="scope ${sc}">${SCOPE[sc]}</span></div><p class="txt">${lines.join('<br>')}</p>`}
 function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2']).map(([k,v])=>k+':'+v).join(';');
  const id=encodeURIComponent(m.id);
  return `<article class="subj"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
 <div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}">Otevřít studovnu</a></div>
-${exam(m)}${m.description?`<p class="desc">${esc(m.description)}</p>`:''}${m.tags&&m.tags.length?`<div class="tags">${m.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${prog(m.id)}</article>`}
+${exam(m)}${prog(m.id)}<div class="tags">${(m.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></article>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();
  const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,...(m.tags||[])].join(' ').toLowerCase().includes(q)});
  $('#grid').innerHTML=list.length?list.map(tile).join(''):'<p class="empty">Žádný předmět neodpovídá hledání.</p>'}

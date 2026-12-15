@@ -7,7 +7,7 @@ Studovna.defineSubject({
   exam: {
     scope: 'summary',                // 'required' | 'topics' | 'summary'
     format: 'cvičení 40 b, písemná 49 b (90 min, bez pomůcek), nepovinná ústní 11 b',
-    note: 'Ke zkoušce je potřeba zápočet (všechna cvičení, aspoň 50 % bodů); ke složení aspoň 50 % bodů z písemné části.'
+    note: 'Ke složení aspoň 50 % bodů z písemné části.'
   },
   tags: ['magisterské studium', 'počítačové vidění'],
   // MPC-POV accents: teal + violet (optics); neutral tones are the shared defaults.
