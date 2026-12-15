@@ -90,6 +90,7 @@ Studovna.defineSubject({
 | regulační smyčka, toky signálů, schéma jako v Simulinku | `Studovna.blocks` (nebo `data-blocks`): blok, součet, rozbočení + integrátor, derivace, přenos, zesílení, saturace, necitlivost, relé, skok, konstanta, osciloskop, násobení, zpoždění, ZOH |
 | logické signály, PLC | `Studovna.wave` (nebo `data-wave`) |
 | elektrické schéma (silové, ovládací, PLC) | `<svg class="sch">` + značky `<use href="#sch-no" x y>`, třídy `sch-*` |
+| pneumatické schéma (válce, ventily, škrcení) | `<svg class="sch">` + značky `<use href="#pn-v52" x y>` (ISO 1219-1), vedení `sch-w` |
 | P&ID, mechanika, ostatní | vlastní inline SVG s třídami `dg-*` |
 | Bode, Nyquist, odezva, póly/nuly, GMK | `<div class="ctrl" data-plot="…">` nebo `Studovna.ctrl` |
 | jiný graf | `Studovna.plot` |
@@ -104,6 +105,8 @@ Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\
 `engine/check.html` hlásí i chybné vzorce (v otázkách i v příručce), obrázky bez `alt`, kód bez jazyka a popisky v obrázcích, které se překrývají nebo vyčnívají z `viewBox`.
 
 **Elektrická schémata** kresli vždy ze sdílené knihovny (přehled značek je na stránce komponent v části Schémata), ne vlastními čarami a lokálním CSS: `<svg class="sch">`, vodiče `sch-w` (PE `sch-w pe`), uzly `sch-n`, přístroje a karty PLC `sch-f`, značky `<use href="#sch-…" x y>` – každá svisle, horní vývod v `x, y`, spodní o 40 níž. Označení podle EN 81346 (`-KM1`, `-F2`) třídou `sch-tag` vpravo od značky, svorky `sch-note`, křížové odkazy `sch-ref`, čísla sloupců `sch-col`. Napájení nahoře, návrat dole, kontakty v klidovém stavu. Chybějící značku přidej do `SCH` v `engine/content.js`, ne do předmětu.
+
+**Pneumatická schémata** se kreslí stejně: do `<svg class="sch">` značkami `pn-…` (válce `pn-cyl1`, `pn-cyl2`, ventily `pn-v32`, `pn-v52`, ovladače `pn-sol`, `pn-spring`, `pn-btn`, `pn-roller`, dále `pn-src`, `pn-exh`, `pn-throttle`). Nejsou svislé jako elektrické – kotvy a vývody jsou popsané na stránce komponent. Ventil se kreslí v klidové poloze (přípoje u čtverce s pružinou), ovladač na pravé straně se zrcadlí `transform="scale(-1 1)"`. Vývody podle ISO 5599: 1 tlak, 2 a 4 výstupy, 3 a 5 odfuky.
 
 **Popisky v obrázcích:** text se vejde do svého tvaru s okrajem, neleží na čáře ani na šipce a nevyčnívá z `viewBox` (raději ho zvětši). Čáry končí přesně na hraně tvaru. Popisek, který musí křížit čáru nebo křivku, dostane třídu `halo` (u grafů, blokových schémat a simulací je automaticky; na jiném pozadí než `--bg` nastav proměnnou `--halo`). Překryv s čarou kontrola nepozná – obrázek si prohlédni zvětšený.
 

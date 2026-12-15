@@ -86,4 +86,5 @@ Nejvíc pomůžou `poznamky.md` a otázky ke zkoušce – podle nich agent ví, 
 | Kód | Předmět | Stav |
 |---|---|---|
 | MPC-AUP | Automatizace procesů | příručka i drill |
-| MPC-POV | Počítačové vidění | zatím jen popis předmětu |
+| MPC-POV | Počítačové vidění | příručka i drill |
+| BPC-PPA | Prostředky průmyslové automatizace | příručka i drill |
