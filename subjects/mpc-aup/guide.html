@@ -305,7 +305,6 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 
 <style>
 #elektro .dia svg{min-width:680px}
-.el{stroke:var(--ink);stroke-width:1.8;fill:none}.elf{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
 </style>
 <section id="elektro" class="band" data-req="1">
 <div class="in">
@@ -318,30 +317,33 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 </div>
 
 <h3 id="elex">Typické zapojení: přímé spouštění motoru z PLC</h3>
-<div class="dia"><svg viewBox="0 0 760 360" width="100%" style="display:block;max-width:1100px;margin:0 auto" role="img" aria-label="Silový a ovládací obvod motoru s PLC">
-<g font-size="12" fill="var(--ink)">
-<g fill="var(--mut)"><text x="140" y="14" text-anchor="middle">1</text><text x="400" y="14" text-anchor="middle">2</text><text x="500" y="14" text-anchor="middle">3</text><text x="600" y="14" text-anchor="middle">4</text><text x="700" y="14" text-anchor="middle">5</text></g>
-<g class="el"><line x1="30" y1="30" x2="262" y2="30"/><line x1="30" y1="42" x2="262" y2="42"/><line x1="30" y1="54" x2="262" y2="54"/><line x1="30" y1="66" x2="262" y2="66" stroke-dasharray="10 3 2 3"/></g>
+<div class="dia"><svg class="sch" viewBox="0 0 760 360" width="100%" style="display:block;max-width:1100px;margin:0 auto" role="img" aria-label="Silový a ovládací obvod motoru s PLC">
+<g class="sch-col" text-anchor="middle"><text x="140" y="14">1</text><text x="400" y="14">2</text><text x="500" y="14">3</text><text x="600" y="14">4</text><text x="700" y="14">5</text></g>
+<g class="sch-w"><path d="M30 30H262M30 42H262M30 54H262"/></g><path class="sch-w pe" d="M30 66H262"/>
 <g font-size="10.5"><text x="4" y="33.5">L1</text><text x="4" y="45.5">L2</text><text x="4" y="57.5">L3</text><text x="4" y="69.5">PE</text></g>
 <g id="ph"></g>
-<text x="62" y="108">-F1</text><text x="40" y="122" font-size="11" fill="var(--mut)">pojistky</text>
-<text x="50" y="170">-KM1</text><text x="40" y="184" font-size="11" fill="var(--mut)">stykač</text>
-<text x="62" y="216">-F2</text><text x="16" y="240" font-size="11" fill="var(--mut)">tepelné relé</text><text x="16" y="254" font-size="11" fill="var(--mut)">95-96/2, 97-98/4</text>
-<circle class="elf" cx="140" cy="300" r="30"/><text x="140" y="298" text-anchor="middle" font-size="16" font-weight="700">M</text><text x="140" y="316" text-anchor="middle">3~</text><text x="70" y="304">-M1</text>
-<line class="el" x1="210" y1="66" x2="210" y2="300"/><line class="el" x1="210" y1="300" x2="170" y2="300"/><text x="216" y="260" font-size="11" fill="var(--mut)">PE</text>
-<line class="el" x1="330" y1="40" x2="750" y2="40"/><line class="el" x1="330" y1="330" x2="750" y2="330"/><text x="324" y="44" text-anchor="end">+24V</text><text x="324" y="334" text-anchor="end">0V</text>
-<g fill="var(--ink)"><circle cx="400" cy="40" r="2.6"/><circle cx="500" cy="40" r="2.6"/><circle cx="600" cy="40" r="2.6"/><circle cx="700" cy="40" r="2.6"/><circle cx="400" cy="330" r="2.6"/><circle cx="500" cy="330" r="2.6"/><circle cx="600" cy="330" r="2.6"/><circle cx="700" cy="330" r="2.6"/></g>
-<line class="el" x1="400" y1="40" x2="400" y2="56"/><rect class="elf" x="368" y="56" width="64" height="30"/><text x="400" y="69" text-anchor="middle" font-size="11">-A1 DO</text><text x="400" y="82" text-anchor="middle" font-size="11">Q0.0</text>
-<line class="el" x1="400" y1="86" x2="400" y2="126"/><line class="el" x1="400" y1="126" x2="413" y2="126"/><line class="el" x1="400" y1="156" x2="416" y2="122"/><line class="el" x1="400" y1="156" x2="400" y2="226"/><text x="422" y="136">-F2</text><text x="422" y="150" font-size="11" fill="var(--mut)">95-96 (NC)</text>
-<rect class="elf" x="384" y="226" width="32" height="26"/><text x="378" y="236" text-anchor="end">-KM1</text><text x="378" y="250" text-anchor="end" font-size="11" fill="var(--mut)">cívka A1-A2</text><line class="el" x1="400" y1="252" x2="400" y2="330"/>
-<text x="394" y="285" text-anchor="end" font-size="11" fill="var(--sl)">1-2, 3-4, 5-6 / 1</text><text x="394" y="300" text-anchor="end" font-size="11" fill="var(--sl)">13-14 / 3</text>
-<line class="el" x1="500" y1="40" x2="500" y2="126"/><line class="el" x1="500" y1="156" x2="487" y2="128"/><line class="el" x1="500" y1="156" x2="500" y2="240"/><text x="512" y="136">-KM1</text><text x="512" y="150" font-size="11" fill="var(--mut)">13-14 (NO)</text>
-<rect class="elf" x="466" y="240" width="68" height="30"/><text x="500" y="253" text-anchor="middle" font-size="11">-A1 DI</text><text x="500" y="266" text-anchor="middle" font-size="11">I0.0 chod</text><line class="el" x1="500" y1="270" x2="500" y2="330"/>
-<line class="el" x1="600" y1="40" x2="600" y2="126"/><line class="el" x1="600" y1="156" x2="587" y2="128"/><line class="el" x1="600" y1="156" x2="600" y2="240"/><text x="612" y="136">-F2</text><text x="612" y="150" font-size="11" fill="var(--mut)">97-98 (NO)</text>
-<rect class="elf" x="566" y="240" width="68" height="30"/><text x="600" y="253" text-anchor="middle" font-size="11">-A1 DI</text><text x="600" y="266" text-anchor="middle" font-size="11">I0.1 porucha</text><line class="el" x1="600" y1="270" x2="600" y2="330"/>
-<line class="el" x1="700" y1="40" x2="700" y2="106"/><circle class="elf" cx="700" cy="132" r="26"/><text x="700" y="129" text-anchor="middle" font-size="11" font-weight="700">TT</text><text x="700" y="143" text-anchor="middle" font-size="9">4–20 mA</text><text x="730" y="114">-B1</text><line class="el" x1="700" y1="158" x2="700" y2="240"/>
-<rect class="elf" x="666" y="240" width="68" height="30"/><text x="700" y="253" text-anchor="middle" font-size="11">-A1 AI</text><text x="700" y="266" text-anchor="middle" font-size="11">IW2</text><line class="el" x1="700" y1="270" x2="700" y2="330"/>
-</g></svg></div>
+<text class="sch-tag" x="62" y="108">-F1</text><text class="sch-note" x="40" y="122">pojistky</text>
+<text class="sch-tag" x="50" y="170">-KM1</text><text class="sch-note" x="40" y="184">stykač</text>
+<text class="sch-tag" x="62" y="216">-F2</text><text class="sch-note" x="16" y="240">tepelné relé</text><text class="sch-note" x="16" y="254">95-96/2, 97-98/4</text>
+<circle class="sch-f" cx="140" cy="300" r="30"/><text class="sch-big" x="140" y="298" text-anchor="middle">M</text><text x="140" y="316" text-anchor="middle">3~</text><text class="sch-tag" x="70" y="304">-M1</text>
+<path class="sch-w pe" d="M210 66V300H170"/><text class="sch-note" x="216" y="260">PE</text>
+<path class="sch-w" d="M330 40H750M330 330H750"/><text x="324" y="44" text-anchor="end">+24V</text><text x="324" y="334" text-anchor="end">0V</text>
+<g class="sch-n"><circle cx="400" cy="40" r="2.6"/><circle cx="500" cy="40" r="2.6"/><circle cx="600" cy="40" r="2.6"/><circle cx="700" cy="40" r="2.6"/><circle cx="400" cy="330" r="2.6"/><circle cx="500" cy="330" r="2.6"/><circle cx="600" cy="330" r="2.6"/><circle cx="700" cy="330" r="2.6"/></g>
+<!-- column 2: PLC output → -F2 NC → coil -KM1 -->
+<path class="sch-w" d="M400 40V56M400 86V116M400 156V216M400 256V330"/><rect class="sch-f" x="368" y="56" width="64" height="30"/><text x="400" y="69" text-anchor="middle" font-size="11">-A1 DO</text><text x="400" y="82" text-anchor="middle" font-size="11">Q0.0</text>
+<use href="#sch-nc" x="400" y="116"/><text class="sch-tag" x="422" y="132">-F2</text><text class="sch-note" x="422" y="146">95-96 NC</text>
+<use href="#sch-coil" x="400" y="216"/><text class="sch-tag" x="380" y="232" text-anchor="end">-KM1</text><text class="sch-note" x="380" y="246" text-anchor="end">cívka A1-A2</text>
+<text class="sch-ref" x="394" y="285" text-anchor="end">1-2, 3-4, 5-6 / 1</text><text class="sch-ref" x="394" y="300" text-anchor="end">13-14 / 3</text>
+<!-- column 3: -KM1 NO → PLC input "running" -->
+<path class="sch-w" d="M500 40V116M500 156V240M500 270V330"/><use href="#sch-no" x="500" y="116"/><text class="sch-tag" x="512" y="132">-KM1</text><text class="sch-note" x="512" y="146">13-14 NO</text>
+<rect class="sch-f" x="462" y="240" width="76" height="30"/><text x="500" y="253" text-anchor="middle" font-size="11">-A1 DI</text><text x="500" y="266" text-anchor="middle" font-size="11">I0.0 chod</text>
+<!-- column 4: -F2 NO → PLC input "fault" -->
+<path class="sch-w" d="M600 40V116M600 156V240M600 270V330"/><use href="#sch-no" x="600" y="116"/><text class="sch-tag" x="612" y="132">-F2</text><text class="sch-note" x="612" y="146">97-98 NO</text>
+<rect class="sch-f" x="562" y="240" width="76" height="30"/><text x="600" y="253" text-anchor="middle" font-size="11">-A1 DI</text><text x="600" y="266" text-anchor="middle" font-size="11">I0.1 porucha</text>
+<!-- column 5: 2-wire transmitter → PLC analog input -->
+<path class="sch-w" d="M700 40V106M700 158V240M700 270V330"/><circle class="sch-f" cx="700" cy="132" r="26"/><text x="700" y="129" text-anchor="middle" font-size="11" font-weight="700">TT</text><text x="700" y="143" text-anchor="middle" font-size="9">4–20 mA</text><text class="sch-tag" x="730" y="114">-B1</text>
+<rect class="sch-f" x="662" y="240" width="76" height="30"/><text x="700" y="253" text-anchor="middle" font-size="11">-A1 AI</text><text x="700" y="266" text-anchor="middle" font-size="11">IW2</text>
+</svg></div>
 <p class="src">Silová část (sloupec 1): pojistky -F1 (ochrana proti zkratu) → hlavní kontakty stykače -KM1 → tepelné relé -F2 (ochrana proti přetížení) → motor -M1. Ovládací část: výstup PLC spíná cívku -KM1 přes rozpínací kontakt -F2 (přetížení cívku odpojí), pomocný kontakt -KM1 vrací do PLC zpětnou vazbu „běží“, -F2 hlásí poruchu, dvouvodičový převodník teploty je napájen ze smyčky 24 V a vede proud 4–20 mA do analogového vstupu. Zpětné vazby (chod, porucha) jsou přesně to, co potřebuje řídicí modul v programu S88 pro detekci <i>nerozběhu</i>.</p>
 
 <h3 id="elmark">Formy popisu prvků</h3>

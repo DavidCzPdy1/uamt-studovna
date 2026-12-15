@@ -137,9 +137,9 @@ $('#letTab tbody').innerHTML=Object.keys(L).map(k=>`<tr><td><b>${k}</b></td>${L[
 
 /* ---------- Electrical phases ---------- */
 {let h='';[[110,30],[140,42],[170,54]].forEach(([x,y])=>{const mx=140+(x-140)*.5,my=Math.round(300-Math.sqrt(900-(mx-140)**2));
- h+=`<circle cx="${x}" cy="${y}" r="2.6" fill="var(--ink)"/><line class="el" x1="${x}" y1="${y}" x2="${x}" y2="152"/><rect class="elf" x="${x-6}" y="94" width="12" height="28"/><line class="el" x1="${x}" y1="94" x2="${x}" y2="122"/>
- <path class="el" d="M${x-4} 156 a4 4 0 0 0 8 0"/><line class="el" x1="${x}" y1="178" x2="${x-11}" y2="158"/><line class="el" x1="${x}" y1="178" x2="${x}" y2="200"/><path class="el" d="M${x} 200 V206 H${x-4} V218 H${x} V224"/><path class="el" d="M${x} 224 V248 L${mx} ${my}"/>`});
- h+=`<rect class="el" x="95" y="200" width="90" height="24"/><line class="el" x1="125" y1="200" x2="125" y2="224" stroke-width="1.2"/><line class="el" x1="155" y1="200" x2="155" y2="224" stroke-width="1.2"/><line class="el" x1="96" y1="168" x2="166" y2="168" stroke-dasharray="3 3"/>`;$('#ph').outerHTML=h}
+ h+=`<circle class="sch-n" cx="${x}" cy="${y}" r="2.6"/><line class="sch-w" x1="${x}" y1="${y}" x2="${x}" y2="152"/><use href="#sch-fuse" x="${x}" y="90"/>
+ <path class="sch-w" d="M${x-4} 156 a4 4 0 0 0 8 0"/><line class="sch-w" x1="${x}" y1="178" x2="${x-11}" y2="158"/><line class="sch-w" x1="${x}" y1="178" x2="${x}" y2="200"/><path class="sch-w" d="M${x} 200 V206 H${x-4} V218 H${x} V224"/><path class="sch-w" d="M${x} 224 V248 L${mx} ${my}"/>`});
+ h+=`<rect class="sch-w" x="95" y="200" width="90" height="24"/><line class="sch-w" x1="125" y1="200" x2="125" y2="224" stroke-width="1.2"/><line class="sch-w" x1="155" y1="200" x2="155" y2="224" stroke-width="1.2"/><line class="sch-w" x1="96" y1="168" x2="166" y2="168" stroke-dasharray="3 3"/>`;$('#ph').outerHTML=h}
 
 /* ---------- ISA-88: three models ---------- */
 const M3=[['Procedura','Procesní buňka','Proces','<b>Procedura</b> (strategie výroby celé dávky) běží v <b>procesní buňce</b> a vykoná celý <b>proces</b>. Příklad: Výroba jogurtu na dvou pasterizačních tancích.'],
