@@ -55,6 +55,7 @@ async function run(){
  const strs=(o,out=[])=>{if(typeof o==='string')out.push(o);else if(Array.isArray(o))o.forEach(x=>strs(x,out));else if(o&&typeof o==='object')for(const [k,v] of Object.entries(o))if(k!=='fig')strs(v,out);return out};
  /* guide: formulas and images without alt */
  let gnote='';
+ const se=S.studyErrors(S.subjects[S.subject]||S.meta);if(se.length)note+=(note?'<br>':'')+'<span class="bad">subject.js: '+se.map(esc).join('; ')+'</span>';
  if(gtxt){const doc=new DOMParser().parseFromString(gtxt,'text/html');const ge=[];
   for(const i of doc.querySelectorAll('img:not([alt])'))ge.push('obrázek bez alt: '+esc(i.getAttribute('src')||''));
   for(const c of doc.querySelectorAll('pre>code:not([class*="language-"])'))ge.push('kód bez třídy language-… (začíná „'+esc(c.textContent.trim().slice(0,30))+'…“)');

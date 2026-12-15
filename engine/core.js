@@ -26,8 +26,20 @@ const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
 const readTheme=()=>{try{const v=localStorage.getItem(TK);return v==='light'?'light':'dark'}catch(e){return 'dark'}};
 function paint(){const t=root.dataset.theme==='light'?'light':'dark';document.querySelectorAll('[data-theme-toggle]').forEach(b=>{b.innerHTML=t==='dark'?SUN:MOON;const l=t==='dark'?'Přepnout na světlý režim':'Přepnout na tmavý režim';b.setAttribute('aria-label',l);b.title=l})}
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* all same-origin windows of this page (hub → subject → guide/drill), top first; on file:// only this one */
+function topWin(){let w=window;try{while(w.parent!==w&&w.parent.document)w=w.parent}catch(e){}return w}
+let sealed=false;/* a frame we cannot reach (file://, foreign page) – then no view transition: Chrome can crash on it */
+function tree(w,out=[]){out.push(w);for(let i=0;i<w.frames.length;i++){try{if(w.frames[i].document)tree(w.frames[i],out);else sealed=true}catch(e){sealed=true}}return out}
 S.theme={get:()=>root.dataset.theme==='light'?'light':'dark',
- set(t,save){t=t==='light'?'light':'dark';const ch=root.dataset.theme!==t;root.dataset.theme=t;if(save!==false){try{localStorage.setItem(TK,t)}catch(e){}}paint();if(ch)document.dispatchEvent(new Event('studovna:theme'))},
+ /* local: this document only (used when a theme change spreads through the frames) */
+ local(t){const ch=root.dataset.theme!==t;root.dataset.theme=t;paint();if(ch)document.dispatchEvent(new Event('studovna:theme'))},
+ set(t,save){t=t==='light'?'light':'dark';if(save!==false){try{localStorage.setItem(TK,t)}catch(e){}}
+  if(root.dataset.theme===t){paint();return}
+  /* every frame switches in the same task, so the hub, the side panel, the guide and the drill change in one frame;
+     a short cross-fade (View Transitions) over the top document makes it soft. Frames on file:// get it by message. */
+  sealed=location.protocol==='file:';const top=topWin(),all=tree(top);if(top!==window.top)sealed=true;const run=()=>all.forEach(w=>{try{const th=w.Studovna&&w.Studovna.theme;if(th&&typeof th.local==='function')th.local(t);else if(w===window)S.theme.local(t);else w.document.documentElement.dataset.theme=t}catch(e){}});
+  const d=top.document;if(!sealed&&d.startViewTransition&&!calm()&&!d.hidden&&!d.documentElement.classList.contains('vt-busy')){d.documentElement.classList.add('vt-busy');d.startViewTransition(run).finished.finally(()=>d.documentElement.classList.remove('vt-busy'))}else run()},
  toggle(){S.theme.set(S.theme.get()==='dark'?'light':'dark')}};
 root.dataset.theme=readTheme();
 if(S.inFrame)root.classList.add('in-frame');
@@ -45,10 +57,16 @@ function fsPaint(){const on=!!document.fullscreenElement||(fsViaHub()&&fsRemote)
 S.toast=m=>{let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
  t.textContent=m;t.classList.add('on');clearTimeout(S.toast.tm);S.toast.tm=setTimeout(()=>t.classList.remove('on'),5000)};
 document.addEventListener('fullscreenchange',fsPaint);
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-fs-toggle]');if(!b)return;
- if(fsViaHub()){S.post('fs');return}
+/* entering / leaving full screen resizes the page and everything reflows at once: a brief veil in the background colour
+   (≈ 70 ms in, 220 ms out) hides the jump. View Transitions cannot do this – they stop when the viewport size changes. */
+function veil(){let v=document.getElementById('fsVeil');if(!v){v=document.createElement('div');v.id='fsVeil';v.setAttribute('aria-hidden','true');document.body.appendChild(v)}return v}
+const frames=n=>new Promise(r=>{const f=()=>--n<=0?r():requestAnimationFrame(f);requestAnimationFrame(f)});
+S.fsToggle=async()=>{const v=calm()?null:veil();if(v){v.style.transition='opacity 70ms ease-out';v.classList.add('on')}
  try{if(document.fullscreenElement)await document.exitFullscreen();else{if(!root.requestFullscreen)throw 0;await root.requestFullscreen()}}
- catch(_){S.toast('Prohlížeč celou obrazovku nepovolil. Stiskni F11 (na Macu Ctrl+Cmd+F).')}fsPaint()});
+ catch(_){S.toast('Prohlížeč celou obrazovku nepovolil. Stiskni F11 (na Macu Ctrl+Cmd+F).')}
+ fsPaint();if(v){await new Promise(r=>setTimeout(r,90));await frames(2);v.style.transition='opacity 220ms ease-out';v.classList.remove('on')}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs-toggle]');if(!b)return;
+ if(fsViaHub()){S.post('fs');return}S.fsToggle()});
 const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const b=document.createElement('button');b.type='button';b.className='theme-btn theme-fab';b.setAttribute('data-theme-toggle','');document.body.appendChild(b)}paint()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
 /* Ctrl+K / ⌘K / "/" opens search: on the page itself (S.openSearch) or via the subject frame */
@@ -62,7 +80,23 @@ S.colorVars={acc:'--acc',acc2:'--acc2',onAcc:'--on-acc',onAcc2:'--on-acc2',bg:'-
 const okHex=v=>(Array.isArray(v)&&v.length===2?v:[v]).every(x=>typeof x==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(x));
 const cv=v=>Array.isArray(v)?'light-dark('+v[0]+','+v[1]+')':v;
 S.colorDecls=(c,only)=>Object.entries(c||{}).filter(([k,v])=>S.colorVars[k]&&(!only||only.includes(k))&&okHex(v)).map(([k,v])=>[S.colorVars[k],cv(v)]);
-S.defineSubject=m=>{S.subjects[m.id]=m;if(m.id!==S.subject)return;S.meta=m;
+/* study attributes of a subject (subject.js → study:{…}); keys are code, labels are what the hub shows.
+   Every field is optional; S.studyChips gives the labels in a fixed order, S.studyErrors lists invalid values. */
+S.STUDY={
+ level:{bc:'bakalářské studium',mgr:'magisterské studium'},
+ semester:{winter:'zimní semestr',summer:'letní semestr'},
+ kind:{required:'povinný','elective-required':'povinně volitelný',elective:'volitelný'}};
+/* subject groups (subject.js → group), shown as the first chip on the hub tile */
+S.GROUPS={'industrial-automation':'Průmyslová automatizace',control:'Řízení',vision:'Počítačové vidění',measurement:'Měření',robotics:'Robotika'};
+S.studyErrors=m=>{const s=m&&m.study,e=[];if(m&&m.group!=null&&!S.GROUPS[m.group])e.push(`group: „${m.group}“ (povolené: ${Object.keys(S.GROUPS).join(', ')})`);if(!s)return e;if(typeof s!=='object')return e.concat('study musí být objekt');
+ for(const k of ['level','semester','kind'])if(s[k]!=null&&!S.STUDY[k][s[k]])e.push(`study.${k}: „${s[k]}“ (povolené: ${Object.keys(S.STUDY[k]).join(', ')})`);
+ if(s.year!=null&&!(Number.isInteger(s.year)&&s.year>=1&&s.year<=3))e.push(`study.year: „${s.year}“ (1–3)`);
+ if(s.state!=null&&typeof s.state!=='boolean')e.push('study.state: true nebo false');
+ for(const k of Object.keys(s))if(!['level','year','semester','kind','state'].includes(k))e.push(`study.${k}: neznámý klíč`);return e};
+S.studyChips=m=>{const s=(m&&m.study)||{},c=[];if(m&&S.GROUPS[m.group])c.push({k:'group',t:S.GROUPS[m.group]});if(S.STUDY.level[s.level])c.push({k:'level',t:S.STUDY.level[s.level]});
+ if(Number.isInteger(s.year))c.push({k:'year',t:s.year+'. ročník'});if(S.STUDY.semester[s.semester])c.push({k:'semester',t:S.STUDY.semester[s.semester]});
+ if(S.STUDY.kind[s.kind])c.push({k:'kind',t:S.STUDY.kind[s.kind]});if(s.state===true)c.push({k:'state',t:'státnicový'});return c};
+S.defineSubject=m=>{S.subjects[m.id]=m;for(const e of S.studyErrors(m))console.warn(m.id+': '+e);if(m.id!==S.subject)return;S.meta=m;
  for(const [k,v] of S.colorDecls(m.colors))root.style.setProperty(k,v);
  if(m.colors)document.dispatchEvent(new Event('studovna:theme'));
  const pg=root.dataset.page;if(pg&&pg!=='hub')document.title='UAMT studovna: '+m.name+(pg==='drill'?' – drill':pg==='check'?' – kontrola':'');

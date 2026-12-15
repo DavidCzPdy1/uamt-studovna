@@ -36,3 +36,10 @@
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 24px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font:14px/1.4 Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 #toast.on{opacity:1}
 .theme-btn svg{width:18px;height:18px}
+
+/* theme switch: a quick cross-fade of the whole page (core.js starts a view transition on the top document) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:180ms;animation-timing-function:ease-out}
+/* full screen on/off: brief veil in the background colour over the reflow (core.js S.fsToggle) */
+#fsVeil{position:fixed;inset:0;z-index:2147483646;background:var(--bg);opacity:0;pointer-events:none}
+#fsVeil.on{opacity:.92}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}#fsVeil{display:none}}

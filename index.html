@@ -56,6 +56,8 @@ header p{max-width:72ch;font-size:18px;margin:0}
 .desc{font-size:15px}
 .muted{color:var(--mut);font-size:14px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;align-self:end;align-content:flex-end}.tags span{font-size:12.5px;font-weight:600;background:var(--pan);border:1px solid var(--line);padding:3px 8px;border-radius:99px}
+/* study attributes (subject.js → study) come first; a state-exam subject is marked with the subject accent */
+.tags span.state{border-color:var(--acc);color:var(--acc)}
 .prog{font-size:14px;line-height:1.5;min-height:1.5em;color:var(--mut)}.prog b{color:var(--ink)}
 .empty{color:var(--mut)}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
@@ -86,6 +88,8 @@ const S=Studovna,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ids=(S.registry||[]).filter(id=>/^[a-z0-9][a-z0-9-]{0,40}$/.test(id));
 const SCOPE={required:'Povinné penzum',topics:'Přibližné okruhy',summary:'Souhrn látky'};
+/* chips start with a capital letter, however they are written in subject.js (like the scope badge) */
+const cap=s=>{s=String(s);return s.charAt(0).toLocaleUpperCase('cs')+s.slice(1)};
 /* drill line: always present (empty until the drill has been used), so the tags stay aligned */
 const prog=id=>{let t='';try{const d=JSON.parse(localStorage.getItem('studovna:'+id+':drill')||'null');const st=d&&d.st;if(st&&st.n)t=`Drill: <b>${st.ok}</b> z <b>${st.n}</b> správně (${Math.round(100*st.ok/st.n)} %)`}catch(e){}return `<p class="prog">${t}</p>`};
 function exam(m){let e=m.exam;if(!e)e={};if(typeof e==='string')e={format:e};const sc=SCOPE[e.scope]?e.scope:'summary';
@@ -95,9 +99,9 @@ function tile(m){const st=S.colorDecls(m.colors,['acc','acc2','onAcc','onAcc2'])
  const id=encodeURIComponent(m.id);
  return `<article class="subj"${st?` style="${st}"`:''}><div class="code">${esc(m.code)}</div><h2>${esc(m.name)}</h2>
 <div class="open"><a class="main" data-p="${esc(m.id)}" href="subject.html?p=${id}">Otevřít studovnu</a></div>
-${exam(m)}${prog(m.id)}<div class="tags">${(m.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></article>`}
+${exam(m)}${prog(m.id)}<div class="tags">${S.studyChips(m).map(c=>`<span class="st ${c.k}">${esc(cap(c.t))}</span>`).join('')}${(m.tags||[]).map(t=>`<span>${esc(cap(t))}</span>`).join('')}</div></article>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();
- const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,...(m.tags||[])].join(' ').toLowerCase().includes(q)});
+ const list=ids.map(id=>S.subjects[id]).filter(Boolean).filter(m=>{const e=typeof m.exam==='string'?m.exam:JSON.stringify(m.exam||{});return !q||[m.code,m.name,m.description,e,S.GROUPS[m.group]||'',...S.studyChips(m).map(c=>c.t),...(m.tags||[])].join(' ').toLowerCase().includes(q)});
  $('#grid').innerHTML=list.length?list.map(tile).join(''):'<p class="empty">Žádný předmět neodpovídá hledání.</p>'}
 $('#q').addEventListener('input',draw);
 S.openSearch=()=>{if(app){app.contentWindow.postMessage({studovna:'search'},'*');return}$('#q').focus();$('#q').select()};
@@ -111,7 +115,7 @@ addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.main[data-p]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();location.hash=a.dataset.p});
 S.onMessage('home',(d,e)=>{if(!app||e.source!==app.contentWindow)return;history.replaceState(null,'',location.pathname+location.search);closeApp()});
 S.onMessage('title',(d,e)=>{if(app&&e.source===app.contentWindow)document.title=String(d.t||HUB_TITLE)});
-S.onMessage('fs',async(d,e)=>{if(!app||e.source!==app.contentWindow)return;try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(_){S.toast('Prohlížeč celou obrazovku nepovolil. Stiskni F11 (na Macu Ctrl+Cmd+F).')}});
+S.onMessage('fs',(d,e)=>{if(!app||e.source!==app.contentWindow)return;S.fsToggle()});
 document.addEventListener('fullscreenchange',()=>{if(app)app.contentWindow.postMessage({studovna:'fsState',on:!!document.fullscreenElement},'*')});
 S.load(ids.map(id=>'subjects/'+id+'/subject.js'),src=>{console.warn('Nepodařilo se načíst',src);return true},()=>{draw();route()});
 if(!ids.length)draw();
