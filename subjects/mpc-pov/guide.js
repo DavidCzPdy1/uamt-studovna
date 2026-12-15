@@ -239,25 +239,63 @@ if($('#litSv')){const sv=$('#litSv');
   $('#litB').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.setAttribute('aria-pressed',i===cur)})};
  $('#litB').innerHTML=L.map((x,i)=>`<button type="button" data-i="${i}">${x[0]}</button>`).join('');
  $('#litB').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;draw()}});draw()}
-/* ---------- Thin lens ---------- */
-if($('#lensSv')){const sv=$('#lensSv');
+/* ---------- Thin lens: u, v, f marked, derivation of 1/u + 1/v = 1/f from two pairs of similar triangles ---------- */
+if($('#lensSv')){const sv=$('#lensSv');let step=0;
  const V=S.ui.controls($('#lensCtl'),[{id:'f',label:'Ohnisko f',min:8,max:100,step:1,value:25,unit:'mm'},{id:'u',label:'Vzdálenost objektu u',min:10,max:600,step:1,value:80,unit:'mm'}],()=>draw());
- function draw(){const f=V.f,u=V.u,Y0=100;let h=`<defs><marker id="lnA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker></defs><path d="M8 ${Y0}H432" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
-  if(u<=f*1.02){sv.innerHTML=h+`<text x="220" y="60" text-anchor="middle" font-size="13" fill="var(--ink)">u ≤ f: skutečný obraz nevznikne (lupa, neostrý)</text>`;$('#lensOut').textContent='Objekt je v ohnisku nebo blíž – objektiv nezaostří.';return}
-  const v=1/(1/f-1/u),Z=v/u,s=Math.min(3,400/(u+v)),lx=20+u*s,ox=lx-u*s,ix=lx+v*s,fx=f*s;
-  const h0=Math.min(60,80/Math.max(Z,1e-9)),hi=-h0*Z;
-  const ty=Y0-h0,iy=Y0-hi;
-  h+=`<path d="M${lx} 14V186" stroke="var(--sl)" stroke-width="3"/><path d="M${lx-8} 22L${lx} 12L${lx+8} 22M${lx-8} 178L${lx} 188L${lx+8} 178" fill="none" stroke="var(--sl)" stroke-width="3"/>`;
-  for(const x of [lx-fx,lx+fx])h+=`<circle cx="${x}" cy="${Y0}" r="3.5" fill="var(--sl)"/>`;
-  h+=`<text x="${lx-fx}" y="${Y0+18}" text-anchor="middle" font-size="12" fill="var(--sl)" class="halo">F</text><text x="${lx+fx}" y="${Y0+18}" text-anchor="middle" font-size="12" fill="var(--sl)" class="halo">F′</text>`;
-  const r='fill="none" stroke="var(--red)" stroke-width="1.4"';
-  h+=`<path d="M${ox} ${ty}H${lx}L${ix} ${iy}" ${r}/><path d="M${ox} ${ty}L${ix} ${iy}" ${r}/>`;
-  const yl=Y0-(Y0-ty)*0+(iy-Y0)*0;const ky=iy;h+=`<path d="M${ox} ${ty}L${lx} ${ky}H${ix}" ${r} stroke-dasharray="5 3"/>`;
-  h+=`<path d="M${ox} ${Y0}V${ty+2}" stroke="var(--ink)" stroke-width="2.4" marker-end="url(#lnA)"/><path d="M${ix} ${Y0}V${iy+(hi>0?2:-2)}" stroke="var(--ink)" stroke-width="2.4" marker-end="url(#lnA)"/>`;
-  h+=`<text x="${(ox+lx)/2}" y="196" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">u</text><text x="${(lx+ix)/2}" y="196" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">v</text>`;
-  h+=`<text x="${ox}" y="${ty-6}" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">objekt</text><text x="${ix}" y="${Math.min(194,iy+16)}" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">obraz</text>`;
-  sv.innerHTML=h;$('#lensOut').textContent=`v = ${nf(v,1)} mm · zvětšení Z = v/u = ${nf(Z,3)} · obraz převrácený`}
- draw()}
+ const STEPS=['Paprsky','1. Střed čočky','2. Ohnisko F′','3. Spojení'];
+ $('#lensB').innerHTML=STEPS.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('');
+ $('#lensB').addEventListener('click',e=>{const b=e.target.closest('button');if(b){step=+b.dataset.i;draw()}});
+ /* labels grow when the drawing is narrow (phone), so they stay readable */
+ let fs=13;const T=(x,y,t,c,o='')=>`<text x="${x}" y="${y}"${/text-anchor/.test(o)?'':' text-anchor="middle"'} fill="${c}" class="halo" ${o.replace('font-size="12"','font-size="'+(fs-1)+'"')}${/font-size/.test(o)?'':' font-size="'+fs+'"'}>${t}</text>`;
+ /* dimension line with arrows at both ends and a label; a short one gets its label beside it */
+ const dim=(x1,x2,y,lab,c)=>{const m=(x1+x2)/2,sh=Math.abs(x2-x1)<46;return `<path d="M${x1} ${y}H${x2}" stroke="${c}" stroke-width="1.6" marker-start="url(#lnD)" marker-end="url(#lnD)" style="color:${c}"/>`+
+  (sh?T(Math.max(x1,x2)+6,y+4,lab,c,'text-anchor="start" font-weight="700"'):T(m,y-6,lab,c,'font-weight="700"'))};
+ const q4=x=>x.toFixed(4).replace('.',',');
+ const tri=(P,c)=>`<path d="M${P.map(p=>p.join(' ')).join('L')}Z" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="2"/>`;
+ function draw(){fs=Math.round(Math.max(13,Math.min(24,13*560/Math.max(200,sv.getBoundingClientRect().width||640))));const f=V.f,u=V.u,Y0=135,cu='var(--c1)',cv='var(--c4)',cf='var(--sl)',cg='var(--c3)',ray='var(--acc)';
+  $('#lensB').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===step);b.setAttribute('aria-pressed',i===step)});
+  let h=`<defs><marker id="lnA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker>
+   <marker id="lnD" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="context-stroke"/></marker></defs>
+   <path d="M6 ${Y0}H634" stroke="var(--mut)" stroke-dasharray="4 4"/>${T(8,Y0+fs+3,'osa','var(--mut)','text-anchor="start" font-size="12"')}`;
+  if(u<=f*1.02){sv.innerHTML=h+T(320,70,'u ≤ f: objekt je v ohnisku nebo blíž – skutečný obraz nevznikne (lupa)','var(--ink)');$('#lensOut').textContent='Objekt je v ohnisku nebo blíž – objektiv nezaostří.';$('#lensStep').innerHTML='<p>Posuň objekt dál než f.</p>';return}
+  const v=1/(1/f-1/u),Z=v/u;
+  /* drawn proportions: u/f kept between 1,2 and 5, otherwise one side would shrink to a few pixels (then the picture is not to scale) */
+  const k=Math.min(5,Math.max(1.2,u/f)),scaled=Math.abs(k-u/f)>1e-9,ud=k,vd=k/(k-1),Zd=vd/ud,s=560/(ud+vd),x0=(640-(ud+vd)*s)/2,ox=x0,lx=x0+ud*s,ix=lx+vd*s,fx=s;
+  const h0=Math.min(78,95/Math.max(Zd,1)),hi=h0*Zd,ty=Y0-h0,iy=Y0+hi;
+  /* similar triangles of the current step */
+  if(step===1)h+=tri([[ox,Y0],[ox,ty],[lx,Y0]],cu)+tri([[ix,Y0],[ix,iy],[lx,Y0]],cv);
+  if(step===2)h+=tri([[lx,Y0],[lx,ty],[lx+fx,Y0]],cf)+tri([[lx+fx,Y0],[ix,Y0],[ix,iy]],cg);
+  /* lens */
+  h+=`<path d="M${lx} 22V${Y0+110}" stroke="var(--sl)" stroke-width="3"/><path d="M${lx-8} 30L${lx} 20L${lx+8} 30M${lx-8} ${Y0+102}L${lx} ${Y0+112}L${lx+8} ${Y0+102}" fill="none" stroke="var(--sl)" stroke-width="3"/>`;
+  /* rays: (1) parallel → through F′, (2) through the centre straight, (3) through F → parallel */
+  const r=(d,o='')=>`<path d="${d}" fill="none" stroke="${ray}" stroke-width="1.6" ${o}/>`;
+  h+=r(`M${ox} ${ty}H${lx}L${ix} ${iy}`)+r(`M${ox} ${ty}L${ix} ${iy}`)+r(`M${ox} ${ty}L${lx} ${iy}H${ix}`,'stroke-dasharray="5 3"');
+  /* focal points */
+  for(const [x,l] of [[lx-fx,'F'],[lx+fx,'F′']])h+=`<circle cx="${x}" cy="${Y0}" r="4" fill="${cf}"/>`+T(x,Y0+20,l,cf,'font-weight="700"');
+  /* object Y and image Y′ */
+  h+=`<path d="M${ox} ${Y0}V${ty+2}" stroke="var(--ink)" stroke-width="2.6" marker-end="url(#lnA)"/><path d="M${ix} ${Y0}V${iy-2}" stroke="var(--ink)" stroke-width="2.6" marker-end="url(#lnA)"/>`;
+  h+=T(ox-8,(Y0+ty)/2+4,'Y','var(--ink)','text-anchor="end" font-weight="700"')+T(ox,ty-8,'objekt','var(--ink)','font-size="12"');
+  h+=T(ix+8,(Y0+iy)/2+4,'Y′','var(--ink)','text-anchor="start" font-weight="700"')+T(ix+6,Math.min(Y0+hi+18,250),'obraz (převrácený)','var(--ink)','font-size="12" text-anchor="end"');
+  /* extension lines and dimensions: f twice, u and v from the lens centre */
+  const yf=Y0+128,yuv=Y0+156;
+  for(const x of [ox,lx,ix])h+=`<path d="M${x} ${x===lx?Y0+112:x===ox?Y0+4:Math.max(Y0+4,iy+4)}V${yuv+6}" stroke="var(--mut)" stroke-width=".8" stroke-dasharray="2 3"/>`;
+  h+=dim(lx-fx,lx,yf,'f',cf)+dim(lx,lx+fx,yf,'f',cf)+dim(ox,lx,yuv,`u = ${nf(u,0)} mm`,cu)+dim(lx,ix,yuv,`v = ${nf(v,1)} mm`,cv);
+  if(scaled)h+=T(632,18,'zjednodušeno – není v měřítku','var(--mut)','text-anchor="end" font-size="12"');
+  sv.setAttribute('viewBox','0 0 640 300');sv.innerHTML=h;
+  const st=[`<p><b>Jak najít obraz:</b> stačí dva ze tří paprsků z hrotu objektu. Rovnoběžný s osou se za čočkou láme do <span class="lf">F′</span>, paprsek <b>středem čočky</b> jde rovně, paprsek přes <span class="lf">F</span> vyjde rovnoběžně (čárkovaně). Kde se protnou, je hrot obrazu.</p>
+    <p><span class="lu">u</span> = vzdálenost <b>objekt – čočka</b>, <span class="lv">v</span> = vzdálenost <b>čočka – obraz</b> (tam musí být snímač), <span class="lf">f</span> = čočka – ohnisko. Všechno se měří <b>od středu čočky podél osy</b>. Y a Y′ jsou výšky objektu a obrazu.</p>
+    <p>Zkus objekt přibližovat k F: obraz utíká dál a roste – proto objektiv na blízko „vysouvá“ čočky.</p>`,
+   `<p>Paprsek <b>středem čočky</b> se neláme, takže vzniknou dva pravoúhlé trojúhelníky s vrcholem ve středu čočky: <span class="lu">modrý</span> s odvěsnami <span class="lu">u</span> a Y, <span class="lv">oranžový</span> s odvěsnami <span class="lv">v</span> a Y′. Mají stejné úhly (vrcholové), jsou tedy podobné:</p>
+    \\[\\frac{Y'}{Y}=\\frac{v}{u}\\]<p>To je zároveň <b>zvětšení</b> Z = ${nf(Z,3)}.</p>`,
+   `<p>Paprsek rovnoběžný s osou dopadne na čočku ve výšce Y a projde <span class="lf">F′</span>. <span class="lf">Fialový</span> trojúhelník před ohniskem má odvěsny Y a <span class="lf">f</span>, <span class="lg">zelený</span> za ohniskem Y′ a <span class="lg">v − f</span>. Úhel u F′ mají společný (vrcholový), takže zase:</p>
+    \\[\\frac{Y'}{Y}=\\frac{v-f}{f}\\]`,
+   `<p>Levé strany obou rovnic jsou stejné, tak se musí rovnat i pravé:</p>
+    \\[\\frac{v}{u}=\\frac{v-f}{f}\\qquad\\big|\\cdot uf\\]\\[vf=uv-uf\\qquad\\big|:uvf\\]\\[\\frac1u=\\frac1f-\\frac1v\\]
+    \\[\\boxed{\\frac1u+\\frac1v=\\frac1f}\\]
+    <p>Kontrola s hodnotami z obrázku: 1/${nf(u,0)} + 1/${nf(v,1)} = ${q4(1/u)} + ${q4(1/v)} = ${q4(1/u+1/v)} = 1/${nf(f,0)} ✓ (vše v mm⁻¹)</p>`][step];
+  $('#lensStep').innerHTML=st;S.typeset&&S.typeset($('#lensStep'));
+  $('#lensOut').textContent=`v = ${nf(v,1)} mm · zvětšení Z = v/u = ${nf(Z,3)} · obraz převrácený${Z<1?', zmenšený':', zvětšený'}`}
+ draw();if(window.ResizeObserver){let w0=0;new ResizeObserver(()=>{const w=sv.getBoundingClientRect().width;if(w&&Math.abs(w-w0)>20){w0=w;draw()}}).observe(sv)}}
 /* ---------- Autofocus sweep ---------- */
 if($('#afPlot')){
  const N=280,base=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
