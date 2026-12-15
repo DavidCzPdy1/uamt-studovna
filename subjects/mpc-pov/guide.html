@@ -39,7 +39,7 @@ nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:i
 .steps{display:grid;gap:6px;counter-reset:s}.steps>div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 10px;border-radius:8px;background:var(--pan2);border:1px solid var(--line)}
 .steps>div::before{counter-increment:s;content:counter(s);font:700 18px/1 "Source Serif 4",serif;color:var(--red)}
 .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-canvas.cv{width:100%;height:auto;display:block;border-radius:8px;background:var(--bg);border:1px solid var(--line);touch-action:none}
+canvas.cv,svg.cv{width:100%;height:auto;display:block;border-radius:8px;background:var(--bg);border:1px solid var(--line);touch-action:none}
 .rng{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0}
 .rng output{font-weight:700;text-align:right}
 .g2+.vs,.vs+.g2,.g2+.g2{margin-top:14px}
@@ -498,7 +498,8 @@ Velikost říká, jak moc je pík nesouměrný, znaménko na kterou stranu.</li>
 <div class="g2">
 <div class="card"><h4>Interaktivně: global vs. rolling shutter</h4>
 <div id="rsCtl"></div>
-<canvas class="cv" id="rsCv" width="560" height="200" aria-label="Snímek pohybující se tyče"></canvas>
+<svg class="cv" id="rsSv" viewBox="0 0 560 200" width="100%" role="img" aria-label="Snímek pohybující se tyče"></svg>
+<p class="out" id="rsOut" aria-live="polite"></p>
 <p class="src">Rolling shutter exponuje řádky postupně, takže svislá tyč jedoucí do strany se na snímku nakloní. Global shutter ji zachytí rovnou, rozmazanou jen délkou expozice.</p></div>
 <div class="card"><h4>Typy snímačů</h4><ul>
 <li><b>podle struktury</b>: <b>plošné</b> (maticové, běžně jednotky Mpx), <b>řádkové</b> (běžně ~7500 px; obraz vzniká pohybem objektu – pásy, válce, podvozky vozidel), <b>TDI</b> řádkové (víc řádků sčítá náboj pohybujícího se objektu → citlivost)</li>
@@ -928,7 +929,7 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 <p>Klikni do levého obrazu a přidej body (nebo zvol předvolbu). Vpravo je akumulátor (θ vodorovně 0–359°, r svisle), světlejší = víc hlasů. Kroužek = maximum, červeně nalezená přímka.</p>
 <div class="card">
 <div id="hgCtl"></div>
-<div class="g2"><canvas class="cv" id="hgIm" width="240" height="180" aria-label="Obrazový prostor – kliknutím přidej bod"></canvas><canvas class="cv" id="hgAcc" width="360" height="180" aria-label="Houghův prostor"></canvas></div>
+<div class="g2"><svg class="cv" id="hgIm" viewBox="0 0 480 360" width="100%" role="img" aria-label="Obrazový prostor – kliknutím přidej bod" style="cursor:crosshair"></svg><canvas class="cv" id="hgAcc" width="360" height="180" aria-label="Houghův prostor"></canvas></div>
 <p class="out" id="hgOut" aria-live="polite"></p>
 </div>
 
@@ -1166,10 +1167,10 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 </div>
 
 <h3 id="klas-lab">Interaktivně: příznakový prostor a hranice tříd</h3>
-<p>Tři třídy objektů ve 2D příznakovém prostoru. Klikni a přidej neznámý vzor – barva pozadí ukazuje, kam by ho klasifikátor zařadil. Porovnej minimální vzdálenost od etalonu, nejbližšího souseda (paměťový) a ručně nastavená pravidla (rozhodovací strom jako v úloze 9).</p>
+<p>Tři třídy objektů ve 2D příznakovém prostoru. Klikni a přidej neznámý vzor – barva pozadí ukazuje, kam by ho klasifikátor zařadil. Porovnej minimální vzdálenost od etalonu (hranice jsou přímky – osy mezi etalony), nejbližšího souseda (paměťový, hranice poskládaná z os mezi trénovacími vzory) a ručně nastavená pravidla (rozhodovací strom jako v úloze 9).</p>
 <div class="card">
 <div id="clsCtl"></div>
-<canvas class="cv" id="clsCv" width="560" height="320" aria-label="Příznakový prostor – kliknutím přidej vzor"></canvas>
+<svg class="cv" id="clsSv" viewBox="0 0 560 340" width="100%" role="img" aria-label="Příznakový prostor – kliknutím přidej vzor" style="cursor:crosshair"></svg>
 <p class="out" id="clsOut" aria-live="polite"></p>
 </div>
 

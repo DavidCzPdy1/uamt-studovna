@@ -259,13 +259,19 @@ if($('#afPlot')){
   const y=blur(sg(V.p)),w=cv.width/N;for(let i=0;i<N;i++){const l=Math.round(255*Math.max(0,Math.min(1,y[i])));g.fillStyle=`rgb(${l},${l},${l})`;g.fillRect(i*w,0,w+1,cv.height)}
   $('#afOut').textContent=`projetí ${V.n} kroky vybere lfp ${nf(st[bi],0)}, skutečné maximum ${nf(p0,0)} (chyba ${nf(Math.abs(st[bi]-p0),0)}) · aktuální kritérium ${nf(c(blur(sg(V.p)))/m,2)}`}
  draw()}
-/* ---------- Rolling shutter ---------- */
-if($('#rsCv')){const cv=$('#rsCv'),g=cv.getContext('2d');
+/* ---------- Rolling shutter (vector) ---------- */
+if($('#rsSv')){const sv=$('#rsSv'),W=560,H=200,ROWS=10;
  const V=S.ui.controls($('#rsCtl'),[{id:'m',label:'Závěrka',value:'roll',options:[['roll','rolling (řádek po řádku)'],['glob','global (všechny naráz)']]},{id:'v',label:'Rychlost tyče',min:0,max:300,step:5,value:120,unit:'px/snímek'},{id:'e',label:'Expozice',min:0,max:.3,step:.01,value:.03,unit:'snímku',digits:2}],()=>draw());
- function draw(){const W=cv.width,H=cv.height,css=getComputedStyle(document.documentElement);g.fillStyle=S.color('pan');g.fillRect(0,0,W,H);
-  g.fillStyle=S.color('red');for(let y=0;y<H;y++){const t=V.m==='roll'?y/H:0,x=180+V.v*t,w=14+V.v*V.e;g.globalAlpha=1;g.fillRect(x,y,w,1)}
-  const t=V.m==='roll'?'řádky čtené shora dolů → šikmá tyč':'všechny řádky ve stejném okamžiku → rovná tyč';g.font='13px Inter,sans-serif';g.lineWidth=4;g.strokeStyle=S.color('pan');g.strokeText(t,12,20);g.fillStyle=S.color('ink');g.fillText(t,12,20)}
- draw();document.addEventListener('studovna:theme',draw)}
+ function draw(){const x0=200,w=14+V.v*V.e,dx=V.m==='roll'?V.v:0;let h=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--pan)"/>`;
+  for(let i=1;i<ROWS;i++)h+=`<path d="M0 ${i*H/ROWS}H${W}" stroke="var(--line)" stroke-width="1"/>`;
+  /* where the bar really is at the start (dashed) and the captured image of the bar */
+  h+=`<rect x="${x0}" y="0" width="14" height="${H}" fill="none" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+  h+=`<polygon points="${x0},0 ${x0+w},0 ${x0+dx+w},${H} ${x0+dx},${H}" fill="var(--red)"/>`;
+  if(V.m==='roll')h+=`<path d="M${W-22} 14V${H-16}" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#rsA)"/><text x="${W-30}" y="${H/2}" text-anchor="end" font-size="12" fill="var(--ink)" class="halo">čtení řádků</text>`;
+  $('#rsOut').textContent=V.m==='roll'?'Řádky se čtou shora dolů, tyč se mezitím posune → na snímku vyjde šikmo.':'Všechny řádky ve stejném okamžiku → tyč vyjde rovně, rozmazaná jen o délku expozice.';
+  h+=`<text x="${x0-6}" y="${H-10}" text-anchor="end" font-size="12" fill="var(--mut)" class="halo">poloha na začátku</text>`;
+  sv.innerHTML=`<defs><marker id="rsA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker></defs>`+h}
+ draw()}
 /* ---------- Bayer ---------- */
 if($('#bayerSv')){const sv=$('#bayerSv'),n=6,c=30,o=12;let sel=[2,2];
  const col=(r,k)=>r%2===0?(k%2===0?'R':'G'):(k%2===0?'G':'B'),FC={R:'#d9443a',G:'#3a9b4a',B:'#3a66d9'};
@@ -373,8 +379,8 @@ if($('#lbSv')){const sv=$('#lbSv'),C=12,R=8,c=26,ox=8,oy=8;
   for(let y=0;y<R;y++)for(let x=0;x<C;x++){const v=M[y][x];h+=`<g data-x="${x}" data-y="${y}" style="cursor:pointer"><rect x="${ox+x*c}" y="${oy+y*c}" width="${c-2}" height="${c-2}" rx="3" fill="${v?PAL[(v-1)%PAL.length]:'var(--pan)'}" stroke="var(--line)"/>${v?`<text x="${ox+x*c+12}" y="${oy+y*c+17}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${v}</text>`:''}</g>`}
   sv.innerHTML=h;$('#lbOut').textContent=+V.p===1?`1. průchod: ${r.n} barev · kolize: ${r.coll.length?r.coll.join(', '):'žádné'}`:`2. průchod: ${r.k} objektů (${V.n}-okolí)`}
  sv.addEventListener('click',e=>{const q=e.target.closest('g[data-x]');if(q){B[+q.dataset.y][+q.dataset.x]^=1;draw()}});draw()}
-/* ---------- Hough accumulator ---------- */
-if($('#hgIm')){const ci=$('#hgIm'),ca=$('#hgAcc'),gi=ci.getContext('2d'),ga=ca.getContext('2d'),W=120,H=90,RM=Math.ceil(Math.hypot(W,H));let pts=[];
+/* ---------- Hough accumulator (image space as vector, accumulator as heat map) ---------- */
+if($('#hgIm')){const si=$('#hgIm'),ca=$('#hgAcc'),ga=ca.getContext('2d'),W=120,H=90,K=4,RM=Math.ceil(Math.hypot(W,H));let pts=[];
  const preset=k=>{const r=rng(9);pts=[];const line=(x0,y0,x1,y1,n,gap)=>{for(let i=0;i<=n;i++){if(gap&&i%4>1)continue;const t=i/n;pts.push([x0+(x1-x0)*t+(r()-.5)*1.2,y0+(y1-y0)*t+(r()-.5)*1.2])}};
   if(k==='one'){line(10,75,105,20,24);for(let i=0;i<12;i++)pts.push([r()*W,r()*H])}
   if(k==='two'){line(10,70,110,62,22);line(30,8,70,85,22);for(let i=0;i<8;i++)pts.push([r()*W,r()*H])}
@@ -382,19 +388,23 @@ if($('#hgIm')){const ci=$('#hgIm'),ca=$('#hgAcc'),gi=ci.getContext('2d'),ga=ca.g
   if(k==='grid'){for(const x of [20,45,70,95])line(x,8,x,82,18)}};
  const V=S.ui.controls($('#hgCtl'),[{id:'p',label:'Předvolba',value:'one',options:[['one','přímka + šum'],['two','dvě přímky'],['gap','přerušená přímka + hodně šumu'],['grid','svislé čáry (vzor)'],['none','prázdné – klikej']]},{id:'n',label:'Počet hledaných přímek',min:1,max:4,step:1,value:1,digits:1}],(v,id)=>{if(id==='p')preset(v.p);draw()});
  preset('one');
+ /* clip the line x·cosθ + y·sinθ = r to the image rectangle */
+ const seg=(c,s,r)=>{const P=[];const add=(x,y)=>{if(x>=-1e-6&&x<=W+1e-6&&y>=-1e-6&&y<=H+1e-6&&!P.some(p=>Math.hypot(p[0]-x,p[1]-y)<1e-6))P.push([x,y])};
+  if(Math.abs(s)>1e-9){add(0,r/s);add(W,(r-W*c)/s)}if(Math.abs(c)>1e-9){add(r/c,0);add((r-H*s)/c,H)}return P.length>=2?P.slice(0,2):null};
  function draw(){const A=new Float32Array(360*RM),cs=[],sn=[];for(let t=0;t<360;t++){cs.push(Math.cos(t*Math.PI/180));sn.push(Math.sin(t*Math.PI/180))}
   for(const[x,y]of pts)for(let t=0;t<360;t++){const r=Math.round(x*cs[t]+y*sn[t]);if(r>=0&&r<RM)A[r*360+t]++}
   const peaks=[],B=A.slice();for(let k=0;k<V.n;k++){let m=0,mi=0;for(let i=0;i<B.length;i++)if(B[i]>m){m=B[i];mi=i}if(m<3)break;const t=mi%360,r=(mi-t)/360;peaks.push([t,r,m]);
-   for(let dr=-6;dr<=6;dr++)for(let dt=-8;dt<=8;dt++){const rr=r+dr,tt=(t+dt+360)%360;if(rr>=0&&rr<RM)B[rr*360+tt]=0}
-   /* the same line appears also at θ±180 with r<0 → not stored; nothing else to suppress */}
-  const css=getComputedStyle(document.documentElement),red=S.color('red'),ink=S.color('ink'),pan=S.color('pan');
-  const sx=ci.width/W;gi.fillStyle=pan;gi.fillRect(0,0,ci.width,ci.height);gi.fillStyle=ink;for(const[x,y]of pts){gi.beginPath();gi.arc(x*sx,y*sx,2.6,0,7);gi.fill()}
-  gi.strokeStyle=red;gi.lineWidth=2;for(const[t,r]of peaks){const c=cs[t],s=sn[t];gi.beginPath();if(Math.abs(s)>.5){gi.moveTo(0,r/s*sx);gi.lineTo(ci.width,(r-W*c)/s*sx)}else{gi.moveTo(r/c*sx,0);gi.lineTo((r-H*s)/c*sx,ci.height)}gi.stroke()}
+   for(let dr=-6;dr<=6;dr++)for(let dt=-8;dt<=8;dt++){const rr=r+dr,tt=(t+dt+360)%360;if(rr>=0&&rr<RM)B[rr*360+tt]=0}}
+  let h=`<rect x="0" y="0" width="${W*K}" height="${H*K}" fill="var(--pan)"/>`;
+  for(const[t,r]of peaks){const q=seg(cs[t],sn[t],r);if(q)h+=`<path d="M${q[0][0]*K} ${q[0][1]*K}L${q[1][0]*K} ${q[1][1]*K}" stroke="var(--red)" stroke-width="4"/>`}
+  h+=pts.map(([x,y])=>`<circle cx="${(x*K).toFixed(1)}" cy="${(y*K).toFixed(1)}" r="5" fill="var(--ink)"/>`).join('');
+  h+=`<text x="10" y="${H*K-10}" font-size="16" fill="var(--mut)" class="halo">počátek (0, 0) vlevo nahoře, y dolů</text>`;si.innerHTML=h;
   let mx=1;for(const v of A)if(v>mx)mx=v;const img=ga.createImageData(360,RM);for(let i=0;i<A.length;i++){const v=Math.round(255*Math.pow(A[i]/mx,.45));img.data[4*i]=v;img.data[4*i+1]=v;img.data[4*i+2]=v;img.data[4*i+3]=255}
   const tmp=document.createElement('canvas');tmp.width=360;tmp.height=RM;tmp.getContext('2d').putImageData(img,0,0);ga.imageSmoothingEnabled=false;ga.drawImage(tmp,0,0,ca.width,ca.height);
-  const ky=ca.height/RM;ga.font='12px Inter,sans-serif';ga.lineWidth=3;ga.strokeStyle='#000';ga.strokeText('θ →',ca.width-34,ca.height-6);ga.fillStyle='#fff';ga.fillText('θ →',ca.width-34,ca.height-6);ga.strokeText('r ↓',4,14);ga.fillText('r ↓',4,14);ga.strokeStyle=red;ga.lineWidth=2;for(const[t,r]of peaks){ga.beginPath();ga.arc(t,r*ky,7,0,7);ga.stroke()}
+  const red=S.color('red'),ky=ca.height/RM;ga.font='12px Inter,sans-serif';ga.lineWidth=3;ga.strokeStyle='#000';ga.strokeText('θ →',ca.width-34,ca.height-6);ga.fillStyle='#fff';ga.fillText('θ →',ca.width-34,ca.height-6);ga.strokeText('r ↓',4,14);ga.fillText('r ↓',4,14);
+  ga.strokeStyle=red;ga.lineWidth=2;for(const[t,r]of peaks){ga.beginPath();ga.arc(t,r*ky,7,0,7);ga.stroke()}
   $('#hgOut').textContent=peaks.length?peaks.map(([t,r,m],i)=>`přímka ${i+1}: θ = ${t}°, r = ${r} px (${m} hlasů)`).join(' · '):'Akumulátor nemá výrazné maximum – přidej body.'}
- ci.addEventListener('click',e=>{const b=ci.getBoundingClientRect();pts.push([(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H]);draw()});
+ si.addEventListener('click',e=>{const p=si.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(si.getScreenCTM().inverse());pts.push([q.x/K,q.y/K]);draw()});
  draw();document.addEventListener('studovna:theme',draw)}
 /* ---------- Active triangulation ---------- */
 const triL=(k,p)=>{const a=p.c*k/p.pxl,be=Math.atan((p.c/2-a)/p.f)+Math.PI/2,al=p.al*Math.PI/180,g=Math.PI-al-be;return g>0?p.b*Math.sin(al)*Math.sin(be)/Math.sin(g):NaN};
@@ -467,30 +477,46 @@ if($('#shCv')){const N=120,cv=$('#shCv'),g=cv.getContext('2d');
    ['Orientace',nf((th*180/Math.PI+180)%180,1)+'°'],['Výstřednost',nf(Math.sqrt(Math.max(0,1-L2/L1)),3)],['Eulerovo číslo',`${comp} − ${holes} = ${comp-holes}`],['Hu φ₁ / φ₂',nf(phi1,4)+' / '+nf(phi2,4)]];
   $('#shTab').innerHTML=`<table class="stack"><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>`}
  draw();document.addEventListener('studovna:theme',draw)}
-/* ---------- Classifier in a 2D feature space ---------- */
-if($('#clsCv')){const cv=$('#clsCv'),g=cv.getContext('2d'),X0=10,X1=32,Y0=.5,Y1=1.02;
+/* ---------- Classifier in a 2D feature space (vector: exact Voronoi regions) ---------- */
+if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=12,PB=300;
  const CL=[['kruh','#3a66d9',13,.97,.6,.012],['čtverec','#3a9b4a',16.5,.95,.9,.015],['hvězda','#d9443a',24,.68,2.5,.06]];
  const r=rng(17),gg=gn(r),T=[];CL.forEach((c,i)=>{for(let k=0;k<14;k++)T.push([c[2]+c[4]*gg(),c[3]+c[5]*gg(),i])});let U=[[20,.85]];
- const V=S.ui.controls($('#clsCtl'),[{id:'m',label:'Klasifikátor',value:'md',options:[['md','minimální vzdálenost (etalon = průměr)'],['nn','nejbližší soused (1-NN)'],['knn','5 nejbližších sousedů'],['rule','pravidla (strom)']]},
+ const V=S.ui.controls($('#clsCtl'),[{id:'m',label:'Klasifikátor',value:'md',options:[['md','minimální vzdálenost (etalon = průměr)'],['nn','nejbližší soused (1-NN, paměťový)'],['rule','pravidla (rozhodovací strom)']]},
   {id:'z',label:'Normalizovat příznaky',type:'check',value:false},{id:'a',label:'Pravidlo: kompaktnost <',min:12,max:20,step:.1,value:14.8,digits:3},{id:'b',label:'Pravidlo: konvexnost <',min:.6,max:1,step:.01,value:.85,digits:2}],()=>draw());
- const sx=(X1-X0),sy=(Y1-Y0),mean=CL.map((_,i)=>{const p=T.filter(t=>t[2]===i);return [p.reduce((a,b)=>a+b[0],0)/p.length,p.reduce((a,b)=>a+b[1],0)/p.length]});
+ const mean=CL.map((_,i)=>{const p=T.filter(t=>t[2]===i);return [p.reduce((a,b)=>a+b[0],0)/p.length,p.reduce((a,b)=>a+b[1],0)/p.length,i]});
  const sd=[0,1].map(j=>{const m=T.reduce((a,b)=>a+b[j],0)/T.length;return Math.sqrt(T.reduce((a,b)=>a+(b[j]-m)**2,0)/T.length)});
- const dist=(p,q)=>V.z?Math.hypot((p[0]-q[0])/sd[0],(p[1]-q[1])/sd[1]):Math.hypot(p[0]-q[0],p[1]-q[1]);
- const cls=p=>{if(V.m==='rule')return p[1]<V.b?2:p[0]<V.a?0:1;if(V.m==='md'){let b=0;mean.forEach((m,i)=>{if(dist(p,m)<dist(p,mean[b]))b=i});return b}
-  const k=V.m==='nn'?1:5,nb=T.map(t=>[dist(p,t),t[2]]).sort((a,b)=>a[0]-b[0]).slice(0,k),cnt=[0,0,0];nb.forEach(n=>cnt[n[1]]++);return cnt.indexOf(Math.max(...cnt))};
- const px=x=>40+(x-X0)/sx*(cv.width-50),py=y=>cv.height-30-(y-Y0)/sy*(cv.height-40),ix=X=>X0+(X-40)/(cv.width-50)*sx,iy=Y=>Y0+(cv.height-30-Y)/(cv.height-40)*sy;
- function draw(){const css=getComputedStyle(document.documentElement),ink=S.color('ink'),bg=S.color('bg');g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);
-  const st=8;g.globalAlpha=.16;for(let Y=10;Y<cv.height-30;Y+=st)for(let X=40;X<cv.width-10;X+=st){g.fillStyle=CL[cls([ix(X+st/2),iy(Y+st/2)])][1];g.fillRect(X,Y,st,st)}g.globalAlpha=1;
-  g.strokeStyle=ink;g.lineWidth=1;g.beginPath();g.moveTo(40,10);g.lineTo(40,cv.height-30);g.lineTo(cv.width-10,cv.height-30);g.stroke();
-  g.fillStyle=ink;g.font='12px Inter,sans-serif';g.textAlign='center';for(const x of [12,16,20,24,28,32]){g.fillText(x,px(x),cv.height-14)}g.fillText('kompaktnost obvod²/plocha',cv.width/2+20,cv.height-1);
-  g.textAlign='right';for(const y of [.6,.7,.8,.9,1])g.fillText(String(y).replace('.',','),34,py(y)+4);g.save();g.translate(11,cv.height/2-10);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('konvexnost',0,0);g.restore();
-  for(const t of T){g.fillStyle=CL[t[2]][1];g.beginPath();g.arc(px(t[0]),py(t[1]),4,0,7);g.fill()}
-  if(V.m==='md')mean.forEach((m,i)=>{g.strokeStyle=CL[i][1];g.lineWidth=3;g.beginPath();g.arc(px(m[0]),py(m[1]),9,0,7);g.stroke()});
-  for(const u of U){const c=cls(u);g.strokeStyle=CL[c][1];g.lineWidth=3;const X=px(u[0]),Y=py(u[1]);g.beginPath();g.moveTo(X-7,Y-7);g.lineTo(X+7,Y+7);g.moveTo(X+7,Y-7);g.lineTo(X-7,Y+7);g.stroke()}
-  g.textAlign='left';CL.forEach((c,i)=>{g.fillStyle=c[1];g.fillRect(cv.width-110,14+i*18,10,10);g.fillStyle=ink;g.fillText(c[0],cv.width-95,23+i*18)});
-  const ok=T.filter(t=>cls([t[0],t[1]])===t[2]).length;$('#clsOut').textContent=`úspěšnost na trénovacích vzorech ${nf(100*ok/T.length,0)} % · poslední vzor → ${CL[cls(U[U.length-1])][0]}`+(V.m!=='rule'&&!V.z?' · Bez normalizace rozhoduje skoro jen kompaktnost (má větší rozsah čísel).':'')}
- cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),X=(e.clientX-b.left)/b.width*cv.width,Y=(e.clientY-b.top)/b.height*cv.height;U.push([ix(X),iy(Y)]);if(U.length>8)U.shift();draw()});
- draw();document.addEventListener('studovna:theme',draw)}
+ const px=x=>PL+(x-X0)/(X1-X0)*(PR-PL),py=y=>PB-(y-Y0)/(Y1-Y0)*(PB-PT);
+ /* distance space: raw units, or each feature divided by its standard deviation */
+ const sc=()=>V.z?[1/sd[0],1/sd[1]]:[1,1];
+ /* Sutherland–Hodgman clip of a polygon by a·u + b·v ≤ c; every vertex remembers which constraint made the edge that starts at it */
+ const clip=(P,a,b,c,id)=>{const O=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=a*p.u+b*p.v-c,fq=a*q.u+b*q.v-c,pin=fp<=0,qin=fq<=0;
+   if(pin)O.push(p);if(pin!==qin){const t=fp/(fp-fq),I={u:p.u+(q.u-p.u)*t,v:p.v+(q.v-p.v)*t};O.push(pin?{...I,e:id}:{...I,e:p.e})}}return O};
+ const cells=sites=>{const[k0,k1]=sc(),box=[{u:X0*k0,v:Y0*k1,e:-1},{u:X1*k0,v:Y0*k1,e:-1},{u:X1*k0,v:Y1*k1,e:-1},{u:X0*k0,v:Y1*k1,e:-1}];
+  return sites.map((s,i)=>{const si=[s[0]*k0,s[1]*k1];let P=box;sites.forEach((t,j)=>{if(j===i||!P.length)return;const sj=[t[0]*k0,t[1]*k1];
+    P=clip(P,2*(sj[0]-si[0]),2*(sj[1]-si[1]),sj[0]**2+sj[1]**2-si[0]**2-si[1]**2,j)});return P.map(p=>({x:p.u/k0,y:p.v/k1,e:p.e}))})};
+ const classify=p=>{if(V.m==='rule')return p[1]<V.b?2:p[0]<V.a?0:1;const S0=V.m==='md'?mean:T,[k0,k1]=sc();let b=0,bd=1e9;S0.forEach(s=>{const d=Math.hypot((s[0]-p[0])*k0,(s[1]-p[1])*k1);if(d<bd){bd=d;b=s[2]}});return b};
+ function draw(){let reg='',bnd='';const pts=P=>P.map(q=>`${px(q.x).toFixed(1)},${py(q.y).toFixed(1)}`).join(' ');
+  if(V.m==='rule'){const a=Math.max(X0,Math.min(X1,V.a)),b=Math.max(Y0,Math.min(Y1,V.b));
+   reg=`<rect x="${PL}" y="${py(b)}" width="${PR-PL}" height="${PB-py(b)}" fill="${CL[2][1]}"/><rect x="${PL}" y="${PT}" width="${px(a)-PL}" height="${py(b)-PT}" fill="${CL[0][1]}"/><rect x="${px(a)}" y="${PT}" width="${PR-px(a)}" height="${py(b)-PT}" fill="${CL[1][1]}"/>`;
+   bnd=`<path d="M${PL} ${py(b)}H${PR}M${px(a)} ${py(b)}V${PT}" stroke="var(--ink)" stroke-width="1.6"/>`}
+  else{const S0=V.m==='md'?mean:T,C=cells(S0);C.forEach((P,i)=>{if(P.length<3)return;reg+=`<polygon points="${pts(P)}" fill="${CL[S0[i][2]][1]}" stroke="${CL[S0[i][2]][1]}" stroke-width="1" stroke-linejoin="round"/>`;
+    P.forEach((q,k)=>{const j=q.e;if(j>i&&S0[j][2]!==S0[i][2]){const n=P[(k+1)%P.length];bnd+=`<path d="M${px(q.x).toFixed(1)} ${py(q.y).toFixed(1)}L${px(n.x).toFixed(1)} ${py(n.y).toFixed(1)}"/>`}})});
+   bnd=`<g stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" fill="none">${bnd}</g>`}
+  let h=`<g opacity=".16">${reg}</g>${bnd}`;
+  /* axes, grid, ticks */
+  for(const x of [12,16,20,24,28,32])h+=`<path d="M${px(x)} ${PT}V${PB}" stroke="var(--line)" stroke-width=".7"/><text x="${px(x)}" y="${PB+16}" text-anchor="middle" font-size="12" fill="var(--ink)">${x}</text>`;
+  for(const y of [.6,.7,.8,.9,1])h+=`<path d="M${PL} ${py(y)}H${PR}" stroke="var(--line)" stroke-width=".7"/><text x="${PL-6}" y="${py(y)+4}" text-anchor="end" font-size="12" fill="var(--ink)">${String(y).replace('.',',')}</text>`;
+  h+=`<path d="M${PL} ${PT}V${PB}H${PR}" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+  h+=`<text x="${(PL+PR)/2}" y="${PB+34}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">kompaktnost obvod²/plocha [–]</text><text transform="translate(14 ${(PT+PB)/2}) rotate(-90)" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">konvexnost [–]</text>`;
+  h+=T.map(t=>`<circle cx="${px(t[0]).toFixed(1)}" cy="${py(t[1]).toFixed(1)}" r="4.5" fill="${CL[t[2]][1]}" stroke="var(--bg)" stroke-width="1.2"/>`).join('');
+  if(V.m==='md')h+=mean.map(m=>`<circle cx="${px(m[0])}" cy="${py(m[1])}" r="9" fill="none" stroke="${CL[m[2]][1]}" stroke-width="3"/><circle cx="${px(m[0])}" cy="${py(m[1])}" r="9" fill="none" stroke="var(--bg)" stroke-width="1" opacity=".8"/>`).join('');
+  for(const u of U){const c=CL[classify(u)][1],X=px(u[0]),Y=py(u[1]);h+=`<path d="M${X-7} ${Y-7}L${X+7} ${Y+7}M${X+7} ${Y-7}L${X-7} ${Y+7}" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="M${X-7} ${Y-7}L${X+7} ${Y+7}M${X+7} ${Y-7}L${X-7} ${Y+7}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`}
+  h+=`<g transform="translate(${PR-104} ${PT+8})"><rect x="-8" y="-6" width="104" height="${CL.length*20+22}" rx="6" fill="var(--bg)" opacity=".9" stroke="var(--line)"/>${CL.map((c,i)=>`<circle cx="4" cy="${8+i*20}" r="5" fill="${c[1]}"/><text x="16" y="${12+i*20}" font-size="12" fill="var(--ink)">${c[0]}</text>`).join('')}<path d="M-1 ${CL.length*20+3}l8 8m0 -8l-8 8" stroke="var(--ink)" stroke-width="2"/><text x="16" y="${CL.length*20+12}" font-size="12" fill="var(--ink)">nový vzor</text></g>`;
+  sv.innerHTML=h;
+  const ok=T.filter(t=>classify(t)===t[2]).length;$('#clsOut').textContent=`úspěšnost na trénovacích vzorech ${nf(100*ok/T.length,0)} % · poslední vzor → ${CL[classify(U[U.length-1])][0]}`+(V.m!=='rule'&&!V.z?' · Bez normalizace rozhoduje skoro jen kompaktnost (má větší rozsah čísel) – hranice jsou skoro svislé.':'')}
+ sv.addEventListener('click',e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());if(q.x<PL||q.x>PR||q.y<PT||q.y>PB)return;
+  U.push([X0+(q.x-PL)/(PR-PL)*(X1-X0),Y0+(PB-q.y)/(PB-PT)*(Y1-Y0)]);if(U.length>8)U.shift();draw()});
+ draw()}
 /* ---------- Bayes ---------- */
 {const f=()=>{const N={P:[4,2],W:[3,1],C:[4,1],D:[3,2]},Ti=[7,3],T=10,M=+$('#bM').value,b=$('#bB').value,k=$('#bK').value;
   const pc=i=>M?(Ti[i]+1)/(T+M):Ti[i]/T,pcv=(i,v)=>{const n=N[v][i],tj=N[v][0]+N[v][1];return M?(n+M*pc(i))/(tj+M):n/tj};
