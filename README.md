@@ -1,6 +1,6 @@
 # UAMT studovna
 
-Interaktivní přehled a příprava ke zkouškám, předmět po předmětu. U každého předmětu je vidět, co se ke zkoušce chce (povinné penzum, přibližné okruhy, nebo nic bližšího), a k tomu:
+Interaktivní přehled a příprava ke zkouškám, předmět po předmětu. U každého předmětu je vidět, co se ke zkoušce chce (povinné penzum, přibližné okruhy, nebo souhrn látky), a k tomu:
 
 - **příručku** – celý předmět na jedné stránce: hlavní myšlenka každého tématu, rozbalovací detaily, interaktivní diagramy, kalkulačky, penzum jako checklist, otázky ke zkoušce s odkazy na výklad, kartičky a slovníček zkratek po najetí myší;
 - **drill** – vždy jedna náhodně vygenerovaná otázka (vyber jednu / více, přiřaď, seřaď, pravda–nepravda, výpočet), po odpovědi řešení, vysvětlení a odkaz přímo na místo v příručce;
