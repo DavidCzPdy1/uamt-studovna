@@ -6,12 +6,11 @@ Studovna.defineSubject({
   description: 'Prohledávání grafů a A*, genetické a další metaheuristické algoritmy, neuronové sítě od perceptronu po transformery.',
   exam: {
     scope: 'topics',                 // 'required' | 'topics' | 'summary'
-    scopeLabel: 'Okruhy 2026/2027 (ver. 1)',  // own badge text on the hub instead of the default one
     format: 'testy s více správnými odpověďmi, výpočty, nakresli a popiš',
     note: 'Nesprávná volba v testu body ubírá. Kalkulačka se hodí.'
   },
-  // must-know set behind the shared filter = task types seen in the sample exam
-  required: { name: 'Ukázka', tag: 'ukázka', dotTitle: 'typ úlohy z ukázkové zkoušky' },
+  // no highlighted set: the guide is built for understanding the whole course (okruhy = official topic list)
+  required: false,
   study: { level: 'bc', semester: 'winter' },
   tags: ['prohledávání', 'optimalizace', 'neuronové sítě'],
   // BPC-UIN accents: magenta + indigo; neutral tones are the shared defaults.

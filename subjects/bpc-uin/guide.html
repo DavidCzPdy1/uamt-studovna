@@ -20,7 +20,7 @@
 <h1>Hledat, vylepšovat, učit se</h1>
 <div class="hero">
 <div>
-<p style="font-size:18px">Předmět má tři části: <b>prohledávání</b> grafů, <b>metaheuristiky</b> inspirované přírodou a <b>neuronové sítě</b>. Každá kapitola začíná <b>hlavní myšlenkou</b>, pak jde příklad po krocích s čísly a nakonec chytáky. Detaily jsou v blocích <b>+</b>. Tečka v menu = tenhle typ úloh byl v <b>ukázkové zkoušce</b>. <b>Zkušební test</b> najdeš v záložce Drill.</p>
+<p style="font-size:18px">Předmět má tři části: <b>prohledávání</b> grafů, <b>metaheuristiky</b> inspirované přírodou a <b>neuronové sítě</b>. Každá kapitola začíná <b>hlavní myšlenkou</b>, pak jde příklad po krocích s čísly a nakonec upozornění na místa, kde se snadno splete. Algoritmy si můžeš <b>krokovat v interaktivních ukázkách</b> – cílem je pochopit, proč fungují, ne naučit se definice. Detaily jsou v blocích <b>+</b>.</p>
 <div class="warn"><b>Zkouška:</b> testy „vyber všechna správná“, výpočty na papír s kalkulačkou a otázky typu nakresli a popiš. <b>Počet správných odpovědí není vždy stejný</b> a <b>špatná volba body ubírá</b>, takže netipuj.</div>
 <p class="src">Zdroje: okruhy ke zkoušce 2026/2027 (Matoušek), přednášky UIN, skripta Bio-inspirované algoritmy (Matoušek) a Neuronové sítě (Volná). Výklad je vlastními slovy, příklady a čísla jsou vlastní. Bodování zkoušky v podkladech není.</p>
 </div>
@@ -32,7 +32,7 @@
 </div>
 </header>
 <nav class="sec" aria-label="Kapitoly">
-<a href="#okruhy">Okruhy</a><a href="#prostor">Stavový prostor</a><a href="#grafy" class="reql">Grafy</a><a href="#slepe" class="reql">Slepé prohledávání</a><a href="#heuristika" class="reql">Heuristika</a><a href="#informovane" class="reql">UCS, greedy, A*</a><a href="#optimalizace" class="reql">Optimalizace</a><a href="#ga" class="reql">Genetický algoritmus</a><a href="#de-pso" class="reql">DE a PSO</a><a href="#hc12-sa">HC12 a žíhání</a><a href="#neuron" class="reql">Neuron</a><a href="#mlp" class="reql">MLP a učení</a><a href="#podobnost" class="reql">RBF, k-means, k-NN, SOM</a><a href="#cnn" class="reql">CNN</a><a href="#sekvence" class="reql">RNN a transformery</a><a href="#keras" class="reql">Keras</a><a href="#shrnuti">Shrnutí</a><a href="#kviz">Kartičky</a>
+<a href="#okruhy">Okruhy</a><a href="#prostor">Stavový prostor</a><a href="#grafy">Grafy</a><a href="#slepe">Slepé prohledávání</a><a href="#heuristika">Heuristika</a><a href="#informovane">UCS, greedy, A*</a><a href="#optimalizace">Optimalizace</a><a href="#ga">Genetický algoritmus</a><a href="#de-pso">DE a PSO</a><a href="#hc12-sa">HC12 a žíhání</a><a href="#neuron">Neuron</a><a href="#mlp">MLP a učení</a><a href="#podobnost">RBF, k-means, k-NN, SOM</a><a href="#cnn">CNN</a><a href="#sekvence">RNN a transformery</a><a href="#keras">Keras</a><a href="#shrnuti">Shrnutí</a><a href="#kviz">Kartičky</a>
 </nav>
 
 <section id="okruhy" class="band">
@@ -59,6 +59,9 @@
 .uin-g .nt{fill:var(--ink);font-weight:700;font-size:15px;text-anchor:middle}.uin-g .ntt{fill:var(--ink);font-size:12px;text-anchor:middle}.uin-g .dk{fill:var(--ink)}.uin-g .pa{fill:var(--c6)}.uin-g .pb{fill:var(--c4)}.uin-g .pq{fill:none;stroke:var(--ink);stroke-width:2.5}
 .uin-num{width:auto}.uin-num td,.uin-num th{text-align:center;min-width:2.6em}.uin-mat{width:auto;margin:0}.uin-mat td{text-align:center;min-width:2.2em;border:1px solid var(--line)}.uin .scroll{overflow:visible}
 .g2+.scroll,.calc+.scroll,.scroll+.scroll,.scroll+.calc,.g2+.calc,.scroll+details,.dia+p{margin-top:18px}
+.uin-g .nd.op{stroke:var(--c1);stroke-width:4}.uin-g .nd.cl{fill:var(--pan2);stroke:var(--mut)}.uin-g .nd.cu{fill:var(--c4)}.uin-g .nd.cu+text{fill:var(--bg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.res{background:var(--pan2);border-radius:8px;padding:10px 12px;margin-top:8px}.res .mut{color:var(--mut);font-size:14px}
+#convG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:start}#convG .mat td{text-align:center;min-width:2.2em;border:1px solid var(--line)}
 .tab,.req{color:var(--on-acc)}
 </style>
 
@@ -74,13 +77,13 @@
 <div class="box example" data-t="dvě nádoby (4 l a 3 l), chci 2 l v menší"><p><b>Stav:</b> kolik je v které nádobě, např. (4; 2). <b>Start</b> (0; 0), <b>cíl</b> (0; 2). <b>Operátory:</b> naplň, vylij, přelij.</p><p>(0; 0) → naplň malou (0; 3) → přelij do velké (3; 0) → naplň malou (3; 3) → dolij velkou (4; 2) → vylij velkou <b>(0; 2)</b>. Pět kroků.</p></div>
 <details id="prostor-farmar"><summary>Farmář, vlk, koza a zelí</summary><div><p><b>Stav</b> = kdo je na levém břehu. Ze 16 kombinací je přípustných 10 (vlk s kozou ani koza se zelím nesmí zůstat bez farmáře). Řešení má 7 plaveb: kozu tam, zpět, vlka tam, <b>kozu zpátky</b>, zelí tam, zpět, kozu tam. Trik je v tom, že kozu jednou odvezeš zpátky.</p></div></details>
 <details id="prostor-strategie"><summary>Dopředná a zpětná strategie</summary><div><p><b>Dopředná</b> jde od startu k cíli. <b>Zpětná</b> jde od cíle pozpátku a hodí se, když je cíl jeden a možných začátků hodně.</p></div></details>
-<div class="box warning" data-t="Chyták"><p><b>Stavový prostor není prohledávací strom.</b> V prostoru je každý stav jednou, ve stromu tolikrát, kolika cestami se do něj dostaneš. Proto i malý prostor s cykly dá nekonečný strom, když si nepamatuješ navštívené stavy.</p></div>
+<div class="box warning" data-t="Pozor"><p><b>Stavový prostor není prohledávací strom.</b> V prostoru je každý stav jednou, ve stromu tolikrát, kolika cestami se do něj dostaneš. Proto i malý prostor s cykly dá nekonečný strom, když si nepamatuješ navštívené stavy.</p></div>
 </div>
 </section>
 
-<section id="grafy" class="band" data-req="1">
+<section id="grafy" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: přednášky 1–2, okruh I.1; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: přednášky 1–2, okruh I.1; příklady vlastní</span></div>
 <h2>Euler chodí po hranách, Hamilton po uzlech</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Graf jsou <b>uzly</b> (města) a <b>hrany</b> (silnice). Na první pohled podobné otázky mohou být nesrovnatelně těžké: projít každou <b>hranu</b> jednou je snadné, projít každý <b>uzel</b> jednou je jedna z nejtěžších úloh vůbec.</div>
 <h3 id="grafy-pojmy">Slovník pojmů</h3>
@@ -106,13 +109,13 @@
 <div class="card"><h4>Incidenční matice (uzel × hrana)</h4><div class="scroll"><table class="uin-num"><thead><tr><th></th><th>AB</th><th>AC</th><th>BC</th><th>CD</th></tr></thead><tbody><tr><td><b>A</b></td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td><b>B</b></td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td><b>C</b></td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td><b>D</b></td><td>0</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div><p>V každém sloupci dvě jedničky, protože hrana má dva konce.</p></div>
 <div class="card"><h4>Seznam sousedů</h4><p>A: B, C<br>B: A, C<br>C: A, B, D<br>D: C</p></div><div class="card"><h4>Seznam hran</h4><p>A–B, A–C, B–C, C–D</p></div></div>
 <div class="scroll"><table class="stack"><thead><tr><th></th><th>Matice sousednosti</th><th>Seznam sousedů</th></tr></thead><tbody><tr><td>Paměť</td><td>O(V²), ukládá i nuly</td><td>O(V + E), jen skutečné hrany</td></tr><tr><td>Je mezi A a D hrana?</td><td>jedno políčko, O(1)</td><td>projdu sousedy, O(stupeň)</td></tr><tr><td>Vypiš sousedy A</td><td>celý řádek, O(V)</td><td>mám je rovnou, O(stupeň)</td></tr><tr><td>Vhodné pro</td><td>husté grafy</td><td>řídké grafy, BFS a DFS</td></tr></tbody></table></div>
-<div class="box warning" data-t="Chyták"><p>Nejčastější záměna: <b>Euler = hrany, Hamilton = uzly.</b> V overlap grafu hledáš Hamiltona, v de Bruijnově Eulera.</p></div>
+<div class="box warning" data-t="Pozor"><p>Nejčastější záměna: <b>Euler = hrany, Hamilton = uzly.</b> V overlap grafu hledáš Hamiltona, v de Bruijnově Eulera.</p></div>
 </div>
 </section>
 
-<section id="slepe" class="band" data-req="1">
+<section id="slepe" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: přednáška 2, okruh I.2</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: přednáška 2, okruh I.2</span></div>
 <h2>Rozhoduje, který uzel si vezmeš z fronty</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Slepé metody nevědí, kterým směrem cíl leží, jen systematicky zkoušejí. Liší se jedinou věcí: <b>který nalezený uzel prozkoumají příště</b>. BFS bere nejstarší (jde po patrech), DFS nejnovější (jde jednou větví dolů).</div>
 <h3 id="open">OPEN a CLOSED</h3>
@@ -121,6 +124,7 @@
 <div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Jak bere z OPEN</th><th>Struktura</th></tr></thead><tbody><tr><td>BFS</td><td>nejstarší</td><td>fronta (FIFO)</td></tr><tr><td>DFS</td><td>nejnovější</td><td>zásobník (LIFO)</td></tr><tr><td>UCS</td><td>nejmenší g</td><td>prioritní fronta</td></tr><tr><td>Greedy</td><td>nejmenší h</td><td>prioritní fronta</td></tr><tr><td>A*</td><td>nejmenší g + h</td><td>prioritní fronta</td></tr></tbody></table></div>
 <h3 id="bfsdfs">BFS a DFS na stejném stromu</h3>
 <div class="g2"><div class="dia"><svg class="uin-g" viewBox="0 0 340 190" style="max-width:340px" role="img" aria-label="Binární strom s uzly A až G"><line class="ed" x1="170" y1="24" x2="90" y2="94"/><line class="ed" x1="170" y1="24" x2="250" y2="94"/><line class="ed" x1="90" y1="94" x2="50" y2="164"/><line class="ed" x1="90" y1="94" x2="130" y2="164"/><line class="ed" x1="250" y1="94" x2="210" y2="164"/><line class="ed" x1="250" y1="94" x2="290" y2="164"/><circle class="nd" cx="170" cy="24" r="17"/><text class="nt" x="170" y="29">A</text><circle class="nd" cx="90" cy="94" r="17"/><text class="nt" x="90" y="99">B</text><circle class="nd" cx="250" cy="94" r="17"/><text class="nt" x="250" y="99">C</text><circle class="nd" cx="50" cy="164" r="17"/><text class="nt" x="50" y="169">D</text><circle class="nd" cx="130" cy="164" r="17"/><text class="nt" x="130" y="169">E</text><circle class="nd" cx="210" cy="164" r="17"/><text class="nt" x="210" y="169">F</text><circle class="nd" cx="290" cy="164" r="17"/><text class="nt" x="290" y="169">G</text></svg></div><div><p><b>BFS</b> (po patrech): A, B, C, D, E, F, G.</p><p><b>DFS</b> (do hloubky): A, B, D, E, C, F, G.</p><p>Když dostaneš <b>graf</b>, ne strom, zapiš každý uzel jen jednou, jako potomka toho, ze kterého jsi ho objevil. Sousedy ber abecedně.</p></div></div>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: BFS, DFS a IDS krok za krokem – sleduj, co je v OPEN a který uzel se vybírá</h4><div id="bfsW"></div></div>
 <details id="vetev"><summary>Co je větev, patro a sourozenec</summary><div><p><b>Větev</b> je jedna cesta od kořene dolů, třeba A → B → E. V každém patře má jen jeden uzel, do hloubky d tedy d + 1 uzlů. <b>Patro</b> (úroveň) jsou všechny uzly ve stejné hloubce, třeba D, E, F, G, a těch rychle přibývá: \( b^d \). <b>Sourozenci</b> mají stejného rodiče. <b>Faktor větvení b</b> = kolik potomků má uzel.</p></div></details>
 <details id="graf-strom"><summary>Ze zadané matice na prohledávací strom</summary><div><p>Graf A–B, A–C, B–D, C–D, D–E zadaný maticí sousednosti, start A, sousedy ber abecedně:</p><div class="scroll"><table class="uin-num"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><td><b>A</b></td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td><b>B</b></td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td><b>C</b></td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td><b>D</b></td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td><b>E</b></td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr></tbody></table></div><ol><li>Jedničky v řádku jsou sousedé. Řádek D: sousedí s B, C a E.</li><li><b>BFS:</b> A má děti B a C, B má dítě D, D má dítě E. Pořadí A, B, C, D, E.</li><li><b>DFS:</b> z A do B, z B do D, z D nejdřív do C (odtud už není kam), pak do E. Pořadí A, B, D, C, E.</li></ol><p>Každý uzel zapiš do stromu <b>jen jednou</b>, pod ten uzel, ze kterého jsi ho objevil. U BFS proto C nemá dítě D, i když hrana existuje: D už patří pod B.</p></div></details>
 <h3 id="ids">DLS a IDS: do hloubky, ale s limitem</h3>
@@ -140,9 +144,9 @@
 </div>
 </section>
 
-<section id="heuristika" class="band" data-req="1">
+<section id="heuristika" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: přednáška 3, okruh I.3; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: přednáška 3, okruh I.3; příklady vlastní</span></div>
 <h2>Dobrý odhad nikdy nepřestřelí</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> <b>Heuristika h(n)</b> je odhad, kolik ještě zbývá do cíle, třeba vzdušná čára na mapě. Aby s ním A* našel nejlepší cestu, musí být <b>optimistický</b>: smí hádat méně než skutečnost, nikdy víc.</div>
 <h3 id="pripustna">Přípustná: nepřeceňuje</h3>
@@ -158,22 +162,22 @@
 <p>Cíl je o 6 políček vpravo a o 2 nahoru (Δx = 6, Δy = 2):</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Metrika</th><th>Jak se pohybuji</th><th>Vzorec</th><th>Výsledek</th></tr></thead><tbody><tr><td>Manhattan</td><td>4 směry, po ulicích</td><td>Δx + Δy</td><td>6 + 2 = <b>8</b></td></tr><tr><td>Octile</td><td>8 směrů, šikmo za 1,41</td><td>max + 0,41 · min</td><td>6 + 0,83 = <b>6,83</b></td></tr><tr><td>Euklidovská</td><td>vzdušnou čarou</td><td>√(Δx² + Δy²)</td><td>√40 = <b>6,32</b></td></tr><tr><td>Čebyšev</td><td>8 směrů, šikmo za 1 (šachový král)</td><td>max(Δx, Δy)</td><td><b>6</b></td></tr></tbody></table></div>
 <p>U Čebyševa i octile jde nejkratší cesta nejdřív 2 kroky šikmo a pak 4 rovně, liší se jen cenou šikmého kroku. Pořadí je vždy <b>Čebyšev ≤ Euklid ≤ octile ≤ Manhattan</b>.</p>
-<div class="box warning" data-t="Chyták"><p>Když se smí chodit šikmo, <b>Manhattan přípustný není</b>: pro posun o (1; 1) odhadne 2, skutečnost je 1,41 nebo 1.</p></div>
+<div class="box warning" data-t="Pozor"><p>Když se smí chodit šikmo, <b>Manhattan přípustný není</b>: pro posun o (1; 1) odhadne 2, skutečnost je 1,41 nebo 1.</p></div>
 <h3 id="navrh">Jak heuristiku navrhnout a obhájit</h3>
 <p>Zruš některé omezení úlohy a spočítej přesnou cenu té jednodušší. Snazší úloha nemůže stát víc, takže odhad nepřestřelí.</p>
 <ul><li><b>Graf v rovině:</b> vzdušná čára je přípustná, když žádná hrana není levnější než vzdálenost jejích uzlů.</li><li><b>8-puzzle:</b> počet kamenů mimo místo, nebo lepší součet manhattanských vzdáleností kamenů (prázdné pole se nepočítá). Druhá je větší, a přitom pořád přípustná, proto A* prohledá méně.</li><li>Přípustný odhad zaokrouhluj <b>dolů</b>.</li></ul>
 </div>
 </section>
 
-<section id="informovane" class="band" data-req="1">
+<section id="informovane" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: přednáška 3, okruh I.3; graf vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: přednáška 3, okruh I.3; graf vlastní</span></div>
 <h2>Co už stálo plus co ještě zbývá</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Všechny tři algoritmy dělají totéž: z OPEN vezmou uzel s <b>nejmenší hodnotou f</b>, prozkoumají ho a opakují. Liší se jen tím, co f znamená. UCS se dívá zpátky (co už to stálo), greedy dopředu (co ještě zbývá), <b>A* sčítá obojí</b>.</div>
 <div class="scroll"><table class="stack"><thead><tr><th>Algoritmus</th><th>f(n)</th><th>Najde nejlevnější?</th><th>Povaha</th></tr></thead><tbody><tr><td>UCS (Dijkstra)</td><td>g(n)</td><td>ano, pro nezáporné ceny</td><td>důkladný, šíří se všemi směry</td></tr><tr><td>Greedy</td><td>h(n)</td><td>ne</td><td>rychlý, ignoruje, co už zaplatil</td></tr><tr><td>A*</td><td>g(n) + h(n)</td><td>ano, pro přípustnou h</td><td>míří k cíli a přitom počítá náklady</td></tr></tbody></table></div>
 <h3 id="postup">Postup krok za krokem</h3>
 <ol><li>Vlož start do OPEN.</li><li>Vyber z OPEN uzel s nejmenším f (při shodě abecedně) a přesuň ho do CLOSED.</li><li><b>Je to cíl? Konec.</b> Cestu složíš zpátky přes předchůdce.</li><li>Pro každého souseda spočti nové g:<ul><li>ještě ho neznám → vlož do OPEN,</li><li>je v OPEN a nová cesta je levnější → <b>přepiš cenu i předchůdce</b>,</li><li>jinak nic.</li></ul></li><li>Zpět na krok 2.</li></ol>
-<div class="box warning" data-t="Chyták"><p><b>Cíl testuj až při vyjmutí z OPEN.</b> Když ho jen objevíš, znáš <i>nějakou</i> cestu. Levnější může teprve přijít.</p></div>
+<div class="box warning" data-t="Pozor"><p><b>Cíl testuj až při vyjmutí z OPEN.</b> Když ho jen objevíš, znáš <i>nějakou</i> cestu. Levnější může teprve přijít.</p></div>
 <h3 id="ucs">UCS na příkladu</h3>
 <div class="g2"><div class="dia"><svg class="uin-g" viewBox="0 0 492.4000000000001 312.4" style="max-width:492.4000000000001px" role="img" aria-label="Graf s cenami hran pro příklad UCS a A*"><line class="gr" x1="59.2" x2="59.2" y1="0" y2="292.4"/><text class="ax" x="59.2" y="307.4">0</text><line class="gr" x1="103.2" x2="103.2" y1="0" y2="292.4"/><text class="ax" x="103.2" y="307.4">1</text><line class="gr" x1="147.2" x2="147.2" y1="0" y2="292.4"/><text class="ax" x="147.2" y="307.4">2</text><line class="gr" x1="191.2" x2="191.2" y1="0" y2="292.4"/><text class="ax" x="191.2" y="307.4">3</text><line class="gr" x1="235.2" x2="235.2" y1="0" y2="292.4"/><text class="ax" x="235.2" y="307.4">4</text><line class="gr" x1="279.2" x2="279.2" y1="0" y2="292.4"/><text class="ax" x="279.2" y="307.4">5</text><line class="gr" x1="323.2" x2="323.2" y1="0" y2="292.4"/><text class="ax" x="323.2" y="307.4">6</text><line class="gr" x1="367.2" x2="367.2" y1="0" y2="292.4"/><text class="ax" x="367.2" y="307.4">7</text><line class="gr" x1="411.20000000000005" x2="411.20000000000005" y1="0" y2="292.4"/><text class="ax" x="411.20000000000005" y="307.4">8</text><line class="gr" x1="455.20000000000005" x2="455.20000000000005" y1="0" y2="292.4"/><text class="ax" x="455.20000000000005" y="307.4">9</text><line class="gr" x1="22" x2="492.4000000000001" y1="257.2" y2="257.2"/><text class="ax" x="9" y="261.2">−1</text><line class="gr" x1="22" x2="492.4000000000001" y1="213.2" y2="213.2"/><text class="ax" x="9" y="217.2">0</text><line class="gr" x1="22" x2="492.4000000000001" y1="169.2" y2="169.2"/><text class="ax" x="9" y="173.2">1</text><line class="gr" x1="22" x2="492.4000000000001" y1="125.19999999999999" y2="125.19999999999999"/><text class="ax" x="9" y="129.2">2</text><line class="gr" x1="22" x2="492.4000000000001" y1="81.19999999999999" y2="81.19999999999999"/><text class="ax" x="9" y="85.19999999999999">3</text><line class="gr" x1="22" x2="492.4000000000001" y1="37.19999999999999" y2="37.19999999999999"/><text class="ax" x="9" y="41.19999999999999">4</text><line class="ed" x1="59.2" y1="125.19999999999999" x2="191.2" y2="37.19999999999999"/><line class="ed" x1="59.2" y1="125.19999999999999" x2="235.2" y2="257.2"/><line class="ed" x1="191.2" y1="37.19999999999999" x2="235.2" y2="257.2"/><line class="ed" x1="191.2" y1="37.19999999999999" x2="367.2" y2="81.19999999999999"/><line class="ed" x1="235.2" y1="257.2" x2="367.2" y2="81.19999999999999"/><line class="ed" x1="235.2" y1="257.2" x2="367.2" y2="257.2"/><line class="ed" x1="367.2" y1="81.19999999999999" x2="367.2" y2="257.2"/><line class="ed" x1="367.2" y1="81.19999999999999" x2="455.20000000000005" y2="81.19999999999999"/><line class="ed" x1="367.2" y1="257.2" x2="455.20000000000005" y2="81.19999999999999"/><rect class="lb" x="115.19999999999999" y="71.19999999999999" width="20" height="20" rx="4"/><text class="ec" x="125.19999999999999" y="86.19999999999999">6</text><rect class="lb" x="137.2" y="181.2" width="20" height="20" rx="4"/><text class="ec" x="147.2" y="196.2">8</text><rect class="lb" x="203.2" y="137.2" width="20" height="20" rx="4"/><text class="ec" x="213.2" y="152.2">7</text><rect class="lb" x="269.2" y="49.19999999999999" width="20" height="20" rx="4"/><text class="ec" x="279.2" y="64.19999999999999">8</text><rect class="lb" x="291.2" y="159.2" width="20" height="20" rx="4"/><text class="ec" x="301.2" y="174.2">5</text><rect class="lb" x="291.2" y="247.2" width="20" height="20" rx="4"/><text class="ec" x="301.2" y="262.2">4</text><rect class="lb" x="357.2" y="159.2" width="20" height="20" rx="4"/><text class="ec" x="367.2" y="174.2">7</text><rect class="lb" x="401.20000000000005" y="71.19999999999999" width="20" height="20" rx="4"/><text class="ec" x="411.20000000000005" y="86.19999999999999">2</text><rect class="lb" x="401.20000000000005" y="159.2" width="20" height="20" rx="4"/><text class="ec" x="411.20000000000005" y="174.2">6</text><circle class="nd st" cx="59.2" cy="125.19999999999999" r="15"/><text class="nt w" x="59.2" y="130.2">S</text><circle class="nd " cx="191.2" cy="37.19999999999999" r="15"/><text class="nt " x="191.2" y="42.19999999999999">A</text><circle class="nd " cx="235.2" cy="257.2" r="15"/><text class="nt " x="235.2" y="262.2">B</text><circle class="nd " cx="367.2" cy="81.19999999999999" r="15"/><text class="nt " x="367.2" y="86.19999999999999">C</text><circle class="nd " cx="367.2" cy="257.2" r="15"/><text class="nt " x="367.2" y="262.2">D</text><circle class="nd go" cx="455.20000000000005" cy="81.19999999999999" r="15"/><text class="nt w" x="455.20000000000005" y="86.19999999999999">G</text></svg></div><div><p>Hledáme cestu ze S do G. Zápis v OPEN je „uzel cena/předchůdce“.</p></div></div>
 <div class="scroll"><table class="stack"><thead><tr><th>Krok</th><th>Expanduji (g)</th><th>Co se stalo</th><th>OPEN po kroku</th><th>CLOSED</th></tr></thead><tbody><tr><td>0</td><td>–</td><td>inicializace</td><td>S 0/–</td><td>–</td></tr><tr><td>1</td><td>S (0)</td><td>vloženo A 6; vloženo B 8</td><td>A 6/S, B 8/S</td><td>S</td></tr><tr><td>2</td><td>A (6)</td><td>B: 13 &gt; 8, ponechat; vloženo C 14</td><td>B 8/S, C 14/A</td><td>S, A</td></tr><tr><td>3</td><td>B (8)</td><td><b style="color:var(--c4)">C: 13 &lt; 14, aktualizace</b>; vloženo D 12</td><td>D 12/B, C 13/B</td><td>S, A, B</td></tr><tr><td>4</td><td>D (12)</td><td>C: 19 &gt; 13, ponechat; vloženo G 18</td><td>C 13/B, G 18/D</td><td>S, A, B, D</td></tr><tr><td>5</td><td>C (13)</td><td><b style="color:var(--c4)">G: 15 &lt; 18, aktualizace</b></td><td>G 15/C</td><td>S, A, B, D, C</td></tr><tr><td>6</td><td>G (15)</td><td><b style="color:var(--c4)">cíl, konec</b></td><td>–</td><td></td></tr></tbody></table></div>
@@ -197,9 +201,9 @@
 </div>
 </section>
 
-<section id="optimalizace" class="band" data-req="1">
+<section id="optimalizace" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: skripta BioInspired, okruhy II.1 a II.5; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: skripta BioInspired, okruhy II.1 a II.5; příklady vlastní</span></div>
 <h2>Žádná metoda není nejlepší na všechno</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Optimalizace znamená hledat to nejlepší: nejlevnější trasu, nejmenší chybu, nejpevnější tvar. Představ si <b>krajinu v mlze</b>: poloha je řešení x, nadmořská výška je f(x) a ty hledáš nejnižší bod. Vidíš jen výšku míst, kam si sáhneš.</div>
 <h3 id="typy-uloh">Typy úloh: tři otázky</h3>
@@ -210,7 +214,7 @@
 <p>Dobrý algoritmus začne průzkumem a postupně přejde k dolaďování.</p>
 <h3 id="metody">Základní metody</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Představa</th><th>Slabina</th></tr></thead><tbody><tr><td>Slepé hledání</td><td>náhodné výsadky parašutistů, pamatuji si nejnižší místo</td><td>z ničeho se neučí</td></tr><tr><td>Mřížka (grid)</td><td>obejdu krajinu po stejných krocích</td><td>10 bodů na osu a 10 proměnných = 10¹⁰ bodů (prokletí dimenzionality)</td></tr><tr><td>Gradientní sestup</td><td>kulička, která se kutálí ze svahu: x ← x − η·∇f(x)</td><td>potřebuje derivaci, skončí v údolí, kde začala</td></tr><tr><td>Horolezec</td><td>vyzkouším okolí a jdu na nejlepší místo, dokud to jde</td><td>uvízne, jakmile kolem není nic lepšího</td></tr></tbody></table></div>
-<div class="card"><div class="calc"><label>Metoda<select id="mSel"><option value="hc">horolezec</option><option value="gd">gradientní sestup</option><option value="rs">slepé hledání</option><option value="gr">mřížka</option></select></label><label>Start <output id="mSo"></output><input type="range" id="mS" min="-4.6" max="4.6" step="0.1" value="3.3"></label><label>Velikost okolí <output id="mOo"></output><input type="range" id="mO" min="0.2" max="2.6" step="0.1" value="0.4"></label><button type="button" id="mNext">Další krok</button><button type="button" id="mReset">Znovu</button></div><svg id="mSvg" viewBox="0 0 680 300" width="100%" role="img" aria-label="Krajina s několika údolími a vyzkoušené body"></svg><p id="mTxt" role="status"></p></div>
+<div class="card"><div id="mW"></div><div class="btns"><button type="button" id="mNext">Další krok</button><button type="button" id="mReset">Znovu</button></div><p id="mTxt" role="status"></p></div>
 <p>Nech horolezce s okolím ±0,4: uvízne v bočním údolí. S okolím ±2,5 dohlédne do vedlejšího a dojde na dno. <b>Velikost okolí určuje, jak moc lokální hledání je.</b></p>
 <details id="testovaci-funkce"><summary>Testovací funkce</summary><div><p>Umělé krajiny se známým výsledkem. <b>De Jong</b>: jedna hladká mísa, lehká. <b>Rastrigin</b>: mísa plná pravidelných důlků, prověří uvíznutí. <b>Schwefel</b>: nejhlubší důl leží u kraje, daleko od druhého nejhlubšího.</p></div></details>
 <h3 id="nfl">Věta No Free Lunch</h3>
@@ -219,15 +223,15 @@
 <h3 id="surrogate">Náhradní modely: levná napodobenina drahé funkce</h3>
 <p>Když jedno vyhodnocení trvá hodinu (simulace, experiment) a algoritmus jich chce 10 000, čekal by přes rok. Proto z několika desítek skutečných výpočtů naučíš <b>levný model</b> a hledáš v něm.</p>
 <ol><li>Vyber pár bodů po celém rozsahu (návrh experimentu, např. latinské hyperkrychle).</li><li>Spočti v nich skutečnou funkci.</li><li>Prolož jimi náhradní model.</li><li>Najdi minimum modelu (GA, DE, PSO…).</li><li><b>Ověř ho skutečnou funkcí</b>, přidej k datům a opakuj.</li></ol>
-<div class="card"><div class="calc"><button type="button" data-sur="0">Polynom (RSM)</button><button type="button" data-sur="1">RBF</button><button type="button" data-sur="2">Kriging</button></div><svg id="sSvg" viewBox="0 0 680 310" width="100%" role="img" aria-label="Pět změřených bodů proložených náhradním modelem"></svg><p id="sTxt" role="status"></p></div>
+<div class="card"><div class="calc"><button type="button" data-sur="0">Polynom (RSM)</button><button type="button" data-sur="1">RBF</button><button type="button" data-sur="2">Kriging</button></div><div id="sW"></div><p id="sTxt" role="status"></p></div>
 <div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>Z čeho je</th><th>Umí navíc</th></tr></thead><tbody><tr><td>Polynomiální plocha odezvy (RSM)</td><td>jeden polynom, obvykle parabola</td><td>nic, na zvlněné funkce nestačí</td></tr><tr><td>RBF</td><td>součet „kopečků“ kolem změřených bodů</td><td>zvládne i zvlněné funkce</td></tr><tr><td>Kriging</td><td>vychází z podobnosti blízkých bodů</td><td>říká, jak moc si je odhadem jistý</td></tr></tbody></table></div>
-<div class="box warning" data-t="Chyták"><p>Minimum náhradního modelu <b>není</b> automaticky minimem skutečné úlohy. Vždy ho ověř.</p></div>
+<div class="box warning" data-t="Pozor"><p>Minimum náhradního modelu <b>není</b> automaticky minimem skutečné úlohy. Vždy ho ověř.</p></div>
 </div>
 </section>
 
-<section id="ga" class="band" data-req="1">
+<section id="ga" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: skripta BioInspired, okruh II.2; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: skripta BioInspired, okruh II.2; příklady vlastní</span></div>
 <h2>Lepší řešení mají víc potomků</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Místo jednoho řešení držíš celou <b>populaci</b>. Lepší jedinci mají větší šanci stát se rodiči, jejich části se <b>kříží</b> a občas se něco náhodně změní (<b>mutace</b>). Po mnoha generacích se populace posune k dobrým řešením.</div>
 <div class="scroll"><table class="stack"><thead><tr><th>Pojem</th><th>Význam</th><th>Příklad</th></tr></thead><tbody><tr><td>Jedinec (chromozom)</td><td>jedno řešení</td><td>0111</td></tr><tr><td>Genotyp</td><td>zakódovaný zápis</td><td>0111</td></tr><tr><td>Fenotyp</td><td>co to znamená</td><td>x = 7</td></tr><tr><td>Fitness</td><td>jak je dobrý</td><td>f(7)</td></tr><tr><td>Generace</td><td>jeden průchod cyklem</td><td></td></tr></tbody></table></div>
@@ -241,8 +245,9 @@
 <p><b>5. Křížení:</b> 01|01 × 11|00 → 0100 a 1101; 010|1 × 001|0 → 0100 a 0011.</p>
 <p><b>6. Mutace:</b> každý bit se s malou pravděpodobností otočí. Třeba 0<b>0</b>11 → 0<b>1</b>11.</p>
 <p><b>7. Nová generace:</b> potomci nahradí rodiče. Díky <b>elitismu</b> si nechám nejlepšího starého (0101) místo nejslabšího potomka. Fitness je teď 44, 50, 44 a <b>56</b>, průměr stoupl z 31,5 na 48,5.</p>
-<div class="box warning" data-t="Chyták"><p>Pořadí je <b>selekce → křížení → mutace → nová generace</b> a šipka se vrací na <b>ohodnocení</b>, ne na selekci. Noví jedinci ještě fitness nemají.</p></div>
+<div class="box warning" data-t="Pozor"><p>Pořadí je <b>selekce → křížení → mutace → nová generace</b> a šipka se vrací na <b>ohodnocení</b>, ne na selekci. Noví jedinci ještě fitness nemají.</p></div>
 <div class="scroll"><table class="stack"><thead><tr><th>Krok</th><th>K čemu je</th><th>Obvyklá hodnota</th></tr></thead><tbody><tr><td>Selekce</td><td>tlačí k lepším řešením</td><td></td></tr><tr><td>Křížení</td><td>kombinuje dobré části</td><td>p_c = 0,6 až 0,9</td></tr><tr><td>Mutace</td><td>přináší něco nového</td><td>p_m = 0,001 až 0,05</td></tr><tr><td>Elitismus</td><td>nejlepší se neztratí</td><td>1 až několik jedinců</td></tr></tbody></table></div>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: genetický algoritmus na krajině s několika vrcholy – zkus různou selekci, mutaci a elitismus</h4><div id="gaW"></div></div>
 <h3 id="selekce">Selekce: kdo se stane rodičem</h3>
 <p>Na populaci A, B, C, D s fitness 50, 30, 15 a 5:</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Typ</th><th>Jak vybírá</th><th>Na příkladu</th></tr></thead><tbody><tr><td>Ruletová</td><td>šance úměrná fitness, P = f / Σf</td><td>50, 30, 15, 5 %</td></tr><tr><td>Pořadová (rank)</td><td>záleží jen na pořadí</td><td>např. 40, 30, 20, 10 %</td></tr><tr><td>Turnajová</td><td>vylosuji t jedinců, vyhraje nejlepší</td><td>z dvojice C, D vyhraje C</td></tr><tr><td>SUS</td><td>jedno zatočení, víc ukazatelů po stejných rozestupech</td><td>A dostane jistě 2 ze 4 míst</td></tr><tr><td>Truncation</td><td>vezmu jen nejlepších pár procent</td><td>při 50 % jen A a B</td></tr><tr><td>Elitní turnaj</td><td>první soutěžící se bere postupně z populace</td><td>každý aspoň jednou soutěží</td></tr></tbody></table></div>
@@ -261,7 +266,7 @@
 <div class="g2"><div class="card"><h4>Binární → Gray</h4><p>Porovnávej <b>sousední bity v zadání</b>.</p><p>1011: opiš 1; 1 a 0 různé → 1; 0 a 1 různé → 1; 1 a 1 stejné → 0. Výsledek <b>1110</b>.</p></div>
 <div class="card"><h4>Gray → binární</h4><p>Čti zadání zleva: <b>0 = opiš</b> předchozí bit výsledku, <b>1 = otoč</b> ho.</p><p>1110: opiš 1; otoč → 0; otoč → 1; opiš → 1. Výsledek <b>1011</b>.</p></div></div>
 <div class="card"><div class="calc"><label>Slovo z nul a jedniček<input id="gIn" value="1011" maxlength="12" autocomplete="off"></label><label>Směr<select id="gDir"><option value="b">binární → Gray</option><option value="g">Gray → binární</option></select></label></div><div id="gOut" class="uin" role="status"></div></div>
-<div class="box warning" data-t="Chyták"><p>Oba směry se liší jen tím, kam se díváš: na dva bity <b>zadání</b>, nebo na bit zadání a předchozí bit <b>výsledku</b>. Kontrola: převeď výsledek zpátky.</p></div>
+<div class="box warning" data-t="Pozor"><p>Oba směry se liší jen tím, kam se díváš: na dva bity <b>zadání</b>, nebo na bit zadání a předchozí bit <b>výsledku</b>. Kontrola: převeď výsledek zpátky.</p></div>
 <h3 id="dekodovani">Z bitů na reálné číslo</h3>
 <p>k bitů umí zapsat jen 2ᵏ hodnot. Rozmísti je po intervalu jako rysky na pravítku. Mezer je o jednu méně než rysek, proto 2ᵏ − 1:</p>
 \[ x = a + z\cdot\frac{b-a}{2^k-1} \]
@@ -271,9 +276,9 @@
 </div>
 </section>
 
-<section id="de-pso" class="band" data-req="1">
+<section id="de-pso" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: skripta BioInspired, okruh II.3; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: skripta BioInspired, okruh II.3; příklady vlastní</span></div>
 <h2>Reálná čísla: rozdíly jedinců a let hejna</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Pro spojité úlohy jsou bity zbytečná oklika. <b>Diferenciální evoluce</b> zkouší nové body tak, že k jednomu jedinci přičte rozdíl dvou jiných. <b>PSO</b> nechá po krajině létat hejno částic, které táhne jejich vlastní i společná zkušenost.</div>
 <h3 id="de-krok">Jeden krok DE/rand/1/bin</h3>
@@ -286,11 +291,12 @@
 <p><b>3. Výběr:</b> souboj jeden na jednoho. f(u) = 18, f(xᵢ) = 25, takže (3; 3) nahradí (4; 3). Pak je na řadě další jedinec.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Parametr</th><th>Význam</th><th>Velká hodnota</th></tr></thead><tbody><tr><td>NP</td><td>velikost populace (aspoň 4)</td><td>pestřejší, pomalejší</td></tr><tr><td>F ∈ [0; 2]</td><td>délka kroku</td><td>průzkum</td></tr><tr><td>CR ∈ [0; 1]</td><td>kolik složek přejde z mutanta</td><td>víc změn najednou</td></tr><tr><td>j_rand</td><td>jedna složka z mutanta povinně</td><td>aby u nebyl jen kopií</td></tr></tbody></table></div>
 <p>Jak se populace stahuje k řešení, rozdíly se zmenšují a kroky se samy zjemňují.</p>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: jak DE skládá mutanta v = r1 + F·(r2 − r3) a zkušební vektor u (vrstevnice f = x₁² + x₂²)</h4><div id="deW"></div></div>
 <h3 id="de-nazvy">Názvosloví DE</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Název</th><th>Značka</th><th>Pomůcka</th></tr></thead><tbody><tr><td>Cílový vektor</td><td>xᵢ</td><td>obhájce místa (ne hledaný cíl!)</td></tr><tr><td>Diferenční vektor</td><td>x_r2 − x_r3</td><td>rozdíl</td></tr><tr><td>Mutační (šumový) vektor</td><td>v</td><td>výsledek mutace</td></tr><tr><td>Zkušební vektor</td><td>u</td><td>vyzyvatel, kterého zkouším</td></tr></tbody></table></div>
 <p><b>DE / báze / počet rozdílů / typ křížení:</b></p>
 <div class="scroll"><table class="stack"><thead><tr><th>Část</th><th>Možnosti</th><th>Co ovlivní</th></tr></thead><tbody><tr><td>báze</td><td>rand = náhodný; best = <b>nejlepší z celé populace</b></td><td>ke komu se rozdíl přičítá; best je rychlejší, ale snáz uvízne</td></tr><tr><td>počet rozdílů</td><td>1 nebo 2</td><td>jak rozmanité jsou kroky</td></tr><tr><td>křížení</td><td>bin = o každé složce zvlášť; exp = souvislý úsek</td><td>které složky přejdou z mutanta</td></tr></tbody></table></div>
-<div class="box warning" data-t="Chyták"><p>Cílový vektor, F a CR patří k DE. Setrvačnost w, pbest, gbest a rychlost k PSO. Pravidlo 1/5 a (μ, λ) k evolučním strategiím. Otázka bývá položená <b>záporně</b>, čti ji dvakrát.</p></div>
+<div class="box warning" data-t="Pozor"><p>Cílový vektor, F a CR patří k DE. Setrvačnost w, pbest, gbest a rychlost k PSO. Pravidlo 1/5 a (μ, λ) k evolučním strategiím. Otázka bývá položená <b>záporně</b>, čti ji dvakrát.</p></div>
 <details id="de-krizeni"><summary>Binomické a exponenciální křížení v DE</summary><div><p><b>Binomické (bin):</b> u každé složky zvlášť si hodím, jestli ji vezmu z mutanta. <b>Exponenciální (exp):</b> začnu na náhodné složce a beru z mutanta jeden souvislý úsek, dokud náhodné číslo nepřekročí CR.</p></div></details>
 <h3 id="pso">PSO: hejno částic</h3>
 <p>Každá částice má polohu x, rychlost v a pamatuje si:</p>
@@ -299,6 +305,7 @@
 <p>r₁, r₂ ~ U(0, 1) znamená náhodná čísla mezi 0 a 1, losují se znovu v každém kroku. (V DE jsou r1 až r3 vylosovaní <b>jedinci</b>, to je něco jiného.)</p>
 <div class="box example" data-t="jak se mění pbest a gbest, minimum f = x²"><div class="scroll"><table class="stack"><thead><tr><th>Částice</th><th>x, f</th><th>pbest</th><th>nové x, f</th><th>nový pbest</th></tr></thead><tbody><tr><td>1</td><td>−4, 16</td><td>−4</td><td>−1, 1</td><td>lepší → <b>−1</b></td></tr><tr><td>2</td><td>2, 4</td><td>2</td><td>3, 9</td><td>horší → zůstává <b>2</b></td></tr><tr><td>3</td><td>5, 25</td><td>5</td><td>2,5, 6,25</td><td>lepší → <b>2,5</b></td></tr></tbody></table></div><p>gbest byl 2, teď je <b>−1</b>. Částice 2 se zhoršila a nevadí to, svou dvojku si pamatuje.</p></div>
 <div class="box example" data-t="výpočet kroku"><p>x = 1, v = 2, p = 3, g = 4, w = 0,5, c₁ = c₂ = 2, r₁ = 0,5, r₂ = 0,2:</p><p>v = 0,5·2 + 2·0,5·(3 − 1) + 2·0,2·(4 − 1) = 1 + 2 + 1,2 = <b>4,2</b>, x = 1 + 4,2 = <b>5,2</b>.</p></div>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: hejno na funkci s mnoha údolími – šipky jsou rychlosti, šedé tečky pbest</h4><div id="psoW"></div></div>
 <details id="pso-prubeh"><summary>Celý průběh</summary><div><ol><li>Náhodně rozmísti částice a dej jim rychlosti.</li><li>Dosaď každou polohu do f.</li><li>Lepší než její pbest? Přepiš pbest.</li><li>Je některý pbest lepší než gbest? Přepiš gbest.</li><li>Spočti rychlosti a posuň částice.</li><li>Opakuj. Výsledkem je gbest.</li></ol></div></details>
 <details id="pso-varianty"><summary>Varianty</summary><div><p>Hlavní je <b>APSO</b>: w postupně klesá, od průzkumu k dolaďování. Dál stačí poznat QPSO (kvantové), MOPSO (více kritérií), CLPSO (učí se od různých částic), BBPSO (bez rychlosti).</p></div></details>
 </div>
@@ -324,15 +331,16 @@
 <div class="box example" data-t="přes kopec k lepšímu údolí"><div class="scroll"><table class="uin-num"><thead><tr><th>x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><td>f</td><td>9</td><td><b>4</b></td><td>6</td><td>8</td><td>5</td><td><b>1</b></td><td>3</td></tr></tbody></table></div><div class="scroll"><table class="stack"><thead><tr><th>Jsem v</th><th>Zkouším</th><th>Δf</th><th>T</th><th>P</th><th>R</th><th>Výsledek</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>+2</td><td>10</td><td>0,82</td><td>0,5</td><td>jdu</td></tr><tr><td>2</td><td>3</td><td>+2</td><td>8</td><td>0,78</td><td>0,6</td><td>jdu</td></tr><tr><td>3</td><td>4</td><td>−3</td><td>6,4</td><td></td><td></td><td>lepší, jdu</td></tr><tr><td>4</td><td>5</td><td>−4</td><td>5,12</td><td></td><td></td><td>lepší, jdu</td></tr><tr><td>5</td><td>6</td><td>+2</td><td>4,1</td><td>0,61</td><td>0,8</td><td>zůstávám</td></tr></tbody></table></div><p>Horolezec by zůstal v x = 1, oba sousedé jsou horší.</p></div>
 <p>Po každém kroku ochladím, nejčastěji T ← α·T, α ∈ (0,8; 0,99). Když kandidáta odmítnu, losuji znovu ze stejného místa. Bokem si pamatuji nejlepší navštívené místo.</p>
 <ul><li><b>Vysoká T:</b> P ≈ 1, skoro náhodná procházka (explorace).</li><li><b>T → 0:</b> P ≈ 0, chová se jako horolezec (exploatace).</li></ul>
-<div class="box warning" data-t="Chyták"><p>Na kalkulačce nezapomeň na <b>minus</b> v exponentu, P musí vyjít mezi 0 a 1. Při <b>maximalizaci</b> je zhoršení, když f klesne; dosazuj velikost poklesu.</p></div>
+<div class="box warning" data-t="Pozor"><p>Na kalkulačce nezapomeň na <b>minus</b> v exponentu, P musí vyjít mezi 0 a 1. Při <b>maximalizaci</b> je zhoršení, když f klesne; dosazuj velikost poklesu.</p></div>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: žíhání na stejné krajině jako horolezec – zelená = přijatý soused, červená = odmítnutý</h4><div id="saW"></div></div>
 <h3 id="srovnani">Kdo je kdo</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Populace</th><th>Řešení zapisuje jako</th><th>Z lokálního extrému uniká</th></tr></thead><tbody><tr><td>Horolezec</td><td>ne</td><td>cokoliv</td><td>jen restartem</td></tr><tr><td>HC12</td><td>ne</td><td>bity (Gray)</td><td>větším okolím, restartem</td></tr><tr><td>SA</td><td>ne</td><td>cokoliv</td><td>přijme zhoršení</td></tr><tr><td>GA</td><td>ano</td><td>bity, čísla, pořadí</td><td>mutací</td></tr><tr><td>DE</td><td>ano</td><td>reálné vektory</td><td>rozdíly jedinců</td></tr><tr><td>PSO</td><td>ano (hejno)</td><td>reálné vektory</td><td>setrvačností a náhodou</td></tr></tbody></table></div>
 </div>
 </section>
 
-<section id="neuron" class="band" data-req="1">
+<section id="neuron" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: skripta Neuronové sítě, okruh III.1; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: skripta Neuronové sítě, okruh III.1; příklady vlastní</span></div>
 <h2>Jeden neuron rozdělí svět jednou přímkou</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Formální neuron je malá kalkulačka, která se rozhoduje <b>ano / ne</b>. Vstupy vynásobí důležitostí, sečte a podívá se, jestli to stačí. Učit neuron znamená najít správné důležitosti (váhy).</div>
 <div class="g2"><div class="dia"><svg class="uin-g" viewBox="0 0 400 190" style="max-width:400px" role="img" aria-label="Neuron se zadanými vahami"><line class="ed" x1="62" y1="35" x2="212" y2="95"/><circle class="nd" cx="38" cy="35" r="27"/><text class="ntt" x="38" y="39">x₁=1</text><rect class="lb" x="84" y="48.8" width="84" height="18"/><text class="ec or" x="126" y="62.8">w₁ = 2</text><line class="ed" x1="62" y1="95" x2="212" y2="95"/><circle class="nd" cx="38" cy="95" r="27"/><text class="ntt" x="38" y="99">x₂=1</text><rect class="lb" x="84" y="86" width="84" height="18"/><text class="ec or" x="126" y="100">w₂ = 3</text><line class="ed" x1="62" y1="155" x2="212" y2="95"/><circle class="nd" cx="38" cy="155" r="27"/><text class="ntt" x="38" y="159">1</text><rect class="lb" x="84" y="123.19999999999999" width="84" height="18"/><text class="ec or" x="126" y="137.2">b = −4</text><circle class="nd" cx="238" cy="95" r="27"/><text class="nt" x="238" y="100">Σ f</text><line class="ed" x1="265" y1="95" x2="320" y2="95"/><text class="nt" x="345" y="100">y*</text></svg></div><div><p>\( z = w_1x_1 + w_2x_2 + b \), výstup \( y = f(z) \). U skokové aktivace je y = 1 pro z ≥ 0, jinak 0.</p><p><b>Jít ven?</b> x₁ = svítí slunce (důležitost 2), x₂ = jdou kamarádi (důležitost 3), práh b = −4, jsem líný.</p></div></div>
@@ -348,6 +356,7 @@
 <h3 id="perceptron">Perceptron: opravuj, jen když se spleteš</h3>
 \[ w \leftarrow w + \eta\,(t-y)\,x, \qquad b \leftarrow b + \eta\,(t-y) \]
 <p>t = správná odpověď, y = výstup 0/1, η = jak velký krok udělám. Když je odpověď správně, t − y = 0 a nic se nemění. Skončí, jen když jdou třídy oddělit přímkou.</p>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: perceptron se učí oddělit dvě třídy – váhy se mění jen při chybě</h4><div id="percW"></div></div>
 <h3 id="adaline">ADALINE: opravuj podle toho, jak moc ses spletl</h3>
 \[ w \leftarrow w + \eta\,(t-\text{net})\,x, \qquad b \leftarrow b + \eta\,(t-\text{net}) \]
 <p>Rozdíl je jediný: místo hotového ano/ne bere <b>součet před prahem</b>. Chyba je pak plynulé číslo a jde použít gradientní sestup (pravidlo LMS, Widrow–Hoff).</p>
@@ -356,14 +365,15 @@
 </div>
 </section>
 
-<section id="mlp" class="band" data-req="1">
+<section id="mlp" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: skripta Neuronové sítě, okruhy III.2 a III.3; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: skripta Neuronové sítě, okruhy III.2 a III.3; příklady vlastní</span></div>
 <h2>Chyba se vrací sítí zpátky</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Jeden neuron umí jednu přímku. Když jich dáš víc vedle sebe a přidáš další vrstvu, poskládají se přímky do libovolného tvaru. Učení pak řeší jedinou otázku: <b>kdo za chybu na výstupu může a o kolik ho opravit</b>.</div>
 <ul><li><b>Věta o univerzální aproximaci:</b> jedna skrytá vrstva s nelineární aktivací stačí k libovolně přesnému napodobení spojité funkce (na kompaktní množině). Neříká ale, kolik neuronů to chce, ani že se to síť naučí.</li><li><b>Bez nelinearity nemá hloubka smysl:</b> lineární vrstvy za sebou se slijí v jednu.</li><li><b>Váhy nesmí začínat stejně,</b> jinak se všechny neurony vrstvy učí totéž.</li></ul>
 <h3 id="aktivace">Aktivační funkce</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Funkce</th><th>Vzorec</th><th>Derivace</th><th>Poznámka</th></tr></thead><tbody><tr><td>Sigmoida</td><td>\( 1/(1+\e^{-z}) \)</td><td>y(1 − y), nejvýš 0,25</td><td>výstup 0 až 1, v krajích je plochá</td></tr><tr><td>Tanh</td><td>\( \tanh z \)</td><td>1 − y², nejvýš 1</td><td>výstup −1 až 1</td></tr><tr><td>ReLU</td><td>max(0, z)</td><td>1 pro z > 0, jinak 0</td><td>rychlá, ale může „umřít“</td></tr><tr><td>Leaky ReLU</td><td>pro z < 0 malý sklon</td><td>1 nebo α</td><td>neumírá</td></tr><tr><td>GELU, SiLU</td><td>hladká obdoba ReLU</td><td>hladká</td><td>časté v transformerech</td></tr><tr><td>Softmax</td><td>viz níže</td><td></td><td>výstup při více třídách</td></tr></tbody></table></div>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: průběh aktivační funkce a její derivace – kde je gradient malý?</h4><div id="actW"></div></div>
 <details id="derivace-sigmoidy"><summary>Odvození derivace sigmoidy</summary><div><p>\( \sigma = (1+\e^{-z})^{-1} \), derivace složené funkce dá</p><p>\( \sigma' = \dfrac{\e^{-z}}{(1+\e^{-z})^2} = \dfrac{1}{1+\e^{-z}}\cdot\dfrac{\e^{-z}}{1+\e^{-z}} = \sigma(1-\sigma) \).</p></div></details>
 <h3 id="softmax">Softmax: ze skóre pravděpodobnosti</h3>
 \[ p_i = \frac{\e^{z_i}}{\sum_j \e^{z_j}} \]
@@ -382,13 +392,13 @@
 <p>Za stejný neuron teď připojím výstupní neuron s vahou v = 0,5 a prahem c = 0,1. Skrytý neuron nevidí chybu přímo, dostane ji <b>od souseda, vynásobenou vahou mezi nimi</b>:</p>
 <p class="out" style="font-size:18px">δ skrytého = δ výstupního · v · h(1 − h)</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Krok</th><th>Výpočet</th><th>Výsledek</th></tr></thead><tbody><tr><td>skrytý výstup h</td><td>σ(0,4)</td><td>0,5987</td></tr><tr><td>z výstupního</td><td>0,5 · 0,5987 + 0,1</td><td>0,3993</td></tr><tr><td>y*</td><td>σ(0,3993)</td><td>0,5985</td></tr><tr><td>δ výstupního</td><td>(y* − y) · y*(1 − y*)</td><td>0,1438</td></tr><tr><td><b>δ skrytého</b></td><td>0,1438 · 0,5 · 0,2403</td><td><b>0,01728</b></td></tr><tr><td>gradient w₁</td><td>δ skrytého · 0,5</td><td>0,00864</td></tr><tr><td><b>nová w₁</b></td><td>0,6 − 0,00864</td><td><b>0,5914</b></td></tr></tbody></table></div>
-<div class="box warning" data-t="Chyták"><p>Pro δ skrytého neuronu použij <b>starou</b> hodnotu v, ne už opravenou. Když jde ze skrytého neuronu víc šipek, příspěvky se <b>sčítají</b>.</p></div>
+<div class="box warning" data-t="Pozor"><p>Pro δ skrytého neuronu použij <b>starou</b> hodnotu v, ne už opravenou. Když jde ze skrytého neuronu víc šipek, příspěvky se <b>sčítají</b>.</p></div>
 <details id="bp-cena"><summary>Proč je to levnější než zkoušet váhy po jedné</summary><div><p>Kdybys gradient měřil drobnou změnou každé váhy, potřeboval bys pro každou nový průchod sítí. Backpropagation spočítá všechny jedním průchodem tam a jedním zpátky, protože každou δ použije znovu pro vrstvu pod ní.</p></div></details>
 <details id="bp-rovnice"><summary>Čtyři rovnice backpropagation obecně</summary><div><p>Stejný postup zapsaný pro celé vrstvy najednou. a je výstup vrstvy, ⊙ násobení po složkách:</p><ol><li>Výstupní vrstva: \( \delta^{(L)} = \nabla_a E \odot \sigma'(z^{(L)}) \)</li><li>Skrytá vrstva: \( \delta^{(l)} = \left((W^{(l+1)})^{\mathsf T}\delta^{(l+1)}\right) \odot \sigma'(z^{(l)}) \)</li><li>Práh: \( \partial E/\partial b_j = \delta_j \)</li><li>Váha: \( \partial E/\partial w_{jk} = \delta_j\, a_k^{(l-1)} \)</li></ol><p>Rovnice 2 je přesně „chyba od sousedů krát váhy mezi námi“, jen pro všechny neurony vrstvy naráz.</p></div></details>
 <h3 id="vanish">Mizející gradient</h3>
 <p>V posledním příkladu vyšel gradient skrytého neuronu asi 8× menší než předtím. V každé další vrstvě se znovu násobí číslem nejvýš 0,25, po deseti vrstvách zbude asi milióntina. <b>Vrstvy u vstupu se skoro neučí.</b> Když jsou naopak váhy velké, gradient <b>exploduje</b>.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Lék</th><th>Proč pomáhá</th></tr></thead><tbody><tr><td>ReLU</td><td>derivace 1, nezmenšuje</td></tr><tr><td>inicializace Xavier, He</td><td>drží velikost signálu mezi vrstvami</td></tr><tr><td>batch normalization</td><td>drží vstupy mimo plochou část sigmoidy</td></tr><tr><td>reziduální spojení (+ x)</td><td>gradient má zkratku, která ho nezmenší</td></tr><tr><td>ořez gradientu</td><td>proti <b>explozi</b></td></tr></tbody></table></div>
-<div class="box warning" data-t="Chyták"><p>Malý learning rate příčinou není, ten zpomalí všechny vrstvy stejně.</p></div>
+<div class="box warning" data-t="Pozor"><p>Malý learning rate příčinou není, ten zpomalí všechny vrstvy stejně.</p></div>
 <h3 id="optimalizatory">Optimalizátory</h3>
 <p>Backpropagation řekne směr, <b>optimalizátor</b> rozhodne, jak velký krok udělat.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Optimalizátor</th><th>Představa</th></tr></thead><tbody><tr><td>SGD</td><td>krok přímo ze svahu, η · gradient</td></tr><tr><td>Momentum</td><td>koule se setrvačností, neklikatí se</td></tr><tr><td>RMSprop</td><td>každá váha má vlastní délku kroku podle toho, jak velké mívá gradienty</td></tr><tr><td>Adam</td><td>momentum + RMSprop, běžná první volba</td></tr></tbody></table></div>
@@ -399,9 +409,9 @@
 </div>
 </section>
 
-<section id="podobnost" class="band" data-req="1">
+<section id="podobnost" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: skripta Neuronové sítě, přednášky RBF a k-means, okruhy III.4 a III.5; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: skripta Neuronové sítě, přednášky RBF a k-means, okruhy III.4 a III.5; příklady vlastní</span></div>
 <h2>Rozhoduje, komu jsi nejblíž</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Tyhle metody spojuje jediná myšlenka: <b>podobné věci leží blízko sebe</b>. Místo přímek měří vzdálenosti. Liší se tím, od čeho měří a jestli předem znají správné odpovědi.</div>
 <div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Učitel?</th><th>k znamená</th><th>Co dělá</th></tr></thead><tbody><tr><td>k-means</td><td>bez učitele</td><td>počet shluků</td><td>rozdělí body do skupin</td></tr><tr><td>k-NN</td><td>s učitelem</td><td>počet sousedů</td><td>zařadí nový bod podle okolí</td></tr><tr><td>SOM</td><td>bez učitele</td><td></td><td>rozprostře mapu neuronů po datech</td></tr><tr><td>RBF síť</td><td>obojí</td><td></td><td>aproximuje funkci součtem kopečků</td></tr></tbody></table></div>
@@ -409,10 +419,12 @@
 <p>Nový bod dostane třídu, kterou má <b>většina z k nejbližších</b>. Nic se neučí, jen si uloží data.</p>
 <div class="box example" data-t="nový bod (4; 4)"><div class="scroll"><table class="stack"><thead><tr><th>Bod</th><th>Třída</th><th>d² = Δx² + Δy²</th></tr></thead><tbody><tr><td>(5; 4)</td><td>B</td><td>1</td></tr><tr><td>(3; 5)</td><td>A</td><td>2</td></tr><tr><td>(2; 4)</td><td>A</td><td>4</td></tr><tr><td>(6; 5)</td><td>B</td><td>5</td></tr><tr><td>(4; 7)</td><td>B</td><td>9</td></tr></tbody></table></div><p>1-NN: <b>B</b>. 3-NN: A, A, B → <b>A</b>. 5-NN: 3× B → <b>B</b>. Stačí čtverce vzdáleností, pořadí je stejné.</p></div>
 <ul><li><b>Malé k</b> naletí šumu, <b>velké k</b> rozmaže hranici. Pro dvě třídy liché, ať není remíza.</li><li>Příznaky znormalizuj, jinak převáží ten s největšími čísly.</li><li>Jiná metrika může dát jiný výsledek: euklidovská √(Δx² + Δy²), Manhattan Δx + Δy, Čebyšev max(Δx, Δy).</li><li>Říká se mu <b>líné učení</b>: trénink je zadarmo, zato predikce drahá, O(N·d), protože musí projít všechna data.</li><li>S mnoha příznaky jsou si všechny body skoro stejně daleko (<b>prokletí dimenzionality</b>).</li></ul>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: k-NN – posouvej nový bod a měň k</h4><div id="knnW"></div></div>
 <h3 id="kmeans">k-means: těžiště, která si hledají místo</h3>
 <ol><li>Zvol k center.</li><li>Každý bod přiřaď nejbližšímu centru.</li><li>Centrum posuň do <b>průměru</b> jeho bodů.</li><li>Opakuj 2 a 3, dokud se něco mění.</li></ol>
 <div class="box example" data-t="body 1, 2, 4, 9, 11; start c₁ = 1, c₂ = 2"><div class="scroll"><table class="stack"><thead><tr><th>Kolo</th><th>Shluk 1</th><th>Shluk 2</th><th>Nová centra</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>2, 4, 9, 11</td><td>1 a 6,5</td></tr><tr><td>2</td><td>1, 2</td><td>4, 9, 11</td><td>1,5 a 8</td></tr><tr><td>3</td><td>1, 2, 4</td><td>9, 11</td><td>2,33 a 10</td></tr><tr><td>4</td><td>beze změny</td><td></td><td>konec</td></tr></tbody></table></div><p>Součet čtverců vzdáleností (SSE) = 6,67.</p></div>
 <p>SSE nikdy neroste, takže algoritmus vždy skončí, ale třeba jen v lokálním minimu. Pomůže víc spuštění nebo <b>k-means++</b>, které počáteční centra vybírá daleko od sebe. Vhodné k poznáš loktem v grafu SSE nebo siluetou, ne nejmenší SSE, ta s k stále klesá.</p>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: k-means střídá přiřazení a posun center (čtverečky, čárkovaně jejich cesta)</h4><div id="kmW"></div></div>
 <h3 id="rbf">RBF síť: součet kopečků</h3>
 \[ \varphi(x) = \exp\left(-\frac{\lVert x-c\rVert^2}{2\sigma^2}\right), \qquad y = \sum_j w_j\varphi_j(x) + b \]
 <p>Každý skrytý neuron je kopeček se středem c a šířkou σ. Ve středu dá 1, daleko skoro 0. Výstup je jejich vážený součet. Skrytá vrstva je <b>jen jedna</b>.</p>
@@ -429,9 +441,9 @@
 </div>
 </section>
 
-<section id="cnn" class="band" data-req="1">
+<section id="cnn" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: přednášky CNN, okruh III.6; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: přednášky CNN, okruh III.6; příklady vlastní</span></div>
 <h2>Jedno malé okénko projede celý obraz</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Plně propojená vrstva by na obrázek 224×224×3 potřebovala stovky milionů vah. Konvoluční síť místo toho posouvá po obrazu <b>malý filtr</b> a všude hledá stejný vzor: hranu, roh, oko. Proto má málo parametrů a nezáleží jí na tom, kde v obrázku vzor je.</div>
 <h3 id="cnn-principy">Principy</h3>
@@ -440,6 +452,7 @@
 <p>Přilož jádro na levý horní roh, vynásob číslo s číslem pod ním, sečti. Posuň o krok a opakuj.</p>
 <div class="uin"><div class="row"><div class="scroll"><table class="uin-mat"><tbody><tr><td>1</td><td>2</td><td>0</td><td>3</td></tr><tr><td>0</td><td>1</td><td>2</td><td>1</td></tr><tr><td>2</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>3</td><td>0</td><td>2</td></tr></tbody></table></div><span class="op">∗</span><div class="scroll"><table class="uin-mat"><tbody><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>−4</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td></tr></tbody></table></div><span class="op">=</span><div class="scroll"><table class="uin-mat"><tbody><tr><td>0</td><td>−5</td></tr><tr><td>7</td><td>−2</td></tr></tbody></table></div><span class="op">ReLU →</span><div class="scroll"><table class="uin-mat"><tbody><tr><td>0</td><td>0</td></tr><tr><td>7</td><td>0</td></tr></tbody></table></div></div></div>
 <p>Levý horní prvek: nad středem 2, vlevo 0, vpravo 2, pod ním 0, střed 1 krát −4, tedy 2 + 0 + 2 + 0 − 4 = <b>0</b>.</p>
+<div class="card" style="margin-top:14px"><h4>Interaktivně: konvoluce krok po kroku – okénko na obrazu a výsledek ve výstupu</h4><div id="convW"></div></div>
 <details id="korelace"><summary>Konvoluce, nebo korelace?</summary><div><p>Matematická konvoluce jádro nejdřív otočí o 180°. Sítě to nedělají a správně počítají křížovou korelaci. Váhy se stejně učí, takže je to jedno.</p></div></details>
 <h3 id="rozmery">Rozměry a parametry</h3>
 \[ n_{\text{výst}} = \left\lfloor\frac{n + 2p - k}{s}\right\rfloor + 1 \]
@@ -458,9 +471,9 @@
 </div>
 </section>
 
-<section id="sekvence" class="band" data-req="1">
+<section id="sekvence" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: skripta Neuronové sítě, přednáška Transformery, okruh III.7; příklady vlastní</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: skripta Neuronové sítě, přednáška Transformery, okruh III.7; příklady vlastní</span></div>
 <h2>Paměť, nebo pozornost</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> Ve větě záleží na pořadí a na tom, co bylo předtím. <b>RNN</b> čte slovo po slově a nese si paměť. <b>Transformer</b> vidí celou větu naráz a u každého slova se ptá, na která jiná se má podívat.</div>
 <h3 id="rnn">RNN: síť s pamětí</h3>
@@ -490,9 +503,9 @@
 </div>
 </section>
 
-<section id="keras" class="band" data-req="1">
+<section id="keras" class="band" data-req="0">
 <div class="in">
-<div class="sh"><span class="req">Ukázka</span><span class="src">Zdroje: přednáška Keras, okruh III.8</span></div>
+<div class="sh"><span class="noreq">Okruh</span><span class="src">Zdroje: přednáška Keras, okruh III.8</span></div>
 <h2>Tři řádky, které rozhodují: výstup, ztráta, tvar</h2>
 <div class="big"><b class="k">Hlavní myšlenka.</b> V Kerasu síť poskládáš z vrstev jako ze stavebnice. U zkoušky jde hlavně o dvě věci: zvolit ke správné úloze <b>správný výstup a ztrátu</b> a umět spočítat <b>tvary a počty parametrů</b>.</div>
 <pre><code class="language-python">model = keras.Sequential([
@@ -508,7 +521,7 @@ model.fit(x_train, y_train, epochs=10, validation_split=0.1)</code></pre>
 <div class="scroll"><table class="stack"><thead><tr><th>Metoda</th><th>Co dělá</th></tr></thead><tbody><tr><td>Sequential, funkcionální API</td><td>sestaví architekturu</td></tr><tr><td>compile</td><td>nastaví ztrátu, optimalizátor, metriky</td></tr><tr><td>fit</td><td>učí</td></tr><tr><td>evaluate</td><td>změří na testovacích datech</td></tr><tr><td>predict</td><td>spočítá výstup pro nová data</td></tr><tr><td>summary</td><td>vypíše tvary a parametry (None = velikost dávky)</td></tr></tbody></table></div>
 <h3 id="keras-ztrata">Výstup a ztráta podle úlohy</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Úloha</th><th>Neuronů</th><th>Aktivace</th><th>Ztráta</th></tr></thead><tbody><tr><td>předpověď čísla (regrese)</td><td>1</td><td>linear</td><td>mse</td></tr><tr><td>dvě třídy</td><td>1</td><td>sigmoid</td><td>binary_crossentropy</td></tr><tr><td>K tříd, cíl one-hot (0,0,1,0)</td><td>K</td><td>softmax</td><td>categorical_crossentropy</td></tr><tr><td>K tříd, cíl číslo třídy (2)</td><td>K</td><td>softmax</td><td>sparse_categorical_crossentropy</td></tr></tbody></table></div>
-<div class="box warning" data-t="Chyták"><p>Softmax nad jediným neuronem dá vždy 1, proto se pro dvě třídy používá sigmoida. A nezapomeň na bias: Dense(64) na 100 vstupech má (100 + 1)·64 = 6 464 parametrů.</p></div>
+<div class="box warning" data-t="Pozor"><p>Softmax nad jediným neuronem dá vždy 1, proto se pro dvě třídy používá sigmoida. A nezapomeň na bias: Dense(64) na 100 vstupech má (100 + 1)·64 = 6 464 parametrů.</p></div>
 <p><b>Funkcionální API</b> použij, když síť není jen řada vrstev za sebou: větvení, skip spojení, víc vstupů nebo výstupů. <b>Keras 3</b> umí běžet nad TensorFlow, PyTorch i JAX.</p>
 </div>
 </section>
