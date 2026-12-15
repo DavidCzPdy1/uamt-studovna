@@ -88,3 +88,5 @@ Nejvíc pomůžou `poznamky.md` a otázky ke zkoušce – podle nich agent ví, 
 | MPC-AUP | Automatizace procesů | příručka i drill |
 | MPC-POV | Počítačové vidění | příručka i drill |
 | BPC-PPA | Prostředky průmyslové automatizace | příručka i drill |
+| BPC-UIN | Umělá inteligence | příručka i drill |
+| BPC-RBM | Robotika a manipulátory | příručka i drill |

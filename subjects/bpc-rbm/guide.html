@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="cs" data-subject="bpc-rbm" data-page="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPC-RBM příprava ke zkoušce</title>
+<meta name="claude:search" content="Interaktivní studijní příručka k předmětu Robotika a manipulátory (BPC-RBM): souřadnicové systémy, vektory a báze, pravotočivá a levotočivá soustava, rotační matice, homogenní transformace, póza, Eulerovy a Cardanovy úhly, kvaterniony, manipulátory, klouby a topologie, DH konvence, přímá a inverzní kinematika, singularity, Jakobián, programování manipulátorů, mobilní roboti, odometrie, mapy, diferenciální a Ackermanův podvozek, senzory, I2C, SPI, UART, CAN, ROS 2, TF2, Dijkstra, A*, RRT, Kalmanův a částicový filtr, DWA, pure pursuit. 3D a 2D interaktivní ukázky, kartičky a drill.">
+<link rel="stylesheet" href="../../engine/tokens.css">
+<link rel="stylesheet" href="../../engine/guide.css">
+<link rel="stylesheet" href="../../engine/content.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="../../engine/core.js"></script>
+<script src="subject.js"></script>
+</head>
+<body>
+
+<style>
+#top{background:var(--bg)}
+.tab{display:inline-block;background:var(--red);color:var(--on-acc,#fff);font-weight:600;font-size:14px;padding:6px 12px;border-radius:0 0 6px 6px;margin-top:-1px}
+#top h1{font-size:clamp(34px,5.4vw,56px);margin:.35em 0 .25em}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:880px){.hero{grid-template-columns:1fr}}
+.warn{border:2px solid var(--red);border-radius:10px;padding:14px 16px;margin:14px 0}
+.warn b{color:var(--red)}
+svg g,svg [tabindex]{-webkit-tap-highlight-color:transparent}svg g:focus,svg [tabindex]:focus{outline:none}svg g:focus-visible rect{stroke:var(--red);stroke-width:3}
+#amap g{cursor:pointer}#amap g:hover rect,#amap g.sel rect{fill:var(--red)}#amap g:hover text,#amap g.sel text{fill:var(--bg)}
+#amapInfo{min-height:150px}
+nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
+nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 10px;border-radius:6px;white-space:nowrap}
+nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+/* shared pieces of this guide */
+.sh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.lab{border-left:4px solid var(--acc2);background:var(--pan2);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}
+.lab h4{margin:0 0 6px;color:var(--acc2);font-size:15px;text-transform:none}
+.lab ol,.lab ul{margin:.3em 0;padding-left:1.3em}
+.fun{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin:14px 0;color:var(--mut)}
+.fun b.k{color:var(--acc2)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}
+.out{font:600 18px/1.4 Inter,sans-serif;color:var(--red)}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+svg.cv{width:100%;height:auto;display:block;border-radius:8px;background:var(--bg);border:1px solid var(--line);touch-action:none}
+.g2+.vs,.vs+.g2,.g2+.g2,.g3+.g2,.g2+.g3,.g3+.g3{margin-top:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btns button.on{background:var(--acc2);color:var(--on-acc2,#fff);border-color:var(--acc2)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font:600 12px/1.6 Inter,sans-serif;border:1px solid var(--line);background:var(--pan)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mx{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto;background:var(--pan2);border-radius:8px;padding:8px 10px;margin:6px 0}
+.res{background:var(--pan2);border-radius:8px;padding:10px 12px;margin-top:8px}
+ol.err>li{margin:.45em 0}
+</style>
+<header id="top" class="band" style="padding-top:0">
+<div class="in">
+<span class="tab" data-no-gloss>BPC-RBM · Robotika a manipulátory</span>
+<h1>Kde jsem, jak jsem natočený a jak se dostanu dál</h1>
+<div class="hero">
+<div>
+<p style="font-size:18px">Robotika stojí na jedné dovednosti: <b>přepočítat polohu a natočení z jednoho souřadnicového systému do druhého</b>. Kloub manipulátoru, lidar na mobilním robotu i strom TF v ROS 2 je pořád totéž – řetěz rotací a posunutí. Proto je první část příručky matematická a hodně interaktivní; ostatní oblasti (manipulátory, mobilní roboti, senzory, komunikace, algoritmy) na ní stavějí. Každá kapitola začíná <b>hlavní myšlenkou</b>, detaily jsou v rozbalovacích blocích <b>+</b>. Tečka v menu = téma ze <b>cvičení</b>.</p>
+<div class="warn"><b>Zkouška:</b> písemná, max. 60 b, minimum 25 b. Tvoří ji <b>6 rozsáhlejších otázek, z každé ze šesti oblastí jedna</b> (viz Okruhy). Podle vyučujícího je zkouška o tom znalosti <b>použít, ne jen vybavit</b>. Hlavním zdrojem jsou slajdy z přednášek. <b>Zápočet:</b> účast na všech 4 cvičeních a z každého aspoň 5 z 10 b (cvičení dají celkem až 40 b).</div>
+<p class="src">Zdroje: přednášky BPC-RBM 2026 (P1–P3 Chromý, P4 Chromý, P5 Lázna, P6–P7 Cihlář, P8, P9 a P12 Horeličan, P10–P11 Svědiroh), zadání cvičení 1–4. Co je doplněno mimo podklady (hlavně odvození a vzorce, na které slajdy odkazují do doplňkových materiálů), je u kapitoly označeno. Bloky <span class="pill">pro zajímavost</span> jsou ilustrace a historie navíc.</p>
+</div>
+<div>
+<div class="dia" style="padding:6px">
+<svg id="amap" viewBox="0 0 440 250" width="100%" role="img" aria-label="Šest oblastí zkoušky">
+<g data-i="0" tabindex="0"><rect x="4" y="4" width="208" height="72" rx="10" fill="var(--pan)" stroke="var(--line)"/><text x="108" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">1 Souřadnice</text><text x="108" y="56" text-anchor="middle" font-size="12" fill="var(--mut)">a transformace (P1–P3)</text></g>
+<g data-i="1" tabindex="0"><rect x="228" y="4" width="208" height="72" rx="10" fill="var(--pan)" stroke="var(--line)"/><text x="332" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">2 Manipulátory</text><text x="332" y="56" text-anchor="middle" font-size="12" fill="var(--mut)">kinematika, programování (P4–P5)</text></g>
+<g data-i="2" tabindex="0"><rect x="4" y="88" width="208" height="72" rx="10" fill="var(--pan)" stroke="var(--line)"/><text x="108" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">3 Mobilní roboti</text><text x="108" y="140" text-anchor="middle" font-size="12" fill="var(--mut)">problémy, podvozky (P6–P7)</text></g>
+<g data-i="3" tabindex="0"><rect x="228" y="88" width="208" height="72" rx="10" fill="var(--pan)" stroke="var(--line)"/><text x="332" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">4 Senzory</text><text x="332" y="140" text-anchor="middle" font-size="12" fill="var(--mut)">vnitřní a vnější (P8–P9)</text></g>
+<g data-i="4" tabindex="0"><rect x="4" y="172" width="208" height="72" rx="10" fill="var(--pan)" stroke="var(--line)"/><text x="108" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">5 Komunikace, ROS 2</text><text x="108" y="224" text-anchor="middle" font-size="12" fill="var(--mut)">sběrnice, frameworky (P10–P11)</text></g>
+<g data-i="5" tabindex="0"><rect x="228" y="172" width="208" height="72" rx="10" fill="var(--pan)" stroke="var(--line)"/><text x="332" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">6 Algoritmy</text><text x="332" y="224" text-anchor="middle" font-size="12" fill="var(--mut)">lokalizace, plánování (P12)</text></g>
+</svg>
+</div>
+<div id="amapInfo" class="card" aria-live="polite"></div>
+</div>
+</div>
+</div>
+</header>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#cviceni" class="reql">Cvičení</a><a href="#okruhy">Okruhy</a><a href="#uvod">Robot</a><a href="#soustavy" class="reql">Souřadnice</a><a href="#vektory" class="reql">Vektory · báze</a><a href="#rotace" class="reql">Rotace · translace</a><a href="#homogenni" class="reql">Homogenní</a><a href="#poza">Póza · rotace</a><a href="#skener" class="reql">Řetěz transformací</a><a href="#chyby" class="reql">Typické chyby</a><a href="#manipulator">Anatomie</a><a href="#parametry">Parametry</a><a href="#kinematika">Kinematika</a><a href="#programovani" class="reql">Programování</a><a href="#mobilni">Mobilní roboti</a><a href="#odometrie">Odometrie</a><a href="#mapy" class="reql">Mapy</a><a href="#podvozky">Podvozky</a><a href="#proprio" class="reql">Vnitřní senzory</a><a href="#extero" class="reql">Vnější senzory</a><a href="#komunikace" class="reql">Komunikace</a><a href="#ros2" class="reql">ROS 2</a><a href="#lokalizace" class="reql">Odhad stavu</a><a href="#planovani">Plánování</a><a href="#rizeni">Lokální řízení</a><a href="#uceni">Učení</a><a href="#kviz">Kartičky</a>
+</nav>
+
+<style>
+#cviceni{background:var(--pan)}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.chk .card{background:var(--bg)}
+.chk label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;padding:6px 0;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:22px;flex:none;margin-top:1px;accent-color:var(--red)}
+.chk label a{font-size:13px;margin-left:auto;flex:none}
+#reqBar{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}#reqBar i{display:block;height:100%;width:0;background:var(--red)}
+</style>
+<section id="cviceni" class="band">
+<div class="in">
+<h2>Cvičení: co z nich musíš umět</h2>
+<p>Čtyři cvičení po 10 bodech, z každého aspoň 5 b. Hodnotí se splnění úkolu, ale i připravenost a přehled – cvičící se může v průběhu doptat. Seznam vychází ze zadání; odškrtávej, co umíš vysvětlit (stav se pamatuje jen v tomto prohlížeči).</p>
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0 18px"><div id="reqBar" style="flex:1"><i></i></div><b id="reqTxt">0 / 0</b></div>
+<div class="chk" id="chk"></div>
+<div class="g2" style="margin-top:14px">
+<div class="card"><h4>Jak se na cvičení připravit</h4><ul><li>Předmět má 4 kredity, tj. asi 120 h práce. Přednášky a cvičení zaberou zhruba 34 h – zbytek je samostudium, na každé cvičení vychází v průměru přes 11 h přípravy.</li><li>Návody číst doma, na cvičení už není čas na datasheety.</li><li>Ve dvojici musí vědět, co a proč se dělá, <b>oba</b>.</li><li>Na cvičení je nutná platná elektrotechnická kvalifikace (vyhláška – zkontroluj si ji včas).</li></ul></div>
+<div class="card"><h4>Omluvená absence</h4><p>Zmeškané cvičení se nahrazuje v jiném termínu se stejným tématem. Když to nejde, náhradou je ústní zkoušení z tématu cvičení (až 10 b). Neomluvená absence = bez zápočtu.</p></div>
+</div>
+</div>
+</section>
+
+<section id="okruhy" class="band">
+<div class="in">
+<h2>Okruhy ke zkoušce: šest oblastí, šest otázek</h2>
+<p>Zkouška má šest rozsáhlejších otázek – z každé oblasti jednu. Konkrétní znění otázek v podkladech není; níže je u každé oblasti seznam toho, co by mělo jít <b>spočítat, nakreslit nebo vysvětlit</b>, s odkazem na výklad. Ber ho jako kontrolní seznam, ne jako zadání.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<section id="uvod" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 1</span><span class="src">Zdroje: přednáška 1 (Úvod do robotiky)</span></div>
+<h2>Robot vnímá, rozhoduje a jedná – a dělá to opakovaně a sám</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Definic robota je mnoho, ale shodují se na třech schopnostech: <b>vnímání</b> (perception – kde jsem, co je kolem), <b>rozhodování</b> (decision-making – jaký je můj plán) a <b>akce</b> (action – jakou silou mají pracovat motory). Robot je stroj nebo jiný umělý agent, který opakovaně vykonává nějakou rutinní činnost. Roboty dělíme na <b>stacionární</b> (manipulátory – jejich hlavní problém je plánování efektivního pohybu) a <b>mobilní</b> (navigace v prostoru).</div>
+<div class="g3">
+<div class="card"><h4>Dělení robotů</h4><ul><li><b>podle generace:</b> 1. pevný program (manipulátory), 2. senzory a reakce na okolí, 3. mění funkce podle prostředí, 4. funguje v neznámém prostředí, 5. umělá inteligence si určuje program, 6. (?) roboti s emocemi;</li><li><b>podle autonomie:</b> s pevným programem, ovládaný (teleoperovaný), regulovaný, semiautonomní, autonomní, inteligentní;</li><li><b>podle účelu a prostředí:</b> manipulátor, UAV, UGV, UUV…, kolový, kráčející, plazicí; vojenský, chirurgický…</li></ul></div>
+<div class="card"><h4>Kdy se robot vyplatí: five D's</h4><ul><li><b>dirty</b> – špinavé (průzkum kanalizace),</li><li><b>dull</b> – nudné, rutinní (plnění lahví, lepení nálepek),</li><li><b>definite</b> – přesně určené (svařování, stříkání, přesné řezy),</li><li><b>demanding</b> – náročné (montáž těžkých dílů),</li><li><b>dangerous</b> – nebezpečné (radiace, zemětřesení, válka).</li></ul><p>Činnost musí být častá a opakovaná, aby se vysoká investice vrátila. Pro malé série a zakázková řešení se robot obvykle nevyplatí.</p></div>
+<div class="card"><h4>Optimalizace</h4><p>Robotika je také optimalizace – udělat úkol s minimem nákladů. Nejdřív je potřeba zvolit <b>kritérium optimality</b>: cena, čas, lidské zdroje, bezpečnost, komfort… a vzít v úvahu frekvenci úkolu: optimalizovat činnost, kterou dělám jednou ročně, nemá smysl.</p></div>
+</div>
+<details id="uvod-robotika"><summary>Robotika, slovo „robot“ a co je extrémně jednoduchý robot</summary><div>
+<p><b>Robotika</b> je vědecká a technická oblast věnovaná návrhu, stavbě a užívání robotů. Slovo <i>robot</i> vymyslel Josef Čapek (z „robota“ – povinná práce pro pána), poprvé ho použil Karel Čapek ve hře R.U.R. Jazykově: <i>roboty</i> = stroje člověku nepodobné, <i>roboti</i> = člověku podobní (nebo autonomní). Slovem robot se označuje i software (bot, chatbot) – tady nás zajímá stroj, který opakovaně vykonává rutinní činnost.</p>
+<p>Definice se dál většinou shodují, že robot <b>existuje ve fyzickém světě</b> a <b>snaží se dosáhnout cíle</b>. <b>Autonomní</b> robot dělá vlastní rozhodnutí, není řízen člověkem a funguje bez zásahu operátora. Hranice není ostrá: moderní pračka má vnímání, zpracování i akci – je to robot? A chytrý telefon nebo auto?</p>
+<p><b>Extrémně jednoduchý autonomní robot</b> z přednášky je první Roomba: snímač srázů, mechanický nárazník, optický snímač zdí a enkodér. Chování podle patentu z roku 2002 tvoří dvě pravidla – <i>wall-following</i> po nárazu a <i>straight</i> (po určité vzdálenosti nebo po nárazu zahni o náhodný úhel). I to stačí, aby slušně pokryl místnost se stoly a židlemi. Ne vždy je potřeba lidar.</p>
+</div></details>
+<details id="uvod-historie"><summary>Historické milníky a současné trendy <span class="pill">pro zajímavost</span></summary><div>
+<ul><li>mýtický měděný obr Talós (řecká mytologie), mechanické automaty;</li><li>1950: první mobilní autonomní robot (želva Greye Waltera z Bristolu); 1956 GE Yes-Man a 1958 MASCOT – teleoperátory; 1965–1971 exoskelet Hardiman;</li><li>1996 humanoid P2 (Honda), 2002 první Roomba, 2004 první kolaborativní robot (KUKA), 2012 Amazon kupuje Kiva (za 10 let 520 tisíc mobilních robotů ve skladech), 2017 Průmysl 4.0;</li><li>roboti na Marsu: Spirit (2004–2010) a další rovery; DARPA Grand Challenge 2004–2005 odstartovala samořiditelná auta.</li></ul>
+<p>Současné trendy: samořiditelná vozidla, humanoidi, koboti, učení posilováním (reinforcement learning), modely, které řídí robota podle slovního zadání (VLA). Více v kapitole <a href="#uceni">Učení</a>.</p>
+</div></details>
+</div>
+</section>
+
+<section id="soustavy" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 1</span><span class="src">Zdroje: přednáška 2 (Souřadnicové systémy a transformace I), zadání cvičení 1</span></div>
+<h2>Čísla bez souřadnicového systému nic neznamenají</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Souřadnicový systém (správně <i>soustava souřadnic</i>, ne „souřadný systém“) dovolí popsat polohu bodu čísly a geometrii řešit výpočtem. <b>Dimenze</b> je nejmenší počet čísel, kterými popíšu libovolný bod. Stejná trojice čísel ale znamená něco jiného v kartézském, válcovém nebo sférickém systému – složky mohou být délky i úhly. Kromě hodnot proto musím <b>vždy vědět, v jakém systému a v jaké bázi</b> souřadnice jsou.</div>
+<div class="g3">
+<div class="card"><h4>Dimenze objektu</h4><p>Kolik čísel potřebuji k popisu libovolného bodu <i>na objektu</i>: bod 0D; úsečka, kružnice, elipsa, parabola 1D; kruh i povrch koule 2D; krychle a koule (těleso) 3D. Dimenze prostoru ≠ dimenze objektu v něm.</p></div>
+<div class="card"><h4>Víc než tři rozměry</h4><ul><li>4D: tři prostorové souřadnice + čas (časoprostor),</li><li>6D: orientovaný bod – póza (3 polohy + 3 natočení), viz <a href="#poza">Póza</a>,</li><li>n-D: kloubové souřadnice manipulátoru s n klouby.</li></ul></div>
+<div class="card"><h4>Stejná čísla, jiný význam</h4><p>2D: dvě délky (x, y), nebo délka a úhel (r, φ). 3D: tři délky, délka a dva úhly, dvě délky a úhel… Hodnota „(2; 0,5; 1)“ bez informace o systému nedává smysl.</p></div>
+</div>
+
+<h3 id="soustavy-kartezsky">Kartézský systém: kolmé osy z jednoho počátku</h3>
+<div class="g2">
+<div class="card"><h4>Kartézský (Cartesian)</h4><p>Osy jsou navzájem kolmé a vycházejí z počátku o = [0; 0; 0]. V robotice <b>nejpoužívanější lokální systém</b> – tam, kde lze zanedbat zakřivení Země.</p><ul class="pros"><li>jednoduché sčítání vektorů, rovnice přímek a rovin</li></ul><ul class="cons"><li>méně vhodný pro pohyb po kružnici a sférické úlohy</li></ul></div>
+<div class="card"><h4 id="soustavy-polarni">Polární (Polar) – jen 2D</h4><p>Vzdálenost od počátku <i>r</i> a úhel φ od kladné osy x. Přirozený tam, kde se měří vzdálenost a úhel: radar, 2D lidar, natočení motoru. Ve 3D ho rozšiřuje sférický nebo válcový systém.</p><ul class="pros"><li>kruhové symetrie</li></ul><ul class="cons"><li>sčítání bodů je nepřirozené – převádí se do kartézského</li></ul></div>
+</div>
+
+<h3 id="soustavy-kloubove">Kloubové souřadnice popisují pózu manipulátoru</h3>
+<p>Odvozenina polárních souřadnic: uspořádaná n-tice hodnot kloubů (u rotačních kloubů úhly, u lineárních délky), n = počet kloubů. Šestiosý robot je popsán 6 úhly. Z nich plyne poloha koncového bodu (<a href="#kinematika-prima">přímá úloha kinematiky</a>).</p>
+<div class="g2">
+<div class="card"><ul class="pros"><li><b>jednoznačné</b> i tam, kde do stejného bodu vede víc konfigurací ramene (loket nahoře / dole)</li></ul></div>
+<div class="card"><ul class="cons"><li>vázané na <b>konkrétní model</b> robota – bez délek ramen čísla nic neříkají</li></ul></div>
+</div>
+
+<h3 id="soustavy-sfericke">Sférický a válcový systém: polární souřadnice ve 3D</h3>
+<div class="g2">
+<div class="card"><h4>Sférický (Spherical)</h4><p>Vzdálenost <i>r</i> od počátku, azimut φ od osy x (v rovině xy) a zenitový (polární) úhel θ od osy z. Varianta pro Zemi je <b>GCS</b> (Geographic Coordinate System): zeměpisná šířka (latitude, od rovníku), délka (longitude, od nultého poledníku) a nadmořská výška (altitude). V robotice globální systém pro plánování a navigaci s GNSS.</p></div>
+<div class="card"><h4 id="soustavy-valcove">Válcový (Cylindrical)</h4><p>Vzdálenost <i>r</i> od osy z, úhel φ kolem osy z (nula v ose x) a výška <i>z</i> nad rovinou xy. Pro válcovou symetrii – v robotice hlavně <b>rotační lidary</b> a lokalizace s mapováním (SLAM).</p></div>
+</div>
+<div class="box warning" data-t="Pozor na zenit vs. elevace">Sférický úhel θ se v přednášce měří <b>od osy z</b> (zenit, inclination). Lidary a GNSS ale často udávají <b>elevaci</b> – úhel nad rovinou xy, tj. 90° − θ. Před výpočtem si vždy přečti, co dokumentace myslí (cvičení 1: parametry lidaru hledej v datasheetu skutečného SICK).</div>
+
+<h3 id="soustavy-prevody">Převody mezi systémy</h3>
+<table class="formulas">
+<tr><td>polární → kartézské</td><td>\( x = r\cos\varphi,\quad y = r\sin\varphi \)</td></tr>
+<tr><td>kartézské → polární</td><td>\( r = \sqrt{x^2+y^2},\quad \varphi = \operatorname{atan2}(y,\,x) \)</td></tr>
+<tr><td>válcové → kartézské</td><td>\( x = r\cos\varphi,\quad y = r\sin\varphi,\quad z = z \)</td></tr>
+<tr><td>sférické → kartézské</td><td>\( x = r\sin\theta\cos\varphi,\quad y = r\sin\theta\sin\varphi,\quad z = r\cos\theta \)</td></tr>
+<tr><td>kartézské → sférické</td><td>\( r = \sqrt{x^2+y^2+z^2},\quad \theta = \arccos\dfrac{z}{r},\quad \varphi = \operatorname{atan2}(y,\,x) \)</td></tr>
+</table>
+<div class="box tip" data-t="atan2, ne atan">\( \arctan(y/x) \) nerozliší kvadranty: bod (−1; −1) i (1; 1) dají 45°. Funkce <code>atan2(y, x)</code> vrací úhel v rozsahu (−180°; 180°] se správným kvadrantem. Ve výpočtech vždy <code>atan2</code>. Pozor i na jednotky: goniometrické funkce v Octave, C i Pythonu chtějí <b>radiány</b>.</div>
+<p class="src">Vzorce pro válcový a sférický převod jsou doplněné (přednáška je odkazuje do literatury).</p>
+
+<h3 id="soustavy-interaktivne">Interaktivně: jeden bod, čtyři zápisy</h3>
+<p>Posuvníky mění kartézské souřadnice bodu P. Pod 3D pohledem jsou tytéž polohy zapsané polárně (průmět do xy), válcově a sféricky. Všimni si, že φ je ve válcovém i sférickém systému stejný a že při x = y = 0 je φ nedefinovaný (singularita zápisu).</p>
+<div id="coordW"></div>
+<div id="coordOut" class="res" aria-live="polite"></div>
+
+<details id="soustavy-dalsi"><summary>Méně běžné systémy</summary><div>
+<ul><li><b>Barycentrický</b> – poloha uvnitř trojúhelníku (simplexu) pomocí vah vrcholů; počítačová grafika (interpolace barev a textur), geometrické modelování.</li><li><b>Torzní</b> – souřadnice podél křivky, radiální vzdálenost a torzní úhel; zakřivené nosníky, molekuly (DNA), někdy popis ramen.</li><li><b>Obecné křivočaré</b> – zakřivené osy; teorie relativity, mechanika kontinua.</li></ul>
+</div></details>
+</div>
+</section>
+
+<section id="vektory" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 1</span><span class="src">Zdroje: přednáška 2 (vektor, báze, pravotočivá a levotočivá soustava)</span></div>
+<h2>Báze říká, co souřadnice znamenají – a pravá ruka, jestli sedí</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Bod popisuje <b>vázaný vektor</b> z počátku, rychlost a zrychlení jsou <b>volné vektory</b> (nezávisí na počátku). Vektor má tolik složek, kolik stupňů volnosti má prostor. <b>Báze</b> je uspořádaná trojice lineárně nezávislých vektorů, na kterých „založím“ prostor; volí se kolmé a jednotkové (<b>ortonormální</b>), protože pak inverzi matice nahradí transpozice. Ve 3D lze kolmé osy uspořádat dvěma způsoby – <b>pravotočivě</b> a <b>levotočivě</b>. Záměna je jedna z nejčastějších chyb v robotice.</div>
+
+<h3 id="vektory-operace">Operace s vektory</h3>
+<div class="g3">
+<div class="card"><h4>Součet a délka</h4><p>Součet = posun vektoru o jiný vektor. Vzdálenost bodů = délka rozdílu: \( |\vb{b}-\vb{a}| = \sqrt{(b_x-a_x)^2+(b_y-a_y)^2+(b_z-a_z)^2} \).</p></div>
+<div class="card"><h4>Skalární součin</h4><p>\( \vb{a}\cdot\vb{b} = a_xb_x+a_yb_y+a_zb_z = |\vb{a}||\vb{b}|\cos\alpha \). Výsledek je <b>číslo</b>. Z něj úhel mezi vektory; \( \vb{a}\cdot\vb{b}=0 \) ⇔ vektory jsou kolmé.</p></div>
+<div class="card"><h4>Vektorový součin</h4><p>Jen ve 3D, <b>není komutativní</b> (\( \vb{a}\times\vb{b} = -\vb{b}\times\vb{a} \)). Výsledek je vektor kolmý na oba, s délkou \( |\vb{a}||\vb{b}|\sin\alpha \) = obsah rovnoběžníku (polovina = trojúhelník).</p>
+\[ \vb{a}\times\vb{b} = \begin{bmatrix} a_yb_z-a_zb_y \\ a_zb_x-a_xb_z \\ a_xb_y-a_yb_x \end{bmatrix} \]</div>
+</div>
+
+<h3 id="vektory-baze">Algebraický a geometrický vektor, báze</h3>
+<div class="g2">
+<div class="card"><h4>Algebraický vektor</h4><p>\( \vb{v} = [v_x\ v_y\ v_z]^\mathsf{T} \) – jen uspořádaná trojice čísel. Systém je <b>implicitní</b>: informaci o počátku a natočení musím držet bokem.</p></div>
+<div class="card"><h4>Geometrický vektor</h4><p>\( \vb{v} = v_x\hat{\imath} + v_y\hat{\jmath} + v_z\hat{k} \) – systém je <b>explicitní</b>, dán třemi známými vektory \( \hat{\imath},\hat{\jmath},\hat{k} \). Těm se říká <b>báze</b>.</p></div>
+</div>
+<div class="g3">
+<div class="card"><h4>Podmínky báze</h4><ul><li>uspořádaná n-tice – <b>záleží na pořadí</b>,</li><li>lineárně nezávislé vektory (ve 3D neleží v jedné rovině, žádný nevyjádřím pomocí ostatních),</li><li>kolmé vektory jsou vždy nezávislé (postačující, ne nutná podmínka).</li></ul></div>
+<div class="card"><h4>Normalita</h4><p>Jednotkové bázové vektory nedeformují délky – souřadnice v algebraickém i geometrickém zápisu jsou číselně stejné.</p></div>
+<div class="card"><h4>Ortogonalita</h4><p>Kolmé vektory → matice báze <b>A</b> je vždy regulární. S normalitou navíc \( \det\mat{A} = 1 \) a \( \mat{A}^{-1} = \mat{A}^\mathsf{T} \) – místo inverze transpozice, výrazně rychlejší výpočet.</p></div>
+</div>
+
+<h3 id="vektory-ruka">Pravotočivá, nebo levotočivá? Rozhodne ruka</h3>
+<div class="g2">
+<div class="card"><h4>Pravidlo pravé ruky</h4><ol class="steps"><li>Palec ve směru <b>poslední</b> osy (z).</li><li>Pokrčené prsty se stáčejí od <b>první</b> osy (x) ke <b>druhé</b> (y).</li><li>Sedí to na pravé ruce → pravotočivá; na levé → levotočivá.</li></ol><p>Algebraicky: báze (a, b, c) je pravotočivá, když \( (\vb{a}\times\vb{b})\cdot\vb{c} &gt; 0 \) (doplněno).</p></div>
+<div class="card"><h4>Kde se co používá</h4><ul><li><b>pravotočivá</b> – standard v matematice, robotice, ROS (REP-103), většina CAD;</li><li><b>levotočivá</b> – např. DirectX, Unity, některé snímače (laserový skener v příkladu <a href="#skener">3D skeneru</a>).</li></ul><p><b>Převod:</b> prohoď dvě osy, nebo otoč znaménko jedné osy: (x′, y′, z′) = (x, y, −z).</p></div>
+</div>
+<p id="vektory-cviceni"><b>Pořadí os je součást báze.</b> Když je (a, b, c) pravotočivá, pak <b>cyklické posunutí</b> (b, c, a) a (c, a, b) je také pravotočivé, ale <b>prohození dvou vektorů</b> – (a, c, b), (b, a, c), (c, b, a) – dá levotočivou. V 3D pohledu níže si vyber pořadí os a zkus to pravou rukou.</p>
+<div id="handW"></div>
+<div id="handOut" class="res" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="rotace" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 1</span><span class="src">Zdroje: přednáška 2 (transformace, rotace, translace, transformační rovnice)</span></div>
+<h2>Transformace = rotace + posunutí: \( \vb{p}_2 = \mat{R}_{21}\vb{p}_1 + \vb{d}_{21} \)</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Jeden fyzický bod P má v každé bázi jiné souřadnice \( \vb{p}_i \). Transformace přepočítá souřadnice z výchozí báze do cílové. Skládá se z <b>rotace</b> (natočení bází, násobení rotační maticí) a <b>translace</b> (posun počátků, přičtení vektoru). Indexy čti <b>„kam, odkud“</b>: \( \mat{R}_{21} \) a \( \vb{d}_{21} \) převádějí z báze 1 do báze 2. Kdo indexy plete, plete i znaménka.</div>
+
+<h3 id="rotace-notace">Notace: dolní index u bodu = báze, u transformace = kam, odkud</h3>
+<div class="g3">
+<div class="card"><h4>Bod</h4><p>\( \vb{p}_1 \) = souřadnice bodu P vyjádřené v bázi 1. Bod je pořád stejný, mění se jen čísla.</p></div>
+<div class="card"><h4>Transformace</h4><p>\( \vb{p}_n = T_{nm}(\vb{p}_m) \) – z báze <i>m</i> do báze <i>n</i>. Zpětná transformace má prohozené indexy: \( T_{mn} \).</p></div>
+<div class="card"><h4>Posun počátků</h4><p>\( \vb{d}_{21} \) = vektor z počátku <b>cílové</b> báze 2 do počátku <b>výchozí</b> báze 1, vyjádřený v bázi 2.</p></div>
+</div>
+
+<h3 id="rotace-matice">Rotační matice: jak je výchozí báze natočená v cílové</h3>
+<p>Rotace „přelévá“ hodnoty mezi složkami vektoru – proto maticové násobení \( \vb{p}_2 = \mat{R}_{21}\vb{p}_1 \). Matice \( \mat{R}_{21} \) udává, <b>jak je orientovaná výchozí báze 1 v cílové bázi 2</b>; ekvivalentně: jak musím otočit cílovou bázi 2, aby splynula s bází 1. Její <b>sloupce jsou osy báze 1 zapsané v bázi 2</b> (doplněno – užitečné pro kontrolu). Elementární rotace kolem os jsou tabelované:</p>
+\[ \mat{R}_x(\alpha)=\begin{bmatrix}1&0&0\\0&\cos\alpha&-\sin\alpha\\0&\sin\alpha&\cos\alpha\end{bmatrix}\quad
+\mat{R}_y(\alpha)=\begin{bmatrix}\cos\alpha&0&\sin\alpha\\0&1&0\\-\sin\alpha&0&\cos\alpha\end{bmatrix}\quad
+\mat{R}_z(\alpha)=\begin{bmatrix}\cos\alpha&-\sin\alpha&0\\\sin\alpha&\cos\alpha&0\\0&0&1\end{bmatrix} \]
+<div class="g2">
+<div class="card"><h4>Kladný směr úhlu</h4><p>V pravotočivé soustavě podle pravé ruky: palec ve směru osy, prsty ukazují kladné otáčení (při pohledu proti ose proti směru hodinových ručiček). Všimni si, že u \( \mat{R}_y \) je mínus <b>dole</b> – to není překlep, plyne z cyklického pořadí z → x.</p></div>
+<div class="card"><h4>Vlastnosti</h4><ul><li>ortonormální: \( \mat{R}^{-1} = \mat{R}^\mathsf{T} \), \( \det\mat{R} = +1 \),</li><li>zpětná rotace: \( \mat{R}_{12} = \mat{R}_{21}^\mathsf{T} \), u elementárních \( \mat{R}_x(\alpha)^{-1} = \mat{R}_x(-\alpha) \),</li><li>skládání není komutativní: \( \mat{R}_x\mat{R}_z \ne \mat{R}_z\mat{R}_x \).</li></ul></div>
+</div>
+<div class="box example" data-t="Příklad z přednášky">
+<p>\( \vb{p}_1 = [0\ \ {-1}\ \ 2]^\mathsf{T} \), \( \vb{p}_2 = [0\ \ 2\ \ 1]^\mathsf{T} \). Osy se transformovaly takto: \( y_1 \to -z_2 \), \( z_1 \to y_2 \). Jde o rotaci kolem x o −90°:</p>
+\[ \vb{p}_2 = \mat{R}_x(-90^\circ)\,\vb{p}_1 = \begin{bmatrix}1&0&0\\0&0&1\\0&-1&0\end{bmatrix}\begin{bmatrix}0\\-1\\2\end{bmatrix} = \begin{bmatrix}0\\2\\1\end{bmatrix} \]
+<p>Kontrola sloupci: druhý sloupec [0 0 −1]ᵀ říká, že osa \( y_1 \) míří v bázi 2 do −z₂ – souhlasí.</p>
+</div>
+
+<h3 id="rotace-translace">Translace: báze stejně natočené, jen posunuté</h3>
+<p>Když bázové vektory obou systémů míří stejně (\( \mat{A}_2 = \mat{A}_1 \Rightarrow \mat{R}_{21} = \mat{I} \)), stačí přičíst posun počátků: \( \vb{p}_2 = \vb{p}_1 + \vb{d}_{21} \). Příklad z přednášky: \( \vb{p}_1 = [0\ \ {-1}\ \ 3]^\mathsf{T} \), \( \vb{d}_{21} = [0\ \ 3\ \ {-2}]^\mathsf{T} \) → \( \vb{p}_2 = [0\ \ 2\ \ 1]^\mathsf{T} \).</p>
+
+<h3 id="rotace-rovnice">Transformační rovnice: nejdřív otočit, pak posunout</h3>
+\[ \vb{p}_2 = \mat{R}_{21}\,\vb{p}_1 + \vb{d}_{21} \]
+<p>Rotace se aplikuje na souřadnice v bázi 1, posun \( \vb{d}_{21} \) už je vyjádřený v bázi 2. Řetězení dvou takových rovnic je nepřehledné (rotace ovlivní i následující posun) – proto <a href="#homogenni">homogenní souřadnice</a>.</p>
+
+<h3 id="rotace-interaktivne">Interaktivně: bod ve dvou souřadnicových systémech</h3>
+<p>Systém 2 je pevný (šedý), systém 1 je proti němu natočený o úhel α a posunutý o \( \vb{d}_{21} \). Bod P zadáváš v bázi 1 – vpravo vidíš jeho souřadnice v obou bázích a dosazení do transformační rovnice. Zkus α = 90° a ověř si, že první sloupec matice je osa x₁ zapsaná v bázi 2.</p>
+<div id="rotW"></div>
+<div id="rotOut" class="res" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="homogenni" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 1</span><span class="src">Zdroje: přednáška 2 (homogenní souřadnice a transformace), přednáška 3 (transformace v 6DOF)</span></div>
+<h2>Homogenní matice spojí rotaci i posun do jednoho násobení</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Když k vektoru přidám na konec jedničku (<b>homogenní souřadnice</b>), vejde se rotace i translace do jedné matice 4 × 4 a transformace je jen násobení: \( \vb{p}_2 = \mat{H}_{21}\vb{p}_1 \). Řetěz transformací je pak <b>součin matic</b> \( \mat{H}_{0n} = \mat{H}_{01}\mat{H}_{12}\cdots\mat{H}_{n-1,n} \) – indexy na sebe navazují jako domino. Na pořadí násobení záleží a inverze není transpozice.</div>
+
+<h3 id="homogenni-matice">Matice homogenní transformace</h3>
+<div class="vs">
+<div>
+\[ \mat{H}_{21} = \begin{bmatrix} \mat{R}_{21} & \vb{d}_{21} \\ \vb{0}^\mathsf{T} & 1 \end{bmatrix} = \begin{bmatrix} r_{11}&r_{12}&r_{13}&d_x\\ r_{21}&r_{22}&r_{23}&d_y\\ r_{31}&r_{32}&r_{33}&d_z\\ 0&0&0&1\end{bmatrix},\qquad \vb{p}^H = \begin{bmatrix}p_x\\p_y\\p_z\\1\end{bmatrix} \]
+<p>Levý horní blok 3 × 3 je rotace, pravý sloupec posun. Spodní řádek [0 0 0 1] by obecně nesl perspektivu a měřítko – v robotice je vždy takto.</p>
+</div>
+<div class="card"><h4>Elementární (triviální) matice</h4><ul><li>\( \mat{H}_{rotX}(\alpha),\ \mat{H}_{rotY}(\alpha),\ \mat{H}_{rotZ}(\alpha) \) – rotační matice doplněná nulami a jedničkou,</li><li>\( \mat{H}_{transX}(x),\ \mat{H}_{transY}(y),\ \mat{H}_{transZ}(z) \) – jednotková matice s posunem v posledním sloupci,</li><li>\( \mat{H}_{trans}(x,y,z) \) – posun ve všech osách najednou.</li></ul><p>Ve slajdech ani literatuře se homogenní vektor od obyčejného neodlišuje – z rovnice musíš poznat, jestli má na konci jedničku.</p></div>
+</div>
+
+<h3 id="homogenni-retezeni">Řetězení: indexy jako domino</h3>
+\[ \vb{p}_0 = \mat{H}_{01}\,\mat{H}_{12}\,\mat{H}_{23}\cdots\mat{H}_{n-1,n}\;\vb{p}_n = \prod_{i=0}^{n-1}\mat{H}_{i,i+1}\;\vb{p}_n \]
+<p>Vnitřní indexy se „vykrátí“ (1–1, 2–2…) a zbydou vnější: \( \mat{H}_{0n} \). Když indexy nenavazují (\( \mat{H}_{01}\mat{H}_{32} \)), je v rovnici chyba – nejspíš chybí inverze.</p>
+
+<h3 id="homogenni-poradi">Pořadí násobení: hýbej cílovou soustavou, dokud nesplyne s výchozí</h3>
+<div class="box theorem" data-t="Jak sestavit H_AB z elementárních pohybů">
+<p>Postav se do soustavy <b>A</b> (kam) a představ si, že s ní hýbeš – otáčíš a posouváš ji – dokud nesplyne se soustavou <b>B</b> (odkud). Pohyby zapisuj <b>zleva doprava v pořadí, v jakém je děláš</b>, a každý prováděj kolem / podél <b>už pohnutých os</b> (intrinsicky):</p>
+\[ \mat{H}_{AB} = \mat{H}_{\text{1. pohyb}}\;\mat{H}_{\text{2. pohyb}}\;\cdots \]
+<p>Totéž čteno zprava doleva odpovídá pohybům kolem <b>pevných</b> os soustavy A. Na tomto pravidle stojí příklad z přednášky i <a href="#kinematika-dh">DH konvence</a>.</p>
+</div>
+<div class="box example" data-t="Otočit a pak posunout, nebo naopak?">
+<p>V přednášce: \( \mat{H}_{2K} = \mat{H}_{rotZ}(\alpha)\,\mat{H}_{transX}(l_1) \), nebo \( \mat{H}_{transX}(l_1)\,\mat{H}_{rotZ}(\alpha) \)? Obecně nejde říct – rozhodne geometrie. Když od soustavy 2 ke K vede rameno délky \( l_1 \) natočené o α, musím <b>nejdřív otočit</b> (aby osa x mířila podél ramene) a <b>pak se posunout</b> po nové ose x: \( \mat{H}_{rotZ}(\alpha)\,\mat{H}_{transX}(l_1) \). Kdybych se nejdřív posunul po staré ose x, skončil bych jinde. Pro opačný směr (z K do 2) se pořadí i znaménka obrátí: \( \mat{H}_{K2} = \mat{H}_{transX}(-l_1)\,\mat{H}_{rotZ}(-\alpha) \).</p>
+</div>
+
+<h3 id="homogenni-inverze">Zpětná transformace = inverze, ne transpozice</h3>
+<p>Matice H není ortogonální (na rozdíl od R), proto \( \mat{H}^{-1} \ne \mat{H}^\mathsf{T} \). Platí:</p>
+\[ \mat{H}_{12} = \mat{H}_{21}^{-1} = \begin{bmatrix} \mat{R}_{21}^\mathsf{T} & -\mat{R}_{21}^\mathsf{T}\vb{d}_{21} \\ \vb{0}^\mathsf{T} & 1\end{bmatrix} \]
+<div class="g2">
+<div class="card"><h4>Elementární matice se invertují snadno</h4><p>\( \mat{H}_{rotX}(\alpha)^{-1} = \mat{H}_{rotX}(-\alpha) \), \( \mat{H}_{transX}(x)^{-1} = \mat{H}_{transX}(-x) \), \( \mat{H}_{trans}(x,y,z)^{-1} = \mat{H}_{trans}(-x,-y,-z) \).</p><p>Inverze součinu obrátí pořadí: \( (\mat{A}\mat{B})^{-1} = \mat{B}^{-1}\mat{A}^{-1} \). Proto se vyplatí skládat řetězy z elementárních matic.</p></div>
+<div class="card"><h4>Příklad (doplněno)</h4><p>\( \mat{H} = \mat{H}_{rotZ}(90^\circ)\,\mat{H}_{trans}(2,1,0) \) má \( \mat{R} = \mat{R}_z(90^\circ) \), \( \vb{d} = [-1\ \ 2\ \ 0]^\mathsf{T} \). Inverze: \( \mat{R}^\mathsf{T} = \mat{R}_z(-90^\circ) \), \( -\mat{R}^\mathsf{T}\vb{d} = [-2\ \ {-1}\ \ 0]^\mathsf{T} \). Kontrola: \( \mat{H}_{trans}(-2,-1,0)\,\mat{H}_{rotZ}(-90^\circ) \) dá totéž.</p></div>
+</div>
+
+<h3 id="homogenni-priklad">Složený příklad: bod přes tři ramena</h3>
+<div class="box example" data-t="Kde je bod P v soustavě B?">
+<p>Rovinný řetěz tří ramen (čísla jsou vlastní, struktura podle přednášky): \( \vb{p}_K = [2\ \ 3\ \ 0]^\mathsf{T} \), \( l_1 = 10 \), \( l_2 = 20 \), \( l_3 = 30 \), α = 45°, β = 45°, γ = 40°. Soustava 1 je proti B natočená o γ a posunutá o \( l_3 \) po nové ose x, soustava 2 proti 1 o −β a \( l_2 \), soustava K proti 2 o α a \( l_1 \):</p>
+\[ \vb{p}_B = \underbrace{\mat{H}_{rotZ}(\gamma)\mat{H}_{transX}(l_3)}_{\mat{H}_{B1}}\;\underbrace{\mat{H}_{rotZ}(-\beta)\mat{H}_{transX}(l_2)}_{\mat{H}_{12}}\;\underbrace{\mat{H}_{rotZ}(\alpha)\mat{H}_{transX}(l_1)}_{\mat{H}_{2K}}\;\vb{p}_K \]
+<p>Výsledek \( \vb{p}_B \approx [50{,}17\ \ 27{,}55\ \ 0]^\mathsf{T} \). Ověř si ho v interaktivní ukázce níže: přidej Rz 40°, Tx 30, Rz −45°, Tx 20, Rz 45°, Tx 10 a bod (2; 3; 0).</p>
+</div>
+
+<h3 id="homogenni-interaktivne">Interaktivně: skládej elementární pohyby a sleduj soustavu</h3>
+<p>Tlačítka přidávají na konec řetězu elementární matice. Šedě jsou mezilehlé soustavy, barevně výsledná. „Obrátit pořadí“ ukáže, že stejné pohyby v jiném pořadí dají jinou soustavu. Pod pohledem je výsledná matice a obraz bodu P.</p>
+<div class="calc" id="homCtl">
+<label>Úhel / délka <select id="homVal"><option value="90">90 / 1</option><option value="45" selected>45 / 0,5</option><option value="-45">−45 / −0,5</option><option value="-90">−90 / −1</option><option value="40">40 / 0,3</option></select></label>
+<div class="btns" style="grid-column:span 2" id="homAdd"><button type="button" data-m="rx">+ Rx</button><button type="button" data-m="ry">+ Ry</button><button type="button" data-m="rz">+ Rz</button><button type="button" data-m="tx">+ Tx</button><button type="button" data-m="ty">+ Ty</button><button type="button" data-m="tz">+ Tz</button></div>
+<div class="btns" id="homOps"><button type="button" data-m="rev">Obrátit pořadí</button><button type="button" data-m="undo">Zpět</button><button type="button" data-m="clr">Smazat</button><button type="button" data-m="ex">Příklad ze stránky</button></div>
+</div>
+<div id="homW"></div>
+<div id="homOut" class="res" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="poza" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 1</span><span class="src">Zdroje: přednáška 3 (Souřadnicové systémy a transformace II)</span></div>
+<h2>Póza = kde a kam: tři čísla polohy a tři (nebo víc) čísla natočení</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Robotu nestačí vědět, <i>kde</i> je bod – potřebuje vědět i <i>kam</i> míří. <b>Póza</b> (orientovaný bod, 6DOF) je šestice: 3 hodnoty polohy v nějakém souřadnicovém systému a 3 hodnoty orientace v nějaké <b>reprezentaci rotace</b>. Kreslí se jako trojice os – „prázdný“ souřadnicový systém – takže se transformuje stejně jako soustavy: homogenní maticí. Reprezentací rotace je víc a <b>vždy musím vědět, kterou používám</b> (a u úhlů i pořadí os).</div>
+
+<h3 id="poza-definice">Proč šest čísel</h3>
+<div class="g3">
+<div class="card"><h4>Orientace</h4><p>Směr je jako volný vektor bez velikosti – stačí 2 čísla (dva úhly sférického systému). Těleso se ale může točit i kolem tohoto směru – třetí číslo. Neminimální reprezentace mají čísel víc (kvaternion 4, matice 9).</p></div>
+<div class="card"><h4>Póza bodu vs. póza robota</h4><p><b>Póza koncového bodu</b> (end-point pose) = orientovaný bod v prostoru. <b>Póza manipulátoru</b> (manipulator configuration) = hodnoty všech kloubů. Česky se oboje říká póza – anglicky je to jednoznačné.</p></div>
+<div class="card"><h4>Transformace pózy</h4><p>Pózu P beru jako soustavu: \( \mat{H}_P = \mat{H}_{01}\cdots\mat{H}_{n-1,n}\mat{H}_{nP} \). Osy pózy v soustavě 0 získám aplikací \( \mat{H}_P \) na [0 0 0 1]ᵀ (počátek) a [1 0 0 1]ᵀ, [0 1 0 1]ᵀ, [0 0 1 1]ᵀ (konce os).</p></div>
+</div>
+
+<h3 id="poza-matice">Rotační matice: jednoznačná, ale nečitelná</h3>
+<p>Matice směrových kosinů (Direction Cosine Matrix) má 9 čísel, ale jen <b>3 nezávislá</b>: 3 podmínky normality a 3 ortogonality je svazují. Výhoda: jedné orientaci odpovídá právě jedna matice. Nevýhody: redundance a nulová intuice – z čísel nevyčtu, jak je těleso natočené.</p>
+
+<h3 id="poza-uhly">Úhlové reprezentace: Cardanovy a Eulerovy úhly</h3>
+<p>Orientaci popíšu třemi postupnými rotacemi kolem os. Kombinací os je 3³ = 27, ale stejná osa dvakrát po sobě nedává smysl (rotace splynou), zbývá <b>12</b>:</p>
+<div class="g2">
+<div class="card"><h4>Cardanovy úhly (Tait–Bryan) – 6 možností</h4><p>Použijí <b>všechny tři osy</b>: XYZ, XZY, YXZ, YZX, ZXY, ZYX. Sem patří <b>yaw–pitch–roll</b> (RPY, heading–elevation–bank). Název obsahuje pořadí: Roll-Pitch-Yaw = X-Y-Z, Yaw-Pitch-Roll = Z-Y-X.</p></div>
+<div class="card"><h4>(Vlastní) Eulerovy úhly – 6 možností</h4><p>První a poslední osa jsou stejné: XYX, XZX, YXY, YZY, ZXZ, ZYZ. Pozor: někde (např. MATLAB) se „Euler angles“ říká všem úhlovým reprezentacím.</p></div>
+</div>
+<h3 id="poza-intrinsic">Intrinsicky, nebo extrinsicky?</h3>
+<div class="g2">
+<div class="card"><h4>Intrinsická rotace (častá)</h4><p>Každá další rotace je kolem <b>nově vzniklých</b> (pohnutých) os. Matice se násobí zleva doprava v pořadí rotací: ZYX intrinsicky → \( \mat{R}_z(\psi)\mat{R}_y(\theta)\mat{R}_x(\varphi) \).</p></div>
+<div class="card"><h4>Extrinsická rotace (výjimečná)</h4><p>Všechny rotace kolem <b>původních, pevných</b> os. Matice se násobí v opačném pořadí: XYZ extrinsicky dá stejnou matici jako ZYX intrinsicky. Proto přednáška u RPY píše „napřed podle X, pak Y, pak Z“ a sestaví \( \mat{H}_{rotZ}\mat{H}_{rotY}\mat{H}_{rotX} \).</p></div>
+</div>
+<div class="box warning" data-t="V dokumentacích se tahle informace ztrácí">U úhlů musím znát <b>pořadí os</b> a <b>intrinsic / extrinsic</b>. Dokumentace to často neříká a systémy pak „nespolupracují“. Většinou pomůže jen test: zadat známou rotaci (např. 90° kolem jedné osy) a podívat se, co se stane. Úhly nejsou ani jednoznačné: v ZYX je (90°, 0, −90°) totéž co (−90°, 0, 90°)… pro kontrolu raději srovnávej matice.</div>
+
+<h3 id="poza-gimbal">Gimbal lock: ztráta jedné souřadnice</h3>
+<p>Když prostřední rotace srovná první a třetí osu do jedné přímky, dvě rotace dělají totéž a jeden stupeň volnosti se ztratí – <b>singularita</b> reprezentace. Typické případy:</p>
+<div class="g2">
+<div class="card"><h4>Cardanovo zápěstí (YXZ intrinsicky)</h4><p>β = +90° → \( \mat{R} \) závisí jen na \( \alpha+\gamma \); β = −90° → jen na \( \alpha-\gamma \). V yaw–pitch–roll (ZYX) nastane při pitch = ±90°.</p></div>
+<div class="card"><h4>Eulerovo zápěstí (ZYZ intrinsicky)</h4><p>β = 0 → \( \mat{R} = \mat{R}_z(\alpha+\gamma) \): první a třetí rotace jsou kolem stejné osy. Eulerovo zápěstí se staví snáz, ale gimbal lock má přímo v pracovní oblasti.</p></div>
+</div>
+<p><b>Interaktivně:</b> nastav pitch na ±90° a hýbej yaw a roll. Uvidíš, že oba posuvníky točí tělesem kolem stejné osy (a matice závisí jen na jejich součtu nebo rozdílu). Pod pohledem je tatáž orientace jako kvaternion a osa–úhel.</p>
+<div id="gimW"></div>
+<div id="gimOut" class="res" aria-live="polite"></div>
+
+<h3 id="poza-kvaterniony">Kvaterniony a osa–úhel</h3>
+<div class="g2">
+<div class="card"><h4>Jednotkový kvaternion (4 čísla)</h4><p>Rozšíření komplexních čísel se speciálním sčítáním a násobením; podrobnosti jsou mimo kurz. Rotace o úhel φ kolem jednotkové osy \( \vb{e} \): \( \vb{q} = [\cos\tfrac{\varphi}{2},\ \vb{e}\sin\tfrac{\varphi}{2}] \) (doplněno).</p><ul class="pros"><li>žádný gimbal lock ani singularity</li><li>kompaktní (4 místo 9)</li><li>ideální pro plynulou interpolaci (grafika)</li><li>levnější skládání rotací</li><li>skoro unikátní: jen \( \vb{q} \) a \( -\vb{q} \)</li></ul><ul class="cons"><li>vůbec neintuitivní, musí se normalizovat</li></ul><p>Typicky ve vnitřních výpočtech robota.</p></div>
+<div class="card"><h4>Osa–úhel (axis-angle, 4 čísla)</h4><p>Jednotkový vektor osy + úhel otočení kolem ní. Osa je vidět přímo, malé rotace jsou bez singularit.</p><ul class="pros"><li>intuitivní, kompaktní</li></ul><ul class="cons"><li>numericky nestabilní pro velké úhly</li><li>náročná interpolace</li><li>rotace nejdou přímo skládat – převod jinam a zpět</li></ul><p>Pozor na nejednoznačnost: \( \mat{R}_{\vb{e}}(\varphi) = \mat{R}_{-\vb{e}}(-\varphi) \). Používá se u koncových efektorů, kde rotace kolem osy nástroje není podstatná (laserové řezání).</p></div>
+</div>
+
+<h3 id="poza-srovnani">Co se kde používá</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Reprezentace</th><th>Čísel</th><th>Kompaktnost</th><th>Unikátnost</th><th>Stabilita</th><th>Intuitivnost</th><th>Interpolace</th></tr></thead><tbody>
+<tr><td>rotační matice</td><td>9</td><td>špatná</td><td>ano</td><td>dobrá</td><td>špatná</td><td>špatná</td></tr>
+<tr><td>Eulerovy / Cardanovy úhly</td><td>3</td><td>nejlepší</td><td>ne</td><td>singularity</td><td>nejlepší</td><td>špatná</td></tr>
+<tr><td>kvaternion</td><td>4</td><td>dobrá</td><td>skoro (±q)</td><td>dobrá</td><td>špatná</td><td>nejlepší</td></tr>
+<tr><td>osa–úhel</td><td>4</td><td>dobrá</td><td>ne</td><td>malé úhly</td><td>dobrá</td><td>náročná</td></tr>
+</tbody></table></div>
+<p>V praxi: <b>interně</b> rotační matice (když se často porovnávají pózy) nebo kvaterniony (šetření pamětí), <b>pro uživatele a ladění</b> úhly (letadlo, loď, mobilní robot) nebo osa–úhel (manipulátor a jeho koncový bod). Hodnocení v tabulce je zjednodušené podle přednášky.</p>
+</div>
+</section>
+
+<section id="skener" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 1</span><span class="src">Zdroje: přednáška 2 a 3 (příklad 3D skeneru), zadání cvičení 1</span></div>
+<h2>3D skener: každý změřený bod projde řetězem pěti soustav</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Laserový dálkoměr ve skeneru na rameni manipulátoru vrací jen vzdálenost <i>d</i> ve své ose z. Abych z tisíců měření složil mračno bodů ve světové soustavě, přiřadím každé součásti vlastní soustavu a každý bod pošlu řetězem \( \vb{p}_0 = \mat{H}_{0M}\,\mat{H}_{ME}\,\mat{H}_{ES}\,\mat{H}_{SL}\,\vb{p}_L \). Některé matice jsou <b>statické</b> (montáž), jiné se <b>mění v čase</b> (pohyb ramene, rozmítání paprsku). Totéž dělá cvičení 1 s lidarem na mobilním robotu.</div>
+
+<h3 id="skener-retezec">Soustavy a matice</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Matice</th><th>Z – do</th><th>Co popisuje</th><th>Mění se?</th></tr></thead><tbody>
+<tr><td>\( \mat{H}_{SL} = \mat{H}_{rotY}(\alpha) \)</td><td>L → S</td><td>rozmítání paprsku uvnitř skeneru, \( \alpha = 180^\circ - \gamma \)</td><td>ano, s každým měřením</td></tr>
+<tr><td>\( \mat{H}_{ES} = \mat{H}_{trans}(x_t,y_t,z_t)\,\mat{H}_{rotZ}(u_t)\mat{H}_{rotY}(v_t)\mat{H}_{rotX}(w_t) \)</td><td>S → E</td><td>uchycení skeneru na přírubu – z výkresu (52,75; −48,2; 0) mm a RPY (0°, 90°, −90°)</td><td>ne (statická)</td></tr>
+<tr><td>\( \mat{H}_{ME} = \mat{H}_{trans}(x,y,z)\,\mat{H}_{rotZ}(u)\mat{H}_{rotY}(v)\mat{H}_{rotX}(w) \)</td><td>E → M</td><td>póza koncového bodu, kterou hlásí řídicí jednotka (RPY)</td><td>ano, podle ramene</td></tr>
+<tr><td>\( \mat{H}_{0M} = \mat{H}_{trans}(x_m,y_m,z_m) \)</td><td>M → 0</td><td>umístění robota ve světě</td><td>ne</td></tr>
+</tbody></table></div>
+<p>Měřený bod je v soustavě L \( \vb{p}_L = [0\ \ 0\ \ d\ \ 1]^\mathsf{T} \) a výsledná matice je funkcí času: \( \mat{H}_{0L}(x,y,z,u,v,w,\gamma) \).</p>
+<div class="g2">
+<div class="card" id="skener-levotocivy"><h4>Past 1: skener je levotočivý</h4><p>Podle dokumentace udává skener vzdálenost ve směru z a úhel γ v rozsahu 55°–125°, ale jeho soustava je <b>levotočivá</b>, zatímco cílová soustava 0 pravotočivá. Řešení z přednášky: prohodit dvě osy (x a y). Tím se ale obrátí smysl otáčení, proto se úhel přepočte na \( \alpha = 180^\circ - \gamma \).</p></div>
+<div class="card"><h4>Past 2: nejdřív otočit, nebo posunout?</h4><p>Posun skeneru je z výkresu známý <b>v osách příruby E</b>, ne v osách skeneru. Proto \( \mat{H}_{ES} = \mat{H}_{trans}\,\mat{H}_{rot} \): nejdřív se posunu po osách E na místo skeneru, pak natočím osy. Obecně: posun zapisuji v soustavě, ve které ho znám.</p></div>
+</div>
+
+<h3 id="skener-interaktivne">Interaktivně: skenování ramenem</h3>
+<p>Zjednodušená scéna: příruba E se posouvá nad stolem s krabicí, skener S je natočený dolů a paprsek L se rozmítá v rozsahu γ. Tlačítkem ▶ se rameno pohybuje a body \( \vb{p}_0 = \mat{H}_{0L}\vb{p}_L \) se ukládají do mračna. Zaškrtni „chybně: bez α = 180° − γ“ a uvidíš, že mapa vyjde zrcadlově převrácená.</p>
+<div id="scanW"></div>
+</div>
+</section>
+
+<section id="chyby" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 1</span><span class="src">Zdroje: přednášky 2, 3, 8 a 11 (upozornění rozesetá ve slajdech), sestaveno pro tuto příručku</span></div>
+<h2>Deset chyb, kvůli kterým nesedí transformace</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Většina chyb v robotice není v algoritmu, ale v tom, <b>v jaké soustavě, jednotkách a pořadí</b> čísla jsou. Než začneš počítat, nakresli si soustavy a napiš si indexy. Než výsledek použiješ, ověř ho na jednoduchém případě (rotace o 90°, posun o 1).</div>
+<ol class="err">
+<li><b>Prohozené indexy.</b> \( \mat{H}_{21} \) převádí z 1 do 2 („kam, odkud“). Kontrola: v řetězu se vnitřní indexy musí potkat (…\( _{M}\ _{M} \)…).</li>
+<li><b>Opačné znaménko úhlu.</b> Kladný smysl dává pravá ruka kolem kladné osy. Rotace o −90° ≠ rotace o 90°; \( \mat{R}_{e}(\varphi) = \mat{R}_{-e}(-\varphi) \), proto se rotuje jen kolem kladných os.</li>
+<li><b>Stupně vs. radiány.</b> <code>cos(90)</code> v Octave, C i Pythonu počítá s 90 radiány. Převádět hned na vstupu.</li>
+<li><b>Levotočivá soustava.</b> Snímač, grafický engine nebo kamera (optická soustava: z dopředu, x doprava, y dolů) může mít jiné osy. Prohození dvou os mění i smysl otáčení.</li>
+<li><b>Špatné pořadí násobení.</b> \( \mat{A}\mat{B} \ne \mat{B}\mat{A} \). Posun zapiš v soustavě, ve které ho znáš (<a href="#homogenni-poradi">pravidlo</a>).</li>
+<li><b>Intrinsic vs. extrinsic, pořadí os.</b> „RPY“ bez pořadí a typu rotace je nejednoznačné. Ověř testem.</li>
+<li><b>Inverze transpozicí.</b> \( \mat{R}^{-1} = \mat{R}^\mathsf{T} \), ale \( \mat{H}^{-1} \ne \mat{H}^\mathsf{T} \).</li>
+<li><b>Bod vs. směr.</b> Volný vektor (rychlost, normála, směr paprsku) se nemá posouvat – v homogenních souřadnicích má na konci <b>0</b>, ne 1 (doplněno). Ve 3D bez homogenních souřadnic násob jen \( \mat{R} \).</li>
+<li><b>Statická vs. dynamická transformace.</b> Montáž senzoru se nemění, póza robota ano – a musí patřit ke stejnému <b>času</b> jako měření (časová značka, viz <a href="#komunikace-cas">Čas v komunikaci</a>).</li>
+<li><b>Data ve špatné soustavě.</b> Lineární rychlost hlášená v soustavě kola místo robota, IMU otočená na desce o 90°… Při ladění si data vždy vykresli (RViz, graf).</li>
+</ol>
+<div class="lab"><h4>Na cvičení 1</h4><ul><li>Webots, robot se snímači GPS, lidar SICK LMS, kompas a enkodér serva; cíl je mapa haly jako mračno bodů v Octave.</li><li>Je <b>povinné</b> řešit úlohu transformacemi mezi soustavami, ne „jen geometricky“.</li><li>Rozmysli si doma: kolik je soustav, jak jsou orientované, které jsou statické a které dynamické, co vrací kompas a jak vypadá jedno měření lidaru (polární → kartézské).</li><li>Diskutuj, proč jsou v mapě body tam, kde nejsou překážky (zpoždění mezi snímači, šum, chybná transformace, odrazy).</li><li>Ladit s decimací dat (třeba každé 100. měření), finální mapu až nakonec.</li></ul></div>
+</div>
+</section>
+
+<section id="manipulator" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 2</span><span class="src">Zdroje: přednáška 4 (Robotické manipulátory)</span></div>
+<h2>Manipulátor je kinematický řetězec: klouby přidávají volnost, ramena drží soustavy</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Průmyslový robot (ISO 8373) je poháněné zařízení programovatelné ve dvou a více osách, s určitou samostatností, pohybující se v omezeném prostoru kvůli úkolu. Jeho kostra je <b>kinematický řetězec</b>: <b>klouby</b> (rotační nebo posuvné) přidávají stupně volnosti a <b>dílčí ramena</b> je spojují – s každým ramenem je pevně spojená souřadnicová soustava. Rameno určí <b>polohu</b> koncového bodu, zápěstí jeho <b>orientaci</b>. Univerzální robot neexistuje; topologie se volí podle úlohy.</div>
+<div class="g3">
+<div class="card"><h4 id="manipulator-definice">Čím je průmyslový robot jiný</h4><ul><li><b>hlavně robustnost a odolnost</b> – nepřetržitý provoz, prach, teplo, chemikálie,</li><li>přesnost a opakovatelnost (desetiny mm),</li><li>rychlost a efektivita, minimum prostojů,</li><li>velikost a nosnost (desítky až stovky kg),</li><li>nižší autonomie – často záměrně „hloupé“, aby byly robustní a bezpečné.</li></ul></div>
+<div class="card"><h4>Komponenty systému</h4><ul><li><b>robotické rameno</b> (často s jednotkou servopohonů),</li><li><b>řídicí jednotka</b> – řídí pohyb, počítá kinematiku, má vlastní skriptovací jazyk,</li><li><b>teach pendant</b> – ruční polohování, ukládání poloh, jednoduché úlohy,</li><li>volitelně příslušenství (kamery), připojení do sítě (Průmysl 4.0).</li></ul></div>
+<div class="card"><h4 id="manipulator-kobot">Kolaborativní robot (kobot)</h4><p>Zkonstruovaný tak, aby mohl bezpečně pracovat v blízkosti lidí: bezpečnostní čidla, omezená rychlost a síla. Bezpečnost se posuzuje pro konkrétní aplikaci.</p><ul class="pros"><li>nemusí být v kleci</li><li>levnější a rychlejší integrace</li></ul><ul class="cons"><li>rychlost nižší až 100× (musí hned zastavit)</li><li>menší síla a nosnost</li><li>nižší přesnost (lehké, pružné slitiny)</li></ul></div>
+</div>
+
+<h3 id="manipulator-anatomie">Části kinematického řetězce</h3>
+<div class="g2">
+<div class="card"><ol><li><b>Rám (base)</b> – definuje soustavu, ve které se polohuje koncový bod.</li><li><b>Rameno (arm)</b> – zajistí polohu koncového bodu (3 DOF), ne orientaci.</li><li><b>Zápěstí (wrist)</b> – zajistí orientaci (3 DOF).</li><li><b>Efektor</b> – vyměnitelný, nezávislý na robotu: <b>úchop</b> (gripper) nebo <b>nástroj</b> (vrtačka, svářečka, stříkací pistole). Názvy: příruba (flange), end effector, EOAT.</li></ol></div>
+<div class="card"><h4>Typický šestiosý robot</h4><p>Sériový antropomorfní robot: 3 DOF paže (poloha) + 3 DOF zápěstí (orientace). Další koncepce – SCARA, kartézský, delta (paralelní) – mají jinou kinematiku, ale programují se podobně.</p></div>
+</div>
+
+<h3 id="manipulator-klouby">Typy kloubů</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Značka</th><th>Název</th><th>Pohyb</th><th>Vztah k ramenům</th></tr></thead><tbody>
+<tr><td><b>R</b></td><td>rotational</td><td>rotace</td><td>osa kolmá na vstupní i výstupní rameno (jako loket)</td></tr>
+<tr><td><b>T</b></td><td>twisting</td><td>rotace</td><td>osa rovnoběžná s oběma rameny (kroucení)</td></tr>
+<tr><td><b>V</b></td><td>revolving</td><td>rotace</td><td>vstupní rameno v ose rotace, výstupní na ni kolmé</td></tr>
+<tr><td><b>L</b></td><td>linear</td><td>posuv</td><td>výstupní rameno se vysouvá ve směru vstupního (teleskop)</td></tr>
+<tr><td><b>O</b></td><td>orthogonal</td><td>posuv</td><td>výstupní rameno kolmé na vstupní, posuv kolmo</td></tr>
+</tbody></table></div>
+<p>Ve 2D stačí rozlišit <b>rotační (R, revolute)</b> a <b>posuvný (P, prismatic)</b> kloub. Popis vztahu k ramenům je doplněný podle běžné klasifikace (Groover), přednáška uvádí obrázky.</p>
+<h3 id="manipulator-znaceni">Značení řetězce</h3>
+<p>Písmena kloubů od základny ke koncovému bodu, jen pohyblivé klouby, zápěstí za dvojtečkou: např. <b>TLR:TR</b>.</p>
+
+<h3 id="manipulator-topologie">Obvyklé topologie</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Rameno</th><th>Klouby</th><th>Pracovní prostor</th><th>Typické použití</th></tr></thead><tbody>
+<tr><td>kartézské (portálové)</td><td>LOO</td><td>kvádr</td><td>3D tisk, CNC, paletizace na portálu</td></tr>
+<tr><td>válcové (cylindrical)</td><td>TLO</td><td>dutý válec</td><td>manipulace kolem sloupu</td></tr>
+<tr><td>polární (sférické)</td><td>TRL</td><td>část koule</td><td>historické roboty (Unimate)</td></tr>
+<tr><td>kloubové (jointed arm)</td><td>TRR</td><td>složitý tvar koule</td><td>univerzální šestiosé roboty</td></tr>
+<tr><td>SCARA</td><td>VRO:T</td><td>válec / mezikruží</td><td>rychlá montáž, pick-and-place</td></tr>
+<tr><td>„kitchen“</td><td>VV</td><td>–</td><td>(uvedeno v přednášce)</td></tr>
+</tbody></table></div>
+<div class="g2">
+<div class="card"><h4 id="manipulator-zapesti">Zápěstí</h4><ul><li><b>Eulerovo (TRT)</b> – jednodušší konstrukce, ale gimbal lock (při β = 0 splývají osy 1 a 3, viz <a href="#poza-gimbal">gimbal lock</a>),</li><li><b>Cardanovo (RRT)</b> – složitější, gimbal locku se vyhýbá,</li><li>dále sférické (RRR) a planární (RRL).</li></ul></div>
+<div class="card"><h4>Interaktivně: topologie v 3D</h4><p>Vyber topologii a hýbej třemi klouby. Sleduj, jaký tvar opisuje koncový bod (stopa) – to je hrubý tvar pracovního prostoru.</p></div>
+</div>
+<div id="topoW"></div>
+<details id="manipulator-historie"><summary>Milníky a výrobci <span class="pill">pro zajímavost</span></summary><div>
+<ul><li>1937 první průmyslový robot podle ISO (G. P. Taylor, ze stavebnice Meccano, 5 DOF, jediný motor a reléově spínané převodovky, řízen děrnou páskou),</li><li>1956 založení Unimation, 1961 Unimate pro General Motors, 1969 Stanford Arm, 1978 PUMA,</li><li>70.–80. léta: masivní nasazení v automobilkách (svařování, lakování, montáž), 1994 norma ISO 8373, 2000s roboti mimo automotive a koboti.</li></ul>
+<p>Výrobci podle přednášky: <b>ABB</b> spolehlivost a životnost, <b>Epson</b> přesnost, rychlost (SCARA), <b>FANUC</b> kompletní řešení aplikací (svařování, obrábění), <b>KUKA</b> modularita, <b>Universal Robots</b> kolaborativita a jednoduché ovládání.</p>
+</div></details>
+</div>
+</section>
+
+<section id="parametry" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 2</span><span class="src">Zdroje: přednáška 4 (zásadní parametry manipulátoru)</span></div>
+<h2>Nejdřív rozmysli, na co robota chceš, pak ho kupuj</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Šestiosý kloubový robot je nejflexibilnější a nejdražší, ale ne vždy nejlepší. Výběr určují: kinematická koncepce, <b>počet stupňů volnosti</b>, <b>pracovní prostor</b>, <b>přesnost</b> (pravdivost a opakovatelnost), rychlost a zrychlení, nosnost, způsob řízení pohybu (PTP / CP) a pohon. K tomu napojení na stávající systémy, zkušenosti firmy a dostupnost příslušenství.</div>
+<div class="g3">
+<div class="card" id="parametry-dof"><h4>Stupně volnosti (DOF, počet os)</h4><ul><li>bod v rovině ≥ 2 DOF, bod v prostoru ≥ 3 DOF, plná kontrola pózy ≥ 6 DOF,</li><li>víc DOF (pojezd po kolejnici, úchop…) = <b>redundance</b>: umožní obejít singularity, zrychlit, snížit zrychlení,</li><li>přídavné DOF často v nástroji (vrtačka).</li></ul></div>
+<div class="card" id="parametry-prostor"><h4>Pracovní prostor</h4><p>Oblast, kam robot dosáhne (working envelope). Často menší, než by člověk čekal, a nemusí být ani spojitá. Závisí na koncepci, DOF, délkách ramen a rozsazích kloubů.</p></div>
+<div class="card"><h4>Rychlost, zrychlení, nosnost</h4><p>Maximální rychlost a zrychlení kloubů určují délku cyklu; při malém zrychlení se max. rychlosti na krátké dráze nedosáhne. Nosnost (payload) záleží na zrychlení (hybnost) i na místě v prostoru. Přesnost při vysoké rychlosti často není definovaná.</p></div>
+</div>
+
+<h3 id="parametry-presnost">Pravdivost, preciznost, přesnost</h3>
+<div class="g3">
+<div class="card"><h4>Pravdivost (trueness)</h4><p>Dříve správnost. Odchylka skutečné polohy od požadované – <b>systematická chyba</b> (jako absolutní chyba). Výrobce ji většinou neuvádí; lze ji zlepšit kalibrací nebo vnější zpětnou vazbou.</p></div>
+<div class="card"><h4>Preciznost (precision)</h4><p>Dříve shodnost, u robotů <b>opakovatelnost</b> (repeatability). Jak blízko sebe jsou polohy při stejném zadání – <b>rozptyl</b>. Výrobcem nejčastěji udávaný parametr, a zásadní, protože ho neovlivníme.</p></div>
+<div class="card"><h4>Přesnost (accuracy)</h4><p>Souhrnný pojem = pravdivost + preciznost. Vysoká přesnost potřebuje obojí. Česká terminologie se ustálila až 2008 – v praxi si význam ověř přes anglický termín.</p></div>
+</div>
+<p><b>Interaktivně:</b> nastav systematickou chybu a rozptyl a sleduj, které ze tří vlastností robot splňuje.</p>
+<div id="accW"></div>
+<div class="g2">
+<div class="card"><h4>Co přesnost ovlivňuje: převod</h4><ul><li><b>přímý pohon</b> (direct drive) – bez převodovky, ale motor potřebuje velký moment,</li><li><b>převodovka</b> (gear drive) – mohou vznikat vůle,</li><li><b>harmonická převodovka</b> – eliminuje vůli (sama o sobě přesnost nezaručí, ale pomůže).</li></ul></div>
+<div class="card"><h4>…a tuhost ramen (compliance)</h4><p>Jak moc se koncový bod pohne při vnější síle. Lze částečně kompenzovat modelem (znalost zátěže a dynamiky trajektorie) nebo měřením vnějších veličin.</p></div>
+</div>
+
+<h3 id="parametry-pohyb">Řízení pohybu a pohon</h3>
+<div class="g2">
+<div class="card"><h4>PTP vs. CP</h4><ul><li><b>Point to point (PTP, diskrétní)</b> – definované jsou jen body, pohyb mezi nimi ne. Umí každý robot.</li><li><b>Continuous path (CP, spojitý)</b> – definovaný i pohyb mezi body (přímka, kružnice, spline); složitější a někdy nemá řešení (singularita na dráze). Neumí každý robot.</li><li>Jiný význam (např. Epson): PTP = v bodě zastaví, CP = bodem projede plynule.</li></ul></div>
+<div class="card"><h4>Napájení motorů</h4><ul><li><b>elektrické</b> – rychlejší, slabší, rotační; ne do výbušného prostředí,</li><li><b>hydraulické</b> – silnější, pomalejší, posuvné; i do výbušného prostředí.</li></ul></div>
+</div>
+</div>
+</section>
+
+<section id="kinematika" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 2</span><span class="src">Zdroje: přednáška 4 (řízení manipulátoru, přímá a inverzní kinematika, singularity); odvození 2R ramene a Jakobiánu doplněno</span></div>
+<h2>Přímá kinematika je řetěz matic, inverzní je hledání kloubů – a singularity hlídají obě</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>Přímá úloha</b>: z kloubových souřadnic <b>q</b> spočítám pózu koncového bodu – řetězem homogenních matic, nejčastěji podle <b>DH konvence</b>. Má vždy právě jedno řešení. <b>Inverzní úloha</b>: k požadované póze najít <b>q</b> – nelineární, analyticky jen pro jednoduché koncepce, často víc řešení nebo žádné. Proto se řeší iteračně přes <b>Jakobián</b>. <b>Singularity</b> jsou místa, kde robot ztrácí stupeň volnosti nebo potřebuje nekonečnou rychlost kloubů.</div>
+
+<h3 id="kinematika-rizeni">Od napětí na motorech k póze</h3>
+<div class="g3">
+<div class="card"><h4>Soustava „manipulátor“</h4><p>V každém kloubu motor s enkodérem (poloha \( q_n \)). Vstup: napětí <b>u</b> (n prvků), stav: kloubové souřadnice <b>q</b> a jejich derivace, výstup: póza <b>P</b> (6DOF). Napětím ovládám rychlost \( \dot q_n = h_n(u_n) \), pózu \( \vb{P} = f(\vb{q}, \theta) \) určuje kinematika s parametry stroje θ.</p></div>
+<div class="card"><h4>Ovládání kloubů napětím</h4><p>Panel n páček jako u bagru: řídím rychlost, systém je stále v pohybu, bez zpětné vazby nedosáhnu přesné polohy. U šestiosého ramene se téměř nepoužívá.</p></div>
+<div class="card"><h4>Regulace kloubů</h4><p>Regulátor polohy \( R_n \) pro každý kloub dovede motor do žádané \( q_{zn} \) – typicky tak, aby všechny klouby dojely <b>současně</b>. Robot je stabilní (zastaví), ale póza pořád „sama vyplyne“ – vstupů je tolik, kolik kloubů.</p></div>
+</div>
+
+<h3 id="kinematika-prima">Přímá úloha: odhad pózy z kloubů</h3>
+<p>Skutečnou pózu neznám (mohu ji jen externě změřit), proto ji <b>odhaduji</b> modelem \( \tilde{\vb{P}} = \tilde f(\vb{q}_z, \theta) \) – tím přesněji, čím přesněji znám parametry stroje (délky, offsety). Funkce je jednoznačná: jedné kombinaci kloubů odpovídá jedna póza. Počítá se homogenními transformacemi.</p>
+
+<h3 id="kinematika-dh">DH konvence: čtyři parametry na kloub</h3>
+<div class="vs">
+<div>
+\[ \mat{A}_i = \mat{H}_{rotZ}(\theta_i)\;\mat{H}_{transZ}(d_i)\;\mat{H}_{transX}(a_i)\;\mat{H}_{rotX}(\alpha_i) \]
+<ul><li>\( \theta_i \) – <b>kloubový úhel</b> (joint angle): otočení kolem \( z_{i-1} \), u rotačního kloubu proměnná,</li><li>\( d_i \) – posun podél \( z_{i-1} \) (u posuvného kloubu proměnná),</li><li>\( a_i \) – posun podél nové osy \( x_i \),</li><li>\( \alpha_i \) – <b>zkroucení</b> (link twist): otočení kolem \( x_i \).</li></ul>
+<p>Celá kinematika: \( \mat{H}_{0n} = \mat{A}_1\mat{A}_2\cdots\mat{A}_n \) – přesně <a href="#homogenni-poradi">pravidlo pohybů zleva doprava</a>.</p>
+</div>
+<div class="card"><h4>Podmínky a další konvence</h4><p>DH lze použít jen když osa \( x_i \) je <b>kolmá</b> na \( z_{i-1} \) a zároveň ji <b>protíná</b>. Jinak jiná konvence: Khalil–Kleinfinger (4 DOF/kloub, i uzavřené a paralelní řetězce), Sheth–Uicker (6 DOF/kloub), Hayati–Roberts. Nejpoužívanější je DH.</p><div class="box warning" data-t="Názvy d a a">V literatuře i podkladech se názvy „délka ramene“ a „předsunutí (offset)“ u \( d \) a \( a \) prohazují. Pamatuj si geometrii: <b>d podél z</b>, <b>a podél x</b>.</div></div>
+</div>
+<p><b>Interaktivně:</b> rameno RRR (antropomorfní, jako první tři osy šestiosého robota) zadané DH tabulkou. Klouby hýbou soustavami 1–3; pod pohledem je tabulka a výsledná matice \( \mat{H}_{03} \).</p>
+<div id="dhW"></div>
+<div id="dhOut" class="res" aria-live="polite"></div>
+
+<h3 id="kinematika-inverzni">Inverzní úloha: víc řešení, nebo žádné</h3>
+<p>Analytická inverze \( \tilde f^{-1} \) vyžaduje vyřešit nelineární soustavu rovnic – jde jen pro jednoduché koncepce (např. SCARA). I tam má obvykle <b>víc řešení</b> (loket nahoře / dole). Ukázka pro rovinné rameno 2R s délkami \( l_1, l_2 \) (doplněno):</p>
+<div class="g2">
+<div class="card"><h4>Přímá úloha 2R</h4>\[ x = l_1\cos\theta_1 + l_2\cos(\theta_1+\theta_2),\qquad y = l_1\sin\theta_1 + l_2\sin(\theta_1+\theta_2) \]</div>
+<div class="card"><h4>Inverzní úloha 2R</h4>\[ \cos\theta_2 = \frac{x^2+y^2-l_1^2-l_2^2}{2l_1l_2},\qquad \theta_2 = \pm\arccos(\cdot) \]\[ \theta_1 = \operatorname{atan2}(y,x) - \operatorname{atan2}(l_2\sin\theta_2,\ l_1 + l_2\cos\theta_2) \]<p>Znaménko θ₂ volí jedno ze dvou řešení. Když \( |\cos\theta_2| &gt; 1 \), bod je mimo dosah.</p></div>
+</div>
+<h3 id="kinematika-2r">Interaktivně: rameno 2R – obě řešení a singularita</h3>
+<p>V režimu IK táhni cíl (posuvníky x, y): plnou čarou zvolené řešení, čárkovaně druhé. Vpravo je determinant Jakobiánu \( \det\mat{J} = l_1l_2\sin\theta_2 \) – blíží se nule, když se rameno natáhne nebo složí (θ₂ = 0° nebo 180°). Tam robot ztrácí schopnost pohybu ve směru ramene.</p>
+<div id="ik2W"></div>
+<div id="ik2Out" class="res" aria-live="polite"></div>
+
+<h3 id="kinematika-singularity">Kinematické a souřadnicové singularity</h3>
+<div class="g2">
+<div class="card"><h4>Kinematická singularita</h4><p>Výjimečný bod spojitého průběhu – inverzní úloha má víc (často nekonečně mnoho) řešení nebo žádné; analyticky se často projeví dělením nulou. Projevy:</p><ul><li>víc řešení inverzní úlohy,</li><li>spojitý pohyb by vyžadoval <b>nekonečnou rychlost</b> kloubu (skok z +180° na −180°),</li><li><b>ztráta stupně volnosti</b> – robot se nemůže pohnout v některém směru.</li></ul></div>
+<div class="card" id="kinematika-souradnicove"><h4>Souřadnicová singularita</h4><p>Příčinou je <b>nespojitost kloubových souřadnic</b>: kloub se nemůže točit dokola (kabely), má omezený rozsah. Kloub 1 nemůže jít z −174° na +174° přes 180°, musí to vzít přes 0° – skoro celou otáčku. Výsledek: nepředvídatelný „kroutivý“ pohyb.</p></div>
+</div>
+<div class="box tip" data-t="Co s tím udělá řídicí jednotka">Kinematiku za tebe většinou počítá řídicí jednotka. Při <b>víc řešeních</b> vybere to nejbližší aktuální póze (nepoznáš to). Při potřebě <b>nekonečné rychlosti</b> zvolí max. bezpečnou – robot nečekaně <b>zpomalí</b> v singulárním bodě. <b>Souřadnicové</b> singularity nezvládne: hlásí „nedosažitelná póza“ (např. CP po přímce přes singularitu) nebo se překvapivě kroutí mezi body.</div>
+
+<h3 id="kinematika-jakobian">Jakobián: inverze přes derivaci</h3>
+<p>Místo analytické inverze se použije iterace s derivací \( \tilde f \). Derivace vícerozměrné funkce je matice parciálních derivací – <b>Jakobián</b> \( \mat{J}(\vb{q},\theta) \). Říká, jak malé změny kloubů změní polohu a orientaci efektoru:</p>
+\[ \dot{\vb{P}} = \mat{J}(\vb{q},\theta)\,\dot{\vb{q}}, \qquad \Delta\vb{q} \approx \mat{J}^{-1}\Delta\vb{P} \]
+<div class="g3">
+<div class="card"><h4>Výhody</h4><ul><li>matice čísel → běžná inverze,</li><li>singularitu poznám hned: J je singulární (det J = 0) a iteraci zastavím,</li><li>„zadarmo“ kartézské rychlosti a z inverze žádané rychlosti kloubů.</li></ul></div>
+<div class="card"><h4>Pozor</h4><p>Je to lokální linearizace – stabilní jen pro <b>malá ΔP</b>. Pro velký krok iterace nemusí konvergovat; proto se jde po malých krocích.</p></div>
+<div class="card"><h4>2R ramen (doplněno)</h4>\[ \mat{J} = \begin{bmatrix} -l_1s_1-l_2s_{12} & -l_2s_{12}\\ l_1c_1+l_2c_{12} & l_2c_{12}\end{bmatrix} \]<p>\( \det\mat{J} = l_1l_2\sin\theta_2 \).</p></div>
+</div>
+</div>
+</section>
+
+<section id="programovani" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 2</span><span class="src">Zdroje: přednáška 5 (Programování robotických manipulátorů), zadání cvičení 2</span></div>
+<h2>Program manipulátoru je posloupnost waypointů, pohybových instrukcí a souřadnicových systémů</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Robot se programuje <b>online</b> (teach pendantem přímo na buňce) nebo <b>offline</b> (v simulaci podle 3D modelu); v praxi se kombinuje. Program ukládá jen pár <b>pracovních bodů</b> – přechod mezi nimi určuje <b>interpolace</b> (kloubová J, lineární L, kruhová C) a režim projetí (FINE / CNT). Body se vztahují k systémům World, Tool a User, a proto musí být správně definovaný <b>TCP</b>. Průmyslová robotika je stále silně vendor-specific – jazyk i názvy se liší výrobce od výrobce.</div>
+
+<h3 id="programovani-konfigurace">Struktura vs. konfigurace, C-space</h3>
+<div class="g3">
+<div class="card"><h4>Kinematická struktura</h4><p>Typ a uspořádání kloubů – dané konstrukcí.</p><h4>Konfigurace q</h4><p>Aktuální hodnoty kloubových souřadnic – množina zobecněných souřadnic, která jednoznačně určuje geometrický stav robotu.</p></div>
+<div class="card"><h4>Konfigurační prostor (C-space)</h4><p>Množina všech konfigurací; dimenze = počet DOF. <b>C-obstacle</b> = konfigurace, ve kterých robot koliduje s překážkou nebo sám se sebou. <b>Volný prostor</b> = C-space bez C-obstacle = přípustné konfigurace. Plánovače (RRT) hledají cestu právě tady.</p></div>
+<div class="card"><h4>Typické úlohy</h4><p>Pick-and-place, (de)paletizace, svařování, lepení, lakování, montáž, machine tending (obsluha strojů), inspekce.</p></div>
+</div>
+
+<h3 id="programovani-metody">Online a offline programování</h3>
+<div class="g2">
+<div class="card"><h4>Online (teach pendant, hand-guiding)</h4><ol><li>najeď robotem do pracovní pózy,</li><li>ulož bod,</li><li>opakuj pro všechny body,</li><li>vytvoř skript se sekvencí bodů.</li></ol><ul class="pros"><li>rychlé pro jednoduché aplikace, doladění na skutečném přípravku, nepotřebuji přesný model</li></ul><ul class="cons"><li>zdlouhavé pro dlouhé trajektorie, drahé – odstávka buňky</li></ul></div>
+<div class="card"><h4>Offline (simulace)</h4><p>3D model → programování → simulace → postprocessing → nasazení → kalibrace. Souvisí s <b>digitálním dvojčetem</b>. Software: FANUC ROBOGUIDE, ABB RobotStudio, KUKA.Sim, Epson RC+, UR PolyScope; napříč výrobci RoboDK.</p><ul class="pros"><li>bez odstávky výroby, testování a optimalizace složitých úloh</li></ul><ul class="cons"><li>náročné nastavení; přesnost závisí na modelu a kalibraci, body se často dolaďují</li></ul></div>
+</div>
+<div class="g2" id="programovani-pendant">
+<div class="card"><h4>Teach pendant</h4><ul><li><b>E-Stop</b> – nouzové zastavení,</li><li><b>povolovací zařízení</b> (dead man's switch), typicky třípolohové – pohyb jen ve <b>střední</b> poloze; puštění i zmáčknutí naplno zastaví,</li><li>přepínač převzetí kontroly, displej, krokování programu, reset,</li><li>omezení max. rychlosti (override).</li></ul></div>
+<div class="card"><h4>Režimy</h4><p>Ruční režim T1 (omezená rychlost, s povolovacím zařízením) pro výuku a ladění, automatický režim pro běh programu. Na cvičení: override max. 30 % bez vyučujícího, při běhu vždy dva lidé a jeden u STOP.</p></div>
+</div>
+
+<h3 id="programovani-interpolace">Pohyb mezi body: J, L, C</h3>
+<div class="g3">
+<div class="card"><h4>Joint (J)</h4><p>Klouby se synchronizovaně přesunou do cílové konfigurace. Dráha nástroje obecně <b>není přímka</b>. Rychlé, bez problémů se singularitami.</p></div>
+<div class="card"><h4>Linear (L)</h4><p>Nástroj (TCP) jede po <b>úsečce</b>. Klouby se hýbou složitě a závisle – inverzní kinematika v každém kroku; může narazit na singularitu.</p></div>
+<div class="card"><h4>Circular (C)</h4><p>Nástroj jede po kruhovém oblouku, typicky zadaném průchozím bodem.</p></div>
+</div>
+<p><b>Interaktivně:</b> rameno 2R jede mezi body A a B. Porovnej stopu nástroje při kloubové a lineární interpolaci.</p>
+<div id="interpW"></div>
+<div class="g2" id="programovani-cnt">
+<div class="card"><h4>Navazování segmentů</h4><ul><li><b>Exact stop (FINE)</b> – robot na bodě úplně zastaví.</li><li><b>Continuous (CNT)</b> – řídicí systém zaoblí přechod mezi segmenty; rychlejší, plynulejší, ale bodu se přesně nedosáhne.</li><li>Souřadnice bodů absolutní nebo relativní.</li></ul></div>
+<div class="card" id="programovani-souradnice"><h4>Souřadnicové systémy robota</h4><ul><li><b>kloubové</b> – úhly / délky kloubů; jednoduché, ale málo intuitivní pro úlohy vůči výrobku,</li><li><b>kartézské</b> – x, y, z + rotace (pozor na formát: Eulerovy úhly ≠ RPY…): <b>World</b> (báze robota / buňky), <b>Tool</b> (vztaženo k efektoru), <b>User</b> (definovaný uživatelem, např. na přípravku),</li><li>převod mezi nimi = přímá / inverzní kinematika.</li></ul></div>
+</div>
+
+<h3 id="programovani-tcp">Tool center point</h3>
+<div class="g2">
+<div class="card"><p><b>TCP</b> je pracovní bod nástroje (střed gripperu, svářecí tryska) definovaný vůči přírubě. Bez správné transformace příruba → TCP nefunguje systém Tool a chyby se projeví hlavně při <b>změně orientace</b> nástroje (robot se točí kolem špatného bodu).</p></div>
+<div class="card"><h4>Kalibrace („učení“) TCP</h4><ul><li>orientace nástroje = orientace příruby: robot do <b>3</b> různých póz se špičkou ve stejném bodě,</li><li>jiná orientace: <b>6</b> póz,</li><li>pózy musí být dostatečně odlišné – podobné vedou na nepřesný výsledek. Při známých rozměrech lze TCP zadat přímo.</li></ul></div>
+</div>
+
+<h3 id="programovani-io">Vstupy, výstupy a jazyky</h3>
+<div class="g2">
+<div class="card"><h4>I/O řídicí jednotky</h4><p>Senzory (přítomnost výrobku), kamery, ovládání nástroje, bezpečnost, indikace, synchronizace s linkou; typicky větví program. FANUC R-30iB: GPIO digitální DI/DO a skupinové GI/GO, analogové AI/AO, Robot I/O v zápěstí, panelové a periferní I/O. Dnes často i průmyslové sítě (PROFINET).</p></div>
+<div class="card"><h4>Programovací jazyky</h4><ul><li>nativní: FANUC <b>TP</b> a KAREL, ABB <b>RAPID</b>, KUKA <b>KRL</b>, UR PolyScope a <b>URScript</b>, Epson <b>SPEL+</b>,</li><li>obecné jazyky přes SDK/API nebo ROS 2,</li><li>robot jen se skripty a logika v nadřazeném PLC (IEC 61131-3),</li><li>grafické a low-code programování.</li></ul></div>
+</div>
+
+<h3 id="programovani-fanuc">FANUC TP v kostce</h3>
+<div class="g2">
+<div class="card"><h4>Pohybová instrukce</h4><p class="mono">J P[1] 50% FINE<br>L PR[2] 200mm/sec CNT50</p><ul><li>typ: <b>J</b> kloubově, <b>L</b> přímka, <b>C</b> / <b>A</b> oblouk,</li><li>cíl: <b>P[]</b> lokální bod programu, <b>PR[]</b> poziční registr,</li><li>rychlost: % max. (J), mm/sec, cm/min, deg/sec (L, C, A), nebo doba sec/msec,</li><li>režim: <b>FINE</b> zastaví, <b>CNT0–100</b> projede (víc = větší zaoblení).</li></ul></div>
+<div class="card"><h4>Registry</h4><ul><li><b>R[]</b> číselné (globální proměnné), nepřímo <code>R[R[2]]</code>,</li><li><b>PR[]</b> poziční – kartézská póza nebo klouby (i konfigurace a rámec),</li><li><b>AR[]</b> argumenty volaného programu, <b>SR[]</b> řetězcové.</li></ul></div>
+</div>
+<pre><code class="language-text" data-file="RBM_PICK.TP">  1:  !Najeď nad díl, uchop, přenes ;
+  2:  LBL[1] ;
+  3:  J P[1] 50% FINE ;
+  4:  WAIT DI[1]=ON ;            ! čekej na přítomnost dílu
+  5:  L P[2] 200mm/sec FINE ;
+  6:  CALL HAND_CLOSE ;
+  7:  WAIT 0.50(sec) ;
+  8:  L P[1] 500mm/sec CNT50 ;
+  9:  J P[3] 50% CNT50 ;
+ 10:  L P[4] 200mm/sec FINE ;
+ 11:  CALL HAND_OPEN ;
+ 12:  R[1]=R[1]+1 ;
+ 13:  IF R[1]&lt;10,JMP LBL[1] ;</code></pre>
+<p class="src">Vlastní ukázka sestavená z instrukcí v přednášce (podmínka, skok, čekání, volání, registry). Cyklus lze napsat i <code>FOR R[2]=1 TO 10 … ENDFOR</code>, podmínku blokově <code>IF … THEN … ELSE … ENDIF</code>.</p>
+
+<h3 id="programovani-bezpecnost">Bezpečnost je věc celé buňky</h3>
+<div class="g3">
+<div class="card"><h4>Princip</h4><p>Robot sám bezpečnost aplikace nezajistí. Posuzuje se celá buňka na základě <b>analýzy rizik</b> (ČSN EN ISO 10218-1 roboty, 10218-2 aplikace a buňky).</p></div>
+<div class="card"><h4>Opatření</h4><ul><li>oddělující: plot, kryt, blokované dveře,</li><li>senzory: optické závory, bezpečnostní laserové skenery, rohože,</li><li>safety-rated funkce: sledování zón a rychlosti, protective stop (vs. E-stop), bezpečnostní I/O a safety PLC (FANUC DCS),</li><li>E-Stopy.</li></ul></div>
+<div class="card"><h4>Koboty</h4><p>Měří a omezují síly a momenty. <b>Kolaborativní není robot sám, ale aplikace</b>, ve které člověk a robot za daných podmínek sdílejí prostor. Kobot není automaticky bezpečný pro každý nástroj.</p></div>
+</div>
+
+<h3 id="programovani-planovani">Pokročilé plánování a vidění</h3>
+<div class="g3">
+<div class="card"><h4>Plánování trajektorie</h4><p>Běžný teach-and-playback jen interpoluje. Autonomní aplikace počítají IK, limity kloubů, dosažitelnost, vyhýbají se singularitám, drží orientaci (lakování). Algoritmy: A* (deterministický), RRT (náhodný) – viz <a href="#planovani">Plánování</a>.</p></div>
+<div class="card"><h4>Kolize a optimalizace</h4><p>Statické překážky ve fázi plánování, dynamické se musí detekovat (reaktivní plánování); i self-collision. Trajektorie = geometrie + časový průběh: min. čas nebo energie, hladkost (omezení rychlosti, zrychlení a <b>ryvu</b> – derivace zrychlení), spliny.</p></div>
+<div class="card" id="programovani-vize"><h4>Vision systémy</h4><p>Kamera (RGB, stereo, RGB-D, lidar), kalibrace vnitřní i vnější (do soustavy robota), <b>eye-to-hand</b> (kamera pevně) vs. <b>eye-in-hand</b> (na robotu). Použití: větvení programu, korekce souřadnic, 3D bin picking (6D póza), třídění, inspekce, zarovnání.</p></div>
+</div>
+<div class="lab"><h4>Na cvičení 2 (FANUC)</h4><ul><li><b>Úloha A</b> (fyzický robot, ve dvojici, 15 min): ruční režim T1, pohyb v systémech <b>Joint</b> a <b>World</b>, program s názvem začínajícím <b>RBM</b>, aspoň 3 body, pohyb <b>J i L</b>, uchopení gripperem (<code>HAND_OPEN</code> / <code>HAND_CLOSE</code> přes CALL v MACRO), test v T1, pak automaticky s vyučujícím.</li><li><b>Úloha B</b> (ROBOGUIDE, LR Mate 200iD/4S, R-30iB): dva objekty Fixtures, náklad jako Part, program se ≥ 4 stavy, J i L, Pickup a Drop; zkoušet rychlost a FINE vs. CNT, nechat v cyklu.</li><li><b>Příprava</b> (hodnocená, 1–2 strany A4 na PC): Education Cell, Joint vs. World, registry, instrukce (pohyb, smyčky, větvení, rutiny), spuštění a krokování, práce v ROBOGUIDE.</li></ul></div>
+</div>
+</section>
+
+<section id="mobilni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 3</span><span class="src">Zdroje: přednáška 6 (Základní problémy mobilní robotiky)</span></div>
+<h2>Mobilní robot řeší pořád tři otázky: Kde jsem? Kam jedu? Jak se tam dostanu?</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Mobilní robot se dokáže <b>svým přičiněním přemístit</b>. Aby to dělal sám, potřebuje <b>model prostředí</b> (předem daný nebo vytvořený), <b>senzory</b>, jejich analýzu a <b>plán</b> se schopností pohybu. Vše spojuje smyčka <b>vnímání – myšlení – akce</b>: senzory → extrakce informací → lokalizace a mapa → plánování → řízení → pohyb. Smyčka běží stále dokola a každá část jinou rychlostí.</div>
+<div class="g3">
+<div class="card" id="mobilni-taxonomie"><h4>Podle prostředí</h4><ul><li><b>UGV</b> (Unmanned Ground Vehicle) – kolové, pásové, kráčející,</li><li><b>UAS / UAV</b> (Unmanned Aircraft Systems / Vehicles) – drony, letadla, VTOL,</li><li><b>UUV</b> (Unmanned Underwater Vehicles) – lodě, ponorky, podvodní drony.</li></ul></div>
+<div class="card" id="mobilni-otazky"><h4>Tři otázky → tři úlohy</h4><ul><li><b>Kde jsem?</b> → lokalizace,</li><li><b>Kam jedu?</b> → cíl a model prostředí (mapa),</li><li><b>Jak se tam dostanu?</b> → plánování a řízení.</li></ul></div>
+<div class="card"><h4>Proč autonomie</h4><p>Signál ze Země k Marsu jde 3–22 minut jedním směrem – joystickem rover neřídíš (Perseverance si cestu plánuje sám). DARPA Grand Challenge 2004: žádné auto nedojelo (nejdál ~12 km z ~240 km); o rok později 5 vozidel, vyhrál Stanley. Sklady (Kiva), vysavače a sekačky řeší stejné tři otázky.</p></div>
+</div>
+<h3 id="mobilni-smycka">Smyčka vnímání – myšlení – akce</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Blok</th><th>Co dělá</th><th>Metody</th><th>Typická frekvence</th><th>Kapitola</th></tr></thead><tbody>
+<tr><td>Senzory</td><td>fyzikální veličiny → surová data</td><td>enkodéry, IMU, kamera, lidar, hloubková kamera, GNSS</td><td>podle senzoru</td><td><a href="#proprio">vnitřní</a>, <a href="#extero">vnější</a></td></tr>
+<tr><td>Extrakce informací</td><td>surová data → měření, příznaky</td><td>filtrace, detekce překážek, příznaky</td><td>–</td><td><a href="#extero">vnější senzory</a></td></tr>
+<tr><td>Lokalizace</td><td>kde jsem</td><td>odometrie, IMU, MCL, GNSS, landmarky</td><td>desítky Hz</td><td><a href="#odometrie">odometrie</a>, <a href="#lokalizace">odhad stavu</a></td></tr>
+<tr><td>Mapování</td><td>jak vypadá okolí</td><td>grid, voxel, mračno bodů, topologická, sémantická</td><td>–</td><td><a href="#mapy">mapy</a></td></tr>
+<tr><td>Plánování cesty</td><td>kudy pojedu</td><td>Dijkstra, A*, RRT</td><td>~1 Hz nebo při změně mapy</td><td><a href="#planovani">plánování</a></td></tr>
+<tr><td>Trajektorie a řízení</td><td>plán → akční zásah motorů</td><td>PID, DWA, elastic band, MPC</td><td>stovky Hz (motory)</td><td><a href="#rizeni">lokální řízení</a>, <a href="#podvozky">podvozky</a></td></tr>
+</tbody></table></div>
+<p>Lokalizace a mapování současně = <b>SLAM</b> (výsledek: mapa + poloha). Všechny bloky propojuje komunikace (<a href="#komunikace">P10</a>) a software, typicky ROS 2 (<a href="#ros2">P11</a>).</p>
+<div class="fun"><b class="k">Pro zajímavost.</b> Většina algoritmů je starší než studenti: Dijkstra 1959 (podle autora vymyšlen za 20 minut v kavárně), Kalmanův filtr 1960 (navigace Apolla), A* 1968 (robot Shakey), occupancy grid 1985, Dynamic Window 1997, RRT 1998, Monte Carlo lokalizace 1999, Stanley 2005, autonomní jízda Perseverance 2021. Posunul se hlavně výpočetní výkon a senzory.</div>
+</div>
+</section>
+
+<section id="odometrie" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 3</span><span class="src">Zdroje: přednáška 6 (lokalizace, dead reckoning, fúze dat, Kalmanův filtr v 1D)</span></div>
+<h2>Dead reckoning skládá polohu z malých kroků – a s nimi i chyby</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>Lokalizace</b> = odhad polohy a orientace robota z dat senzorů, tedy odhad transformace robot → svět. Nejjednodušší je <b>dead reckoning</b>: ze známé počáteční pozice integruji rychlosti (nebo zrychlení). Je rychlý, levný a dostupný vždy, ale <b>chyba se kumuluje bez omezení</b>. Proto se kombinuje (fúzuje) s absolutními zdroji – GNSS, mapa, landmarky – typicky Kalmanovým filtrem.</div>
+<div class="g3">
+<div class="card"><h4>Druhy lokalizace</h4><ul><li><b>dead reckoning</b>: odometrie z enkodérů, inerciální navigace, odometrie z lidaru a kamery,</li><li><b>ve známé mapě</b>: Monte Carlo (částicový filtr),</li><li><b>bez mapy</b>: SLAM,</li><li><b>GPS / GNSS</b>; prostředí bez GPS = GPS-denied.</li></ul></div>
+<div class="card"><h4>Dead reckoning</h4><ul class="pros"><li>jednoduchý algoritmus, nízká výpočetní náročnost, rychlost</li><li>data jsou vždy (na rozdíl od GPS); počátek může být lokální [0, 0, 0], nemusí být georeferencovaný</li></ul><ul class="cons"><li>kumulace chyb bez externí korekce</li><li>citlivost na prostředí – těžko odhadnout velikost chyby (kovarianci)</li></ul></div>
+<div class="card"><h4>Fúze zdrojů</h4><ul><li><b>GPS</b> – nepřesná, ale časově stálá; nespojitá, ne všude,</li><li><b>odometrie</b> – nepřesná, časově nestálá (drift), spojitá, všude,</li><li><b>IMU</b> – jako odometrie, navíc extrémně rychlá.</li></ul><p>Kombinace zlepší přesnost a sníží nejistotu.</p></div>
+</div>
+
+<h3 id="odometrie-model">Kinematický model: krok za krokem</h3>
+<div class="vs">
+<div><p>Stav robota v rovině: poloha x, y a natočení θ (kam míří „nos“). Za krok Δt ujede \( d = v\,\Delta t \) ve směru natočení a otočí se o \( \omega\,\Delta t \):</p>
+\[ x_{k+1} = x_k + v\,\Delta t\cos\theta_k,\quad y_{k+1} = y_k + v\,\Delta t\sin\theta_k,\quad \theta_{k+1} = \theta_k + \omega\,\Delta t \]
+<p>Rozklad vzdálenosti do os je obyčejná transformace vektoru (P2). Rychlost v a úhlovou rychlost ω měří enkodéry kol (<a href="#podvozky-diferencialni">diferenciální podvozek</a>), ω také gyroskop.</p></div>
+<div class="box example" data-t="Příklad z přednášky" id="odometrie-priklad"><p>v = 1 m/s, Δt = 1 s, otáčka 90° za krok. Start (0; 0; 0°) → 1 m rovně (1; 0; 0°) → 1 m a otočka (2; 0; 90°) → 1 m nahoru (2; 1; 90°) → 1 m a otočka (2; 2; 180°) → 1 m doleva (1; 2; 180°). Krok 3: \( x_3 = 2 + 1\cdot\cos 90^\circ = 2 \), \( y_3 = 0 + 1\cdot\sin 90^\circ = 1 \).</p></div>
+</div>
+<h3 id="odometrie-chyba">Proč se chyba sčítá</h3>
+<p>Gyroskop s biasem +5 °/s: po každém kroku je vypočtené θ o 5° větší, po 5 s o 25°. Každý další krok míří trochu jinam – chyba úhlu se „násobí“ ujetou vzdáleností. V příkladu z přednášky je po 5 s vypočtená poloha asi 0,48 m od skutečné a každý další metr rovně přidá ~0,42 m (sin 25°). <b>Bez externí korekce roste chyba neomezeně.</b></p>
+<h3 id="odometrie-interaktivne">Interaktivně: dead reckoning s chybou gyroskopu</h3>
+<p>Robot jede čtverec po 1 m krocích. Zelená = skutečnost, barva předmětu = výpočet s biasem gyroskopu a chybou měřítka kol. Sleduj, jak rychle se dráhy rozcházejí.</p>
+<div id="drW"></div>
+<div id="drOut" class="res" aria-live="polite"></div>
+
+<h3 id="odometrie-fuze">Kalmanův filtr v 1D: věř víc tomu, kdo míň šumí</h3>
+<div class="vs">
+<div><p><b>Predikce</b> – model pohybu posune odhad, nejistota roste. <b>Korekce</b> – měření přitáhne odhad k sobě podle toho, jak moc mu věříme:</p>
+\[ \hat x = x_\text{pred} + K\,(z - x_\text{pred}),\qquad K = \frac{\sigma^2_\text{pred}}{\sigma^2_\text{pred} + \sigma^2_\text{měř}},\qquad \sigma^2 = (1-K)\,\sigma^2_\text{pred} \]
+<p>Příklad z přednášky: odometrie μ = 10 m, σ = 2 m; GNSS 12 m, σ = 1 m → K = 4 / 5 = 0,8, odhad 11,6 m, σ ≈ 0,89 m. <b>Výsledek je přesnější než každý zdroj zvlášť.</b> Kalmanův filtr předpokládá lineární model a gaussovský šum; nelineární varianty EKF a UKF jsou v kapitole <a href="#lokalizace-kalman">Odhad stavu</a>.</p></div>
+<div class="card"><h4>Interaktivně: fúze dvou měření</h4><div id="kf1Ctl"></div><div id="kf1W"></div></div>
+</div>
+</div>
+</section>
+
+<section id="mapy" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 1</span><span class="src">Zdroje: přednáška 6 (mapování), přednáška 12 (planning space), zadání cvičení 1</span></div>
+<h2>Mapa je model prostředí: mřížka, krychle, graf nebo význam</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Mapování vytváří reprezentaci okolí z exteroceptivních senzorů (lidar, kamera). <b>Globální mapa</b> nese znalost (kam chci jet), <b>lokální mapa</b> informaci (nenarazit do překážky, která v globální mapě není). Reprezentace se liší přesností, pamětí a tím, jak snadno se v nich plánuje. Základem je vždy transformace měření senzoru do soustavy světa – přesně to dělá <a href="#chyby">cvičení 1</a>.</div>
+<div class="g2">
+<div class="card" id="mapy-grid"><h4>Grid (mřížková) mapa</h4><p>Prostor zjednodušený na ekvidistantní 2D síť buněk: obsazeno / volno / neznámo, nebo pravděpodobnost obsazenosti a průjezdnost.</p><ul class="pros"><li>jednoduchá, nízká náročnost (záleží na rozlišení), snadné plánování</li><li>outdoor: výšková mapa (elevation) → průjezdnost (traversability)</li></ul><ul class="cons"><li>nelze zanést překážky, které jde podjet; pro drony jen při konstantní výšce</li></ul></div>
+<div class="card" id="mapy-voxel"><h4>3D voxelová mapa</h4><p>Analogie mřížky ve 3D – prostor rozdělený na krychle. Univerzální pro všechna prostředí, ale náročná na paměť. Řešení: <b>octree</b> – každý uzel se dělí na 8 poduzlů jen tam, kde obsahuje různorodá data (obsazeno i volno). Implementace OctoMap.</p></div>
+<div class="card" id="mapy-topo"><h4>Topologická mapa</h4><p><b>Graf</b>: uzly = místa (místnost, křižovatka), hrany = vztahy (vzdálenost, náročnost terénu). Jednoduchá reprezentace velkých prostředí, snadno se sdílí mezi roboty. Nemá ale detail – kombinuje se s grid mapou kvůli vyhýbání se překážkám.</p></div>
+<div class="card" id="mapy-semanticka"><h4>Sémantická mapa</h4><p>Geometrie (grid, voxely) + <b>význam</b> částí prostoru z klasifikace obrazu nebo lidaru. Robot rozumí prostoru: vyhne se vodě, preferuje cestu před trávou, bezpečněji spolupracuje s lidmi.</p></div>
+</div>
+
+<h3 id="mapy-costmap">Mapy pro plánování: hodnoty buněk</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Mapa</th><th>Rozměr</th><th>Hodnoty</th></tr></thead><tbody>
+<tr><td>occupancy grid</td><td>2D, pravděpodobnostní</td><td>neznámo −1, volno 0, obsazeno 100; mezi nimi pravděpodobnost</td></tr>
+<tr><td>costmap</td><td>2D, uint8 0–255</td><td>volno 0, obsazeno (lethal) 254, neznámo 255; mezi nimi cena podle zvolené funkce (inflace)</td></tr>
+<tr><td>grid map</td><td>2,5D, float</td><td>libovolná veličina: výška, rozptyl, normály, riziko</td></tr>
+<tr><td>OctoMap</td><td>3D, octree</td><td>v každém uzlu: neznámo / obsazeno / volno</td></tr>
+</tbody></table></div>
+<div class="g2">
+<div class="card"><h4>Vrstvená mapa</h4><p>Každý typ senzoru plní vlastní vrstvu, další algoritmy (segmentace, riziko, inflace, zóny, výška) další vrstvy. Vrstvy se slučují podle pravidel (minimum, maximum, funkce), některé hierarchicky dřív než jiné. Plánovač preferuje buňky s nižší cenou.</p></div>
+<div class="card"><h4>Inflace</h4><p>Cena kolem obsazené buňky klesá exponenciálně se vzdáleností d (r = poloměr robota):</p>\[ c(d) = (c_\text{lethal} - 1)\,\mathrm{e}^{-k\,(d - r)} \]<p>Pravděpodobnostní alternativa: <b>Conditional Value-at-Risk</b> – cena podle nejhorších (1 − α) % případů.</p></div>
+</div>
+<h3 id="mapy-graf">Z mřížky graf</h3>
+<p>Pro plánování v grafu (<a href="#planovani">Dijkstra, A*</a>): každá volná buňka = uzel, hrany k sousedům ve <b>4-okolí</b> (cena 1) nebo <b>8-okolí</b> (diagonála √2 ≈ 1,41). Překážky se <b>nafouknou</b> o poloměr robota – pak lze robota plánovat jako bod (konfigurační prostor). Indoor: cena = vzdálenost; outdoor: vzdálenost × náročnost terénu (sklon, tráva, bláto). Mřížka 100 × 100 m s buňkou 10 cm má milion uzlů – proto záleží, kolik jich algoritmus musí prozkoumat.</p>
+</div>
+</section>
+
+<section id="podvozky" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 3</span><span class="src">Zdroje: přednáška 7 (Podvozky a kinematika mobilních robotů); vzorce diferenciálního a Ackermannova podvozku doplněny (přednáška je odkazuje do doprovodných materiálů)</span></div>
+<h2>Uspořádání kol určuje, kolika směry se robot může hýbat</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Kinematika se zabývá pohybem bez ohledu na síly (vztah rychlostí a polohy), dynamika silami a momenty. <b>Přímá úloha</b>: z rychlostí kol spočítám pohyb robota; <b>inverzní</b>: jaké rychlosti kol potřebuji pro požadovaný pohyb. Robot je <b>holonomní</b>, když má tolik stupňů volnosti rychlosti, kolik poloha (v rovině 3). Diferenciální podvozek (2 DOF) holonomní není – nemůže jet bokem.</div>
+<div class="g3">
+<div class="card"><h4>Druhy mobilních robotů</h4><ul><li><b>koloví</b> – dvě a víc hnaných kol + pasivní,</li><li><b>kráčející</b> – bipedi, kvadrupedi, hexapodi,</li><li><b>létající</b> – drony, letadla, vrtulníky, VTOL.</li></ul><p>Jazykově: <i>kolové roboty</i> (neživotné, neautonomní stroj) vs. <i>koloví roboti</i> (autonomní stroj).</p></div>
+<div class="card"><h4>Klíčové problémy</h4><ul><li><b>trakce</b> – síla mezi koly a povrchem,</li><li><b>stabilita</b> – rozmístění kol, těžiště, algoritmus (balanční robot),</li><li><b>manévrovatelnost</b>,</li><li><b>řízení</b>.</li></ul></div>
+<div class="card"><h4>Zdroje chyb v kinematice</h4><ul><li>nepřesně změřené rozměry a rychlosti kol,</li><li>prostředí: nerovnosti, změny adheze, prokluz,</li><li>model předpokládá ideální podmínky, nelinearity.</li></ul></div>
+</div>
+
+<h3 id="podvozky-kola">Druhy kol a konfigurace</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Kolo</th><th>Pohyb</th><th>Vlastnosti</th></tr></thead><tbody>
+<tr><td>pevné (standard)</td><td>dopředu / dozadu kolem své osy</td><td>jednoduché, horší manévrovatelnost</td></tr>
+<tr><td>řízené (steered)</td><td>natáčení mění směr (Ackermann)</td><td>složitější řízení, omezená manévrovatelnost</td></tr>
+<tr><td>castor (pasivní otočné)</td><td>osa otáčení mimo osu kola</td><td>podpěrné kolo</td></tr>
+<tr><td>všesměrové (omni)</td><td>do všech směrů bez otáčení robota</td><td>vysoká manévrovatelnost, nízká trakce, opotřebení</td></tr>
+<tr><td>mecanum</td><td>jako omni, válečky pod 45°</td><td>lepší trakce, složitější konstrukce</td></tr>
+</tbody></table></div>
+<p>Stabilitu zajišťuje kontakt všech kol se zemí; tříkolová konfigurace je nejjednodušší stabilní. I dvoukolový robot může být stabilní – gyroskop a regulace (balancování).</p>
+
+<h3 id="podvozky-dof">Stupně volnosti a holonomnost</h3>
+<div class="g2">
+<div class="card"><h4>DOF rychlosti</h4><ul><li>diferenciální: <b>2</b> (dopředu/dozadu, rotace kolem z),</li><li>všesměrový: <b>3</b> (dopředu, do strany, rotace),</li><li>UAS: <b>6</b> (x, y, z, roll, pitch, yaw).</li></ul></div>
+<div class="card" id="podvozky-holonomie"><h4>Holonomnost</h4><p>Holonomní ⇔ DOF rychlosti = DOF polohy (rovina 3, prostor 6). Holonomní: všesměrový podvozek, dron, člověk – libovolný pohyb bez skládání manévrů. <b>Neholonomní</b>: diferenciální (nemůže kolmo na kola), Ackermann – záleží na pořadí pohybů (parkování).</p></div>
+</div>
+
+<h3 id="podvozky-diferencialni">Diferenciální podvozek</h3>
+<div class="vs">
+<div><p>Dvě nezávisle poháněná kola (levé, pravé), případně pasivní kolo pro stabilitu. Stejné rychlosti → rovně; rozdílné → zatáčí směrem k pomalejšímu kolu; opačné → otáčení na místě. Pro rozchod kol b (doplněno):</p>
+\[ v = \frac{v_R + v_L}{2},\qquad \omega = \frac{v_R - v_L}{b},\qquad R = \frac{v}{\omega} = \frac{b}{2}\,\frac{v_R+v_L}{v_R-v_L} \]
+\[ v_R = v + \frac{\omega b}{2},\qquad v_L = v - \frac{\omega b}{2} \]
+<p>R je poloměr zatáčení ke středu nápravy, okamžitý střed otáčení (ICR) leží na ose kol. Rychlost kola \( v = r_\text{kola}\,\omega_\text{kola} \).</p></div>
+<div class="card"><h4>Výhody a nevýhody</h4><ul class="pros"><li>jednoduchost, otáčení na místě – ideální indoor</li><li>více kol = lepší stabilita, trakce, rozložení hmotnosti</li></ul><ul class="cons"><li>se 4+ koly zatáčí smykem (skid-steer): spotřeba, opotřebení pneumatik</li><li>manévrovatelnost ve složitém terénu</li></ul></div>
+</div>
+<p><b>Interaktivně:</b> nastav rychlosti kol a spusť. Robot kreslí stopu, křížek je okamžitý střed otáčení.</p>
+<div id="diffW"></div>
+
+<h3 id="podvozky-ackermann">Ackermannův podvozek</h3>
+<div class="vs">
+<div><p>Natáčená přední kola: <b>vnitřní kolo se natočí víc než vnější</b>, aby osy všech kol mířily do jednoho středu otáčení na prodloužené zadní nápravě. Kola nekloužou, drží trakci a stabilitu. Pro rozvor L, rozchod w a poloměr R (ke středu zadní nápravy, doplněno):</p>
+\[ \delta_\text{in} = \arctan\frac{L}{R - w/2},\qquad \delta_\text{out} = \arctan\frac{L}{R + w/2},\qquad R = \frac{v}{\omega} \]
+<p>Rychlosti kol jsou úměrné jejich vzdálenosti od středu otáčení (\( v_i = \omega\,r_i \)).</p>
+<ul class="pros"><li>stabilita a přilnavost, malé opotřebení pneumatik</li></ul><ul class="cons"><li>složitá konstrukce, nižší manévrovatelnost (minimální poloměr)</li></ul></div>
+<div><div id="ackW"></div></div>
+</div>
+
+<h3 id="podvozky-vsesmerovy">Všesměrový, kráčející a létající</h3>
+<div class="g3">
+<div class="card"><h4>Všesměrový podvozek</h4><p>Omni nebo mecanum kola: dopředu, do stran, diagonálně, otáčení – nezávisle na natočení (holonomní, 3 DOF).</p><ul class="cons"><li>náročná konstrukce a řízení</li><li>nízká trakce – jen rovná podlaha uvnitř</li></ul></div>
+<div class="card" id="podvozky-kracejici"><h4>Kráčející roboti</h4><p>Bodové kontakty se zemí, inspirace biologií. Bipedi – výborná manévrovatelnost, obtížná stabilita; kvadrupedi – dobrá manévrovatelnost, větší stabilita; hexapodi – statická i dynamická stabilita, složitá koordinace. <b>Nejlepší prostupnost terénem</b> (díry, svahy, překážky).</p></div>
+<div class="card" id="podvozky-letajici"><h4>Létající roboti</h4><ul><li><b>multirotory</b> – vznášení, manévrovatelnost, stísněné prostory; krátká výdrž,</li><li><b>pevná křídla</b> – rychlost, dolet, účinnost; nevznese se na místě, potřebuje plochu,</li><li><b>VTOL</b> – kombinace, složitější konstrukce.</li></ul></div>
+</div>
+<h3 id="podvozky-kvadrokoptera">Kvadrokoptéra: vše řídí otáčky čtyř motorů</h3>
+<div class="g2">
+<div class="card"><p>Konstrukce X nebo +, dva motory CW a dva CCW – vyrovnávají reakční momenty. Motory BLDC řízené ESC (Electronic Speed Controller), vrtule s parametry průměr a stoupání.</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Pohyb</th><th>Jak</th></tr></thead><tbody>
+<tr><td>stoupání / klesání</td><td>všechny motory rychleji / pomaleji</td></tr>
+<tr><td>vpřed (pitch)</td><td>zadní motory rychleji, přední pomaleji → náklon dopředu</td></tr>
+<tr><td>do strany (roll)</td><td>rozdíl levé a pravé strany</td></tr>
+<tr><td>otočení (yaw)</td><td>rozdíl dvojic CW a CCW: CW otočení = rychleji CCW motory, pomaleji CW</td></tr>
+</tbody></table></div>
+</div>
+<details id="podvozky-motory"><summary>Motory v mobilní robotice (DC, BLDC, krokový)</summary><div>
+<p>Elektromotor mění elektrickou energii na mechanickou díky <b>Lorentzově síle</b> na vodič s proudem v magnetickém poli. Rotor (pohyblivý, na hřídeli), stator (pevný), vinutí (cívky vytvářející pole).</p>
+<ul><li><b>DC s kartáči</b> – komutátor a uhlíkové kartáče obracejí proud v rotoru; jednoduché řízení, ale opotřebení a nižší účinnost.</li><li><b>BLDC</b> – bez kartáčů, vinutí statoru přepíná elektronika; vyšší účinnost (drony).</li><li><b>Krokový</b> – otáčí se v pevných krocích podle sekvence buzení vinutí; přesné polohování bez snímače (3D tiskárny, CNC, menší manipulátory).</li></ul>
+</div></details>
+</div>
+</section>
+
+<section id="proprio" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 3</span><span class="src">Zdroje: přednáška 8 (Proprioceptive sensors in mobile robotics), zadání cvičení 3</span></div>
+<h2>Vnitřní senzory měří robota samotného: klouby, kola, proudy, natočení</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>Sensing</b> = získat a změřit fyzikální veličinu; <b>perception</b> = zpracovat ji, spojit s dalšími zdroji a udělat z ní odhad stavu nebo mapu. <b>Proprioceptivní</b> senzory měří stav těla robota a vztah jeho částí (enkodér, IMU, proud motoru, teplota), <b>exteroceptivní</b> okolí (lidar, kamera). V robotice je <i>interocepce</i> prakticky synonymum propriocepce (pojmy pocházejí z neurověd). U každého senzoru sleduji jednotky, soustavu a převody – data ve špatné soustavě jsou častá chyba.</div>
+<div class="g3">
+<div class="card"><h4>Kde je najdeš</h4><ul><li>ADC – napětí baterie,</li><li>enkodér / resolver – poloha a rychlost kloubů a kol,</li><li>driver motoru – proud, napětí, effort (síla, moment),</li><li>IMU – úhlová rychlost, zrychlení, orientace,</li><li>taktilní – kontakt, síla, tlak,</li><li>teplota – téměř v každé komponentě.</li></ul></div>
+<div class="card"><h4>K čemu data jsou</h4><ul><li><b>odhad stavu</b> – kinematicko-inerciální odometrie, interakce s objekty, fúze (Kalman, factor graph),</li><li><b>adaptace</b> – kluzký povrch, náhlé síly (MPC, učení),</li><li><b>telemetrie</b> – vizualizace a ladění; sbírat co nejvíc dat.</li></ul></div>
+<div class="card"><h4>Příklad chyby z přednášky</h4><p>Lineární rychlost hlášená ve <b>špatné soustavě</b> – robot pak v odometrii „jede bokem“. Odhalí to až vizualizace telemetrie.</p></div>
+</div>
+
+<h3 id="proprio-adc">AD převodník: vzorkování a kvantování</h3>
+<div class="vs">
+<div><p>Sám není senzor, ale je jádrem většiny senzorů – převede analogovou veličinu na číslo ve dvou krocích: <b>vzorkování</b> (čas) a <b>kvantování</b> (amplituda).</p>
+<ul><li>vzorkovací frekvence \( f_s \ge 2 f_\text{max} \) (Nyquist–Shannon), jinak aliasing,</li><li>rozlišení B bitů (efektivní ENOB), kvantizační chyba \( Q = \pm\dfrac{V_\text{max}-V_\text{min}}{2\cdot 2^B} \) (± půl LSB),</li><li>vstupní rozsah, SNR \( = 10\log\frac{P_s}{P_n} \) dB, dynamický rozsah; u napětí \( 20\log\frac{V_1}{V_2} \),</li><li>další chyby: offset, zesílení, linearita, šum, jitter,</li><li>typy: sigma-delta, SAR, dvojitá integrace, pipelined, flash.</li></ul>
+<p>Příklad z přednášky: ADS1115 (16 bit, 8–860 SPS, sigma-delta, I²C) měří baterii 32–42 V – vstup snese jen jednotky voltů, proto <b>dělič</b>: \( U_\text{bat} = U_\text{ADC}\,\dfrac{R_1+R_2}{R_2} \).</p></div>
+<div class="card"><h4>Kalkulačka: dělič a kvantování</h4><div id="adcCtl"></div><div id="adcOut" class="out" aria-live="polite"></div></div>
+</div>
+
+<h3 id="proprio-enkoder">Resolver a enkodér: poloha a rychlost</h3>
+<div class="g3">
+<div class="card"><h4>Resolver</h4><p>Analogový: rotační transformátor, rotor indukuje do dvou vinutí statoru napětí úměrná sin θ a cos θ; \( \theta = \operatorname{atan2}(\sin\theta,\cos\theta) \) – absolutní poloha. Odolný (teplota, vibrace, prach, radiace), ale potřebuje zpracování signálu a ADC.</p></div>
+<div class="card"><h4>Inkrementální enkodér</h4><p>Digitální, jen <b>relativní</b> poloha – počet pulzů od počáteční polohy (referenci musím hlídat). <b>Kvadraturní</b> výstup A a B posunuté o čtvrt periody: z pořadí hran poznám směr, počítáním všech hran 4× vyšší rozlišení.</p></div>
+<div class="card"><h4>Absolutní enkodér</h4><p>Každá poloha má unikátní kód – typicky <b>Grayův kód</b>, kde se mezi sousedními polohami mění jediný bit (žádné falešné mezistavy při přechodu). Principy: optický, magnetický, indukční, kapacitní, odporový, mechanický.</p></div>
+</div>
+<p><b>Interaktivně:</b> kvadraturní signály A a B při otáčení vpřed a vzad. Sleduj, který kanál předbíhá.</p>
+<div class="btns" id="quadDir"><button type="button" data-v="1" class="on">Vpřed</button><button type="button" data-v="-1">Vzad</button></div>
+<div id="quadW"></div>
+
+<h3 id="proprio-prepocet">Z inkrementů na úhel a z otáček na rad/s</h3>
+<div class="vs">
+<div><p>Driver obvykle hlásí polohu v inkrementech P (případně i počet otáček R) a rychlost v ot/min S – často <b>na straně motoru, před převodovkou</b>:</p>
+\[ \alpha = \frac{2\pi\left(R + \dfrac{P}{\text{rozlišení}}\right)}{\text{převod}}\ \text{[rad]},\qquad \omega = \frac{2\pi S}{60\cdot\text{převod}}\ \text{[rad/s]} \]
+<p><b>Effort</b> = společný pojem pro sílu (posuv, N) a moment (rotace, N·m). Když driver nedá moment přímo, odhadnu ho z proudu: \( \tau = k_\tau I \).</p>
+<p>Parametry: rozlišení (inkrementální pulzy / čítání na otáčku, absolutní bity na otáčku, resolver jmenovitá přesnost), max. rychlost, max. výstupní frekvence.</p></div>
+<div class="card"><h4>Kalkulačka</h4><div id="encCtl"></div><div id="encOut" class="out" aria-live="polite"></div></div>
+</div>
+<h3 id="proprio-driver">Driver: ovládá motor a hlásí, co se děje</h3>
+<div class="g2">
+<div class="card"><p><b>Nejjednodušší</b> driver jen napájí motor bez zpětné vazby – regulační smyčku a měření dělá mikrokontrolér. <b>Kompletní</b> driver reguluje polohu, rychlost i proud a po standardní sběrnici (CAN, EtherCAT, RS-485) vrací data z enkodéru, proud a napětí.</p></div>
+<div class="card"><p>Příklad z přednášky: <b>EPOS4</b> (kola robota) – 10–15 V, 5 A, motory DC i EC, inkrementální i SSI absolutní enkodér, regulace polohy, rychlosti a proudu, komunikace CAN. Sleduj: podporu snímače, typ motoru a převodovky, napětí a proud.</p></div>
+</div>
+
+<h3 id="proprio-imu">IMU: gyroskop a akcelerometr</h3>
+<div class="g3">
+<div class="card"><h4>Gyroskop – úhlová rychlost</h4><ul><li><b>mechanický</b> – setrvačník v kardanovém závěsu drží osu (zachování momentu hybnosti),</li><li><b>MEMS</b> – kmitající hmotička; při otáčení na ni působí Coriolisova síla \( \vb{F}_C = -2m\,\vb{\omega}\times\vb{v} \) kolmo na kmity, výchylka ∼ úhlová rychlost,</li><li><b>optický</b> – dva paprsky v opačném směru po kruhu; Sagnacův jev: \( \Delta L = \omega\,4\pi r^2/c \).</li></ul></div>
+<div class="card"><h4>Akcelerometr – zrychlení</h4><p>Seismická hmota na pružině se při zrychlení vychýlí. Snímání: <b>piezoelektrické</b> (napětí), <b>piezorezistivní</b> (odpor), <b>kapacitní</b> (kapacita). Většinou MEMS. V klidu měří tíhové zrychlení: +9,81 m/s² <b>nahoru</b> (REP-103).</p></div>
+<div class="card"><h4>IMU</h4><p>Gyroskop + akcelerometr ve 3 osách, často i magnetometr, barometr, GNSS a vlastní fúze (orientace). Parametry: integrované senzory, výstupní frekvence, přesnost a stabilita (bias stability), fúze. Příklad: XSENS MTi-680G – 2000 °/s, 10 g, RTK GNSS, roll/pitch/yaw 0,2° RMS, až 400 Hz.</p></div>
+</div>
+<details id="proprio-dalsi"><summary>Taktilní a teplotní senzory</summary><div>
+<p><b>Taktilní</b>: nejjednodušší je binární kontakt (nárazník); jemnější měří normálovou a smykovou sílu nebo tlak – mechanicky, piezorezistivně, piezoelektricky, opticky, kapacitně, magneticky. Protože se dotýkají okolí, řadí se někdy i mezi exteroceptivní.</p>
+<p><b>Teplota</b>: odporové, termistory, termočlánky, polovodičové – ve výpočetních jednotkách, senzorech i motorech. Zajímá nás teplota vnitřku robota, proto je zde mezi proprioceptivními.</p>
+</div></details>
+<div class="lab"><h4>Na cvičení 3 (IMU na desce FEKTbot)</h4><ul><li>IMU <b>ICM-42688-P</b> (akcelerometr, gyroskop, teploměr) na I²C1, adresa <b>0x69</b>; mikrokontrolér Raspberry Pi Pico W v Arduino IDE.</li><li>Driver doplníš sám podle datasheetu: konfigurace, čtení, převod na <b>SI</b> (m/s², rad/s), offset gyroskopu (kalibrace v klidu).</li><li>Rozsahy, ODR a filtr (šířka pásma, řád) zvolíš a <b>zdůvodníš</b> podle varianty (vodováha, vibrace, nárazy, dron…). Užší filtr = menší šum, ale větší zpoždění.</li><li>Zjistíš orientaci os IMU vůči robotu (REP-103: X dopředu, Y doleva, Z nahoru).</li><li>Hodnotí se pochopení: odpovědi podložené čísly z datasheetu nebo vlastního měření, předpověď dopadu změny.</li></ul></div>
+</div>
+</section>
+
+<section id="extero" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 1</span><span class="src">Zdroje: přednáška 9 (Exteroceptive sensors in mobile robotics), zadání cvičení 1</span></div>
+<h2>Vnější senzory měří vzdálenost a obraz okolí – a každý ve své soustavě</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Vzdálenost se měří čtyřmi principy: <b>doba letu</b> (ToF), <b>fázový posuv / FMCW</b>, <b>Dopplerův jev</b> (spíš rychlost) a <b>triangulace</b> (geometrie). Médium je zvuk (sonar, ultrazvuk) nebo elektromagnetické vlnění (radar, IR, kamera, laser). Výsledek – bod v polárních souřadnicích nebo pixel s hloubkou – je vždy v soustavě senzoru a musí se transformovat do soustavy robota a světa.</div>
+
+<h3 id="extero-blizkost">Přiblížení (proximity) vs. vzdálenost</h3>
+<div class="g2">
+<div class="card"><h4>Snímače přiblížení</h4><p>Bezkontaktně zjistí přítomnost objektu blízko (normy IEC 60947-5-2). Obvykle binární výstup.</p><ul><li><b>magnetické</b> – magnetorezistivní (velmi citlivé, mm–cm) a Hallovy (\( V_H = B\,I/(n\,t\,q) \)), na feromagnetika,</li><li><b>indukční</b> – vířivé proudy v kovu mění impedanci, mm,</li><li><b>kapacitní</b> – změna kapacity, i nekovy, velmi přesné,</li><li><b>fotoelektrické</b> (a ultrazvukové): jednocestné (through-beam, nejspolehlivější, nejdelší dosah), reflexní s odrazkou (retro-reflective, nezávisí na barvě objektu), difúzní přímý odraz (závisí na objektu, ale je samostatný).</li></ul></div>
+<div class="card" id="extero-metody"><h4>Měření vzdálenosti</h4>
+<table class="formulas">
+<tr><td>ToF jednosměrně</td><td>\( d = \Delta t\,c \) – přijímač na cíli, synchronizované hodiny</td></tr>
+<tr><td>ToF tam a zpět</td><td>\( d = \Delta t\,\dfrac{c}{2} \) – vícecestné odrazy</td></tr>
+<tr><td>fázový posuv</td><td>\( d = \Delta\theta\,\dfrac{\lambda}{4\pi} \)</td></tr>
+<tr><td>FMCW (v = 0)</td><td>\( d = \Delta f\,\dfrac{c\,T}{2B},\ B = f_\text{max}-f_\text{min} \)</td></tr>
+<tr><td>Doppler</td><td>\( v = \Delta f\,\dfrac{c}{2f\cos\theta} \)</td></tr>
+<tr><td>triangulace 1D</td><td>\( d = \dfrac{f\,L}{x} \)</td></tr>
+</table>
+<p>Zvuk: nejistá rychlost (teplota), široký kužel (nižší přesnost), pomalý, obtížné časové značky.</p></div>
+</div>
+
+<h3 id="extero-triangulace">Triangulace: stereo a strukturované světlo</h3>
+<div class="vs">
+<div><p><b>Stereovize</b>: dvě kalibrované a rektifikované kamery se základnou b vidí stejný bod posunutý o <b>disparitu</b> \( d = u_L - u_R \). Hloubka:</p>
+\[ z = \frac{f\,b}{d} \]
+<p>Funguje venku, ale selhává ve tmě a na plochách bez textury – <b>problém korespondence</b> (které dva pixely jsou tentýž bod): příznaky (Harris, SIFT, SURF, FAST, ORB), párování, ICP, RANSAC, Structure from Motion, bundle adjustment.</p>
+<p><b>Strukturované světlo</b>: projektor vrhá známý IR vzor, kamera vidí jeho deformaci – disparita vůči vzoru. Funguje i bez textury a ve tmě, venku slunce vzor přebije.</p>
+<p>Všechny metody kromě stereovize jsou <b>aktivní</b> (vysílají). Kdo se chce skrýt, musí měřit <b>pasivně</b>.</p></div>
+<div class="card"><h4>Kalkulačka: stereo</h4><div id="stCtl"></div><div id="stOut" class="out" aria-live="polite"></div><p class="src">Malá disparita = velká vzdálenost a velká nejistota: chyba 1 px vzdálené body hodně posune.</p></div>
+</div>
+
+<h3 id="extero-sonar">Sonar a radar</h3>
+<div class="g2">
+<div class="card"><h4>SONAR</h4><p>Jeden z nejstarších dálkoměrů, dnes hlavně pod vodou; infra- až ultrazvuk. Pulzní (ToF), CTFM (jako FMCW, citlivý na Doppler), Dopplerův (rychlost vůči vodě / dnu), skenovací (široký svislý paprsek rotuje). Parametry: rozsah, rozlišení, zorné pole, rychlost skenu, rozhraní.</p></div>
+<div class="card"><h4>RADAR</h4><p>Hlavně FMCW a Doppler, mmWave kolem 80 GHz; ADAS v autech. <b>Odolný vůči prachu a mlze</b>. Imaging radar – víc vysílačů a beamforming → 2D/3D obraz. Parametry: rozsah, rozlišení (vzdálenost, úhel), SNR, výstup.</p></div>
+</div>
+
+<h3 id="extero-kamera">Kamera: 3D scéna zploštělá do matice</h3>
+<div class="vs">
+<div><p>Fotocitlivé buňky s barevným filtrem (CFA, RGB); obraz N × M × 4 (R, G, B, alfa). <b>Global shutter</b> – všechny pixely naráz (typicky CCD), <b>rolling shutter</b> – po řádcích (typicky CMOS, deformace při pohybu). Bez hloubky; citlivá na osvětlení, prach, mlhu, déšť.</p>
+<p>Bod světa \( \vb{P}_W \) se do pixelu promítne přes <b>vnější parametry</b> (rotace R, posun t – transformace svět → kamera) a <b>vnitřní matici K</b>:</p>
+\[ z\begin{bmatrix}u\\v\\1\end{bmatrix} = \underbrace{\begin{bmatrix} f k_u & \alpha & c_x\\ 0 & f k_v & c_y\\ 0&0&1\end{bmatrix}}_{\mat{K}}\;[\,\mat{R}\,|\,\vb{t}\,]\begin{bmatrix}x_W\\y_W\\z_W\\1\end{bmatrix} \]
+<p>Navíc koeficienty zkreslení objektivu (k₁…k₃ radiální, d₁, d₂ tangenciální).</p></div>
+<div class="card"><h4>Parametry kamer</h4><p>Rozlišení, snímková frekvence, zorné pole, typ závěrky, dynamický rozsah, barevná hloubka, kódování a streaming (RTSP, H.264, MJPEG), rozhraní (Ethernet, USB).</p><h4>Termokamera</h4><p>Mikrobolometrické pole, dlouhovlnné IR, obraz N × M × 2. Nezávisí na osvětlení, horší v prostředí se stejnou teplotou. NETD (tepelná citlivost) např. &lt; 60 mK.</p></div>
+</div>
+
+<h3 id="extero-lidar">Lidar: ToF laserem, výsledek v polárních souřadnicích</h3>
+<div class="g2">
+<div class="card"><p>Laserový (IR) ToF. Návraty: nejsilnější odraz (single), dva nejsilnější (dual – lepší přes poloprůhledné překážky). Skenovací lidar rotuje vodorovně i svisle → 3D mračno bodů. Mechanismy: <b>mechanický</b> (rotující hlava, nejstarší), <b>rotující zrcadlo / hranol</b>, <b>solid state</b> (OPA, flash – bez pohyblivých dílů). Neprojde objekty, vadí mu prach, mlha a lesklé plochy.</p></div>
+<div class="card"><p>Každý paprsek má azimut θ (sloupec) a elevaci φ (řádek) – z polárních souřadnic do kartézských, pak translace paprsek → lidar a <b>projekce lidar → senzor/robot</b>: \( \mat{M}_{BL} = [\mat{I}|\vb{t}_{BL}] \), \( \mat{M}_{LS} = [\mat{R}_{LS}|\vb{t}_{LS}] \). Příklad Ouster OS0-128: 128 řádků (90°), 512–4096 sloupců (360°), dosah 75 m, až 20 Hz, Ethernet. Parametry: rozsah, rozlišení, zorné pole, rychlost, rozhraní.</p></div>
+</div>
+<p><b>Interaktivně: z lidaru do mapy (princip cvičení 1).</b> Robot v místnosti měří 2D lidarem. Body se převedou z polárních souřadnic do soustavy lidaru, pak do robota (lidar je posunutý dopředu) a pak podle pózy robota do světa. Vypni některý krok a uvidíš, jak se mapa rozjede.</p>
+<div id="lidW"></div>
+
+<h3 id="extero-hloubkova">Hloubková kamera</h3>
+<p>Stereovize nebo strukturované světlo (nebo obojí) v optickém a IR pásmu. Snímač je typicky monochromatický s global shutterem (vyšší citlivost a přesnost hloubky), často doplněný RGB kamerou – hloubka se <b>registruje</b> na barevný obraz. Z hloubky každého pixelu vznikne mračno bodů. Kratší dosah, potíže s mlhou a prachem.</p>
+
+<h3 id="extero-gnss">GNSS: globální poloha z družic</h3>
+<div class="g2">
+<div class="card"><p>Konstelace GPS, GLONASS, Galileo, BeiDou, QZSS (desítky družic), referenční rámce WGS-84 a další. Družice vysílá fázově modulovaný signál v pásmu L (1,1–1,6 GHz) s pseudonáhodným kódem; přijímač změří dobu šíření (jako ToF) a z almanachu a efemerid zná polohy družic a korekce. Ze vzdáleností k <b>aspoň 4 družicím</b> (3 souřadnice + chyba hodin přijímače) spočítá polohu <b>trilaterací</b>.</p></div>
+<div class="card"><h4>RTK (Real-Time Kinematic)</h4><p>Kromě kódu se měří i <b>fáze nosné</b>; vyřešením celočíselné nejednoznačnosti fáze se dosáhne <b>centimetrů</b>. <b>Base</b> (známá poloha) generuje korekce, <b>rover</b> je přijímá. OSR – korekce z nejbližší stanice, SSR – model chyb ze sítě stanic. Formáty RTCM, SPARTN, CLAS; přenos přes internet <b>NTRIP</b>. Příklad: u-blox ZED-F9P.</p></div>
+</div>
+<details id="extero-dalsi"><summary>Motion capture, UWB, barometr, magnetometr</summary><div>
+<ul><li><b>Motion capture</b> – vnitřní globální rámec, 2–3+ rychlé NIR kamery s global shutterem sledují značky (pasivní odrazné, aktivní IR); milimetrová přesnost. Také bez značek (vidění) nebo inerciální. Film, hry, referenční měření v robotice.</li><li><b>UWB</b> – vysílač (tag) 3,1–10,6 GHz a pevné kotvy (anchors); ToF a trilaterace, centimetry, uvnitř budov.</li><li><b>Barometr</b> – tlak klesá s výškou → nadmořská výška; vliv teploty a větru, kalibrace.</li><li><b>Magnetometr</b> – orientace vůči magnetickému poli Země (sever, heading); ruší ho feromagnetické materiály – kalibrace. Skalární (jen velikost) a vektorové (Hall, fluxgate, AMR/GMR/TMR, SQUID…).</li></ul>
+</div></details>
+</div>
+</section>
+
+<section id="komunikace" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 3</span><span class="src">Zdroje: přednáška 10 (Komunikace a výpočetní jednotky v robotice), zadání cvičení 3</span></div>
+<h2>Každá sběrnice je kompromis mezi propustností, latencí, chybovostí a dosahem</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Robot je systém <b>sense – think – act</b> a jeho části spolu musí mluvit: uvnitř po drátě (I²C, SPI, UART, CAN, USB, Ethernet, PWM), s okolím bezdrátově (Wi-Fi, 433/868 MHz, LoRa, LTE/5G). Ideální spojení s nekonečnou propustností, nulovou latencí, nulovou chybovostí a nekonečným dosahem neexistuje – fyzika kanálu i protokol vždy něco vezmou. Sběrnici proto vybírám podle <b>datového toku</b>: vzorky/s × bajty + režie + rezerva, pak latence, dosah a rušení. A pozor na <b>čas</b>: kdy byl vzorek změřen, ne kdy dorazil.</div>
+
+<h3 id="komunikace-parametry">Čtyři parametry spojení</h3>
+<div class="g3">
+<div class="card" id="komunikace-efektivita"><h4>Propustnost a efektivita</h4><p>Bity za sekundu, ale užitečná data jsou jen část: omezuje fyzika kanálu, režie protokolu (adresy, start/stop, CRC), chyby a opakování, hardware na koncích. Efektivita podle přednášky: UART 8N1 <b>80 %</b>, UART 8E2 67 %, I²C čtení 14 B 73 %, CAN 2.0 s 8 B 58 % (s vloženými bity až 47 %), Ethernet + UDP s 1472 B 96 %, ale se 14 B jen <b>17 %</b>. Malé zprávy posílat v dávkách.</p></div>
+<div class="card"><h4>Latence a jitter</h4><p><b>Latence</b> = čas zpracování − čas vzniku informace; přidá se příprava dat, přístup ke kanálu, přenos, dekódování, kontrola chyb, zpracování. <b>Jitter</b> = kolísání latence. Konstantní zpoždění lze kompenzovat, náhodné ne – pro řízení je jitter často horší než latence sama.</p></div>
+<div class="card" id="komunikace-chyby"><h4>Chybovost a dosah</h4><p>Vysílač přidá <b>CRC</b>, přijímač ho spočítá znovu a nesouhlas = chyba. Co s ní: tolerovat (video), zahodit (proud dat, příští vzorek za 20 ms), opravit (FEC, stojí propustnost), poslat znovu (příkazy, soubory – stojí latenci). <b>Jeden vodič proti zemi</b> (I²C, SPI, TTL UART) jen na desce; <b>diferenční pár</b> (CAN, RS-485, Ethernet, USB) – rušení je na obou vodičích stejné a odečte se → metry až stovky metrů.</p></div>
+</div>
+
+<h3 id="komunikace-i2c">I²C: dva vodiče pro senzory na desce</h3>
+<div class="g2">
+<div class="card"><ul><li><b>SDA</b> (data) a <b>SCL</b> (hodiny) + zem; synchronní, poloduplexní,</li><li><b>open-drain + pull-up</b>: zařízení linku jen stahují k 0, klid = 1 přes rezistor; kdo stáhne, vyhrává (wired-AND); náběžná hrana = nabíjení kapacity \( \tau = R_p C \),</li><li><b>7bitová adresa</b> (112 použitelných), víc controllerů možných (arbitráž),</li><li>rychlosti 100 kHz, 400 kHz, 1 MHz (Fm+), 3,4 MHz (Hs); kapacita sběrnice max. ~400 pF → krátké kabely,</li><li>adresu dává výrobce, často s volbou pinem: ICM-42688-P má AP_AD0 na 3V3 → <b>0x69</b> (při 0 by byla 0x68).</li></ul></div>
+<div class="card"><h4>Průběh přenosu</h4><ul><li>SDA se mění jen při SCL = 0, při SCL = 1 se čte,</li><li><b>START</b>: SDA klesne při SCL = 1; <b>STOP</b>: SDA stoupne při SCL = 1,</li><li>adresa 7 bitů + bit <b>R/W</b>, MSB první, každý bajt má <b>9 taktů</b> (8 dat + ACK),</li><li><b>ACK</b> dává přijímač bajtu: při zápisu target, při čtení controller; poslední čtený bajt controller ukončí <b>NACK</b> („už dost“),</li><li><b>clock stretching</b>: pomalý target drží SCL v 0,</li><li>arbitráž: kdo pošle 1 a čte 0, prohrál; vítězná zpráva pokračuje nepoškozená.</li></ul></div>
+</div>
+<h3 id="komunikace-i2c-cteni">Čtení registrů IMU v jedné transakci</h3>
+<p class="mono" style="overflow-x:auto;white-space:nowrap">S | 0x69+W | A | 0x1D | A | Sr | 0x69+R | A | TEMP_H | A | TEMP_L | A | … | GYRO_Z_L | N | P</p>
+<p>Zápis 0x1D jen nastaví <b>ukazatel registru</b> (nic se nezapíše), IMU ho při čtení po každém bajtu sama posune. Směr určuje bit R/W v adrese – v jedné transakci se nedá otočit, proto adresa dvakrát a mezi tím <b>opakovaný START</b> bez STOP. Jedno čtení 14 bajtů = teplota, zrychlení X/Y/Z a úhlové rychlosti X/Y/Z <b>ze stejného vzorku</b> (důležité pro fúzi).</p>
+<pre><code class="language-cpp" data-file="ICM42688.cpp">Wire1.beginTransmission(0x69);
+Wire1.write(0x1D);                 // ukazatel na TEMP_DATA1
+Wire1.endTransmission(false);      // bez STOP -> opakovaný START
+Wire1.requestFrom(0x69, 14);       // 14 bajtů, poslední s NACK
+// ...
+int16_t az = (int16_t)((buf[6] << 8) | buf[7]);   // vyšší bajt první</code></pre>
+<div class="g2">
+<div class="card"><h4>Jak dlouho to trvá (400 kHz)</h4><p>(2 + 1 + 14) bajtů × 9 taktů = 153 taktů, perioda 2,5 µs → ≈ 0,39 ms (+ START, Sr, STOP). Užitečných 14 × 8 = 112 bitů ze 153 ≈ 73 %. Na FEKTbotu změřeno: Arduino 0,45 ms, MicroPython 0,80 ms, při 100 kHz 1,66 ms. <b>Teorie je jen spodní mez – měř.</b></p></div>
+<div class="card" id="komunikace-data"><h4>Data na drátě: dvojkový doplněk</h4><p>Vyšší bajt první (big-endian), 16 bitů se znaménkem. ACCEL_Z = 0x20 0x8C = 8332 → × 4 g / 32768 = 1,017 g (rozsah ±4 g) = 9,97 m/s² (robot leží). ACCEL_X = 0xFF 0x38 = 65336 → −65536 = <b>−200</b> → −0,024 g. V C++: <code>(int16_t)((hi&lt;&lt;8)|lo)</code>.</p></div>
+</div>
+<p><b>Interaktivně:</b> převod dvou bajtů z registru na fyzikální hodnotu.</p>
+<div class="calc" id="tcCtl"></div>
+<div id="tcOut" class="res" aria-live="polite"></div>
+<div class="g3">
+<div class="card"><h4>I²C v praxi</h4><ul><li>zaseknutá sběrnice (reset MCU uprostřed čtení, target drží SDA) → 9 pulzů SCL,</li><li>konflikt adres → volba pinem, multiplexer (TCA9548A),</li><li>3,3 V vs. 5 V → převodník úrovní,</li><li>kabely jen desítky cm (Qwiic), dál diferenční převodník,</li><li><b>I3C</b> – nástupce: push-pull, 12,5 MHz, přerušení po sběrnici.</li></ul><p>Shrnutí: levné, 2 vodiče, hodně zařízení – ale pomalé, krátké, bez CRC.</p></div>
+<div class="card" id="komunikace-spi"><h4>SPI</h4><ul><li><b>SCLK</b> (hodiny vždy od controlleru), <b>MOSI / MISO</b> (plný duplex), <b>CS</b> pro každou periférii (aktivní v 0) – žádné adresy ani arbitráž,</li><li><b>push-pull</b> → desítky MHz (IMU 24 MHz),</li><li>uvnitř dva posuvné registry v kruhu: aby periférie poslala data, controller musí něco vysílat (dummy bajt); IMU čtení: 1. bajt 0x9D = čti (0x80) registr 0x1D,</li><li>režim CPOL/CPHA – na které hraně se čte; neaktivní MISO ve vysoké impedanci; víc periférií: CS piny, dekodér, nebo řetěz (daisy chain).</li></ul></div>
+<div class="card"><h4>Proč I²C nejde push-pull</h4><p>Dva vysílači proti sobě (1 a 0) by udělali <b>zkrat</b> z VDD do země. Arbitráž potřebuje, aby 0 vyhrála bez škody → open-drain. U SPI vysílá vždy jen jeden (CS), kolize nehrozí. I3C přepíná: push-pull pro data, open-drain pro arbitráž.</p></div>
+</div>
+
+<h3 id="komunikace-uart">UART a z něj odvozené standardy</h3>
+<div class="vs">
+<div><ul><li>TX → RX, RX ← TX + zem; plný duplex mezi <b>dvěma</b> zařízeními, bez hodin, adres a arbitráže,</li><li>obě strany se předem shodnou: baud rate, datové bity, parita, stop bity (<b>115200 8N1</b>),</li><li>klid = 1, <b>start bit 0</b>, data <b>LSB první</b>, volitelně parita (sudý / lichý počet jedniček – chybu odhalí, neopraví), <b>stop bit 1</b>,</li><li>přijímač zachytí hranu startu a vzorkuje uprostřed bitů podle svých hodin; n-tý vzorek je posunutý o (n + ½)·Δ → 8N1 snese teoreticky ~5 % celkové odchylky, prakticky 2–3 % (každá strana ~±1 %). Proto „divné“ krystaly: 11,0592 MHz / 96 = 115 200 Bd.</li></ul>
+<p>Efektivita 8N1: 8 / (1 + 8 + 1) = 80 % → 115 200 Bd nese 11 520 B/s užitečných dat; vzorek IMU jako text (~54 B) → max. ~210 vzorků/s.</p></div>
+<div class="card"><h4>Interaktivně: rámec UART</h4><div id="uartCtl"></div><div id="uartW"></div></div>
+</div>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>TTL UART</th><th>RS-232</th><th>RS-485</th></tr></thead><tbody>
+<tr><td>úrovně</td><td>3,3 / 5 V proti zemi</td><td>±3 až ±15 V, invertováno</td><td>diferenční pár, poloduplex</td></tr>
+<tr><td>zařízení, dosah</td><td>2, desítky cm</td><td>2, ~15 m</td><td>desítky, až 1,2 km</td></tr>
+<tr><td>použití</td><td>MCU ↔ GNSS, moduly, ladění</td><td>starší přístroje, DB9</td><td>Modbus RTU, serva, průmysl</td></tr>
+</tbody></table></div>
+<p>Stejný rámec, jiná fyzická vrstva. Rychlost a dosah si konkurují (RS-485: 10 Mb/s na ~10 m, 100 kb/s na ~1200 m). Nad UART si definuji vlastní protokol: začátek, délka, data, kontrolní součet.</p>
+<div class="g2" id="komunikace-usb">
+<div class="card"><h4>USB CDC: sériovka, která není sériovka</h4><p>Pico posílá <code>Serial.write()</code>, PC vidí <code>/dev/ttyACM0</code>. Fyzicky je to USB Full Speed (12 Mb/s, rámce 1 ms): <b>baud rate se ignoruje</b>, host se zařízení ptá (polling), data chodí po paketech, USB má vlastní CRC a opakování. U převodníků USB–UART (CH340, FTDI, CP2102) ale baud na straně UART platí.</p></div>
+<div class="card"><h4>USB obecně</h4><p>Host řídí vše, zařízení vysílá jen na dotaz; rámce 1 ms (FS) / 125 µs (HS) → latence v ms. 12 Mb/s, 480 Mb/s, 5–20 Gb/s. Kabel USB 2.0 max. 5 m, strom až 127 zařízení, napájení 5 V / 3 A (PD víc). Na robotu kamery, lidary, MCU – pozor na odolnost konektorů.</p></div>
+</div>
+
+<h3 id="komunikace-can">CAN: robustní sběrnice s prioritou zpráv</h3>
+<div class="g2">
+<div class="card"><ul><li>diferenční CAN_H / CAN_L, multi-master; <b>dominantní 0</b> (CAN_H 3,5 V, CAN_L 1,5 V) přebije <b>recesivní 1</b> (obě 2,5 V),</li><li><b>ID nemá zařízení, ale zpráva</b> – každý uzel přijme vše a filtruje sám,</li><li><b>nižší ID = vyšší priorita</b>; arbitráž bez ztráty dat: kdo vysílá recesivní a čte dominantní, prohrál a jen poslouchá (nouzové zastavení má nejnižší ID),</li><li>CRC-15, ACK (potvrdí kdokoli), izolace chyb (uzel s mnoha chybami se odpojí – bus-off),</li><li>rámec: ID 11 / 29 bitů, DLC, 0–8 B dat; <b>bit stuffing</b> po 5 stejných bitech,</li><li><b>120 Ω na obou koncích</b> – proti odrazům a pro recesivní stav.</li></ul></div>
+<div class="card"><h4>Proč délka omezuje rychlost</h4><p>Při arbitráži musí všechny uzly vidět stejný bit ještě před vzorkováním – signál musí dojít na konec a zpět (~5 ns/m + zpoždění vysílačů). 1 bit při 1 Mb/s = 1 µs → sběrnice <b>~40 m</b>; 125 kb/s → ~500 m. <b>CAN FD</b>: arbitráž pomalu, data rychle (2–8 Mb/s), až 64 B.</p><p>V robotech: drivery motorů (CANopen CiA 402), BMS baterie; v Linuxu SocketCAN (<code>can0</code>, <code>candump</code>), v ROS 2 <code>ros2_socketcan</code>. Robustní, levný, deterministický, ale pomalý.</p></div>
+</div>
+<p><b>Interaktivně: arbitráž.</b> Tři uzly začnou vysílat současně. Bit po bitu (MSB první) se porovnává sběrnice; vypadává ten, kdo pošle 1 a přečte 0.</p>
+<div class="calc" id="canCtl"></div>
+<div id="canOut" class="res" aria-live="polite"></div>
+
+<h3 id="komunikace-ethernet">Ethernet, TCP/UDP a EtherCAT</h3>
+<div class="g3">
+<div class="card"><h4>Ethernet</h4><p>Hvězda přes switch, adresy MAC/IP, kroucená dvojlinka max. 100 m na segment; 100 Mb/s (2 páry), 1 Gb/s (4 páry), 10 Gb/s. Na robotech konektory M12, v autech single-pair (100BASE-T1). Latence závisí na zatížení switche – není zaručená.</p></div>
+<div class="card"><h4>TCP, nebo UDP?</h4><ul><li><b>TCP</b>: spojení, potvrzování, vše a ve správném pořadí; ztráta → opakování zdrží i další zprávy. Soubory, konfigurace, příkazy, SSH.</li><li><b>UDP</b>: datagramy bez potvrzení, ztracený chybí; nízká latence, multicast. Proudy senzorů, video, hlas.</li></ul><p>ROS 2 (DDS) posílá po UDP a spolehlivost se volí (QoS). 14 B vzorek zabere na drátě 84 B.</p></div>
+<div class="card"><h4>EtherCAT</h4><p>Ethernet pro manipulátory: rámec se zpracovává <b>za letu</b> (nezastaví se v uzlech), cyklus 100 µs – 1 ms pro desítky os, distribuované hodiny &lt; 1 µs. Servozesilovače, CNC. Alternativy PROFINET IRT, EtherNet/IP, TSN.</p></div>
+</div>
+
+<h3 id="komunikace-cas">Čas: kdy byl vzorek změřen?</h3>
+<div class="g3">
+<div class="card"><h4>Časová značka</h4><p>Mezi pohybem a <code>header.stamp</code> je filtr v IMU, čtení MCU, USB rámce, buffer v Linuxu, časovač ROS – celkem jednotky až desítky ms. Značka nastavená při čtení měří <b>příjem, ne měření</b>. Lepší: značku dá ten, kdo měří (Pico <code>micros()</code>, čítač IMU ve FIFO), PC jen přepočte čas. Nejlepší: HW synchronizace (trigger, PTP).</p></div>
+<div class="card"><h4>Jitter a fronty</h4><p>Pico posílá přesně po 20 ms, node čte s časovačem 10 ms a značku dává při čtení: většina intervalů 20 ± 0,5 ms, ale občas 10 nebo 30 ms – hodiny Pica a PC se rozcházejí. Madgwickův filtr počítá dt ze značek → špatná integrace. Když čtenář nestíhá (200 Hz vs. 100 Hz), roste <b>fronta</b> a data jsou až 0,76 s stará, přičemž <code>ros2 topic hz</code> ukáže klidných 100 Hz. Oprava: číst vše, co je v bufferu.</p></div>
+<div class="card"><h4>Aliasing a synchronizace</h4><p>Vzorkování \( f_s \) zachytí jen do \( f_s/2 \); vyšší frekvence se přeloží (170 Hz při 50 Hz → 20 Hz) a po vzorkování už nejde odstranit → filtr <b>před</b> vzorkováním (Cv3: ODR 100 Hz + filtr 20 Hz). Synchronizace: značka u zdroje + odhad posunu (ms), NTP (~1 ms), PTP IEEE 1588 (&lt; 1 µs), distribuované hodiny EtherCAT, HW trigger / PPS.</p></div>
+</div>
+<div class="box example" data-t="Kolik stojí chyba času">Chyba ≈ vzdálenost × úhlová rychlost × chyba času. Robot se otáčí 90 °/s (1,57 rad/s), chyba 20 ms → bod lidaru ve 5 m se posune o 5 · 1,57 · 0,02 ≈ <b>16 cm</b>.</div>
+
+<h3 id="komunikace-bezdrat">Bezdrát: dosah, nebo propustnost</h3>
+<div class="g2">
+<div class="card"><p>Nižší frekvence = větší dosah a průnik, ale nižší rychlost. Bezlicenční pásma 433 MHz, 868 MHz, 2,4 GHz, 5 GHz, 6 GHz; výkon, střídu a kanály určuje ČTÚ. Wi-Fi 2,4 GHz (100 mW, 3–4 nepřekrývající se kanály, nejvíc rušení), 5 GHz (200 mW / 1 W, DFS ustoupí radarům), 6 GHz (nejméně rušení, kratší dosah). Sub-GHz: 433 MHz 10 mW a střída 10 %, 868 MHz 25 mW a 1 %, LoRa kilometry, 0,3–11 kb/s – jen telemetrie, povely, nouzové zastavení.</p></div>
+<div class="card"><h4>Vzdálený robot</h4><p>5 GHz Wi-Fi se směrovou anténou (video, mapy, ~100 Mb/s) + LoRa (telemetrie, e-stop) + LTE/5G s VPN jako záloha. <b>Watchdog</b>: když robot X ms nedostane povel, sám bezpečně zastaví. Spojení vypadne vždy – otázka je jen kdy.</p></div>
+</div>
+
+<h3 id="komunikace-jednotky">Výpočetní jednotky a reálný čas</h3>
+<div class="g3">
+<div class="card"><h4>Mikrokontrolér</h4><p>Bez OS, přímý přístup k periferiím, předvídatelné časování, mW, desítky až stovky Kč. Senzory, motory, PWM, ADC. Pico 2 W (RP2350: 2× Cortex-M33 nebo RISC-V, 150 MHz, 520 kB SRAM, PIO automaty pro vlastní protokoly – LED WS2812), STM32, ESP32.</p></div>
+<div class="card"><h4>Minipočítač</h4><p>Linux, ROS 2, Python/C++, GPU; jednotky až desítky W. Algoritmy, mapy, kamery, umělá inteligence. Raspberry Pi, NUC, Jetson. Pevně zabudované = embedded.</p></div>
+<div class="card"><h4>Edge server</h4><p>Výkonný stroj na LAN (latence 1–10 ms, cloud 20–200 ms), sdílený pro flotilu: velké modely, globální mapa. Robot musí fungovat i bez spojení – edge je bonus.</p></div>
+</div>
+<p><b>Reálný čas</b> = dodržet termín, ne „být rychlý“. Tvrdý RT: zmeškání = selhání (airbag, servo); měkký: horší kvalita (video). Linux plánuje desítky procesů → občas ms zpoždění; PREEMPT_RT (v hlavní větvi od jádra 6.12) → µs, ale ne zadarmo. Smyčky v kHz (proudová regulace, PWM) patří do MCU.</p>
+<details id="komunikace-srovnani"><summary>Srovnání sběrnic</summary><div>
+<div class="scroll"><table class="stack"><thead><tr><th>Sběrnice</th><th>Vodiče</th><th>Topologie</th><th>Rychlost</th><th>Dosah</th><th>Chyby</th><th>V robotu</th></tr></thead><tbody>
+<tr><td>I²C</td><td>2 + zem</td><td>sběrnice, adresy</td><td>0,1–3,4 Mb/s</td><td>deska</td><td>ACK</td><td>senzory na desce</td></tr>
+<tr><td>SPI</td><td>3 + CS</td><td>sběrnice, CS</td><td>desítky Mb/s</td><td>deska</td><td>–</td><td>rychlé senzory, paměti</td></tr>
+<tr><td>UART</td><td>2 + zem</td><td>2 zařízení</td><td>0,01–1 Mb/s</td><td>cm (TTL)</td><td>parita</td><td>GNSS, moduly, ladění</td></tr>
+<tr><td>RS-485</td><td>2 dif.</td><td>sběrnice</td><td>až 10 Mb/s</td><td>až 1200 m</td><td>dle protokolu</td><td>serva, Modbus</td></tr>
+<tr><td>CAN / FD</td><td>2 dif.</td><td>sběrnice, ID zpráv</td><td>1 / 8 Mb/s</td><td>40 m @ 1 Mb/s</td><td>CRC, ACK</td><td>drivery, BMS</td></tr>
+<tr><td>USB</td><td>2 dif. + nap.</td><td>strom (host)</td><td>12 Mb/s – 20 Gb/s</td><td>5 m</td><td>CRC, opakování</td><td>kamery, MCU, lidar</td></tr>
+<tr><td>Ethernet</td><td>2–4 páry</td><td>hvězda</td><td>0,1–10 Gb/s</td><td>100 m</td><td>CRC (+TCP)</td><td>lidar, kamery, PC</td></tr>
+<tr><td>EtherCAT</td><td>2 páry</td><td>linie / kruh</td><td>100 Mb/s</td><td>100 m / úsek</td><td>CRC</td><td>serva, manipulátory</td></tr>
+</tbody></table></div>
+</div></details>
+<div class="lab"><h4>Na cvičení 3: protokol robot ↔ PC</h4><ul><li>Řádky <code>$IMU,seq,t_us,ax,ay,az,gx,gy,gz*CS</code> ukončené <code>\n</code>; <b>CS</b> = XOR všech bajtů mezi <code>$</code> a <code>*</code> (jako NMEA 0183), dvě hex číslice.</li><li><code>t_us</code> = čas odběru vzorku na robotu z <code>micros()</code>; rozdíl časů jako <code>(int32_t)(t2 - t1)</code> – funguje i přes přetečení.</li><li>Příkazy <code>CFG?</code>, <code>CAL</code>, <code>RATE n</code> (25/50/100/200), <code>LED n</code>; čtení příkazů <b>neblokující</b>, perioda odesílání přesná a nezávislá na době práce ve smyčce.</li><li>Změř dobu čtení IMU a porovnej s teorií I²C; počet desetinných míst zdůvodni rozlišením senzoru.</li></ul></div>
+</div>
+</section>
+
+<section id="ros2" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 4</span><span class="src">Zdroje: přednáška 11 (Softwarové frameworky v robotice), přednáška 10, zadání cvičení 3 a 4</span></div>
+<h2>ROS 2 dá všem částem robota jedno rozhraní – a transformace z P2 a P3 jako službu</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Základ každého robota je skoro stejný: drivery, lokalizace, plánování, řízení, záznam a ladění. Psát ho znovu je ztráta času („reinventing the wheel“). <b>ROS 2</b> (Robot Operating System 2) je komunikační framework a ekosystém: aplikace se dělí na malé <b>nody</b>, které si posílají zprávy přes <b>topicy, služby a akce</b> nad DDS (UDP). K tomu nástroje (záznam, vizualizace, simulace) a tisíce hotových balíčků (Nav2, MoveIt 2). Souřadnicové systémy spravuje <b>TF2</b> – strom transformací v čase.</div>
+
+<h3 id="ros2-proc">Proč framework</h3>
+<div class="g2">
+<div class="card"><p>Úloha z přednášky: roční projekt, tým 5 lidí, robot vozí materiál z A do B a nakládají ho 2 manipulátory. Bez frameworku vznikne kolem 15 vlastních rozhraní mezi lidarem, kamerou, lokalizací, plánovačem, pohony a rameny. S frameworkem jedno společné rozhraní a hotové bloky – tým se soustředí na úlohu, ne na základy.</p></div>
+<div class="card"><h4>Vrstvy ROS 2</h4><ol><li>vaše aplikace – nody,</li><li>klientské knihovny <b>rclpy</b> (Python), <b>rclcpp</b> (C++),</li><li>rcl + rmw – jednotné rozhraní k middleware,</li><li>middleware <b>DDS</b> (standard OMG; Fast DDS výchozí, Cyclone) nebo Zenoh,</li><li>transport UDP/IP, na jednom PC sdílená paměť,</li><li>OS: Linux (Ubuntu), také Windows, macOS.</li></ol></div>
+</div>
+
+<h3 id="ros2-bloky">Stavební bloky: node, topic, service, action, parametr</h3>
+<div class="g3">
+<div class="card"><h4>Node</h4><p>Program s <b>jedním účelem</b> a jasným rozhraním (co přijímá, co publikuje, jaké má parametry). Lze ho vyměnit, testovat a spustit zvlášť; víc nodů může běžet v jednom procesu (komponenty).</p></div>
+<div class="card"><h4>Topic – publish / subscribe</h4><p>Kanál = název + datový typ. Publisher neví, kdo poslouchá; na jednom topicu může být víc publisherů i subscriberů. Pro <b>proudy dat</b>: senzory, stav, příkazy rychlosti. Příklad: <code>/imu/data_raw</code> typu <code>sensor_msgs/msg/Imu</code>.</p></div>
+<div class="card" id="ros2-service"><h4>Service – dotaz a odpověď</h4><p>Request → response, jeden server na jméno, klientů libovolně. Pro <b>krátké operace</b>: kalibrace gyra (<code>std_srvs/srv/Trigger</code>), reset odometrie, uložení mapy, přepnutí režimu, jeden snímek.</p></div>
+<div class="card" id="ros2-action"><h4>Action – dlouhá úloha s průběhem</h4><p>Cíl → přijato → průběžná zpětná vazba → výsledek; lze kdykoli zrušit. Pod kapotou 3 služby (send_goal, cancel_goal, get_result) a 2 topicy (feedback, status). Jeď na souřadnice, přesuň rameno, ukliď kuchyň.</p></div>
+<div class="card" id="ros2-param"><h4>Parametr</h4><p>Pojmenovaná hodnota nodu (číslo, text, pole). Nastavení v launch souboru nebo YAML, za běhu <code>ros2 param set</code>; node se může přihlásit k callbacku a změnu ověřit. Cv4: <code>gain</code> Madgwickova filtru, <code>imu_axes</code>, port a rate driveru.</p></div>
+<div class="card" id="ros2-volba"><h4>Co kdy použít</h4><ol><li>Průběžný proud dat? → <b>topic</b></li><li>Krátký dotaz s odpovědí? → <b>service</b></li><li>Dlouhá úloha s průběhem a možností zrušit? → <b>action</b></li></ol></div>
+</div>
+
+<h3 id="ros2-imu">Zpráva sensor_msgs/Imu</h3>
+<div class="g2">
+<div class="card"><ul><li><code>header.stamp</code> – ideálně okamžik <b>měření</b> (v Cv4 čas přijetí na PC),</li><li><code>header.frame_id</code> – soustava senzoru, např. <code>imu_link</code> → TF2,</li><li><code>orientation</code> (kvaternion) + kovariance; IMU bez fúze natočení neodhaduje → <code>orientation_covariance[0] = −1</code>,</li><li><code>angular_velocity</code> v rad/s, <code>linear_acceleration</code> v m/s² (v klidu +9,81 nahoru),</li><li>kovariance = rozptyl šumu σ² (Cv4: gyro ≈ 7·10⁻⁸ (rad/s)², akcelerometr ≈ 1,2·10⁻⁵ (m/s²)²) – Madgwick je ignoruje, EKF podle nich váží senzory.</li></ul></div>
+<div class="card" id="ros2-dds"><h4>DDS a discovery</h4><p>Účastníci se ohlásí <b>multicastem</b> a najdou se podle názvu a typu – <b>žádný centrální server</b> (ROS 1 měl master). Data tečou přímo mezi nody po UDP. <code>ROS_DOMAIN_ID</code> oddělí skupiny na jedné síti (dvě učebny se neuvidí). <b>Zenoh</b> (Tier 1 od Kilted) má router a funguje i přes internet.</p><h4>Distribuce</h4><p>Humble (Ubuntu 22.04, LTS 5 let – cvičení), Iron, <b>Jazzy</b> (24.04, LTS), Kilted, <b>Lyrical Luth</b> (26.04, LTS, vydán 22. 5. 2026). Rolling = vývojová větev.</p></div>
+</div>
+
+<h3 id="ros2-prace">Jak se s ROS 2 pracuje</h3>
+<div class="g2">
+<div class="card"><h4>Workspace a balíčky</h4><p><code>src/</code> s balíčky (package.xml = závislosti, setup.py), <code>colcon build</code> přeloží do <code>build/</code> a <code>install/</code>, <code>source install/setup.bash</code> přidá workspace do prostředí jako <b>overlay</b> nad <code>/opt/ros/humble</code> (underlay). Spouštět <code>colcon build</code> v kořeni workspace, ne v <code>src/</code>.</p></div>
+<div class="card"><h4>Launch soubor</h4><p>Spustí víc nodů najednou (každý jako proces), předá parametry (i z YAML), přemapuje topicy a jmenné prostory (dva roboti). <code>ros2 launch launch/imu_filter.launch.py</code></p></div>
+</div>
+<pre><code class="language-python" data-file="imu_filter.launch.py">from launch import LaunchDescription
+from launch_ros.actions import Node
+
+def generate_launch_description():
+    return LaunchDescription([
+        Node(package='sensor_driver', executable='sensor_driver_node',
+             parameters=[{'port': '/dev/ttyACM0'}]),
+        Node(package='imu_filter_madgwick', executable='imu_filter_madgwick_node',
+             parameters=[{'use_mag': False, 'gain': 0.1}]),
+        Node(package='imu_visualizer', executable='imu_visualizer_node',
+             parameters=[{'imu_axes': ['-y', 'x', 'z']}]),
+    ])</code></pre>
+<pre><code class="language-bash" data-file="terminál">ros2 node list                 # běžící nody
+ros2 topic list -t             # topicy s typy
+ros2 topic hz /imu/data_raw    # frekvence
+ros2 topic echo /imu/data --once
+ros2 param set /imu_filter_madgwick gain 0.5
+ros2 service call /imu/calibrate std_srvs/srv/Trigger
+ros2 bag record -o pokus /imu/data_raw   # záznam (MCAP)
+ros2 bag play pokus                      # přehrání
+rqt_graph                                # kdo s kým mluví
+ros2 doctor</code></pre>
+<div class="g3">
+<div class="card"><h4>Ladění</h4><p>První krok: komunikují nody spolu? <code>rqt_graph</code>, <code>topic hz</code>, <code>topic echo</code>. Průběhy v čase: rqt_plot, PlotJuggler.</p></div>
+<div class="card"><h4>ros2 bag</h4><p>Nahraj jednou, přehrávej kolikrát chceš – stejná data pro různá nastavení (porovnání gain filtru na stejném záznamu, ne mávání robotem). Formát MCAP, otevře ho i Foxglove.</p></div>
+<div class="card"><h4>RViz2</h4><p>Vizualizace soustav, mračen bodů, map a modelu robota. V Cv4 vlastní vizualizér s 3D modelem FEKTbotu.</p></div>
+</div>
+
+<h3 id="ros2-tf">TF2: strom transformací v čase</h3>
+<div class="g3">
+<div class="card"><h4>Proč</h4><p>Každý senzor měří ve své soustavě, transformace mezi nimi jsou rotace + posun z P2/P3 a mění se v čase. TF2 udržuje <b>strom transformací s historií</b> a odpoví i na „kde byl bod z lidaru v mapě v čase t?“. Zprávy nesou <code>frame_id</code>, takže TF2 ví, odkud jsou.</p></div>
+<div class="card" id="ros2-rep"><h4>REP-103: osy a jednotky</h4><ul><li>robot: <b>X dopředu, Y doleva, Z nahoru</b>, pravotočivá,</li><li>úhly kladně proti směru hodinových ručiček (roll kolem X, pitch Y, yaw Z),</li><li>jednotky SI: m, s, rad, m/s, rad/s, m/s²,</li><li>kamera <code>*_optical</code>: z dopředu, x doprava, y dolů.</li></ul></div>
+<div class="card"><h4>REP-105: map → odom → base_link</h4><ul><li><b>map</b> – globální, nedriftuje, ale může skočit; publikuje lokalizace (AMCL, SLAM): map → odom opravuje drift,</li><li><b>odom</b> – spojitý bez skoků, ale driftuje; odometrie kol + IMU / EKF: odom → base_link,</li><li><b>base_link</b> → senzory: statické z modelu robota (URDF, robot_state_publisher).</li></ul><p>Každou hranu stromu publikuje <b>jen jeden</b> node.</p></div>
+</div>
+<p><b>Interaktivně:</b> strom map → odom → base_link → laser. Hýbej robotem (odometrie driftuje) a lokalizační opravou map → odom. Bod změřený laserem se přepočítá do mapy přes celý řetěz – stejně jako v kapitole <a href="#homogenni-retezeni">Řetězení</a>.</p>
+<div id="tfW"></div>
+<div id="tfOut" class="res" aria-live="polite"></div>
+<div class="box example" data-t="Statická transformace: IMU otočená na desce">
+<p>Na desce UAMTbot 1.1 je IMU otočená o 90° kolem Z: x IMU = +Y robota (doleva), y IMU = −X robota (dozadu). Cv4 to řeší parametrem vizualizéru <code>imu_axes: ['-y', 'x', 'z']</code>, standardní cesta je statická transformace – zpráva IMU pak nese <code>frame_id: imu_link</code> a TF2 ji otočí do <code>base_link</code> sama:</p>
+<pre><code class="language-bash" data-file="terminál">ros2 run tf2_ros static_transform_publisher \
+  --yaw 1.5708 --frame-id base_link --child-frame-id imu_link</code></pre>
+<p>TF2 vybírá transformaci podle <code>header.stamp</code> – špatná značka = špatná transformace (≈ vzdálenost × úhlová rychlost × chyba času).</p>
+</div>
+
+<h3 id="ros2-mcu">Z mikrokontroléru do ROS 2</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Cesta</th><th>Jak</th><th>+</th><th>−</th></tr></thead><tbody>
+<tr><td>vlastní protokol + bridge (Cv4)</td><td>MCU → UART/USB text nebo binárně → Python node publikuje</td><td>jednoduché, plná kontrola</td><td>protokol, časování a chyby řešíš sám</td></tr>
+<tr><td>micro-ROS</td><td>MCU je ROS 2 node přes agenta (XRCE-DDS) po UART/UDP</td><td>standardní zprávy, parametry</td><td>C/C++ SDK, víc paměti; ne MicroPython</td></tr>
+<tr><td>ros2_control</td><td>hardware interface (C++) ↔ controller manager ↔ řadiče</td><td>standard pro motory a klouby</td><td>složitost, C++, real-time</td></tr>
+</tbody></table></div>
+
+<h3 id="ros2-ekosystem">Hotové stavební bloky</h3>
+<div class="g3">
+<div class="card"><h4>ros2_control</h4><p>Jednotné řízení pohonů pro simulaci i hardware. Controller manager běží s pevnou periodou (100 Hz – 1 kHz): <code>read()</code> → výpočet řadičů (diff_drive_controller, joint_trajectory_controller, gripper) → <code>write()</code>. Výměna hardwaru = jen nový hardware interface.</p></div>
+<div class="card"><h4>Nav2</h4><p>Autonomní navigace: BT Navigator (behavior tree), planner server (globální trasa), controller server (sledování trasy → <code>cmd_vel</code>), behavior server (zotavení: couvni, otoč se), costmapy, lokalizace AMCL, lifecycle a watchdog. „Jeď z A do B“ = jeden action cíl.</p></div>
+<div class="card"><h4>Lokalizace a mapování</h4><p><b>slam_toolbox</b> – SLAM z 2D lidaru (mapa haly), <b>AMCL</b> – lokalizace v hotové mapě částicovým filtrem (map → odom), <b>robot_localization</b> – EKF/UKF spojí odometrii, IMU a GNSS podle kovariancí (odom → base_link).</p></div>
+<div class="card"><h4>MoveIt 2</h4><p>Plánování pro manipulátory: model URDF/SRDF (klouby, limity, kolizní tvary), IK, plánovače OMPL, Pilz, STOMP, scéna a kontrola kolizí (i z hloubkové kamery), časování trajektorie → ros2_control.</p></div>
+<div class="card"><h4>Simulace</h4><p>Simulátor publikuje stejné topicy jako robot (i se šumem): vývoj před hardwarem, testy bez rizika. Gazebo (Fortress pro Humble, Harmonic pro Jazzy; Classic skončil 1/2025), Isaac Sim, MuJoCo, Webots. Simulovaný čas: <code>use_sim_time</code>.</p></div>
+<div class="card"><h4>Vidění</h4><p>OpenCV (C++ i Python; v ROS 2 <code>cv_bridge</code> převede obraz na pole numpy), detekce YOLO (Ultralytics, AGPL-3.0!), anotace dat (Roboflow), výsledek do <code>vision_msgs/Detection2DArray</code>.</p></div>
+</div>
+<div class="g2" id="ros2-licence">
+<div class="card"><h4>Licence – kontrolovat před začleněním</h4><ul><li><b>Apache 2.0, BSD, MIT</b> (ROS 2, Nav2, MoveIt 2, OpenCV 4.5+) – permisivní: použít, upravit, prodat, zachovat autorství,</li><li><b>LGPL</b> – dynamicky linkovat lze, úpravy knihovny zveřejnit,</li><li><b>GPL</b> (jádro Linuxu) – distribuované odvozené dílo pod GPL,</li><li><b>AGPL-3.0</b> (Ultralytics YOLO) – zveřejnit kód i při nabídce po síti, nebo koupit licenci,</li><li>proprietární (Isaac Sim) – podle smlouvy.</li></ul></div>
+<div class="card"><h4>Linux</h4><p>ROS 2 je navržený pro Ubuntu. Nativně (dual boot) nejlépe; virtuál jde, ale pozor na USB a GPU; Docker / devcontainer = stejné prostředí pro tým; WSL2 pro učení (USB přes usbipd). Kritický systém na Windows raději ne.</p></div>
+</div>
+<div class="lab"><h4>Na cvičení 4 (FEKTbot v ROS 2)</h4><ul><li>Řetězec: FEKTbot posílá <code>$IMU</code> po USB CDC 100 Hz → <b>sensor_driver</b> (parsuje, publikuje <code>sensor_msgs/Imu</code> na <code>/imu/data_raw</code>) → <b>imu_filter_madgwick</b> (z úhlových rychlostí a zrychlení odhadne natočení, <code>/imu/data</code>) → <b>imu_visualizer</b> (osy podle REP-103).</li><li>Sleduj: frekvenci 100 Hz, chování při změně <code>gain</code>, drift yaw v klidu (bez magnetometru se yaw nekoriguje), časové značky.</li></ul></div>
+</div>
+</section>
+
+<section id="lokalizace" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Cvičení 4</span><span class="src">Zdroje: přednáška 12 (Algorithms in mobile robotics – localization &amp; state estimation), přednáška 6 (částicový filtr)</span></div>
+<h2>Odhad stavu spojí model pohybu s měřeními – a nejistotu nese s sebou</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Každý senzor se mýlí jinak (přesnost, šum, výpadky) a měří v jiných okamžicích. Chci jeden co nejlepší odhad stavu robota. Využívám přirozená omezení: když je rychlost nulová, poloha se nemá měnit; když je nenulová, poloha se nezmění víc, než kolik dá integrál rychlosti. Tři hlavní nástroje: <b>Kalmanův filtr</b> (gaussovské rozdělení, lineární model; EKF a UKF pro nelineární), <b>factor graph</b> (optimalizace přes historii) a <b>částicový filtr</b> (libovolné rozdělení reprezentované vzorky).</div>
+
+<h3 id="lokalizace-kalman">Kalmanův filtr: predikce a korekce</h3>
+<div class="vs">
+<div><p>Model systému a model měření (ε, δ = šum s nulovou střední hodnotou):</p>
+\[ \vb{x}_t = \mat{A}_t\vb{x}_{t-1} + \mat{B}_t\vb{u}_t + \vb{\varepsilon}_t,\qquad \vb{z}_t = \mat{C}_t\vb{x}_t + \vb{\delta}_t \]
+<p><b>Predikce</b> (střední hodnota a kovariance):</p>
+\[ \hat{\vb{\mu}}_t = \mat{A}_t\vb{\mu}_{t-1} + \mat{B}_t\vb{u}_t,\qquad \hat{\mat{Q}}_t = \mat{A}_t\mat{Q}_{t-1}\mat{A}_t^\mathsf{T} + \mat{Q}_\varepsilon \]
+<p><b>Korekce měřením</b> (fúze):</p>
+\[ \mat{K}_t = \hat{\mat{Q}}_t\mat{C}_t^\mathsf{T}\left(\mat{C}_t\hat{\mat{Q}}_t\mat{C}_t^\mathsf{T} + \mat{Q}_\delta\right)^{-1} \]
+\[ \vb{\mu}_t = \hat{\vb{\mu}}_t + \mat{K}_t\left(\vb{z}_t - \mat{C}_t\hat{\vb{\mu}}_t\right),\qquad \mat{Q}_t = \hat{\mat{Q}}_t - \mat{K}_t\mat{C}_t\hat{\mat{Q}}_t \]</div>
+<div class="card"><h4>Jak to číst</h4><ul><li>stav i měření jsou gaussovské \( \mathcal{N}(\mu,\sigma^2) \); víc proměnných → vektor středních hodnot a <b>kovarianční matice</b> (rozptyly na diagonále, mimo ni vzájemné závislosti),</li><li>v predikci nejistota roste (+\( \mat{Q}_\varepsilon \)), v korekci klesá,</li><li>rozdíl \( \vb{z} - \mat{C}\hat{\vb{\mu}} \) (inovace) obsahuje model měření,</li><li>K říká, jak moc věřit měření vs. predikci – v 1D přesně <a href="#odometrie-fuze">vzorec z P6</a>,</li><li>součin dvou gaussovek je gaussovka – proto filtr zůstává jednoduchý.</li></ul></div>
+</div>
+<h3 id="lokalizace-ekf">Nelineární systémy: EKF a UKF</h3>
+<div class="g2">
+<div class="card"><h4>Extended KF</h4><p>Robot jedoucí po kružnici (konstantní v a ω) se nepohybuje lineárně. EKF bere modely jako nelineární funkce \( g(\cdot) \), \( h(\cdot) \) a v okolí aktuálního stavu je <b>linearizuje</b> Taylorovým rozvojem – místo \( \mat{A}, \mat{B}, \mat{C} \) použije Jakobiány \( \mat{G}_t, \mat{H}_t \).</p></div>
+<div class="card"><h4>Unscented KF</h4><p>Místo jedné střední hodnoty vybere deterministicky několik bodů kolem ní (<b>sigma body</b>), protáhne je nelineární funkcí a z výsledků odhadne novou střední hodnotu a kovarianci (unscented transform). Typicky: fúze odometrie kol s IMU (balíček robot_localization).</p></div>
+</div>
+
+<h3 id="lokalizace-graf">Factor graph</h3>
+<div class="g2">
+<div class="card"><p>Obecnější reprezentace: <b>uzly proměnných</b> (stavy, které chci odhadnout) a <b>uzly faktorů</b> (omezení – model senzoru, model přechodu). Bipartitní graf: hrany vždy spojí faktor s proměnnou. Celková pravděpodobnost se rozloží na součin faktorů a hledá se \( \vb{\chi}^* = \arg\max\prod_i p_i(\vb{\chi}_i) \).</p></div>
+<div class="card"><p>S gaussovskými faktory a záporným logaritmem z toho je <b>nelineární nejmenší čtverce</b> (Gauss–Newton, Levenberg–Marquardt). <b>Marginalizace</b>: nejstarší uzly se odebírají bez ztráty informace; když držím jen poslední stav, zjednoduší se to na filtraci (jako KF). Základ moderní odometrie a SLAM (pose graph).</p></div>
+</div>
+
+<h3 id="lokalizace-castice">Částicový filtr (Monte Carlo)</h3>
+<div class="vs">
+<div><p>Neparametrický Bayesův filtr – <b>nepředpokládá gaussovské rozdělení</b>. Rozdělení aproximuje množina vážených <b>částic</b>, každá je jedna hypotéza stavu (x, y, θ).</p>
+<ol class="steps"><li><b>Inicializace</b> – bez znalosti startu rovnoměrně po celé mapě (globální lokalizace), jinak kolem startu.</li><li><b>Predikce (vzorkování)</b> – každou částici posunu podle modelu pohybu s šumem.</li><li><b>Váhy</b> – porovnám očekávané měření částice se skutečným; víc souhlasí = vyšší váha \( w \propto p(\vb{z}\,|\,\vb{x}) \).</li><li><b>Resampling</b> – novou sadu losuji s pravděpodobností úměrnou vahám (silné se zmnoží, slabé zaniknou), plus malý podíl náhodných částic pro zotavení („kidnapped robot“).</li><li>Zpět na 2.</li></ol></div>
+<div class="card"><h4>Intuice: robot v chodbě</h4><p>Nevím, kde jsem – částice všude. Vidím dveře → váhu dostanou částice u všech tří dveří (<b>vícevrcholové rozdělení</b> – Kalmanův filtr s jednou gaussovkou to neumí). Posunu se a zase vidím dveře → sedí jen jedna hypotéza. Vyzkoušej níže.</p></div>
+</div>
+<div id="pfW"></div>
+<div class="btns" id="pfBtns"><button type="button" data-m="move">Popojeď o 1 m</button><button type="button" data-m="sense">Změř (dveře?)</button><button type="button" data-m="res">Resampling</button><button type="button" data-m="auto">Krok (vše)</button><button type="button" data-m="kid">Unes robota</button><button type="button" data-m="reset">Znovu</button></div>
+<div id="pfOut" class="res" aria-live="polite"></div>
+
+<h3 id="lokalizace-odometrie">Odometrie, SLAM a AMCL</h3>
+<div class="g3">
+<div class="card"><h4>Odometrie</h4><p>Inkrementální aktualizace stavu, jak přicházejí měření, vůči soustavě, která začíná v nule. Zpřesní se fúzí s dalšími senzory, nejčastěji s IMU (inerciální odometrie). <b>Proprioceptivní</b>: řeší kinematické rovnice podvozku (diferenciální, skid-steer, Ackermann, všesměrový, kráčející). <b>Exteroceptivní</b>: visual-inertial (příznaky v obraze), LiDAR-inertial (po sobě jdoucí skeny) – pose graph.</p></div>
+<div class="card" id="lokalizace-slam"><h4>SLAM a loop closure</h4><p>Exteroceptivní odometrie má u každé pózy měření okolí – z nich průběžně skládá mapu. Lokalizace + mapování současně = <b>SLAM</b>. Když robot pozná místo, kde už byl, přidá do grafu omezení mezi novou a dávnou pózou – <b>loop closure</b> – a nahromaděný drift se rozpustí.</p></div>
+<div class="card" id="lokalizace-amcl"><h4>AMCL</h4><p>Adaptive Monte Carlo Localization: vstupem je <b>známá mapa</b>, částicový filtr s kinematickým modelem pohybu odhaduje polohu v ní, měří se typicky lidarem. V ROS 2 publikuje map → odom.</p></div>
+</div>
+<details id="lokalizace-dalsi"><summary>Když rozdělení není gaussovské</summary><div><p><b>Gaussian mixture</b> – vážený součet více gaussovek \( f(\vb{x}) = \sum_i w_i\,\mathcal{N}(\vb{\mu}_i,\mat{Q}_i) \). <b>Correntropy</b> – zobecněná míra podobnosti dvou náhodných veličin, odolnější vůči odlehlým měřením. Rozšiřují KF a factor graph.</p></div></details>
+</div>
+</section>
+
+<section id="planovani" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 6</span><span class="src">Zdroje: přednáška 6 (Dijkstra, A*, RRT – příklady), přednáška 12 (global path planning)</span></div>
+<h2>Globální plánovač hledá v mapě nejlevnější posloupnost konfigurací</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Mapa určuje množinu přípustných konfigurací. <b>Plánování cesty</b> najde jejich posloupnost od startu k cíli s minimální cenou; <b>plánování pohybu</b> k tomu přidá orientaci, kinematiku, dynamiku a změny prostředí. Deterministické algoritmy prohledávají graf (<b>Dijkstra</b>, <b>A*</b> s heuristikou) a jsou optimální na dané mřížce. Stochastické vzorkují prostor (<b>RRT</b>, PRM) – rychlé ve velkých a vícerozměrných prostorech, ale bez záruky optima.</div>
+
+<h3 id="planovani-dijkstra">Dijkstrův algoritmus</h3>
+<div class="vs">
+<div><ol class="steps"><li>Všem uzlům cena ∞, startu 0; žádný není prozkoumaný.</li><li>Vyber neprozkoumaný uzel X s <b>nejnižší cenou</b>.</li><li>Je-li X cíl (nebo nic dosažitelného nezbývá), konec.</li><li>Každému neprozkoumanému sousedovi spočítej cena(X) + váha hrany; je-li menší než dosavadní, zapiš ji a předchůdce X.</li><li>Označ X jako prozkoumaný a pokračuj bodem 2.</li><li>Cestu zrekonstruuj zpětně podle předchůdců.</li></ol></div>
+<div class="card"><ul class="pros"><li>najde nejkratší cestu, když jsou <b>všechny váhy nezáporné</b> (nula je v pořádku)</li><li>deterministický, konečný, snadná implementace; najde cesty do všech uzlů</li></ul><ul class="cons"><li>pomalý pro velké mapy – rozlévá se do všech stran</li></ul><p>Zápis do tabulky z přednášky: „8, C“ = nejnižší známá cena 8, předchůdce C.</p></div>
+</div>
+<h3 id="planovani-astar">A*: Dijkstra s odhadem zbytku cesty</h3>
+<div class="vs">
+<div><p>Uzly řadí podle \( f(n) = g(n) + h(n) \): <b>g</b> = skutečná cena od startu, <b>h</b> = heuristický odhad ceny do cíle (euklidovská, na mřížce i manhattanská vzdálenost). Open list = kandidáti, closed list = prozkoumané; v každém kroku přesuň z open do closed uzel s nejnižším f a aktualizuj jeho sousedy. Konec, když má cíl v open listu nejnižší f.</p>
+<p>Heuristika musí být <b>přípustná</b> – nesmí přecenit skutečnou cenu do cíle, jinak není zaručena optimální cesta. Pro h = 0 je A* přesně Dijkstra. Když váhy hran neodpovídají vzdálenostem v rovině, heuristika moc nepomůže; na mřížce ušetří obrovské množství uzlů.</p></div>
+<div class="card"><h4>Interaktivně: Dijkstra vs. A*</h4><p>Klikáním přidávej a odebírej zdi. Spusť oba algoritmy a porovnej počet prozkoumaných buněk – cena cesty vyjde stejná.</p></div>
+</div>
+<div class="btns" id="planBtns"><button type="button" data-m="dij">Dijkstra</button><button type="button" data-m="astar" class="on">A* (euklid.)</button><button type="button" data-m="greedy">Hladový (jen h)</button><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="planDiag" checked> 8-okolí</label><button type="button" data-m="run">▶ Hledat</button><button type="button" data-m="clear">Vyčistit zdi</button></div>
+<div id="planW"></div>
+<div id="planOut" class="res" aria-live="polite"></div>
+
+<h3 id="planovani-rrt">RRT: strom, který rychle prorůstá prostorem</h3>
+<div class="vs">
+<div><ol class="steps"><li>Kořen stromu = start.</li><li>Náhodně vygeneruj bod v prostoru.</li><li>Najdi nejbližší uzel stromu.</li><li>Prodluž strom o pevný krok od nejbližšího uzlu směrem k náhodnému bodu (jen bez kolize).</li><li>Je-li nový uzel blízko cíle, konec; jinak bod 2.</li></ol>
+<ul class="pros"><li>rychlý ve velkých a vícerozměrných prostorech (3D pro drony, 6–7 kloubů manipulátoru, kde mřížka nepřipadá v úvahu)</li><li>pravděpodobnostně úplný – cestu časem najde</li></ul><ul class="cons"><li>negeneruje optimální trasy (RRT* je asymptoticky optimální)</li><li>úzké průchody a zaplněné prostory zpomalují; chování je nepředvídatelné, doba výpočtu bez záruky</li></ul></div>
+<div><div id="rrtW"></div></div>
+</div>
+
+<h3 id="planovani-dalsi">Další globální plánovače</h3>
+<div class="g2">
+<div class="card"><h4>Deterministické</h4><ul><li><b>Hybrid-A*</b> – spojité souřadnice v diskrétních buňkách a pohybová primitiva (úsečky, oblouky) → cesty s minimálním poloměrem otáčení (auto),</li><li><b>State lattice</b> – jako Hybrid-A*, ale mapa se předem (offline) převede na graf z dosažitelných řídicích povelů,</li><li><b>Theta*</b> – A* s kontrolou přímé viditelnosti mezi vzdálenými buňkami → zkracuje „cikcak“ cesty,</li><li>D*-Lite, E* a další.</li></ul></div>
+<div class="card"><h4>Stochastické</h4><ul><li><b>PRM</b> (Probabilistic Road Map) – učicí fáze: náhodné konfigurace ve volném prostoru propojené bez kolize → graf (roadmap); dotazová fáze: hledání cesty v grafu (A*). Graf se znovu používá pro různé starty a cíle (<b>multi-query</b>).</li><li><b>RRT</b> – jedna cesta (<b>single-query</b>); varianta s dvěma stromy ze startu i cíle, které se spojí.</li></ul></div>
+</div>
+</div>
+</section>
+
+<section id="rizeni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 6</span><span class="src">Zdroje: přednáška 12 (local trajectory planning), přednáška 6 (řízení pohybu)</span></div>
+<h2>Lokální plánovač mění trasu v povely rychlosti, které robot fyzicky zvládne</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Globální plánovač dá trasu přes celou mapu a přepočítává ji zřídka. <b>Lokální plánovač (regulátor)</b> běží rychle (desítky Hz), reaguje na lokální mapu a nové překážky a generuje <b>trajektorie</b> – posloupnosti povelů (v, ω), které robot s ohledem na kinematiku a dynamiku dokáže vykonat. Konstantní v a ω na chvíli = oblouk. Přístupy jsou reaktivní (DWA), prediktivní (MPPI, TEB, MPC) a geometrické (Pure Pursuit).</div>
+<div class="g2">
+<div class="card" id="rizeni-dwa"><h4>Dynamic Window Approach (DWA, DWB) – reaktivní</h4><p>Z aktuálního stavu vytvořím diskrétní seznam <b>dosažitelných</b> povelů (v, ω) v jednom kroku – dynamické okno omezené zrychlením. Každý ohodnotím váženým součtem kritérií (vzdálenost od trasy, cíle, překážek, preference jízdy vpřed…):</p>\[ G(v,\omega) = \sum_i w_i\,c_i(v,\omega) \]<p>Nejlepší se na chvíli vykoná a vše se opakuje.</p></div>
+<div class="card" id="rizeni-mppi"><h4>MPPI – prediktivní</h4><p>Model Predictive Path Integral drží posloupnost povelů na horizont do budoucnosti. Modelem systému mnohokrát nasimuluje budoucí stavy s mírně odlišnými povely, každou predikci ohodnotí kumulativní cenou a posloupnost posune k nejlevnější. Vykoná se jen <b>první</b> povel, posloupnost se posune o krok – princip MPC.</p></div>
+<div class="card" id="rizeni-teb"><h4>Timed Elastic Bands (TEB)</h4><p>Nad úsekem trasy vytvoří malé bezkolizní oblasti a „deformuje“ je minimalizací vážených kritérií (omezení) – vznikne posloupnost budoucích póz s povely; vykoná se první. Trasa se jako pružina odtlačí od překážek (elastic band).</p></div>
+<div class="card"><h4>PID a MPC</h4><p>PID – zpětná vazba na odchylku od trasy (regulační odchylka = požadovaná trajektorie − odhad polohy z lokalizace). MPC – optimalizace řízení na krátkém horizontu s modelem robota. Řízení potřebuje kinematický model podvozku (<a href="#podvozky">P7</a>).</p></div>
+</div>
+<h3 id="rizeni-rpp">Regulated Pure Pursuit: honba za bodem na trase</h3>
+<div class="vs">
+<div><p>Geometrický regulátor: na trase najde bod ve vzdálenosti <b>L</b> (lookahead) od nejbližšího bodu a spočítá oblouk, který robot k tomuto bodu dovede. Pro bod se souřadnicemi (x, y) v soustavě robota (doplněno):</p>
+\[ \kappa = \frac{2y}{L^2},\qquad \omega = v\,\kappa \]
+<p>Malé L = přesné sledování, ale kmitání; velké L = hladké, ale „řeže“ zatáčky. Regulovaná varianta mění rychlost a L podle ceny v mapě (zpomalí u překážek a v ostrých zatáčkách).</p></div>
+<div><div id="ppW"></div></div>
+</div>
+</div>
+</section>
+
+<section id="uceni" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Okruh 6</span><span class="src">Zdroje: přednáška 12 (adaptation), přednáška 11 (učení robotů)</span></div>
+<h2>Učení posilováním hledá politiku, která maximalizuje očekávanou odměnu</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>Adaptace</b> = dynamicky reagovat na nečekané změny (kluzký povrch, náhlé síly, nestabilní podklad). Klasicky přes model (MPC), nebo učením. <b>Reinforcement learning</b> modeluje úlohu jako Markovův rozhodovací proces: <b>politika</b> \( \pi_\theta(\vb{a}|\vb{s}) \) (agent) vybírá akci podle stavu, <b>prostředí</b> přejde do nového stavu a vrátí <b>odměnu</b>. Parametry θ se učí tak, aby očekávaný součet odměn byl co největší. Kapitola je přehledová – jde o pojmy, ne odvození.</div>
+<div class="g3">
+<div class="card" id="uceni-rl"><h4>Pojmy</h4><ul><li>politika \( \vb{a}_t\sim\pi_\theta(\cdot|\vb{s}_t) \), přechod \( \vb{s}_{t+1}\sim P(\cdot|\vb{s}_t,\vb{a}_t) \), odměna \( r_t = R(\vb{s}_t,\vb{a}_t,\vb{s}_{t+1}) \),</li><li>epizoda (trajektorie) τ, návratnost \( R(\tau) = \sum_t \gamma^t r_t \), γ ∈ (0, 1),</li><li><b>Q-funkce</b> – očekávaná návratnost ze stavu a akce, <b>V</b> – ze stavu, <b>výhoda</b> \( A = Q - V \) (o kolik je akce lepší než průměr).</li></ul></div>
+<div class="card" id="uceni-metody"><h4>Model-free</h4><ul><li><b>Policy optimization</b> (on-policy) – optimalizuje politiku přímo, data jen z aktuální verze; stabilnější, méně efektivní: <b>PPO</b>,</li><li><b>Q-learning</b> (off-policy) – učí Q, akce = argmax Q; data z kdykoli, efektivnější, méně stabilní: Deep Q-Learning,</li><li><b>Actor-critic</b> – politika i Q-funkce současně: <b>SAC</b>.</li></ul></div>
+<div class="card"><h4>Model-based</h4><ul><li>naučit se model dynamiky (další stav ze stavu a akce) a použít ho s MPC; efektivnější, ale zatížené chybou modelu (MBMF),</li><li>AlphaZero – model jsou pravidla hry, Monte Carlo tree search,</li><li>MBVE – „představené“ přechody z modelu,</li><li><b>world models</b> – model predikuje další pozorování a úplně nahradí simulaci.</li></ul></div>
+</div>
+<div class="g2" id="uceni-sim2real">
+<div class="card"><h4>Ze simulace do reality</h4><p>Ve skutečnosti robot nezná celý stav, jen částečná pozorování (POMDP). <b>Domain randomization</b> – trénink v mnoha náhodně pozměněných simulacích, aby byl skutečný svět „jen další variantou“. <b>Teacher–student</b>: učitel trénovaný s plným stavem, student napodobuje z hlučných pozorování (behavior cloning, inverse RL). <b>Imitační učení</b> – supervizované učení z demonstrací (i lidských, teleoperace).</p></div>
+<div class="fun"><b class="k">Pro zajímavost.</b> ANYmal (ETH) naučený parkour jen v simulaci, Mobile ALOHA (Stanford) autonomně z desítek demonstrací, modely <b>VLA</b> (vision-language-action: „polož červenou krabici na paletu“ → pohyb ramene – SmolVLA, π0, GR00T, Gemini Robotics). Hugging Face LeRobot nabízí datasety, modely i levné rameno SO-101. A rada na konec přednášky: věci nebudou jednoduché ani fungovat podle očekávání – problémy budeš muset najít a opravit.</div>
+</div>
+</div>
+</section>
+
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči). Filtr „Jen cvičení“ nechá témata ze cvičení.</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka vytvořená z podkladů k předmětu BPC-RBM (přednášky 1–12, zadání cvičení 1–4, 2026). Text je zpracovaný vlastními slovy; při rozporu mají přednost slajdy a e-learning předmětu.</p></div></footer>
+
+<script src="../../engine/content.js"></script>
+<script src="../../engine/plot.js"></script>
+<script src="../../engine/sim.js"></script>
+<script src="guide.js"></script>
+<script src="../../engine/guide.js"></script>
+<script src="../../engine/search.js"></script>
+<script src="glossary.js"></script>
+<script src="../../engine/glossary.js" data-mode="auto"></script>
+</body>
+</html>
