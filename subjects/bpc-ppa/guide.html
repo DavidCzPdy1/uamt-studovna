@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="cs" data-subject="bpc-ppa" data-page="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPC-PPA příprava ke zkoušce</title>
+<meta name="claude:search" content="Interaktivní studijní příručka k předmětu Prostředky průmyslové automatizace (BPC-PPA): pyramida řízení podniku, snímače a typy jejich výstupů, standardizace analogových signálů, relé a stykač, DC, krokový a asynchronní motor, frekvenční měnič, pneumatický válec a ventily, elektroschémata, ISO/OSI, fyzická vrstva, topologie a průmyslové sítě, PLC (blokový diagram, vstupy a výstupy, cyklus), programování IEC 61131-3, HMI a SCADA, MES a ERP, funkční bezpečnost a spolehlivost, regulace PID, systémy reálného času, Průmysl 4.0. Penzum jako checklist, kartičky a drill.">
+<link rel="stylesheet" href="../../engine/tokens.css">
+<link rel="stylesheet" href="../../engine/guide.css">
+<link rel="stylesheet" href="../../engine/content.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="../../engine/core.js"></script>
+<script src="subject.js"></script>
+</head>
+<body>
+
+<style>
+#top{background:var(--bg)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:6px 12px;border-radius:0 0 6px 6px;margin-top:-1px}
+#top h1{font-size:clamp(34px,5.4vw,56px);margin:.35em 0 .25em}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:880px){.hero{grid-template-columns:1fr}}
+.warn{border:2px solid var(--red);border-radius:10px;padding:14px 16px;margin:14px 0}
+.warn b{color:var(--red)}
+svg g,svg [tabindex]{-webkit-tap-highlight-color:transparent}svg g:focus,svg [tabindex]:focus{outline:none}svg g:focus-visible polygon,svg g:focus-visible rect{stroke:var(--red);stroke-width:3}
+#pyr g{cursor:pointer}#pyr g:hover polygon,#pyr g.sel polygon{fill:var(--red)}#pyr g:hover text,#pyr g.sel text{fill:var(--bg)}
+#pyrInfo{min-height:170px}
+nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
+nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 10px;border-radius:6px;white-space:nowrap}
+nav.sec a:hover{background:var(--pan)}nav.sec a.reql::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+/* shared pieces of this guide */
+.sh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.lab{border-left:4px solid var(--acc2);background:var(--pan2);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}
+.lab h4{margin:0 0 6px;color:var(--acc2);font-size:15px;text-transform:none}
+.lab ol,.lab ul{margin:.3em 0;padding-left:1.3em}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}
+.out{font:600 20px/1.3 Inter,sans-serif;color:var(--red)}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+svg.cv{width:100%;height:auto;display:block;border-radius:8px;background:var(--bg);border:1px solid var(--line);touch-action:none}
+.rng{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr) 5em;gap:10px;align-items:center;margin:6px 0}
+.rng output{font-weight:700;text-align:right}
+.g2+.vs,.vs+.g2,.g2+.g2,.g3+.g2,.g2+.g3{margin-top:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btns button.on{background:var(--acc2);color:var(--on-acc2,#fff);border-color:var(--acc2)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font:600 12px/1.6 Inter,sans-serif;border:1px solid var(--line);background:var(--pan)}
+.pill.ok{border-color:var(--acc2);color:var(--acc2)}.pill.hot{border-color:var(--red);color:var(--red)}
+svg.sch{max-width:100%;height:auto}
+.dia svg.sch{min-width:min(100%,520px)}
+</style>
+<header id="top" class="band" style="padding-top:0">
+<div class="in">
+<span class="tab" data-no-gloss>BPC-PPA · Prostředky průmyslové automatizace</span>
+<h1>Od snímače po ERP</h1>
+<div class="hero">
+<div>
+<p style="font-size:18px">Automatizační <b>prostředek</b> je cokoli, co v řízení výroby dělá kus práce za člověka: snímač, relé, motor, ventil, PLC, panel HMI i podnikový software. Předmět je prochází <b>zdola nahoru</b> podle pyramidy řízení. Klikni na úroveň vpravo a uvidíš, co na ní leží a kde to najdeš. Každá kapitola začíná <b>hlavní myšlenkou</b>, detaily jsou v rozbalovacích blocích <b>+</b>. Tečka v menu = kapitola obsahuje <b>penzum</b>.</p>
+<div class="warn"><b>Zkouška:</b> písemná část max. 50 b (minimum 25 b), ústní je nepovinná a dá až 10 b. Testuje se látka z přednášek i z laboratoří. <b>Když neodpovíš uspokojivě otázku z penza, celá zkouška je za 0 bodů.</b> Zápočet: všech 6 úloh a projekt odevzdané, z laboratoří aspoň 20 ze 40 b, z projektu aspoň 8 ze 16 b.</div>
+<p class="src">Zdroje: vyhláška BPC-PPA ZS 2026, přednášky 1–6 a 8–12 (Arm), návody k 6 laboratorním úlohám, návod a zadání PLC projektu (TwinCAT 3), prezentace Regulace I (Jirgl) a doplněk o metodě inverzního regulátoru (Mihálik). Přednáška 7 (programování PLC) v podkladech není – kapitola o programování vychází z návodu k projektu. Co je doplněno mimo podklady, je u kapitoly označeno.</p>
+</div>
+<div>
+<div class="dia" style="padding:6px">
+<svg id="pyr" viewBox="0 0 440 300" width="100%" role="img" aria-label="Pyramida řízení výrobního podniku">
+<g data-i="4" tabindex="0"><polygon points="220,8 268,68 172,68" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">ERP</text></g>
+<g data-i="3" tabindex="0"><polygon points="170,72 270,72 314,128 126,128" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">MES</text></g>
+<g data-i="2" tabindex="0"><polygon points="123,132 317,132 361,188 79,188" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="165" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">SCADA · HMI</text></g>
+<g data-i="1" tabindex="0"><polygon points="76,192 364,192 408,248 32,248" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">PLC · IPC · regulátor</text></g>
+<g data-i="0" tabindex="0"><polygon points="29,252 411,252 438,292 2,292" fill="var(--pan)" stroke="var(--line)"/><text x="220" y="277" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">snímače a akční členy</text></g>
+</svg>
+</div>
+<div id="pyrInfo" class="card" aria-live="polite"></div>
+</div>
+</div>
+</div>
+</header>
+<nav class="sec" aria-label="Kapitoly">
+<a href="#penzum" class="reql">Penzum</a><a href="#prednasky">Přednášky</a><a href="#zaklady">Základy</a><a href="#pyramida" class="reql">Pyramida</a><a href="#snimace">Snímače</a><a href="#vystupy" class="reql">Výstupy snímačů</a><a href="#analog">Analog</a><a href="#rele" class="reql">Relé · stykač</a><a href="#dc" class="reql">DC motor</a><a href="#krokovy" class="reql">Krokový</a><a href="#asynchronni" class="reql">Asynchronní</a><a href="#pohony">Servo · dimenzování</a><a href="#pneumatika" class="reql">Pneumatika</a><a href="#elektro">Elektroschémata</a><a href="#site" class="reql">Sítě</a><a href="#sbernice">Sběrnice</a><a href="#plc" class="reql">PLC</a><a href="#programovani">Programování</a><a href="#hmi" class="reql">HMI · SCADA</a><a href="#mes" class="reql">MES · ERP</a><a href="#bezpecnost" class="reql">Bezpečnost</a><a href="#regulace">Regulace</a><a href="#realtime">Reálný čas</a><a href="#trendy">Průmysl 4.0</a><a href="#kviz">Kartičky</a>
+</nav>
+
+<style>
+#penzum{background:var(--pan)}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.chk .card{background:var(--bg)}
+.chk label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;padding:6px 0;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:22px;flex:none;margin-top:1px;accent-color:var(--red)}
+.chk label a{font-size:13px;margin-left:auto;flex:none}
+#reqBar{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}#reqBar i{display:block;height:100%;width:0;background:var(--red)}
+</style>
+<section id="penzum" class="band">
+<div class="in">
+<h2>Penzum: tohle musíš umět, jinak 0 bodů</h2>
+<p>Devatenáct otázek z vyhlášky, seskupených podle témat. Odškrtávej, co už umíš vysvětlit nahlas bez taháku (stav se pamatuje jen v tomto prohlížeči). Odkaz vpravo skočí na výklad.</p>
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0 18px"><div id="reqBar" style="flex:1"><i></i></div><b id="reqTxt">0 / 0</b></div>
+<div class="chk" id="chk"></div>
+</div>
+</section>
+
+<section id="prednasky" class="band">
+<div class="in">
+<h2>Přednášky a cvičení a kde je najdeš v příručce</h2>
+<p>Zkouška podle vyhlášky testuje znalosti z přednášek i z laboratorní výuky. Tady je obsah obojího rozdělený podle přednášek a úloh; každé téma odkazuje na výklad.</p>
+<div class="q" id="qList"></div>
+</div>
+</section>
+
+<section id="zaklady" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: přednáška 1 (Úvod)</span></div>
+<h2>Automatizace nahrazuje lidské řízení, mechanizace jen lidskou sílu</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>Mechanizace</b> nahradí ruční práci strojem, ale stroj pořád řídí člověk. <b>Automatizace</b> nahradí i řídicí činnost člověka technickými zařízeními. Má tři stupně: <b>ovládání</b> (povel bez zpětné vazby), <b>regulace</b> (ovládání se zpětnou vazbou) a <b>řízení</b> (rozhodování podle dat ze snímačů). Prostředkem automatizace je každé zařízení, přístroj, komponenta nebo software, který k tomu slouží.</div>
+<div class="g3">
+<div class="card"><h4>Tři stupně automatizace</h4><ol><li><b>Automatické ovládání</b> – povel jde jedním směrem, výsledek se nekontroluje (spuštění dopravníku tlačítkem).</li><li><b>Automatická regulace</b> – výsledek se měří a porovnává s žádanou hodnotou (termostat).</li><li><b>Automatické řízení</b> – systém sám rozhoduje podle dat ze snímačů (třídění výrobků, volba receptury).</li></ol></div>
+<div class="card"><h4>Proč automatizovat</h4><ul><li>zefektivnění práce: rychlost, opakovatelnost, kvalita,</li><li>bezpečnost – člověk mimo nebezpečný prostor,</li><li>zlepšení kvality života (nudnou a těžkou práci dělá stroj).</li></ul></div>
+<div class="card"><h4>Cíle předmětu</h4><ul><li>přehled prostředků: funkce a začlenění do systému,</li><li>základy tvorby řídicích programů,</li><li>praktický přístup – „ne vše je ideální“: šum, tolerance, chybné zapojení.</li></ul></div>
+</div>
+
+<h3 id="druhy-prostredku">Druhy prostředků podle pomocné energie</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Skupina</th><th>Pomocná energie / médium</th><th>Příklady</th><th>Typická vlastnost</th></tr></thead><tbody>
+<tr><td>Elektrické</td><td>elektrická energie</td><td>relé, stykač, solenoid, asynchronní a krokový motor, servomotor, frekvenční měnič, maják, snímače (taktilní, indukční, magnetický), PLC, IPC</td><td>nejrozšířenější, snadné zapojení</td></tr>
+<tr><td>Pneumatické</td><td>stlačený vzduch</td><td>válce, přísavky, manipulátory, ventily</td><td>jednoduché, levné, snadná údržba, lineární pohyb</td></tr>
+<tr><td>Hydraulické</td><td>tlakový olej</td><td>lisy, válce velkých sil</td><td>velká síla a tuhost</td></tr>
+<tr><td>Tepelné</td><td>teplo / chlad</td><td>topná tělesa, výměníky, chlazení, pece, teplotní čidla, termostaty</td><td>parametry: výkon, max./min. teplota, napětí a proud</td></tr>
+<tr><td>Softwarové</td><td>–</td><td>SCADA (vizualizace), HMI, dashboard, MES</td><td>sběr dat, dohled, řízení výroby</td></tr>
+</tbody></table></div>
+
+<details id="zaklady-linka"><summary>Příklad výrobní a procesní linky: co se na komponentách sleduje</summary><div>
+<p>U každé komponenty se při výběru dívám na <b>parametry</b>. Přednáška je ukazuje na dvou typech výroby.</p>
+<div class="g2">
+<div class="card"><h4>Výrobní (diskrétní) linka</h4><ul><li><b>Dopravníkový pás</b> – rozměry, nosnost, rychlost, příkon.</li><li><b>Robotický manipulátor</b> – klouby a motory, řízení po průmyslové komunikaci; přesnost (např. 0,01 mm), opakovatelnost (např. ±0,03 mm), dosah, nosnost, hmotnost.</li><li><b>Elektromotor</b> – rotační / lineární; DC, asynchronní, servopohon; jmenovité napětí, proud, výkon, moment, otáčky, frekvence.</li><li><b>Převodovka</b> – mění moment a rychlost; převodový poměr, max. moment a otáčky, typ, příruba, prostředí a údržba.</li></ul></div>
+<div class="card"><h4>Procesní (spojitá) výroba</h4><ul><li><b>Čerpadlo</b> – dodává médiu kinetickou, potenciální nebo tlakovou energii. Objemová (pístové, membránové, peristaltické, zubové) a odstředivá (radiální, diagonální, axiální). Parametry: výtlačná výška, průtok, max. přetlak / podtlak, otáčky, příkon. Dmychadlo upravuje tok, kompresor stlačuje.</li><li><b>Expanzní / tlaková nádrž</b> – akumuluje médium a zachytává změny objemu; max. tlak, provozní teplota, objem.</li></ul></div>
+</div>
+<div class="card" style="margin-top:14px"><h4>Rozvaděč – kde se to všechno potká</h4><p><b>Silová část</b>: stykače, frekvenční měniče. <b>Řídicí část</b>: PLC (sbírá signály ze snímačů a poveluje akční členy), relé. <b>Jisticí prvky</b>: jistič, pojistka, proudový chránič (RCD), stop okruh. Podrobněji v kapitole <a href="#rele">Relé a stykač</a> a <a href="#elektro">Elektroschémata</a>.</p></div>
+</div></details>
+</div>
+</section>
+
+<section id="pyramida" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 1 (struktura řídicího systému podniku), přednáška 9 (typy podniků, IT/OT)</span></div>
+<h2>Pyramida řízení: pět úrovní od snímače po podnikový systém</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Řízení výrobního podniku se dělí na <b>úrovně</b>. Dole se pracuje s fyzikálními veličinami v <b>milisekundách</b> a s mnoha signály, nahoře s objednávkami a plány ve <b>dnech</b> a s malým objemem souhrnných dat. Každá úroveň dostává od nadřazené <b>povely</b> (co udělat) a vrací jí <b>data</b> (co se stalo). Proto má tvar pyramidy: hodně zařízení dole, jeden podnikový systém nahoře.</div>
+<div class="g2">
+<div class="dia" style="padding:8px">
+<svg viewBox="0 0 470 330" width="100%" role="img" aria-label="Pyramida řízení s časovou osou">
+<polygon points="200,10 248,66 152,66" fill="var(--pan)" stroke="var(--line)"/><text x="200" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">ERP</text>
+<polygon points="150,72 250,72 296,132 104,132" fill="var(--pan)" stroke="var(--line)"/><text x="200" y="107" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">MES</text>
+<polygon points="101,138 299,138 345,198 55,198" fill="var(--pan)" stroke="var(--line)"/><text x="200" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">SCADA, HMI</text>
+<polygon points="52,204 348,204 394,264 6,264" fill="var(--pan)" stroke="var(--line)"/><text x="200" y="239" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">PLC, IPC, regulátor</text>
+<rect x="6" y="272" width="388" height="44" rx="6" fill="var(--pan2)" stroke="var(--line)"/><text x="200" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">snímače, akční členy (proces)</text>
+<path d="M425 300V22" stroke="var(--mut)" stroke-width="1.6" fill="none"/><path d="M425 14L420 26H430Z" fill="var(--mut)"/>
+<text x="436" y="36" font-size="12" fill="var(--mut)">dny</text><text x="436" y="300" font-size="12" fill="var(--mut)">ms</text>
+<text x="436" y="168" font-size="12" fill="var(--mut)">s</text>
+</svg>
+</div>
+<div class="card"><h4>Úrovně zdola nahoru</h4><ol>
+<li><b>Procesní úroveň</b> (procesní instrumentace) – snímače a akční členy přímo na technologii.</li>
+<li><b>Úroveň řídicích buněk</b> (bezprostřední řízení) – PLC, IPC, regulátory, procesní stanice. Musí reagovat v reálném čase (ms).</li>
+<li><b>Operátorská úroveň</b> (nadřazená) – SCADA a HMI: vizualizace, alarmy, ruční zásahy, žádané hodnoty.</li>
+<li><b>Úroveň řízení výroby</b> – výrobní informační systém <b>MES</b>: plánování po směnách, sledování zakázek, kvalita.</li>
+<li><b>Úroveň řízení podniku</b> – podnikový informační systém <b>ERP</b>: objednávky, nákup, sklady, účetnictví (dny).</li>
+</ol></div>
+</div>
+<div class="g3">
+<div class="card"><h4>Co teče dolů</h4><p>Plány, zakázky, receptury, žádané hodnoty, povely. ERP řekne <i>co</i> vyrobit, MES <i>kdy a na čem</i>, SCADA/PLC <i>jak</i>.</p></div>
+<div class="card"><h4>Co teče nahoru</h4><p>Měřené hodnoty, stavy, alarmy, spotřeba materiálu, vyrobené kusy, zmetky. Čím výš, tím víc souhrnné (KPI místo jednotlivých signálů).</p></div>
+<div class="card"><h4>IT a OT</h4><p>Horní úrovně jsou <b>informační technologie</b> (IT: kancelářské sítě, databáze), spodní <b>operační technologie</b> (OT: řízení v reálném čase). Dnes se propojují přes platformy a služby (OPC UA, MES/MOM).</p></div>
+</div>
+<details id="pyramida-podniky"><summary>Spojité a nespojité procesy – podle typu výroby se volí prostředky</summary><div>
+<div class="g2">
+<div class="card"><h4>Spojité procesy</h4><p>Produkt není ohraničený: elektřina, benzín, plyn, čistírna odpadních vod; nebo souvislý tok stejných výrobků (potravinářství). Rozlehlá výroba s mnoha analogovými veličinami, hlavně monitorování, regulace a alarmy; výroba na sklad; proces se špatně rychle zastavuje.</p></div>
+<div class="card"><h4>Nespojité procesy</h4><p><b>Diskrétní</b> – kusová výroba, velká variabilita výrobků, detailní plánování, tlak na efektivitu. <b>Dávkové</b> – výrobek vzniká v ohraničených dávkách (léčiva), receptury (procedura, operace, fáze), tlak na variabilitu.</p></div>
+</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Volba prostředku</th><th>Spíš nespojité</th><th>Spíš spojité</th></tr></thead><tbody>
+<tr><td>Profibus</td><td>DP</td><td>PA</td></tr>
+<tr><td>Architektura řízení</td><td>centrální</td><td>distribuovaná (DCS)</td></tr>
+<tr><td>PLC</td><td>kompaktní</td><td>modulární</td></tr>
+<tr><td>Vstupy a výstupy</td><td>převážně digitální</td><td>převážně analogové</td></tr>
+<tr><td>CANopen</td><td>obecný</td><td>aplikační profily</td></tr>
+</tbody></table></div>
+</div></details>
+<div class="box tip" data-t="U zkoušky"><p>Nakresli pyramidu s pěti úrovněmi, ke každé napiš typické prostředky (snímače/aktory → PLC/IPC/regulátor → SCADA/HMI → MES → ERP) a časové měřítko (ms až dny). Přidej šipky: povely dolů, data nahoru.</p></div>
+</div>
+</section>
+
+<section id="snimace" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: přednáška 2 (Senzorika), návod k úloze 4 (Snímače)</span></div>
+<h2>Snímač převede fyzikální veličinu na elektrický signál, který umí zpracovat řídicí systém</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>Čidlo</b> detekuje veličinu (mechanickou, tepelnou, elektrickou, magnetickou, radiační, chemickou) a mění ji na elektrický signál, protože ten se dá přesně a rychle zpracovat, přenést i automatizovat. Snímače se liší <b>principem</b> (odporový, kapacitní, indukčnostní, optický…), <b>měřenou veličinou</b> a hlavně <b>typem výstupu</b> – a právě výstup rozhoduje, jak snímač zapojíš do PLC.</div>
+<div class="g3">
+<div class="card"><h4>Názvosloví</h4><ul><li><b>čidlo, snímač, senzor</b> (sensor) – převádí veličinu na signál,</li><li><b>převodník, vysílač</b> (transducer) – upraví signál na jednotný (4–20 mA, 0–10 V),</li><li><b>inteligentní snímač</b> – má procesor, sám měří, vyhodnotí a komunikuje (standardní výstup nebo sběrnice).</li></ul></div>
+<div class="card"><h4>Aktivní × pasivní</h4><p><b>Aktivní</b> se chová jako zdroj energie (termočlánek, piezo, tachodynamo). <b>Pasivní</b> potřebuje ke své funkci napájení (odporový, kapacitní, indukčnostní).</p><h4>Absolutní × relativní</h4><p><b>Absolutní</b> dá přímo hodnotu veličiny. U <b>relativního</b> je výstup úměrný veličině s konstantou danou modifikujícím vstupem (napájením, referencí).</p></div>
+<div class="card"><h4>Jak se snímače dělí</h4><ul><li>podle veličiny: lineární, rotační; tlak, průtok, teplota…,</li><li>podle kontaktu: kontaktní × bezkontaktní,</li><li>podle výstupu: dvoustavový, kódový (inkrementální, absolutní), spojitý,</li><li>podle principu a technologie (mechanické, polovodičové, MEMS…).</li></ul></div>
+</div>
+
+<h3 id="snimace-parametry">Parametry snímače</h3>
+<div class="g2">
+<div class="card"><h4>Statické</h4><ul><li><b>citlivost</b> – směrnice statické převodní charakteristiky (o kolik se změní výstup na jednotku vstupu),</li><li><b>práh citlivosti</b> – nejmenší veličina, kterou ještě odliším od šumu,</li><li><b>dynamický rozsah</b> – interval přípustných hodnot měřené veličiny,</li><li><b>rozlišitelnost</b> – nejmenší rozlišitelná změna,</li><li><b>reprodukovatelnost</b> – rozptyl hodnot při opakování v krátkém sledu,</li><li><b>chyba</b> – absolutní, relativní; aditivní (posun nuly) a multiplikativní (chyba zesílení), linearita.</li></ul></div>
+<div class="card"><h4>Dynamické a parazitní vlivy</h4><ul><li><b>časová konstanta</b> – čas do 63 % ustálené hodnoty,</li><li><b>doba náběhu</b> – z 10 % na 90 %,</li><li><b>šířka pásma</b> – frekvence, kde výstup klesne o 3 dB,</li><li>parazitní vlivy: teplota, tlak, vibrace, vlhkost, kolísání napájení; krátkodobá a dlouhodobá teplotní stabilita, skladovací podmínky.</li></ul></div>
+</div>
+
+<h3 id="snimace-principy">Principy a k čemu se hodí</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Princip</th><th>Jak funguje</th><th>Použití</th><th>Vlastnosti</th></tr></thead><tbody>
+<tr><td>Odporový</td><td>skoková změna odporu (tlačítko, kontakt, jazýčkové relé) nebo plynulá (potenciometr, helipot)</td><td>přítomnost, poloha, úhel natočení</td><td>jednoduché, odolné; kontakt se opotřebí, šum</td></tr>
+<tr><td>Kapacitní</td><td>oscilátor změní kmitočet, když se k elektrodám přiblíží předmět (mění se kapacita)</td><td>hladina vody, oleje, sypkých hmot i přes stěnu nádrže; přítomnost a počet výrobků</td><td>dražší; binární i analogový výstup; detekuje i nekovy</td></tr>
+<tr><td>Indukčnostní („indukční“)</td><td>kovový předmět změní indukčnost cívky (indukčnostní) nebo indukované napětí (indukční)</td><td>nejčastější snímač přítomnosti a polohy kovového předmětu</td><td>bezkontaktní, robustní, krátký dosah</td></tr>
+<tr><td>Optický</td><td>přerušení paprsku (optická závora), odraz, interference, doba letu</td><td>závory, enkodéry (inkrementální, Grayův kód, pseudonáhodný kód)</td><td>přesné a velmi rychlé; dražší, citlivé na vibrace, odrazivost a prostředí</td></tr>
+<tr><td>Ultrazvukový</td><td>piezoměnič vyšle impulz; doba letu (od ~30 cm) nebo fáze (do ~30 cm)</td><td>vzdálenost, hladina</td><td>levný; snadno se ruší, závisí na geometrii a odrazivosti</td></tr>
+<tr><td>Magnetický</td><td>Hallův jev: Lorentzova síla vychýlí nosiče náboje → příčné napětí U<sub>H</sub>; tachodynamo dává napětí úměrné otáčkám</td><td>detekce magnetu, otáčky ozubeného kola, magnetická páska pro polohu</td><td>levné, rychlé, spolehlivé</td></tr>
+<tr><td>Piezoelektrický</td><td>mechanické napětí polarizuje dielektrikum → náboj (přímý jev); obráceně deformace polem (piezostrikce)</td><td>síla, zrychlení, vibrace, tlak; akční členy a ultrazvukové generátory</td><td>přesný, dražší, náročnější vyhodnocení náboje</td></tr>
+</tbody></table></div>
+
+<details id="snimace-oblasti"><summary>Snímače podle měřené veličiny</summary><div>
+<div class="g2">
+<div class="card"><h4>Přítomnost, poloha, otáčky</h4><ul><li><b>Přítomnost</b> – odporové se skokovou změnou, indukčnostní, fotoelektrické; binární výstup, jednoduchá integrace.</li><li><b>Poloha</b> – potenciometr, enkodér, magnetická páska, indukčnostní.</li><li><b>Otáčky</b> – počet značek za čas nebo doba mezi značkami; pulzní (inkrementální) výstup nebo tachodynamo (napětí).</li></ul></div>
+<div class="card"><h4>Síla, moment, tlak</h4><ul><li><b>Síla / hmotnost</b> – převod síly na deformaci; hmotnost přes tíhu \( G = mg \). Tenzometr měří mechanické napětí v jedné ose: přesný, ale malé změny odporu se složitěji zpracují.</li><li><b>Moment</b> \( M = F r \) – reakční síla nebo deformace pružného členu (tenzometry, indukčnostní, kapacitní, optické, piezo, magnetoanizotropní).</li><li><b>Tlak</b> \( p = F/S \) – převod na sílu, stejné principy.</li></ul></div>
+<div class="card"><h4>Hladina</h4><p><b>Nespojité</b> (limitní): plovákové, vibrační, ultrazvukové, optické, tepelné, kapacitní. <b>Spojité</b>: vztlaková síla, diferenční tlak, kapacitní, ultrazvuk, elektromechanické, mikrovlnné.</p></div>
+<div class="card"><h4>Teplota</h4><p><b>Dotykové</b>: dilatační (kapalinové, plynové, bimetalové), odporové kovové (RTD, např. Pt100 = 100 Ω při 0 °C), polovodičové (termistory NTC a PTC, PN přechod), termoelektrické (termočlánky J, K, T), krystalové. <b>Bezdotykové</b>: tepelné (bolometry), kvantové (fotoelektrický jev). Referenční bod: trojný bod vody 273,16 K.</p></div>
+</div>
+</div></details>
+
+<div class="lab"><h4>Na cvičení (úloha 4 – Snímače)</h4><ul><li>Zapojíš všechny čtyři kombinace indukčních čidel (PNP/NPN × NO/NC) se signálkou a s relé – viz <a href="#vystupy-pnp">zapojení PNP a NPN</a>.</li><li>Teploměr TA2135 se 4–20 mA připojíš dvouvodičově k ampérmetru a přepočítáš proud na teplotu (<a href="#analog-standardizace">standardizace</a>), včetně nejistoty typu B.</li><li>Snímač natočení klapky (0–10 V, třívodičově) připojíš k 14bitovému AD převodníku a spočítáš citlivost a rozlišitelnost.</li></ul></div>
+</div>
+</section>
+
+<section id="vystupy" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 2 (Senzorika), návod k úloze 4 (Snímače), návod k úloze 6 (DataLab)</span></div>
+<h2>Výstup snímače je binární, pulzní, nebo analogový – a každý má své napěťové meze</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Aby šly snímače různých výrobců připojit k jakémukoli PLC, používají <b>jednotná rozhraní</b>. <b>Binární</b> výstup nese jen stav (24 V DC „průmyslová logika“). <b>Pulzní</b> výstup nese veličinu ve frekvenci nebo počtu pulzů (enkodér). <b>Analogový</b> výstup ji nese velikostí napětí (0–10 V) nebo proudu (4–20 mA). U každého typu musíš znát logické úrovně nebo rozsah, polaritu spínání a počet vodičů.</div>
+
+<div class="scroll"><table class="stack" id="vystupy-meze"><thead><tr><th>Typ výstupu</th><th>Typické meze</th><th>Poznámka</th></tr></thead><tbody>
+<tr><td>Binární 24 V DC</td><td>log. 0: −30 … +5 V, log. 1: +13 … +30 V</td><td>PNP (sourcing) / NPN (sinking), NO / NC; 2-, 3- nebo 4vodičové</td></tr>
+<tr><td>Pulzní HTL (push-pull)</td><td>log. 1: 3 … 30 V, log. 0: 0 … 1 V</td><td>2 tranzistory na výstupu, společná zem se zdrojem, dosah ~100 m</td></tr>
+<tr><td>Pulzní TTL</td><td>log. 1: 2 … 5 V, log. 0: 0 … 0,5 V</td><td>5V logika</td></tr>
+<tr><td>Pulzní otevřený kolektor</td><td>log. 1: 2 … 30 V (podle pull-up), log. 0: 0 … 0,5 V</td><td>1 tranzistor, dosah ~10 m</td></tr>
+<tr><td>Pulzní RS-422</td><td>diferenční signál Q a Q̅</td><td>kroucená dvojlinka, výstup nezávislý na napájení, dosah až 1 km</td></tr>
+<tr><td>Analogový napěťový</td><td>0 … 10 V, ±10 V (také 1–5 V, ±5 V, 0–24 V)</td><td>napětí klesá podél vedení, snadno se ruší</td></tr>
+<tr><td>Analogový proudový</td><td>4 … 20 mA (také 0–20 mA)</td><td>odolný proti rušení, napájení ze smyčky, detekce přerušení, dosah až 1 km</td></tr>
+<tr><td>Odporový (RTD) / termočlánek</td><td>Pt100: 100 Ω při 0 °C; termočlánek: jednotky mV</td><td>speciální vstupní karty; 2-, 3-, 4vodičové připojení kompenzuje odpor vodičů</td></tr>
+</tbody></table></div>
+
+<h3 id="vystupy-binarni">Binární výstup: stav, NO/NC a chování při poruše</h3>
+<div class="g3">
+<div class="card"><h4>Logické úrovně 24 V DC</h4><p>Pásmo mezi +5 V a +13 V je <b>nedefinované</b> – vstup v něm nemusí stav změnit. Široké pásmo pro „0“ (až −30 V) i „1“ toleruje úbytky na vedení a rušení. Konkrétní karta může mít vlastní meze (DataLab v úloze 6: 0–3 V = 0, 8–35 V = 1).</p></div>
+<div class="card"><h4>Klidový stav</h4><ul><li><b>NO</b> (normally open) – v klidu rozepnuto, při detekci sepne,</li><li><b>NC</b> (normally closed) – v klidu sepnuto, při detekci rozepne.</li></ul><p>NC se volí tam, kde má přerušení vodiče vypadat jako poplach (STOP, koncové spínače).</p></div>
+<div class="card"><h4>Stav při poruše</h4><ul><li><b>FO</b> (fail open) – při poruše rozepne,</li><li><b>FC</b> (fail closed) – při poruše sepne,</li><li><b>FL</b> (fail last) – zůstane v posledním stavu.</li></ul></div>
+</div>
+
+<h3 id="vystupy-pnp">PNP (sourcing) a NPN (sinking): kterou stranu zdroje snímač spíná</h3>
+<p><b>Sourcing</b> (PNP) výstup připíná na zátěž <b>kladný pól</b>, zátěž je mezi výstupem a 0 V. <b>Sinking</b> (NPN) výstup připíná <b>zem</b>, zátěž je mezi +24 V a výstupem. Jde o zvyklost, ne normu – říká, na které straně zdroje se spíná. Vstupní karta musí být opačného typu: <b>sinking vstup PLC potřebuje sourcing (PNP) snímač</b> a naopak. Vyzkoušej si všechny čtyři kombinace:</p>
+<div class="g2">
+<div class="dia" style="padding:6px"><svg id="pnpSv" class="sch" viewBox="0 0 440 270" width="100%" role="img" aria-label="Zapojení snímače se zátěží"></svg></div>
+<div class="card"><h4>Interaktivně: snímač, objekt a signálka</h4>
+<div class="btns" id="pnpType"><button data-v="pnp" class="on">PNP</button><button data-v="npn">NPN</button></div>
+<div class="btns" id="pnpLogic"><button data-v="no" class="on">NO</button><button data-v="nc">NC</button></div>
+<div class="btns"><button id="pnpObj">Přiblížit kovový předmět</button></div>
+<p id="pnpOut" aria-live="polite"></p>
+<p class="src">Hnědý vodič (BN) = +24 V, modrý (BU) = 0 V, černý (BK) = výstup. Oranžově je vyznačená cesta proudu, když je výstup sepnutý.</p>
+</div>
+</div>
+<details id="vystupy-vodice"><summary>Dvou-, tří- a čtyřvodičové snímače</summary><div>
+<div class="g3">
+<div class="card"><h4>2vodičový</h4><p>Snímač je zapojený do série se zátěží jako spínač a napájí se přes ni. Výhoda: jen dva vodiče. Nevýhoda: i vypnutý snímač propouští malý <b>klidový proud</b> a sepnutý má úbytek napětí – zátěž s malým odběrem se nemusí vypnout.</p></div>
+<div class="card"><h4>3vodičový</h4><p>Napájení (+, −) a samostatný signálový výstup (PNP nebo NPN). Nejběžnější průmyslové provedení.</p></div>
+<div class="card"><h4>4vodičový</h4><p>Napájení + dva výstupy (např. NO i NC současně, nebo PNP i NPN). U analogových vysílačů znamená „4vodičový“ oddělené napájení a signálovou smyčku.</p></div>
+</div>
+</div></details>
+
+<h3 id="vystupy-pulzni">Pulzní výstup (PTO): veličina ve frekvenci</h3>
+<div class="g2">
+<div class="card"><h4>Enkodér</h4><p>Frekvence pulzů je úměrná rychlosti, počet pulzů poloze. <b>Inkrementální enkodér</b> dává signály <b>A</b> a <b>B</b> posunuté o čtvrt periody (90°): podle toho, který předbíhá, se pozná směr; čtyři hrany na periodu zvyšují rozlišení. Signál <b>Z</b> (nulová značka) přijde jednou za otáčku. Parametr: počet pulzů na otáčku.</p>
+<p>Otáčky z frekvence: \( n = \dfrac{f}{N} \cdot 60 \) [ot/min], kde N je počet pulzů (děr na clonce) na otáčku. Pozor: <b>změřená frekvence není přímo otáčky</b> (úloha 1).</p></div>
+<div class="card"><h4>A a B při otáčení vpřed</h4><div id="encWave"></div><p class="src">A předbíhá B o čtvrt periody → otáčení vpřed; při zpětném chodu předbíhá B. Z = jeden pulz na otáčku.</p></div>
+</div>
+
+<h3 id="vystupy-analog">Analogový výstup: napětí, nebo proudová smyčka</h3>
+<div class="g2">
+<div class="card"><h4>Napěťový přenos (0–10 V, ±10 V)</h4><ul class="pros"><li>jednoduchý, měří se paralelně</li></ul><ul class="cons"><li>napětí klesá podél vedení (odpor vodičů)</li><li>snadné rušení, krátké vzdálenosti</li><li>vedení 0 V vypadá stejně jako přerušený vodič</li></ul><p>Připojení 3- nebo 4vodičové.</p></div>
+<div class="card"><h4>Proudová smyčka (4–20 mA)</h4><ul class="pros"><li>proud je v celé smyčce stejný – odpor vedení nevadí (do meze zdroje)</li><li>odolná proti rušení, dosah až ~1 km</li><li>snímač se může napájet ze smyčky (2vodičový)</li><li><b>živá nula</b>: 4 mA = začátek rozsahu, &lt; 4 mA (typicky &lt; 3,6 mA) = porucha, přerušení vodiče</li></ul><ul class="cons"><li>0–20 mA přerušení neodhalí</li></ul></div>
+</div>
+<details id="vystupy-pripojeni"><summary>Dvou-, tří- a čtyřvodičové připojení analogového vysílače a odporového čidla</summary><div>
+<div class="g3">
+<div class="card"><h4>2vodičové (smyčkou napájené)</h4><p>Vysílač je ve smyčce v sérii se zdrojem 24 V a vstupem měřicí karty. Stejnými dvěma vodiči jde napájení i signál – proto jen 4–20 mA (vysílač potřebuje pro sebe aspoň ~4 mA).</p></div>
+<div class="card"><h4>3vodičové</h4><p>+24 V, společná 0 V a signál (proud nebo napětí) proti 0 V. Vysílač má vlastní spotřebu mimo signál, proto může dávat i 0–20 mA nebo 0–10 V.</p></div>
+<div class="card"><h4>4vodičové</h4><p>Napájení (2 vodiče) a signál (2 vodiče) jsou galvanicky oddělené. U odporových čidel (Pt100) dva vodiče vedou měřicí proud a dva měří napětí přímo na čidle – odpor přívodů se neuplatní. 2vodičové měření připočte odpor vodičů, 3vodičové ho kompenzuje za předpokladu stejných vodičů.</p></div>
+</div>
+</div></details>
+<div class="box tip" data-t="U zkoušky"><p>Odpověď na „typy výstupů a meze“ stačí jako tabulka nahoře: binární (24 V, 0 / 1 meze, PNP/NPN, NO/NC), pulzní (HTL, TTL, OC, RS-422, enkodér A/B/Z) a analogový (0–10 V, ±10 V, 4–20 mA a proč je 4 mA a ne 0). Nakresli PNP a NPN se zátěží.</p></div>
+</div>
+</section>
+
+<section id="analog" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: přednáška 2 (Senzorika – zpracování analogových signálů), návody k úloze 4 (Snímače) a 6 (Regulace)</span></div>
+<h2>Analogový signál projde AD převodem a standardizací, než s ním program počítá</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> PLC neumí pracovat s napětím, jen s čísly. Analogový vstupní modul signál <b>navzorkuje a kvantuje</b> (AD převod) a vrátí <b>periferní hodnotu</b> – celé číslo. <b>Standardizace</b> ho lineární interpolací převede na <b>inženýrské jednotky</b> (°C, bar, m/s), se kterými program počítá a které ukáže HMI. Pro výstup platí opak: <b>destandardizace</b> převede hodnotu z programu na číslo pro DA převodník, ten na napětí nebo proud pro akční člen.</div>
+<div class="dia"><div id="anaChain"></div></div>
+
+<h3 id="analog-ad">AD převod</h3>
+<div class="g3">
+<div class="card"><h4>Co se při převodu děje</h4><ul><li><b>vzorkování</b> – diskretizace v čase; příliš pomalé vzorkování způsobí aliasing,</li><li><b>kvantování</b> – počet úrovní dán počtem bitů n: \( 2^n \) úrovní,</li><li><b>doba cyklu převodu</b> modulu = součet převodních časů všech aktivních kanálů – závisí na jejich počtu a rozlišení.</li></ul></div>
+<div class="card"><h4>Typy převodníků</h4><ul><li><b>komparační (paralelní)</b> – rychlý a drahý,</li><li><b>kompenzační</b> (postupná aproximace) – jednoduchý, relativně rychlý,</li><li><b>integrační</b> – výstup je průměr vstupu za dobu integrace, potlačí rušení (např. 50 Hz); sem patří i sigma-delta (DataLab).</li></ul></div>
+<div class="card"><h4>Moduly analogových vstupů</h4><p>Liší se rozlišením (9–15 bitů + znaménko), typem signálu (proud, napětí, odporové teploměry 2/3/4vodičové, termočlánky B, E, J, K…), počtem kanálů (2–16) a vlastnostmi (izolace, diagnostika přerušení).</p></div>
+</div>
+
+<h3 id="analog-reprezentace">Periferní hodnota a měřicí rozsahy</h3>
+<p>Hodnota je číslo s pevnou řádovou čárkou ve <b>dvojkovém doplňku</b> (záporné hodnoty), vzácněji v BCD. Datové typy: Byte 0–255, Word 0–65 535, DWord 0–0xFFFF FFFF. <b>Bipolární</b> rozsah dělí čísla na kladná a záporná (−32 768 … 32 767), <b>unipolární</b> má jen kladná (0 … 65 535) – dvojnásobné rozlišení.</p>
+<div class="g2">
+<div class="card"><h4>Siemens S7-1200/1500: jmenovitý rozsah 0 … 27 648</h4><p>Jmenovitý rozsah je u Siemens <b>0 … 27 648</b> (unipolární, např. 4–20 mA nebo 0–10 V), resp. <b>−27 648 … 27 648</b> (bipolární ±10 V). Nad ním je rezerva <b>překročení</b> – hodnota se ještě zobrazí – a pak <b>přetečení</b> (32 767 = 0x7FFF, chyba nebo nula). Rezerva nad jmenovitým rozsahem umožňuje rozlišit „trochu přes rozsah“ od poruchy.</p></div>
+<div class="card"><h4>Obecný převodník n bitů</h4><p>Unipolárně: 0 … \( 2^n - 1 \) (14 bitů: 0 … 16 383; 16 bitů: 0 … 65 535). <b>Rozlišitelnost</b> v inženýrských jednotkách = rozsah veličiny / počet kroků. DataLab z úlohy 6: AI 16 bitů bipolárně ±32 767 (±24 V nebo ±5 V); AO 12 bitů, 1 krok = 2,5 mV, maximum 10,24 V – pro 0–10 V se nesmí zapsat víc než 4 000.</p></div>
+</div>
+
+<h3 id="analog-standardizace">Standardizace a destandardizace</h3>
+<p>Obě jsou lineární interpolace mezi dvěma známými body. Pro periferní hodnotu x v rozsahu \( k_1 \dots k_2 \) a veličinu v mezích MIN … MAX:</p>
+\[ y = \frac{x - k_1}{k_2 - k_1}\,(\mathrm{MAX}-\mathrm{MIN}) + \mathrm{MIN} \qquad\quad x = \frac{y - \mathrm{MIN}}{\mathrm{MAX}-\mathrm{MIN}}\,(k_2-k_1) + k_1 \]
+<p>Stejný vzorec platí i pro <b>elektrický signál</b>: místo \( k_1, k_2 \) dosadíš meze signálu (4 a 20 mA, 0 a 10 V). V programu se to zapíše jako přímka \( y = a x + b \) se směrnicí \( a = (\mathrm{MAX}-\mathrm{MIN})/(k_2-k_1) \) a posunem \( b \) (úloha 6).</p>
+<div class="g2">
+<div class="card"><h4>Kalkulačka</h4>
+<div class="calc">
+<label>Převod<select id="anMode"><option value="sig">signál → veličina</option><option value="sigInv">veličina → signál</option><option value="raw">periferní hodnota → veličina</option><option value="rawInv">veličina → periferní (destandardizace)</option></select></label>
+<label>Signál / rozsah<select id="anSig"><option value="4,20,mA">4–20 mA</option><option value="0,20,mA">0–20 mA</option><option value="0,10,V">0–10 V</option><option value="-10,10,V">±10 V</option><option value="0,27648,">Siemens unipolárně 0…27 648</option><option value="-27648,27648,">Siemens bipolárně ±27 648</option><option value="0,16383,">14 bitů 0…16 383</option><option value="0,65535,">16 bitů 0…65 535</option><option value="0,4095,">12 bitů 0…4 095</option></select></label>
+<label>MIN veličiny<input id="anMin" type="number" value="-50" step="any"></label>
+<label>MAX veličiny<input id="anMax" type="number" value="150" step="any"></label>
+<label id="anInL">Vstupní hodnota<input id="anIn" type="number" value="9.84" step="any"></label>
+</div>
+<p class="out" id="anOut" aria-live="polite"></p>
+<p id="anHow" class="src"></p>
+</div>
+<div class="card"><h4>Příklady z přednášky a cvičení</h4><ol>
+<li>Teploměr 4 mA = −50 °C, 20 mA = 150 °C, naměřeno 9,84 mA: \( t = \frac{9{,}84-4}{16}\cdot 200 - 50 = 23\unit{°C} \).</li>
+<li>Převodník 0 V = 0, 10 V = 65 535, vstup 4,02 V: \( x = 4{,}02/10 \cdot 65\,535 \approx 26\,345 \).</li>
+<li>Siemens, x = 10 000, MIN 0 °C, MAX 100 °C: unipolárně \( 10\,000/27\,648\cdot 100 = 36{,}17\unit{°C} \), bipolárně \( (10\,000+27\,648)/55\,296\cdot 100 = 68{,}08\unit{°C} \).</li>
+<li>Destandardizace obráceně: výsledek programu 68,084 °C na bipolární výstup → 10 000; 36,169 °C na unipolární → 10 000.</li>
+<li>16bitový DA 0–10 V, rychlost 1,6–3,8 m/s, žádaná 1,93 m/s: \( x = 0{,}33/2{,}2\cdot 65\,535 \approx 9\,830 \), tj. 1,5 V.</li>
+</ol></div>
+</div>
+<details id="analog-postup"><summary>Postup zpracování analogového signálu v projektu</summary><div>
+<ol class="steps"><li><b>Příprava</b>: seznam analogových signálů ze specifikace MaR (měření a regulace).</li><li><b>Návrh HW</b>: volba modulů podle typu signálu (napětí, proud, teploměry).</li><li><b>Adresování a zapojení</b>: 2-, 3- nebo 4vodičové.</li><li><b>Program</b>: zápis hodnot do datových bloků (včetně mezí a struktur), funkce standardizace a destandardizace.</li><li><b>Ošetření limitních hodnot</b>: překročení, přetečení, přerušení vodiče → alarm.</li></ol>
+<p>V regulační smyčce se použije celý řetězec: AD převod → standardizace → regulátor (PID) → destandardizace → DA převod → akční člen. Viz <a href="#regulace">Regulace</a>.</p>
+</div></details>
+<details id="analog-nejistota"><summary>Nejistota měření typu B (úloha 4)</summary><div>
+<p>Při jednom měření se nejistota typu A nepočítá. Zdroje typu B: přesnost ampérmetru a přesnost analogového výstupu snímače. U každého zdroje se z největší chyby \( \Delta_{\max} \) při rovnoměrném rozdělení spočítá \( u_B = \Delta_{\max}/\sqrt{3} \). Nejistota proudu se na teplotu přenese stejnou konstantou jako u interpolace (směrnice \( 200/16 \) °C/mA v příkladu výše). Zdroje se sečtou geometricky \( u_B = \sqrt{\sum u_{Bi}^2} \), kombinovaná nejistota je zde rovna \( u_B \) a rozšířená \( U = k_r \cdot u_C \) s \( k_r = 2 \). Výsledek: např. \( t = (24{,}12 \pm 0{,}22)\unit{°C} \).</p>
+</div></details>
+</div>
+</section>
+
+<section id="rele" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 1 (relé, stykač, rozvaděč), návody k úlohám 1 (DC motory a relé) a 3 (stykač, motorový spouštěč)</span></div>
+<h2>Relé i stykač jsou elektricky ovládaný spínač: malý proud cívkou přepne kontakty</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Proud cívkou vytvoří v magnetickém obvodu tok, ten přitáhne <b>kotvu</b> proti pružině a kotva přepne <b>kontakty</b>. Když proud zmizí, pružina vrátí kontakty do klidové polohy. Řídicí obvod (cívka) je tak <b>galvanicky oddělený</b> od spínaného obvodu a malý proud ovládá velký. <b>Relé</b> spíná signály a menší zátěže, <b>stykač</b> je stejný princip stavěný na velké proudy – typicky třífázový motor.</div>
+<div class="g3">
+<div class="card"><h4>Z čeho se relé skládá</h4><ol><li><b>cívka</b> (vývody A1, A2) na jádře z magneticky měkkého materiálu,</li><li><b>kotva</b> – pohyblivá část, zároveň společný kontakt,</li><li><b>pružina</b> drží kotvu v klidu (opřenou o NC),</li><li><b>kontakty</b> NO, NC nebo přepínací (C–NO–NC).</li></ol></div>
+<div class="card"><h4>Jak funguje</h4><p>Napětí na A1–A2 → proud → magnetický tok → přitažlivá síla přemůže pružinu → kotva se překlopí: C–NC se rozpojí, C–NO spojí. Po odpojení se kotva vrátí. Relé tak umí logiku (AND = kontakty v sérii, OR = paralelně, NOT = kontakt NC) i paměť (<a href="#rele-samodrz">samodržení</a>).</p></div>
+<div class="card"><h4>Polovodičové relé (SSR)</h4><ul class="pros"><li>bez pohyblivých částí – neopotřebí se</li><li>menší rozměry při stejném výkonu</li><li>rychlé – zvládne PWM (úloha 1)</li></ul><ul class="cons"><li>větší úbytek napětí na sepnutém prvku</li><li>obvykle potřebuje chladič</li></ul></div>
+</div>
+
+<h3 id="rele-kontakty">Kontakty: NO, NC a přepínací – kreslí se vždy v klidu</h3>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg class="sch" viewBox="0 0 420 130" width="100%" role="img" aria-label="Značky kontaktů a cívky">
+<use href="#sch-no" x="40" y="20"/><text class="sch-note" x="40" y="84" text-anchor="middle">NO spínací</text><text class="sch-pin" x="40" y="98" text-anchor="middle">13–14</text>
+<use href="#sch-nc" x="120" y="20"/><text class="sch-note" x="124" y="84" text-anchor="middle">NC rozpínací</text><text class="sch-pin" x="124" y="98" text-anchor="middle">11–12</text>
+<use href="#sch-btn-no" x="210" y="20"/><text class="sch-note" x="204" y="84" text-anchor="middle">tlačítko NO</text>
+<use href="#sch-limit-no" x="290" y="20"/><text class="sch-note" x="286" y="84" text-anchor="middle">koncový spínač</text>
+<use href="#sch-coil" x="380" y="20"/><text class="sch-note" x="380" y="84" text-anchor="middle">cívka</text><text class="sch-pin" x="380" y="98" text-anchor="middle">A1–A2</text>
+</svg>
+</div>
+<div class="card"><h4>Klidový × aktivovaný stav</h4><div class="scroll"><table><thead><tr><th>Kontakt</th><th>V klidu</th><th>Aktivovaný</th></tr></thead><tbody><tr><td>NO (spínací)</td><td>rozpojeno, neteče proud</td><td>spojeno</td></tr><tr><td>NC (rozpínací)</td><td>spojeno, teče proud</td><td>rozpojeno</td></tr><tr><td>přepínací</td><td>C–NC spojeno, C–NO rozpojeno</td><td>C–NC rozpojeno, C–NO spojeno</td></tr></tbody></table></div><p>Aktivace = mechanické působení (tlačítko, vačka, kotva relé). Doplňkový symbol u značky říká, čím se kontakt ovládá: hmatník (tlačítko), klín (koncový spínač), kosočtverec (bezdotykový snímač), přerušovaná čára k cívce (relé).</p></div>
+</div>
+
+<h3 id="rele-stykac">Stykač: relé pro silové obvody</h3>
+<div class="g3">
+<div class="card"><h4>Co má navíc</h4><ul><li><b>hlavní (silové) kontakty</b> – obvykle 3 póly (L1, L2, L3), dimenzované na proud motoru,</li><li><b>pomocné kontakty</b> NO a NC pro ovládací obvod (samodržení, blokování, signalizace),</li><li>mechanismus, který <b>odtrhne přivařené kontakty</b> při velkém proudu,</li><li>cívka bývá na 24 V DC nebo 230 V AC.</li></ul></div>
+<div class="card"><h4>Stykač nechrání</h4><p>Stykač jen spíná. Proti zkratu musí mít <b>předřazenou pojistku nebo jistič</b>, motor proti přetížení chrání <b>tepelné (nadproudové) relé</b>. Kombinace v jednom přístroji: <b>motorový spouštěč</b>.</p></div>
+<div class="card"><h4>Relé × stykač</h4><div class="scroll"><table><tbody><tr><td>účel</td><td>signály, malé zátěže</td><td>motory, topení</td></tr><tr><td>kontakty</td><td>1–4 přepínací</td><td>3 hlavní + pomocné</td></tr><tr><td>proud</td><td>jednotky A</td><td>desítky až stovky A</td></tr><tr><td>značka</td><td>-K1</td><td>-KM1</td></tr></tbody></table></div></div>
+</div>
+
+<h3 id="rele-samodrz">Samodržný obvod: tlačítko START si relé „zapamatuje“</h3>
+<p>Kontakt START (NO) je přemostěný pomocným kontaktem vlastního relé. Po stisku START relé sepne a jeho kontakt drží cívku pod napětím i po puštění tlačítka. Rozpínací STOP v sérii obvod přeruší. STOP je NC, protože přerušený vodič pak působí jako stisk STOP – bezpečný stav. Stejně se chová výpadek napětí: po jeho návratu se stroj sám nerozběhne.</p>
+<div class="g2">
+<div class="dia" style="padding:6px"><svg id="selfSv" class="sch" viewBox="0 0 470 250" width="100%" role="img" aria-label="Samodržný obvod se signálkou"></svg></div>
+<div class="card"><h4>Interaktivně: podrž tlačítko</h4>
+<div class="btns"><button id="selfStart">START (-S2)</button><button id="selfStop">STOP (-S1)</button><button id="selfPwr">Výpadek napětí</button></div>
+<label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="selfHold" checked> samodržný kontakt -K1 (13–14)</label>
+<p id="selfOut" aria-live="polite"></p>
+<p class="src">Tlačítka fungují jen po dobu stisku (podrž myší nebo prstem). Bez samodržného kontaktu relé drží jen při stisknutém START.</p>
+</div>
+</div>
+<details id="rele-blokovani"><summary>Blokování (interlock) a ochranné přístroje</summary><div>
+<div class="g2">
+<div class="card"><h4>Vzájemné blokování</h4><p>Dvě relé nebo stykače, které nesmí sepnout zároveň (vpřed × vzad), mají v obvodu cívky <b>rozpínací kontakt toho druhého</b>. Sepne-li KM1, jeho NC rozpojí cívku KM2 a naopak. Bez blokování by současný povel zkratoval zdroj (DC motor na relé) nebo dvě fáze (reverzace asynchronního motoru). Zapojení je v kapitolách <a href="#dc-reverzace">DC motor</a> a <a href="#asynchronni-styk">asynchronní motor</a>.</p></div>
+<div class="card"><h4>Jisticí prvky v rozvaděči</h4><ul><li><b>pojistka</b> – přetaví se při zkratu; u motoru musí při přepálení jedné vypnout všechny fáze,</li><li><b>jistič</b> – nadproudová a zkratová spoušť, dá se znovu zapnout; 3fázový chrání i při výpadku fáze,</li><li><b>tepelné relé</b> – bimetal hlídá dlouhodobé přetížení motoru,</li><li><b>motorový spouštěč</b> – spínání + magneticko-tepelná ochrana (zkrat, přetížení, výpadek fáze), nastavitelný jmenovitý proud, podpěťová ochrana (po návratu napětí se sám nezapne),</li><li><b>proudový chránič (RCD)</b> – vypne při rozdílu proudů tam a zpět (unikající proud),</li><li><b>termokontakt / termistor</b> ve vinutí motoru – hlídá skutečnou teplotu.</li></ul></div>
+</div>
+</div></details>
+<div class="lab"><h4>Na cvičení (úloha 1 – DC motory a relé)</h4><ul><li>Domácí příprava: samodržný obvod se dvěma tlačítky (zapnout / vypnout) a schéma reverzace DC motoru relé.</li><li>Automatické dveře: S1 rozběhne motor, vačka na koncovém kontaktu P2 přepne směr, P1 zastaví – sekvence složená jen z relé a kontaktů.</li><li>Chování popisuj pseudokódem: <code>IF snímač aktivován THEN relé aktivováno</code>.</li></ul></div>
+<div class="box tip" data-t="U zkoušky"><p>Nakresli relé (cívka A1–A2, kotva, pružina, kontakty NO/NC), popiš, co se stane po přivedení napětí a po jeho odpojení, a čím se liší stykač (hlavní silové kontakty, pomocné kontakty, velké proudy, potřebuje jištění). Bonus: samodržný obvod.</p></div>
+</div>
+</section>
+
+<section id="dc" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 3 (Motory), návod k úloze 1 (DC motory a relé)</span></div>
+<h2>DC motor: komutátor obrací proud v rotoru, aby moment působil pořád stejným směrem</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Na vodič s proudem v magnetickém poli statoru působí síla, na smyčku rotoru tedy moment, který ji natáčí, až se její pole srovná s polem statoru. V tu chvíli <b>komutátor s kartáči</b> obrátí směr proudu ve smyčce a moment ji tlačí dál – rotor se točí. <b>Otáčky</b> jsou úměrné napájecímu napětí, <b>směr</b> otočí přepólování. Proto se DC motor řídí tak snadno: velikostí napětí, PWM a H-můstkem.</div>
+<div class="g3">
+<div class="card"><h4>Z čeho se skládá</h4><ol><li><b>stator</b> – permanentní magnety nebo budicí vinutí (konstantní pole),</li><li><b>rotor (kotva)</b> s vinutím,</li><li><b>komutátor</b> – segmenty na hřídeli, ke kterým jsou vyvedena vinutí,</li><li><b>kartáče (uhlíky)</b> přivádějí proud na komutátor.</li></ol><p>Více vinutí na rotoru = přepíná se po menším natočení a moment je plynulejší.</p></div>
+<div class="card"><h4>Typy podle buzení</h4><ul><li><b>s permanentními magnety</b> – stator tvoří magnety (nejběžnější malé motory),</li><li><b>s cizím buzením</b> – rotor a stator mají oddělená napájení,</li><li><b>se sériovým buzením</b> – rotor a stator v sérii (velký rozběhový moment).</li></ul></div>
+<div class="card"><h4>Výhody a nevýhody</h4><ul class="pros"><li>jednoduché řízení a zapojení</li><li>dobrý moment při nízkých otáčkách</li><li>levný, účinnost 75–80 %</li></ul><ul class="cons"><li>opotřebení komutátoru a kartáčů (údržba, jiskření)</li><li>hlučnější</li><li>v průmyslu ustupuje (hobby, malé pohony)</li></ul></div>
+</div>
+<details id="dc-model"><summary>Model DC motoru s permanentními magnety</summary><div>
+<p>Elektrická rovnice kotvy (odpor R, indukčnost L, indukované napětí úměrné otáčkám) a mechanická rovnice (moment úměrný proudu, setrvačnost J, zátěž \(M_z\)):</p>
+\[ u = R\,i + L\frac{\dd i}{\dd t} + k\,\omega, \qquad M = k\,i, \qquad J\frac{\dd\omega}{\dd t} = M - M_z \]
+<p>V ustáleném stavu (\( \dd i/\dd t = 0, \dd\omega/\dd t = 0 \)) vyjde <b>statická zatěžovací charakteristika</b> – s rostoucím zatížením otáčky lineárně klesají:</p>
+\[ \omega = \frac{U}{k} - \frac{R}{k^2}\,M_z \]
+<p>Otáčky naprázdno \( U/k \) jsou úměrné napětí – odtud řízení napětím. Moment nakrátko (záběrový) \( kU/R \) je velký – DC motor dobře táhne z klidu.</p>
+</div></details>
+
+<h3 id="dc-rizeni">Jak se DC motor ovládá</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Způsob</th><th>Co mění</th><th>Prostředek</th></tr></thead><tbody>
+<tr><td>Zapnout / vypnout</td><td>připojení napájení</td><td>spínač, relé, tranzistor</td></tr>
+<tr><td>Reverzace</td><td>polarita napětí → směr proudu → směr otáčení</td><td>dvě relé s blokováním, přepínač, H-můstek</td></tr>
+<tr><td>Rychlost: velikost napětí</td><td>otáčky ≈ úměrné U</td><td>regulovatelný zdroj</td></tr>
+<tr><td>Rychlost: PWM</td><td>střída D → střední napětí \( U_s = D \cdot U \)</td><td>tranzistor, SSR, H-můstek</td></tr>
+<tr><td>Driver</td><td>směr + rychlost najednou</td><td>signály PWM a DIR, nebo registry po komunikaci</td></tr>
+</tbody></table></div>
+
+<h3 id="dc-pwm">PWM: střídou nastavíš střední napětí</h3>
+<p><b>Pulzně šířková modulace</b> přenáší analogovou hodnotu dvouhodnotovým signálem: v periodě T je napětí po dobu \( t_{on} \) zapnuté a zbytek vypnuté. <b>Střída</b> \( D = t_{on}/T \). Motor (indukčnost a setrvačnost) se chová jako dolní propust, reaguje tedy na <b>střední hodnotu</b> \( U_s = D\cdot U \). Výhoda: spínací prvek je buď sepnutý, nebo rozepnutý, takže v něm skoro nevzniká ztrátový výkon.</p>
+<div class="g2">
+<div class="card"><h4>Interaktivně: střída a střední napětí</h4><div id="pwmCtl"></div><div id="pwmPlot"></div><p class="out" id="pwmOut" aria-live="polite"></p></div>
+<div class="card" id="dc-hmustek"><h4>H-můstek: směr i brzda čtyřmi spínači</h4><svg id="hbSv" class="sch" viewBox="0 0 300 230" width="100%" role="img" aria-label="H-můstek"></svg>
+<div class="btns" id="hbBtns"><button data-m="fw">Vpřed</button><button data-m="bw">Vzad</button><button data-m="br">Brzda</button><button data-m="off">Volnoběh</button></div>
+<p id="hbOut" aria-live="polite"></p><p class="src">Klikni i na jednotlivé spínače T1–T4.</p></div>
+</div>
+
+<h3 id="dc-reverzace">Reverzace relé s vzájemným blokováním</h3>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg class="sch" viewBox="0 0 560 300" width="100%" role="img" aria-label="Reverzace DC motoru dvěma relé">
+<path class="sch-w" d="M40 30H250M40 270H250"/><text x="34" y="34" text-anchor="end">+24V</text><text x="34" y="274" text-anchor="end">0V</text>
+<text class="sch-col" x="80" y="18" text-anchor="middle">1</text><text class="sch-col" x="200" y="18" text-anchor="middle">2</text>
+<path class="sch-w" d="M80 30V40M80 80V100M80 140V150M80 190V200M80 240V270M200 80V100M200 140V150M200 190V200M200 240V270"/>
+<use href="#sch-btn-nc" x="80" y="40"/><text class="sch-tag" x="96" y="56">-S0</text><text class="sch-note" x="96" y="70">stop</text>
+<use href="#sch-btn-no" x="80" y="100"/><text class="sch-tag" x="92" y="118">-S1</text><text class="sch-note" x="92" y="132">vpřed</text>
+<use href="#sch-nc" x="80" y="150"/><text class="sch-tag" x="94" y="166">-K2</text><text class="sch-ref" x="94" y="180">blokování</text>
+<use href="#sch-coil" x="80" y="200"/><text class="sch-tag" x="98" y="216">-K1</text>
+<use href="#sch-btn-no" x="200" y="100"/><text class="sch-tag" x="212" y="118">-S2</text><text class="sch-note" x="212" y="132">vzad</text>
+<use href="#sch-nc" x="200" y="150"/><text class="sch-tag" x="214" y="166">-K1</text><text class="sch-ref" x="214" y="180">blokování</text>
+<use href="#sch-coil" x="200" y="200"/><text class="sch-tag" x="218" y="216">-K2</text>
+<path class="sch-w" d="M80 80H200"/><g class="sch-n"><circle cx="80" cy="80" r="2.6"/><circle cx="200" cy="270" r="2.6"/></g>
+<path class="sch-w" d="M330 30H530M330 270H530"/><text x="540" y="34">+</text><text x="540" y="274">−</text>
+<path class="sch-w" d="M380 30V80M380 120V180M380 155H410M480 30V80M480 120V180M480 155H450M380 270V220M480 270V220"/><g class="sch-n"><circle cx="380" cy="155" r="2.6"/><circle cx="480" cy="155" r="2.6"/></g>
+<use href="#sch-no" x="380" y="80"/><text class="sch-tag" x="390" y="98">-K1</text>
+<use href="#sch-no" x="480" y="80"/><text class="sch-tag" x="490" y="98">-K2</text>
+<use href="#sch-no" x="380" y="180"/><text class="sch-tag" x="390" y="198">-K2</text>
+<use href="#sch-no" x="480" y="180"/><text class="sch-tag" x="490" y="198">-K1</text>
+<circle class="sch-f" cx="430" cy="155" r="20"/><text x="430" y="160" text-anchor="middle" class="sch-big">M</text><text class="sch-tag" x="430" y="122" text-anchor="middle">-M1</text>
+</svg>
+</div>
+<div class="card"><h4>Jak zapojení funguje</h4><ul><li>Vlevo ovládací obvod: S1 sepne K1, S2 sepne K2, S0 zastaví. Každá cívka má v sérii <b>NC kontakt druhého relé</b> – když běží K1, cívku K2 nelze sepnout.</li><li>Vpravo silový obvod: K1 připojí motor tak, že levý vývod je na +, K2 obráceně → směr proudu a otáčení se obrátí.</li><li>Kdyby sepnula obě relé, spojila by + a − nakrátko. Blokování to vylučuje.</li><li>Pro samodržení stačí přidat ke S1 a S2 paralelně NO kontakt K1, resp. K2 (jako u <a href="#rele-samodrz">samodržného obvodu</a>).</li></ul><p class="src">Schéma je zjednodušené: silové kontakty jsou kresleny jako dvě sady NO.</p></div>
+</div>
+
+<details id="dc-bldc"><summary>BLDC: bezkartáčový DC motor s elektronickou komutací</summary><div>
+<div class="g2">
+<div class="card"><h4>Princip</h4><p>Role jsou obrácené: <b>rotor je magnet, stator má cívky</b> (typicky 3 fáze). Komutaci místo kartáčů dělá elektronika – polohu rotoru měří <b>tři Hallovy senzory</b> a třífázový spínací můstek budí cívky v <b>6 krocích</b> na elektrickou otáčku. Rychlost není pevně dána, dokud se nepodřídí referenční frekvenci. Konstrukce: normální, outrunner (rotor vně), „palačinka“. Řízení signály (start/stop, vpřed/vzad, rychlost) nebo komunikací.</p></div>
+<div class="card"><h4>Vlastnosti</h4><ul class="pros"><li>tichý chod, vyšší účinnost než DC</li><li>bez údržby (žádné kartáče)</li><li>vhodný pro nepřerušovaný chod – vytlačuje DC motory</li></ul><ul class="cons"><li>potřebuje speciální driver se snímačem polohy</li><li>nerovnoměrnost (zvlnění) momentu</li></ul></div>
+</div>
+</div></details>
+<div class="lab"><h4>Na cvičení (úloha 1)</h4><ul><li>PWM generátor + SSR: střídy 20, 40, 60, 80 % → spočítáš \( U_s = D\cdot U \) a porovnáš s naměřeným napětím (relativní chyba).</li><li>Optický inkrementální snímač: frekvence = otáčky za sekundu × počet děr clonky, tedy \( n = f/N \) [ot/s]. Z grafu otáčky × napětí určíš lineárním trendem převodní konstantu (ot/min na volt).</li></ul></div>
+<div class="box tip" data-t="U zkoušky"><p>Princip (pole statoru, smyčka s proudem, komutátor obrací proud), typy buzení a možnosti ovládání: velikost napětí, přepólování (reverzace relé s blokováním), PWM se střídou, H-můstek, driver PWM/DIR.</p></div>
+</div>
+</section>
+
+<section id="krokovy" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 3 (Motory), návod k úloze 2 (Krokové motory)</span></div>
+<h2>Krokový motor se otočí o přesný úhel za každý impulz – poloha bez zpětné vazby</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Statorová vinutí se budí <b>postupně</b> a vytvářejí pole, které „přeskakuje“ po krocích. Rotor (magnet nebo zubové železo) se vždy natočí do nové stabilní polohy. Počet impulzů = úhel, frekvence impulzů = rychlost, proto stačí impulzy počítat a polohovat se dá <b>v otevřené smyčce</b>. Rotor v klidu drží polohu momentem. Když ale zátěž překročí moment motoru, motor <b>ztratí krok</b> a řídicí systém o tom neví.</div>
+<div class="g3">
+<div class="card"><h4>Typy</h4><ul><li><b>reluktanční (VR)</b> – zubový rotor z měkkého železa; malá setrvačnost, rychlý, velký krok (~15°, s 3 fázemi a 4 zuby 30°), nejlevnější, <b>bez buzení nulový moment</b>,</li><li><b>s permanentním magnetem (PM)</b> – rotor radiálně magnetovaný, konstrukce „can stack“; větší krok (7,5–90°), velký přídržný moment,</li><li><b>hybridní (HB)</b> – magnet + zubové nástavce posunuté o půl zubu; <b>velmi malý krok</b> (1,8° = 200 kroků/ot), velký moment, nejdražší, nejrozšířenější.</li></ul></div>
+<div class="card"><h4>Úhel kroku</h4><p>Krok = 360° / počet kroků na otáčku. Typicky 200 kroků → <b>1,8°</b>. U reluktančního motoru \( \alpha = 360°/(m \cdot N_r) \) (m fází, \( N_r \) zubů rotoru): 3 fáze, 4 zuby → 30°.</p><p>Otáčky: \( n = \dfrac{f_{step}}{z \cdot \mu} \) [ot/s], kde z je počet kroků na otáčku a μ počet mikrokroků na krok.</p></div>
+<div class="card"><h4>Výhody a nevýhody</h4><ul class="pros"><li>polohování v otevřené smyčce, přesnost ~3 % kroku (nekumuluje se)</li><li>velký statický moment, drží polohu</li><li>rychlost nezávisí na zátěži (do meze)</li><li>bez komutátoru – nejiskří, skoro bez údržby</li></ul><ul class="cons"><li>nízká rychlost (stovky kroků/s)</li><li>rezonance – vibrace, hluk</li><li>ztráta kroku při přetížení</li></ul></div>
+</div>
+
+<h3 id="krokovy-zapojeni">Zapojení: počet vývodů určuje, jak lze motor budit</h3>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg viewBox="0 0 530 190" width="100%" role="img" aria-label="Vinutí krokového motoru se 4, 5, 6 a 8 vývody">
+<g font-size="12" fill="var(--ink)" text-anchor="middle"><text x="67" y="180">4 vývody</text><text x="197" y="180">5 vývodů</text><text x="327" y="180">6 vývodů</text><text x="457" y="180">8 vývodů</text></g>
+<g fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"><path d="M40 20V27c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V70M40 70V77c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V120"/><path d="M95 20V27c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V70M95 70V77c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V120"/><path d="M170 20V27c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V70M170 70V77c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V120"/><path d="M225 20V27c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V70M225 70V77c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V120"/><path d="M170 70H197M225 70H197M197 70V150"/><path d="M300 20V27c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V70M300 70V77c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V120"/><path d="M355 20V27c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V70M355 70V77c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V120"/><path d="M300 70H280M355 70H377"/><path d="M430 15V22c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V65"/><path d="M430 75V82c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V125"/><path d="M485 15V22c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V65"/><path d="M485 75V82c8 0 8 12 0 12c8 0 8 12 0 12c8 0 8 12 0 12V125"/></g>
+<g fill="var(--ink)"><circle cx="40" cy="20" r="3"/><circle cx="40" cy="120" r="3"/><circle cx="95" cy="20" r="3"/><circle cx="95" cy="120" r="3"/><circle cx="170" cy="20" r="3"/><circle cx="170" cy="120" r="3"/><circle cx="225" cy="20" r="3"/><circle cx="225" cy="120" r="3"/><circle cx="197" cy="150" r="3"/><circle cx="300" cy="20" r="3"/><circle cx="300" cy="120" r="3"/><circle cx="355" cy="20" r="3"/><circle cx="355" cy="120" r="3"/><circle cx="280" cy="70" r="3"/><circle cx="377" cy="70" r="3"/><circle cx="430" cy="15" r="3"/><circle cx="430" cy="65" r="3"/><circle cx="430" cy="75" r="3"/><circle cx="430" cy="125" r="3"/><circle cx="485" cy="15" r="3"/><circle cx="485" cy="65" r="3"/><circle cx="485" cy="75" r="3"/><circle cx="485" cy="125" r="3"/></g>
+<g font-size="11" fill="var(--mut)" text-anchor="middle"><text x="67" y="160">A</text><text x="122" y="160">B</text></g>
+</svg>
+</div>
+<div class="card"><div class="scroll"><table><thead><tr><th>Vývody</th><th>Řízení</th></tr></thead><tbody><tr><td>4</td><td>jen bipolární (dvě samostatná vinutí)</td></tr><tr><td>5</td><td>jen unipolární (středy vinutí spojené uvnitř)</td></tr><tr><td>6</td><td>nejčastější – unipolárně (středy na +) i bipolárně (středy se nezapojí)</td></tr><tr><td>8</td><td>vše: bipolárně sériově nebo paralelně, unipolárně</td></tr></tbody></table></div></div>
+</div>
+<div class="g2">
+<div class="card"><h4>Unipolární řízení</h4><p>Střed vinutí je na +, budí se vždy <b>jedna polovina</b> vinutí – proud teče jen jedním směrem. Budič je jednoduchý (jen spínač na každou polovinu), ale využije se polovina mědi → <b>menší moment</b>.</p></div>
+<div class="card"><h4>Bipolární řízení</h4><p>Proudem celým vinutím <b>oběma směry</b> – každá fáze potřebuje <a href="#dc-hmustek">H-můstek</a>. Vyšší moment a účinnost, složitější elektronika. <b>Sériově</b> zapojené poloviny = vyšší moment v nízkých otáčkách (vyšší impedance), <b>paralelně</b> = vyšší rychlost.</p></div>
+</div>
+
+<h3 id="krokovy-sekvence">Sekvence buzení: wave, full step, half step, mikrokrok</h3>
+<div class="g2">
+<div class="card"><h4>Interaktivně: dvoufázový motor</h4>
+<div class="btns" id="stMode"><button data-v="wave" class="on">Wave drive</button><button data-v="full">Full step</button><button data-v="half">Half step</button><button data-v="micro">Mikrokrok 1/4</button></div>
+<div class="g2" style="gap:10px;align-items:center"><svg id="stSv" viewBox="0 0 220 220" width="100%" style="max-width:260px;margin:auto;display:block" role="img" aria-label="Stator a rotor krokového motoru"></svg><div id="stTab"></div></div>
+<div class="btns"><button id="stBack">◀ krok zpět</button><button id="stFwd">krok vpřed ▶</button><button id="stRun">Spustit</button></div>
+<p id="stOut" aria-live="polite"></p>
+<p class="src">Model se 4 plnými kroky na otáčku (skutečný hybridní motor jich má 200, princip je stejný). Šipka = výsledné pole statoru, rotor se natočí s ní.</p></div>
+<div class="card"><h4>Co si zapamatovat</h4><ul><li><b>Wave drive</b> (jednofázové) – vždy jedna fáze; nejmenší moment.</li><li><b>Full step</b> (dvoufázové) – vždy dvě fáze naráz; pole leží mezi póly, moment je asi √2× větší. Standardní algoritmus.</li><li><b>Half step</b> – střídá 1 a 2 fáze → dvojnásobný počet kroků (poloviční krok); moment kolísá, příkon není konstantní.</li><li><b>Mikrokrokování</b> – proudy fází se mění plynule (sin/cos), krok se dělí na 2<sup>n</sup> dílů: hladší chod, méně rezonance, vyšší rozlišení.</li><li>Směr se otočí <b>obráceným pořadím</b> buzení.</li></ul></div>
+</div>
+
+<h3 id="krokovy-driver">Driver: STEP, DIR, ENABLE</h3>
+<p>V praxi signály pro vinutí generuje <b>driver (budič)</b> a nadřazený systém ho jen poveluje: <b>STEP</b> – jeden impulz = jeden (mikro)krok, <b>DIR</b> – logická úroveň určuje směr, <b>ENABLE</b> – povolí koncový stupeň (proud do cívek). Druhá možnost je komunikace (EtherCAT, Profinet, SPI, Modbus) s režimem řízení rychlosti nebo polohy. Driver navíc reguluje proud vinutím (pulzně), umí mikrokrokování a v klidu proud sníží, aby se motor nehřál.</p>
+<div class="g2">
+<div class="card"><h4>Driver Microcon SD30x (úloha 2)</h4><ul><li>bipolární výkonový zesilovač pro dvoufázové motory se 4, 6 nebo 8 vývody, pulzní regulace proudu,</li><li>vstupy STEP, DIR, ENABLE galvanicky oddělené optočleny, úroveň 24 V (volitelně 5 V),</li><li>max. vstupní kmitočet 20 kHz, mikrokrokování, proud se nastavuje SIP spínačem,</li><li>každá sepnutá hrana na STEP = jeden mikrokrok podle nastaveného dělení.</li></ul></div>
+<div class="card"><h4>Kalkulačka: kolik mikrokroků?</h4><div class="calc"><label>Frekvence STEP [Hz]<input id="stF" type="number" value="800" step="any"></label><label>Kroků na otáčku<input id="stZ" type="number" value="200"></label><label>Naměřeno [ot/min]<input id="stN" type="number" value="60" step="any"></label></div><p class="out" id="stCalc"></p><p class="src">Z frekvence a otáček: \( \mu = f \cdot 60 / (z \cdot n) \).</p></div>
+</div>
+<details id="krokovy-parametry"><summary>Parametry hybridního motoru a srovnání se servopohonem</summary><div>
+<div class="g2">
+<div class="card"><h4>Parametry</h4><p>Statický (přídržný) moment, provozní moment (momentová charakteristika klesá s otáčkami), jmenovitý proud, max. napětí, indukčnost a odpor vinutí, moment setrvačnosti rotoru.</p></div>
+<div class="card"><h4>Krokový × servo</h4><p>Krokový motor je <b>levnější, jednodušší a momentově silnější</b> při srovnatelné velikosti. Servopohon je <b>přesnější, rychlejší, dynamičtější</b>, drží moment i ve vyšších otáčkách a díky zpětné vazbě neztratí polohu. Viz <a href="#pohony">Servopohon</a>.</p></div>
+</div>
+</div></details>
+<div class="lab"><h4>Na cvičení (úloha 2 – Krokové motory)</h4><ul><li>Unipolární a bipolární řízení přepínací maticí: tabulka stavů přepínačů pro FULL a HALF step, nákres toků proudu pro 4 kroky.</li><li>Driver SD30x buzený generátorem obdélníku: vliv frekvence (rychlost) a střídy (na STEP rozhoduje hrana, střída jen musí dodržet minimální šířku impulzu) na chování motoru.</li><li>Ampérmetr v jedné fázi: proud za pohybu a v klidu (driver v klidu proud snižuje), z frekvence a otáček výpočet mikrokroků (motor 200 kroků/ot).</li></ul></div>
+<div class="box tip" data-t="U zkoušky"><p>Penzum se ptá na <b>zapojení a ovládání</b>: 4/5/6/8 vývodů, unipolární × bipolární (sériově, paralelně), sekvence wave / full / half / mikrokrok a driver se signály STEP, DIR, ENABLE nebo komunikací.</p></div>
+</div>
+</section>
+
+<section id="asynchronni" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 3 (Motory), přednáška 4a (Elektroschémata), návod k úloze 3 (Asynchronní motor a frekvenční měnič)</span></div>
+<h2>Asynchronní motor: točivé pole statoru vláčí klecový rotor, který se točí o skluz pomaleji</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Tři fázová vinutí statoru napájená třífázovým napětím vytvoří <b>točivé magnetické pole</b> se synchronními otáčkami \( n_s = 60 f / p \). Pole protíná tyče <b>klece rotoru</b>, indukuje v nich proud a vzniklá síla roztáčí rotor za polem. Rotor ale pole <b>nikdy nedožene</b> – při synchronních otáčkách by se v něm nic neindukovalo a moment by zmizel. Rozdíl otáček je <b>skluz</b>. Motor je levný a odolný; otáčky se mění <b>frekvencí</b> (měnič), směr <b>prohozením dvou fází</b>.</div>
+<div class="g3">
+<div class="card"><h4>Z čeho se skládá</h4><ul><li><b>stator</b> – trojfázové vinutí s p pólpáry,</li><li><b>rotor</b> – klec: hliníkové nebo měděné tyče spojené zkratovacími kruhy v svazku plechů,</li><li><b>svorkovnice</b> se šesti konci vinutí (U1, V1, W1 / U2, V2, W2) a propojkami,</li><li>štítek: napětí a zapojení (Δ/Y), proud, výkon, otáčky, frekvence, účiník cos φ.</li></ul></div>
+<div class="card"><h4>Vzorce</h4>
+\[ n_s = \frac{60 f}{p}\ [\mathrm{ot/min}] \qquad s = \frac{n_s - n}{n_s} \]
+<p>50 Hz: p = 1 → 3 000, p = 2 → 1 500, p = 3 → 1 000 ot/min. Skutečné otáčky jsou o skluz nižší (u čtyřpólového motoru typicky kolem 1 400–1 450 ot/min).</p></div>
+<div class="card"><h4>Výhody a nevýhody</h4><ul class="pros"><li>levný, nejrozšířenější, odolný proti přetížení</li><li>jednoduché zapojení, snadná reverzace</li><li>s měničem řízení otáček v přímé vazbě</li></ul><ul class="cons"><li>složité řízení na polohu</li><li>moment kolísá s otáčkami</li><li>velký záběrový proud \( I_s = (3\text{–}7)\, I_n \)</li></ul><p>Použití: cokoli rotačního – čerpadla, ventilátory, pily, dopravníky.</p></div>
+</div>
+
+<h3 id="asynchronni-zapojeni">Hvězda, nebo trojúhelník – podle štítku a sítě</h3>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="Svorkovnice motoru zapojená do hvězdy a do trojúhelníku">
+<rect x="30" y="45" width="200" height="130" rx="8" fill="var(--pan2)" stroke="var(--line)"/><g fill="none" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="5 4"><path d="M70 80L130 140M130 80L190 140M190 80L70 140"/></g><g fill="none" stroke="var(--ink)" stroke-width="1.8"><path d="M70 18V71"/><path d="M130 18V71"/><path d="M190 18V71"/></g><g font-size="12" fill="var(--ink)" text-anchor="middle"><text x="70" y="13">L1</text><text x="130" y="13">L2</text><text x="190" y="13">L3</text></g><circle cx="70" cy="80" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="70" cy="80" r="3.2" fill="var(--ink)"/><circle cx="130" cy="80" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="130" cy="80" r="3.2" fill="var(--ink)"/><circle cx="190" cy="80" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="190" cy="80" r="3.2" fill="var(--ink)"/><circle cx="70" cy="140" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="70" cy="140" r="3.2" fill="var(--ink)"/><circle cx="130" cy="140" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="130" cy="140" r="3.2" fill="var(--ink)"/><circle cx="190" cy="140" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="190" cy="140" r="3.2" fill="var(--ink)"/><rect x="59" y="130" width="142" height="20" rx="10" fill="var(--c4)" fill-opacity=".85" stroke="var(--ink)" stroke-width="1"/><circle cx="70" cy="80" r="3.2" fill="var(--ink)"/><circle cx="70" cy="140" r="3.2" fill="var(--ink)"/><circle cx="130" cy="80" r="3.2" fill="var(--ink)"/><circle cx="130" cy="140" r="3.2" fill="var(--ink)"/><circle cx="190" cy="80" r="3.2" fill="var(--ink)"/><circle cx="190" cy="140" r="3.2" fill="var(--ink)"/><g font-size="11" fill="var(--mut)" text-anchor="end"><text x="59" y="66">U1</text><text x="119" y="66">V1</text><text x="179" y="66">W1</text></g><g font-size="11" fill="var(--mut)" text-anchor="middle"><text x="70" y="166">W2</text><text x="130" y="166">U2</text><text x="190" y="166">V2</text></g><text x="130" y="196" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">hvězda Y</text>
+<rect x="290" y="45" width="200" height="130" rx="8" fill="var(--pan2)" stroke="var(--line)"/><g fill="none" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="5 4"><path d="M330 80L390 140M390 80L450 140M450 80L330 140"/></g><g fill="none" stroke="var(--ink)" stroke-width="1.8"><path d="M330 18V71"/><path d="M390 18V71"/><path d="M450 18V71"/></g><g font-size="12" fill="var(--ink)" text-anchor="middle"><text x="330" y="13">L1</text><text x="390" y="13">L2</text><text x="450" y="13">L3</text></g><circle cx="330" cy="80" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="330" cy="80" r="3.2" fill="var(--ink)"/><circle cx="390" cy="80" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="390" cy="80" r="3.2" fill="var(--ink)"/><circle cx="450" cy="80" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="450" cy="80" r="3.2" fill="var(--ink)"/><circle cx="330" cy="140" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="330" cy="140" r="3.2" fill="var(--ink)"/><circle cx="390" cy="140" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="390" cy="140" r="3.2" fill="var(--ink)"/><circle cx="450" cy="140" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><circle cx="450" cy="140" r="3.2" fill="var(--ink)"/><rect x="320" y="69" width="20" height="82" rx="10" fill="var(--c4)" fill-opacity=".85" stroke="var(--ink)" stroke-width="1"/><rect x="380" y="69" width="20" height="82" rx="10" fill="var(--c4)" fill-opacity=".85" stroke="var(--ink)" stroke-width="1"/><rect x="440" y="69" width="20" height="82" rx="10" fill="var(--c4)" fill-opacity=".85" stroke="var(--ink)" stroke-width="1"/><circle cx="330" cy="80" r="3.2" fill="var(--ink)"/><circle cx="330" cy="140" r="3.2" fill="var(--ink)"/><circle cx="390" cy="80" r="3.2" fill="var(--ink)"/><circle cx="390" cy="140" r="3.2" fill="var(--ink)"/><circle cx="450" cy="80" r="3.2" fill="var(--ink)"/><circle cx="450" cy="140" r="3.2" fill="var(--ink)"/><g font-size="11" fill="var(--mut)" text-anchor="end"><text x="319" y="66">U1</text><text x="379" y="66">V1</text><text x="439" y="66">W1</text></g><g font-size="11" fill="var(--mut)" text-anchor="middle"><text x="330" y="166">W2</text><text x="390" y="166">U2</text><text x="450" y="166">V2</text></g><text x="390" y="196" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">trojúhelník Δ</text>
+</svg>
+<p class="src">Čárkovaně = vinutí uvnitř motoru (U1–U2, V1–V2, W1–W2), vyvedená na šrouby svorkovnice. Oranžově = propojovací plíšky (můstky), které se nasadí na šrouby a utáhnou maticí: pro hvězdu jeden přes spodní řadu, pro trojúhelník tři svislé. Přívody L1–L3 jdou vždy na horní řadu.</p>
+</div>
+<div class="card"><h4>Jak číst štítek</h4><p>Štítek udává, jaké napětí smí být na <b>jednom vinutí</b>. Motor <b>Δ 230 V / Y 400 V</b> má na vinutí snést 230 V – v síti 400 V se zapojí do <b>hvězdy</b>, protože na vinutí je pak fázové napětí \( 400/\sqrt{3} = 230\unit{V} \). Motor <b>Δ 400 V / Y 690 V</b> v síti 400 V běží v <b>trojúhelníku</b>.</p>
+<p><b>Rozběh Y/Δ</b> je možný jen u motorů Δ 400 / Y 690 V: rozbíhá se ve hvězdě (podpětí, proud i výkon a moment klesnou na <b>1/3</b>, proto bez zátěže nebo s malou zátěží), pak se přepne do trojúhelníku. Přepnutí řídí čas, pokles proudu, nebo snímač otáček.</p></div>
+</div>
+
+<h3 id="asynchronni-ovladani">Možnosti zapojení a ovládání</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Způsob</th><th>Co umí</th><th>Prostředky</th></tr></thead><tbody>
+<tr><td>Přímé připojení stykačem</td><td>zapnout / vypnout, jedny otáčky; plný záběrový proud</td><td>jistič nebo pojistky, stykač, tepelné relé (nebo motorový spouštěč), ovládací obvod se samodržením</td></tr>
+<tr><td>Reverzace stykači</td><td>dva směry; KM2 prohodí dvě fáze</td><td>dva stykače s vzájemným blokováním (elektrickým i mechanickým)</td></tr>
+<tr><td>Rozběh hvězda–trojúhelník</td><td>snížení záběrového proudu na 1/3</td><td>tři stykače (síťový, hvězda, trojúhelník) a časové relé</td></tr>
+<tr><td>Frekvenční měnič</td><td>plynulé otáčky (frekvence a napětí), rampy, reverzace, brzdění, ochrany</td><td>ovládání z panelu, svorkami (start/stop, vpřed/vzad, potenciometr 0–10 V) nebo komunikací (Modbus RTU, CANopen)</td></tr>
+<tr><td>Motorový spouštěč</td><td>zapnutí + ochrana proti zkratu, přetížení a výpadku fáze</td><td>jeden přístroj s nastavitelným jmenovitým proudem</td></tr>
+</tbody></table></div>
+
+<h3 id="asynchronni-styk">Reverzace stykači: silový a ovládací obvod</h3>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg class="sch" viewBox="0 0 320 380" width="100%" role="img" aria-label="Silový obvod reverzace asynchronního motoru">
+<g font-size="12"><text x="60" y="14" text-anchor="middle">L1</text><text x="90" y="14" text-anchor="middle">L2</text><text x="120" y="14" text-anchor="middle">L3</text></g>
+<path class="sch-w" d="M60 20V40M90 20V40M120 20V40M60 80V140M90 80V140M120 80V140M60 180V250M90 180V250M120 180V250"/>
+<use href="#sch-breaker" x="60" y="40"/><use href="#sch-breaker" x="90" y="40"/><use href="#sch-breaker" x="120" y="40"/><path class="sch-w sig" d="M52 61H122"/><text class="sch-tag" x="134" y="66">-Q1</text>
+<path class="sch-w" d="M60 100H190V140M90 110H220V140M120 120H250V140"/>
+<use href="#sch-no" x="60" y="140"/><use href="#sch-no" x="90" y="140"/><use href="#sch-no" x="120" y="140"/><path class="sch-w sig" d="M52 161H112"/><text class="sch-tag" x="50" y="134" text-anchor="end">-KM1</text>
+<use href="#sch-no" x="190" y="140"/><use href="#sch-no" x="220" y="140"/><use href="#sch-no" x="250" y="140"/><path class="sch-w sig" d="M182 161H242"/><text class="sch-tag" x="264" y="166">-KM2</text>
+<path class="sch-w" d="M190 180V230H120M220 180V215H90M250 180V200H60"/>
+<use href="#sch-ol" x="60" y="250"/><use href="#sch-ol" x="90" y="250"/><use href="#sch-ol" x="120" y="250"/><path class="sch-w sig" d="M50 270H130"/><text class="sch-tag" x="134" y="274">-F1</text>
+<path class="sch-w" d="M60 290V298H78V317M90 290V314M120 290V298H102V317"/>
+<circle class="sch-f" cx="90" cy="340" r="26"/><text class="sch-big" x="90" y="338" text-anchor="middle">M</text><text x="90" y="354" text-anchor="middle" font-size="11">3~</text><text class="sch-tag" x="124" y="350">-M1</text>
+<g class="sch-n"><circle cx="60" cy="100" r="2.6"/><circle cx="90" cy="110" r="2.6"/><circle cx="120" cy="120" r="2.6"/><circle cx="120" cy="230" r="2.6"/><circle cx="90" cy="215" r="2.6"/><circle cx="60" cy="200" r="2.6"/></g>
+<text class="sch-note" x="306" y="250" text-anchor="end">KM2: L1 ↔ L3</text>
+</svg>
+</div>
+<div class="dia" style="padding:6px">
+<svg class="sch" viewBox="0 0 330 380" width="100%" role="img" aria-label="Ovládací obvod reverzace se samodržením a blokováním">
+<path class="sch-w" d="M40 20H300M40 360H300"/><text x="34" y="24" text-anchor="end">+</text><text x="34" y="364" text-anchor="end">0</text>
+<path class="sch-w" d="M80 20V30M80 70V80M80 120V140M80 140H280M80 140V150M80 190V210M80 250V260M80 300V360M130 150V140M130 190V210H80M230 140V150M230 190V210M230 250V260M230 300V360M280 140V150M280 190V210H230"/>
+<use href="#sch-nc" x="80" y="30"/><text class="sch-tag" x="94" y="46">-F1</text><text class="sch-note" x="94" y="60">95–96</text>
+<use href="#sch-btn-nc" x="80" y="80"/><text class="sch-tag" x="96" y="96">-S0</text><text class="sch-note" x="96" y="110">stop</text>
+<use href="#sch-btn-no" x="80" y="150"/><text class="sch-tag" x="50" y="166" text-anchor="end">-S1</text><text class="sch-note" x="50" y="180" text-anchor="end">vpřed</text>
+<use href="#sch-no" x="130" y="150"/><text class="sch-tag" x="140" y="166">-KM1</text>
+<use href="#sch-nc" x="80" y="210"/><text class="sch-tag" x="94" y="226">-KM2</text><text class="sch-ref" x="94" y="240">blok.</text>
+<use href="#sch-coil" x="80" y="260"/><text class="sch-tag" x="98" y="276">-KM1</text>
+<use href="#sch-btn-no" x="230" y="150"/><text class="sch-tag" x="200" y="166" text-anchor="end">-S2</text><text class="sch-note" x="200" y="180" text-anchor="end">vzad</text>
+<use href="#sch-no" x="280" y="150"/><text class="sch-tag" x="290" y="166">-KM2</text>
+<use href="#sch-nc" x="230" y="210"/><text class="sch-tag" x="244" y="226">-KM1</text><text class="sch-ref" x="244" y="240">blok.</text>
+<use href="#sch-coil" x="230" y="260"/><text class="sch-tag" x="248" y="276">-KM2</text>
+<g class="sch-n"><circle cx="80" cy="140" r="2.6"/><circle cx="130" cy="140" r="2.6"/><circle cx="230" cy="140" r="2.6"/><circle cx="80" cy="210" r="2.6"/><circle cx="230" cy="210" r="2.6"/></g>
+</svg>
+</div>
+</div>
+<p>Silový obvod: jistič -Q1, stykač -KM1 (vpřed) a -KM2, který na výstupu <b>prohodí L1 a L3</b>, tepelné relé -F1 a motor. Ovládací obvod: rozpínací kontakt tepelného relé a STOP v sérii pro oba směry, START se samodržením a v každé větvi <b>NC kontakt druhého stykače</b> – blokování, aby dvě fáze nikdy nebyly spojené nakrátko. V praxi se přidává i mechanické blokování stykačů.</p>
+
+<h3 id="asynchronni-menic">Frekvenční měnič: nová třífázová síť s proměnnou frekvencí</h3>
+<div class="dia"><div id="vfdBlk"></div></div>
+<div class="g3">
+<div class="card"><h4>Jak funguje</h4><ol><li><b>usměrňovač</b> – ze sítě (3f 400 V, u malých měničů 1f 230 V) udělá stejnosměrné napětí,</li><li><b>stejnosměrný meziobvod</b> – kondenzátory; dodává motoru jalový výkon, ze sítě se bere skoro jen činný (cos φ ≈ 1),</li><li><b>střídač</b> – tranzistory spínané PWM vytvoří 3f napětí s proměnnou frekvencí a velikostí.</li></ol><p>S frekvencí se mění i napětí (zhruba konstantní poměr U/f), aby magnetický tok a moment zůstaly stejné.</p></div>
+<div class="card"><h4>Ovládání měniče</h4><ul><li><b>terminál na měniči</b> – tlačítka a displej,</li><li><b>svorky</b> – digitální vstupy (chod, směr, předvolby), analogový vstup pro žádanou rychlost (potenciometr na +10 V), výstupní relé (chod, porucha, dosaženo otáček),</li><li><b>komunikace</b> – Modbus RTU, CANopen; řídicí slovo (control word) a žádaná hodnota v registrech.</li></ul><p>Výkon měniče volíme <b>s rezervou nad jmenovitý výkon motoru</b>.</p></div>
+<div class="card"><h4>Co nastavit (Unidrive M200, úloha 3)</h4><ul><li>parametry motoru ze štítku: napětí, proud, výkon, otáčky, účiník, počet pólů (5.006–5.011),</li><li>min. a max. frekvence (0.001, 0.002 = 50 Hz), rampy rozběhu a doběhu (0.003, 0.004),</li><li>způsob ovládání (0.005): panel, svorky, komunikace,</li><li>registry: řídicí slovo 6.042, povolení 6.043, žádaná hodnota (preset) 1.021.</li></ul></div>
+</div>
+<details id="asynchronni-modbus"><summary>Modbus adresy parametrů měniče M200 a řídicí slovo</summary><div>
+<p>Parametr <b>mm.ppp</b> (menu, číslo) má Modbus adresu \( 100\cdot mm + ppp - 1 \) (holding register). Proto 06.042 → 641, 01.021 → 120, 04.001 → 400, 05.004 → 503.</p>
+<div class="g2">
+<div class="scroll"><table><thead><tr><th>Význam</th><th>Parametr</th><th>Modbus</th></tr></thead><tbody><tr><td>řídicí slovo</td><td>06.042</td><td>641</td></tr><tr><td>žádaná frekvence (preset 1)</td><td>01.021</td><td>120</td></tr><tr><td>proud motoru</td><td>04.001</td><td>400</td></tr><tr><td>otáčky motoru</td><td>05.004</td><td>503</td></tr><tr><td>výkon motoru</td><td>05.003</td><td>502</td></tr><tr><td>napětí motoru</td><td>05.002</td><td>501</td></tr></tbody></table></div>
+<div class="card"><h4>Bity řídicího slova</h4><p>0 uvolnění blokace pohonu, 1 start vpřed, 2 jog vpřed, 3 start vzad, 4 vpřed/vzad, 5 start, 6 stop, <b>7 povolení bitů 0–6 a 9</b>, 8 výběr předvoleb, 9 jog vzad, 12 trip, 13 reset, 14 watchdog klávesnice. Rozběh vpřed = bity 7, 1 a 0 → 2<sup>7</sup> + 2<sup>1</sup> + 2<sup>0</sup> = 131.</p></div>
+</div>
+</div></details>
+
+<h3 id="asynchronni-moment">Momentová charakteristika a pracovní bod</h3>
+<p>Moment motoru roste se skluzem až k <b>momentu zvratu</b>, pak klesá. Ustálený stav je tam, kde se moment motoru rovná zatěžovacímu momentu (průsečík charakteristik). Měnič charakteristiku posouvá po ose otáček – proto se otáčky dají měnit plynule.</p>
+<div class="card"><h4>Interaktivně: frekvence, póly a zátěž</h4><div id="imCtl"></div><div id="imPlot"></div><p class="out" id="imOut" aria-live="polite"></p><p class="src">Moment podle zjednodušeného Klossova vztahu \( M = 2M_k/(s/s_k + s_k/s) \) se stálým poměrem U/f (doplněno mimo podklady jako ilustrace).</p></div>
+<div class="lab"><h4>Na cvičení (úloha 3 – Asynchronní motor a frekvenční měnič)</h4><ul><li>Ovládání měniče z displeje, pak tlačítky a potenciometrem na svorkách, pak z PC (Unidrive M Connect) a přes Modbus RTU (qModMaster: Read/Write Holding Registers).</li><li>Návrh dopravníku: kladka r = 16 cm, převodovka 1 : 25, pás 1 m/s → kladka \( n = \frac{v}{2\pi r}\cdot 60 \approx 59{,}7 \) ot/min, motor \( 25\times \) víc ≈ 1 490 ot/min → čtyřpólový motor ~2 kW. Dva směry tlačítky, STOP, blokování, tepelný kontakt a optické závory na koncích pásu, které zastaví pohyb v daném směru.</li><li>Parametry nikdy neukládej; motor je k měniči připojený do trojúhelníku – zapojení neměň.</li></ul></div>
+<div class="box tip" data-t="U zkoušky"><p>Dvě otázky penza: <b>jak funguje</b> (točivé pole, \( n_s = 60f/p \), indukce v kleci, skluz) a <b>možnosti zapojení a ovládání</b> (Y/Δ a štítek, přímé připojení stykačem, reverzace prohozením fází s blokováním, rozběh Y/Δ, frekvenční měnič – panel, svorky, komunikace; ochrany).</p></div>
+</div>
+</section>
+
+<section id="pohony" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: přednáška 3 (Motory – synchronní motor, servopohon, lineární motor, dimenzování)</span></div>
+<h2>Servopohon přidá k motoru zpětnou vazbu a regulátor – přesný moment, rychlost i poloha</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>Servopohon = motor + snímač (zpětná vazba) + regulátor</b>. Nejčastěji pohání synchronní motor s permanentními magnety (PMSM), jehož otáčky přesně odpovídají frekvenci napájení. Regulační smyčky momentu, rychlosti a polohy dávají přesnost a dynamiku, kterou krokový ani asynchronní motor nemá – za cenu dražší elektroniky. Výběr pohonu vychází z <b>zátěže</b>: momentu, otáček, pracovního cyklu a prostředí.</div>
+<div class="g3">
+<div class="card"><h4>Synchronní motor (PMSM)</h4><p>Stator s cívkami, rotor s magnety (podobný BLDC, ale buzený sinusově). Otáčky jsou <b>synchronní</b> s polem – nemá skluz. Dražší a přesnější; potřebuje speciální měnič s vektorovým nebo bezsnímačovým řízením. Použití v servopohonech, jako alternátor.</p></div>
+<div class="card"><h4>Servopohon ve srovnání</h4><ul><li><b>× krokový</b>: dražší, vyšší moment ve vyšších otáčkách, lepší dynamika, zpětná vazba (neztratí polohu).</li><li><b>× asynchronní</b>: lepší dynamika, přesné řízení, stálý moment.</li><li><b>× DC</b>: složitější řízení, hlučnější.</li></ul></div>
+<div class="card"><h4>Lineární motor</h4><p>„Rozvinutý“ třífázový motor: stator s vinutím leží podél dráhy, rotor s magnety (Nd-Fe-B) se pohybuje přímočaře. Příklad VUES Brno: síla 30 N – 20 kN, rychlost 0–20 m/s. Odpadá převod rotace na posuv.</p></div>
+</div>
+
+<h3 id="pohony-zatez">Zátěž, kvadranty a pracovní cyklus</h3>
+<div class="g2">
+<div class="card"><h4>Mechanická charakteristika</h4><p>Závislost úhlové rychlosti ω na momentu M. Pohon je v <b>ustáleném stavu</b>, když moment motoru = zatěžovací moment – graficky průsečík obou charakteristik.</p><ul><li><b>pasivní</b> zatěžovací moment (tření, obrábění, odpor vzduchu) <b>mění smysl</b> se směrem otáčení – vždy brzdí,</li><li><b>aktivní</b> moment (změna potenciální energie – zdvih, výtah) smysl <b>nemění</b> – při spouštění břemene pohon tlačí.</li></ul></div>
+<div class="card"><h4>Kvadranty roviny ω–M</h4><ul><li><b>jednokvadrantový</b> – jeden smysl rychlosti i momentu, bez elektrického brzdění,</li><li><b>dvoukvadrantový 1. a 3.</b> – oba směry, ale bez brzdění,</li><li><b>dvoukvadrantový 1. a 2.</b> (3. a 4.) – oba smysly momentu při stejném směru, umožní brzdit,</li><li><b>čtyřkvadrantový (reverzační)</b> – všechno včetně reverzace za chodu a brzdění.</li></ul></div>
+</div>
+<details id="pohony-dimenzovani"><summary>Výběr a dimenzování motoru (příklad krokový motor zvedá břemeno)</summary><div>
+<div class="g2">
+<div class="card"><h4>Na co se dívat</h4><ul><li><b>provozní charakteristiky zátěže</b>: požadovaný moment a otáčky dají výkon \( P = M\omega \); typ zátěže, pracovní a teplotní cyklus,</li><li><b>prostředí</b>: teplota, vlhkost, prach, výbušnost; provedení (otevřený chráněný proti kapkám, uzavřený chlazený ventilátorem nebo dmychadlem),</li><li><b>napájení</b>: 1f / 3f, napětí, proud (průřez vodičů),</li><li><b>řízení</b> (stykač, měnič) a <b>jištění</b> (nadproudová ochrana).</li></ul></div>
+<div class="card"><h4>Příklad z přednášky</h4><p>Krokový motor (200 kroků/ot, \( J_R = 0{,}0102\cdot 10^{-3}\unit{kg\,m^2} \)) zvedá přes kladku R = 5 cm břemeno 100 g. Jaká je nejvyšší frekvence kroků bez rampy?</p><ul><li>zatěžovací moment \( M_z = m g R = 0{,}1\cdot 9{,}81\cdot 0{,}05 \approx 0{,}049\unit{N\,m} \),</li><li>setrvačnost břemene \( J_z = mR^2 = 0{,}25\cdot 10^{-3}\unit{kg\,m^2} \),</li><li>moment motoru z charakteristiky 0,6 N·m s rezervou 50 % → 0,3 N·m,</li><li>rozjezd na plnou rychlost během jednoho kroku: \( \varepsilon = \pi f^2/z \), tedy</li></ul>
+\[ f = \sqrt{\frac{z\,(M - M_z)}{\pi\,(J_R+J_z)}} = \sqrt{\frac{200\cdot(0{,}3-0{,}049)}{\pi\cdot 0{,}2602\cdot 10^{-3}}} \approx 247\unit{s^{-1}} \]
+<p class="src">Odvození úhlového zrychlení (rozjezd za jeden krok) je doplněné; výsledek odpovídá přednášce.</p></div>
+</div>
+</div></details>
+</div>
+</section>
+
+<section id="pneumatika" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 4 (Pneumatika), návod k úloze 5 (Pneumatika)</span></div>
+<h2>Pneumatický válec mění tlak vzduchu na přímočarý pohyb, ventil rozhoduje, kam vzduch poteče</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Kompresor uloží energii do stlačeného vzduchu, rozvod ji dopraví k pohonu a <b>válec</b> ji vrátí jako pohyb: tlak působí na plochu <b>pístu</b> a vysouvá <b>pístnici</b> silou \( F = p\cdot A \). <b>Chod válce řídí rozváděcí ventil</b> – podle povelu (elektromagnet, tlačítko, kladka, pružina) propojí přívod s jednou stranou válce a druhou stranu odvětrá. <b>Rychlost</b> se nastavuje škrcením odtoku, <b>síla</b> regulátorem tlaku, <b>koncové polohy</b> hlídají snímače na válci.</div>
+<div class="g3">
+<div class="card"><h4>Jednočinný válec</h4><p>Vzduch tlačí jen <b>jedním směrem</b>, zpět ho vrací <b>pružina</b> (nebo vnější síla). Stačí jeden přívod a ventil <b>3/2</b>. Síla se zmenší o sílu pružiny, zdvih je omezený délkou pružiny.</p>
+\[ F_1 = \eta\cdot A\cdot p - F_v \]
+<p class="src">η účinnost (tření), A plocha pístu, p pracovní tlak, \(F_v\) síla vratné pružiny.</p></div>
+<div class="card"><h4>Dvojčinný válec</h4><p>Vzduch střídavě na <b>obě strany pístu</b> – pracuje oběma směry, ovládá se ventilem <b>5/2</b> (4/2), se střední polohou 5/3. Při zasouvání tlačí vzduch na mezikruží, plochu zmenšenou o pístnici → <b>menší síla zpět</b>.</p>
+\[ F_{vys} = p\,\frac{\pi D^2}{4}, \qquad F_{zas} = p\,\frac{\pi (D^2 - d^2)}{4} \]</div>
+<div class="card"><h4>Parametry a snímání polohy</h4><ul><li>průměr pístu (a pístnice), maximální zdvih, max. tlak (do ~10 bar = 1 MPa), provedení a uchycení,</li><li>poloha: magnet v pístu + <b>jazýčkový kontakt</b> na plášti (max. ~100 mA – nespínat jím přímo cívku ventilu, ale vstup PLC nebo relé),</li><li>spotřeba vzduchu jednočinného válce na cyklus \( Q_1 = A\,s\,\dfrac{p}{p_a} \) (s zdvih, \(p_a\) atmosférický tlak).</li></ul></div>
+</div>
+
+<h3 id="pneumatika-ventily">Rozváděcí ventil: cesty/polohy, ovládání a klidová poloha</h3>
+<div class="g2">
+<div class="card"><h4>Jak číst značku</h4><ul><li>každý <b>čtverec</b> = jedna poloha ventilu, šipky v něm = kudy teče vzduch, „T“ = uzavřený vývod,</li><li><b>označení n/m</b>: n = počet vývodů (cest), m = počet poloh: 2/2, 3/2, 5/2, 5/3,</li><li>vývody (ISO 5599): <b>1</b> přívod tlaku, <b>2, 4</b> výstupy k válci, <b>3, 5</b> odfuky; signál 14 propojí 1→4, signál 12 propojí 1→2,</li><li>vedle čtverců je <b>způsob ovládání</b>: elektromagnet, tlačítko, páka, kladka, pružina, tlakový signál,</li><li>ventil se kreslí v <b>klidové poloze</b> – vývody jsou připojené ke čtverci u pružiny.</li></ul></div>
+<div class="dia" style="padding:6px">
+<svg class="sch" viewBox="0 0 400 200" width="100%" role="img" aria-label="Ventil 3/2 a 5/2 s ovládáním">
+<use href="#pn-v32" x="40" y="40"/><use href="#pn-sol" x="40" y="40"/><use href="#pn-spring" x="-120" y="40" transform="scale(-1 1)"/>
+<text class="sch-pin" x="104" y="26">2</text><text class="sch-pin" x="88" y="104" text-anchor="end">1</text><text class="sch-pin" x="112" y="104">3</text>
+<text class="sch-note" x="80" y="140" text-anchor="middle">3/2, monostabilní</text><text class="sch-note" x="80" y="156" text-anchor="middle">elektromagnet / pružina</text>
+<use href="#pn-v52" x="230" y="40"/><use href="#pn-sol" x="230" y="40"/><use href="#pn-sol" x="-330" y="40" transform="scale(-1 1)"/>
+<text class="sch-pin" x="287" y="26" text-anchor="end">4</text><text class="sch-pin" x="322" y="26">2</text><text class="sch-pin" x="284" y="104" text-anchor="end">5</text><text class="sch-pin" x="309" y="104">1</text><text class="sch-pin" x="326" y="104">3</text>
+<text class="sch-note" x="280" y="140" text-anchor="middle">5/2, bistabilní</text><text class="sch-note" x="280" y="156" text-anchor="middle">dva elektromagnety Y1, Y2</text>
+</svg>
+</div>
+</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Ventil</th><th>Typické použití</th><th>Chování</th></tr></thead><tbody>
+<tr><td>2/2</td><td>uzavírání přívodu (otevřeno / zavřeno)</td><td>jen průtok ano / ne</td></tr>
+<tr><td>3/2</td><td>jednočinný válec, pilotní signál</td><td>výstup buď na tlak, nebo odvětraný</td></tr>
+<tr><td>5/2</td><td>dvojčinný válec</td><td>jedna strana válce na tlak, druhá na odfuk; přepnutím se to obrátí</td></tr>
+<tr><td>5/3</td><td>dvojčinný válec se zastavením v mezipoloze</td><td>střední poloha: vše uzavřeno, odvětráno, nebo pod tlakem</td></tr>
+</tbody></table></div>
+<div class="g2">
+<div class="card"><h4>Monostabilní × bistabilní</h4><p><b>Monostabilní</b> ventil (elektromagnet + pružina) drží aktivní polohu jen <b>po dobu signálu</b>; po výpadku signálu se vrátí – válec do výchozí polohy. <b>Bistabilní</b> (dva elektromagnety, impulsní) si <b>pamatuje poslední povel</b>: stačí krátký impulz na Y1 nebo Y2. Výpadek proudu válec nezastaví ani nevrátí – myslet na bezpečnost.</p></div>
+<div class="card"><h4>Rychlost a síla</h4><p><b>Rychlost</b>: jednosměrný škrticí ventil (škrticí + zpětný) nastavený na <b>škrcení odtoku</b> – vystupující vzduch vytváří protitlak a pohyb je plynulejší. Příliš zaškrcený odtok způsobí trhavý (pulzující) pohyb. <b>Síla</b>: regulátor tlaku v jednotce úpravy vzduchu (na cvičení 4–4,5 bar).</p></div>
+</div>
+
+<h3 id="pneumatika-interaktivne">Interaktivně: válec, ventil a škrcení</h3>
+<div class="g2">
+<div class="dia" style="padding:6px"><svg id="pnSv" class="sch" viewBox="0 0 440 330" width="100%" role="img" aria-label="Pneumatický obvod s válcem a ventilem"></svg></div>
+<div class="card"><h4>Zapojení</h4>
+<div class="btns" id="pnMode"><button data-v="a" class="on">Jednočinný + 3/2</button><button data-v="b">Dvojčinný + 5/2 mono</button><button data-v="c">Dvojčinný + 5/2 bi</button></div>
+<div class="btns"><button id="pnY1">Y1 (podrž)</button><button id="pnY2" hidden>Y2 (podrž)</button></div>
+<label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pnAuto"> štípačka: snímač B2 vrátí válec sám</label>
+<div id="pnCtl"></div>
+<p id="pnOut" aria-live="polite"></p>
+<p class="src">Oranžově = vedení pod tlakem, šedě = odvětrané. Ventil se při přepnutí posune: pod vývody se dostane druhý čtverec, a tím se změní cesty vzduchu. B1 a B2 jsou jazýčkové snímače koncových poloh. Tlačítko Y2 je jen u bistabilního ventilu – monostabilní ventil má na druhé straně pružinu.</p>
+</div>
+</div>
+
+<h3 id="pneumatika-obvod">Pneumatický obvod od kompresoru po válec</h3>
+<div class="g3">
+<div class="card"><h4>Výroba a úprava vzduchu</h4><ol><li>kompresor,</li><li>odvlhčovač (sušič),</li><li>zásobník vzduchu,</li><li>hlavní (uzavírací) ventil,</li><li><b>jednotka úpravy vzduchu</b>: filtr, regulátor tlaku s manometrem, maznice (rozprašovač oleje),</li><li>rozdělovací lišta.</li></ol></div>
+<div class="card"><h4>Řízení a pohony</h4><ul><li>vícecestné ventily (rozvaděče),</li><li>zpětné, redukční a škrticí ventily,</li><li>logické ventily: dvoutlakový (AND), střídavý (OR),</li><li>tlumiče výfuku,</li><li>válce jednočinné a dvojčinné, rotační a kyvné pohony, přísavky (podtlak).</li></ul></div>
+<div class="card"><h4>Fyzika</h4><ul><li>stavová rovnice \( pV/T = \mathrm{konst.} \), za stálé teploty Boyleův–Mariottův zákon \( pV = \mathrm{konst.} \),</li><li>rovnice kontinuity \( \rho S v = \mathrm{konst.} \),</li><li>proudění – Bernoulliho rovnice (pro stlačitelný vzduch s poměrem měrných tepel ϰ).</li></ul><p>Převod energie: membrána, píst, vlnovec, lamely, lopatky (turbína).</p></div>
+</div>
+<div class="g2">
+<div class="card"><h4>Výhody</h4><ul class="pros"><li>vzduch je dostupný, bezpečný, dá se skladovat a rozvádět na delší vzdálenosti</li><li>nepotřebuje zpětné (odpadní) vedení</li><li>jednoduchý lineární pohyb, levné komponenty, malé rozměry při stejném výkonu</li><li>rychlé pohyby, velké zrychlení</li><li>přetížitelný – při přetížení se zastaví bez poškození</li><li>nehřeje se → vhodný do výbušného prostředí</li></ul></div>
+<div class="card"><h4>Nevýhody</h4><ul class="cons"><li>omezená síla (tlak do ~1 MPa)</li><li>stlačitelnost: pomalé a plynulé pohyby i zastavení v mezipoloze jsou problém, nelinearita</li><li>vzduch se musí upravovat (filtrace, sušení, mazání)</li><li>netěsnosti při špatné údržbě, hlučnost</li></ul></div>
+</div>
+<details id="pneumatika-schema"><summary>Pneumatické a elektropneumatické schéma, štípačka</summary><div>
+<div class="g2">
+<div class="card"><h4>Pravidla kreslení</h4><p>Schéma má být úplné, jednoznačné, názorné, jednoduché, přehledné a čitelné. Značky jsou normalizované (ISO 1219). Vedení se kreslí rovně a bez křížení: <b>pracovní</b> plnou čarou, <b>ovládací</b> čárkovanou, odvzdušnění čerchovaně. V <b>elektropneumatickém</b> schématu se stejný prvek objeví v obou doménách se stejným označením (cívka Y1 ventilu v elektrickém schématu = elektromagnet Y1 na značce ventilu; snímač B2 = kontakt v ovládacím obvodu).</p></div>
+<div class="card"><h4>Štípačka (přednáška a úloha 5)</h4><p>Po stisku tlačítka (u poloautomatu obou tlačítek zároveň – dvojruční ovládání přes dvoutlakový ventil) se válec vysune; když dosáhne koncové polohy (kladičkový ventil nebo snímač B2), musí se sám vrátit. Elektricky: bistabilní 5/2 ventil – START dá impulz Y1, snímač B2 dá impulz Y2. S monostabilním ventilem relé se samodržením, které B2 rozpojí. Rychlost se doladí škrticími šroubeními na výstupech válce.</p></div>
+</div>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg class="sch" viewBox="0 0 520 300" width="100%" role="img" aria-label="Dvojčinný válec s ventilem 5/2 a škrcením odtoku">
+<use href="#pn-cyl2" x="200" y="70"/><text class="sch-tag" x="330" y="48">1A1</text>
+<path class="sch-w" d="M200 70V90M280 70V90M200 130V145H212V160M280 130V145H238V160M208 220V232M242 220V232M225 220V250"/>
+<use href="#pn-throttle" x="200" y="90"/><use href="#pn-throttle" x="280" y="90"/>
+<text class="sch-tag" x="176" y="114" text-anchor="end">1V2</text><text class="sch-tag" x="322" y="114">1V3</text>
+<use href="#pn-v52" x="150" y="170"/><use href="#pn-sol" x="150" y="170"/><use href="#pn-spring" x="-250" y="170" transform="scale(-1 1)"/>
+<text class="sch-tag" x="282" y="194">1V1</text><text class="sch-tag" x="132" y="164" text-anchor="end">1Y1</text>
+<text class="sch-pin" x="207" y="157" text-anchor="end">4</text><text class="sch-pin" x="243" y="157">2</text>
+<text class="sch-pin" x="212" y="231">5</text><text class="sch-pin" x="229" y="231">1</text><text class="sch-pin" x="246" y="231">3</text>
+<use href="#pn-exh" x="208" y="232"/><use href="#pn-exh" x="242" y="232"/><use href="#pn-src" x="225" y="250"/>
+</svg>
+</div>
+<div class="card"><h4>Jak schéma číst</h4><p>V klidu (cívka 1Y1 bez proudu) drží pružina ventil 1V1 v pravé poloze: 1→2 tlačí vzduch na stranu pístnice, válec je zasunutý, strana pístu je přes 4→5 odvětraná. Po sepnutí 1Y1 se ventil přepne: 1→4 vysouvá, 2→3 odvětrá druhou stranu. Škrticí ventily 1V2 a 1V3 pouštějí vzduch do válce volně přes zpětný ventil, ven jen přes škrcení – <b>škrcení odtoku</b>. Označení: 1A1 válec, 1V1 rozvaděč, 1V2/1V3 škrticí, 1Y1 cívka.</p></div>
+</div>
+</div></details>
+<details id="pneumatika-plc"><summary>Cívka ventilu na tranzistorovém výstupu PLC a síla válce (výpočty z úlohy 5)</summary><div>
+<div class="g2">
+<div class="card"><h4>Proud cívky</h4><p>Cívka 24 V DC, 5 W odebírá \( I = P/U = 5/24 \approx 0{,}21\unit{A} \) – tranzistorový výstup s limitem 0,5 A ji utáhne. Nežádoucí jev: cívka je indukčnost, při vypnutí vznikne napěťová špička. Ošetří se <b>nulovou (zhášecí) diodou</b> antiparalelně k cívce (nebo varistorem / RC členem), pokud ji výstup nebo konektor ventilu nemá vestavěnou.</p></div>
+<div class="card"><h4>Síla válce Ø 32 mm při 6 bar</h4><p>\( A = \pi\cdot 0{,}016^2 \approx 8{,}04\cdot 10^{-4}\unit{m^2} \), \( F = p A = 6\cdot 10^5 \cdot 8{,}04\cdot 10^{-4} \approx 483\unit{N} \) (bez tření, η = 1). Zdvih 50 mm sílu neovlivní, jen spotřebu vzduchu.</p></div>
+</div>
+</div></details>
+<details id="pneumatika-hydraulika"><summary>Hydraulika: totéž s olejem</summary><div>
+<p>Médium je kapalina (olej) – prakticky <b>nestlačitelná</b>. Značky a komponenty jsou obdobné. Pascalův zákon: \( p_1 = p_2 = F_1/S_1 = F_2/S_2 \) – malá síla na malém pístu dá velkou sílu na velkém.</p>
+<div class="g2"><ul class="pros"><li>snadno velké výkony, vysoká tuhost a síla („tvrdý zdroj“)</li><li>vysoká účinnost, plynulý chod i při malých rychlostech</li></ul><ul class="cons"><li>nižší rychlost</li><li>potřebuje zdroj tlakové kapaliny (energetický blok)</li><li>teplotní závislost, hořlavost, ekologie a cena kapaliny</li></ul></div>
+</div></details>
+<div class="lab"><h4>Na cvičení (úloha 5 – Pneumatika)</h4><ul><li>3/2 ventil (5/2 se záslepkou) + jednočinný válec + tlačítko; 5/2 jednostranně + dvojčinný válec; 5/2 oboustranně se dvěma tlačítky a s relé (válec se vysune při stisku a vrátí při puštění).</li><li>Automatická štípačka se snímačem koncové polohy a laděním škrticích šroubení; pneumatické tlačítko a porovnání jeho chování se značkou.</li><li>Postup: schéma na papír → kontrola cvičícím → vypnout vzduch → přepojit → kontrola → zapnout. Hadička se odpojuje zatlačením dovnitř, stlačením pojistného kroužku a vytažením.</li></ul></div>
+<div class="box tip" data-t="U zkoušky"><p>Dvě otázky penza: <b>jak funguje válec</b> (píst, pístnice, jednočinný s pružinou × dvojčinný, \( F = pA \), menší síla při zasouvání, snímače polohy) a <b>jak se ovládá jeho chod</b> (ventil 3/2 pro jednočinný, 5/2 a 5/3 pro dvojčinný, způsoby ovládání ventilu, mono- × bistabilní, škrcení odtoku pro rychlost, regulátor tlaku pro sílu). Nakresli značky.</p></div>
+</div>
+</section>
+
+<section id="elektro" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: přednáška 4a (Kreslení elektroschémat), návody k úlohám 1–5 (liniové schéma, ČSN EN 81346)</span></div>
+<h2>Elektroschéma se čte shora dolů: napájení nahoře, spotřebiče dole, každý prvek s označením</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Schéma je dokumentace, podle které někdo jiný zařízení zapojí, oživí a opraví. Proto se kreslí <b>normalizovanými značkami</b> (IEC 60617), kontakty <b>v klidovém stavu</b> a každý prvek nese <b>referenční označení</b> podle ČSN EN 81346 (-K1, -KM2, -S3). Ovládací obvody se kreslí <b>liniově</b>: funkční části za sebou v přímce mezi dvěma přípojnicemi, spotřebiče (cívky, signálky) u záporné přípojnice.</div>
+<div class="g3">
+<div class="card"><h4>Druhy značek</h4><ul><li><b>všeobecné</b> – základní značky pro příbuzné součástky (rezistor, dioda, motor) a jejich charakteristika,</li><li><b>blokové</b> – celý funkční celek (měnič, PLC karta) jako obdélník bez vnitřních podrobností.</li></ul><p>Popis těsně u značky: označení komponenty (typ + číslo), označení svorek, případně popis funkce.</p></div>
+<div class="card"><h4>Silové × liniové schéma</h4><p><b>Silové</b> (přehledové): přehledné, shora dolů, funkční celky u sebe – jistič, stykač, tepelné relé, motor. <b>Liniové</b> (ovládací): každá větev je svislá linie mezi přípojnicemi (+24 V nahoře, 0 V dole), sloupce se číslují a kontakty mají křížové odkazy na cívku, která je ovládá.</p></div>
+<div class="card"><h4>Zásuvky a barvy vodičů</h4><ul><li><b>230 V</b>: L, N, PE; v celém objektu stejně, fáze typicky vlevo,</li><li><b>400 V</b>: L1, L2, L3 + N + PE; barvy fází <b>hnědá, černá, šedá</b>, N modrá, PE zelenožlutá,</li><li>signály: BN +24 V, BU 0 V, BK výstup snímače.</li></ul></div>
+</div>
+<h3 id="elektro-81346">Referenční označení podle ČSN EN 81346</h3>
+<div class="g2">
+<div class="card"><h4>Čtyři předznaky</h4><div class="scroll"><table><tbody><tr><td><b>=</b></td><td>funkce (nejvyšší úroveň: budova, stroj, závod)</td><td>=FEKTT12</td></tr><tr><td><b>+</b></td><td>umístění (rozvaděč, pult)</td><td>+RL2.23</td></tr><tr><td><b>−</b></td><td>produkt (druh přístroje a pořadové číslo)</td><td>-K12</td></tr><tr><td><b>:</b></td><td>přípojné místo (svorka)</td><td>:U1</td></tr></tbody></table></div><p>Celé označení napájecí svorky stykače: <code>=FEKTT12+RL2.23-K12:U1</code>.</p></div>
+<div class="card"><h4>Písmena v podkladech</h4><p>Ve schématech předmětu se používá: <b>K</b> relé, <b>KM</b> stykač, <b>F</b>, <b>FR</b> ochrany (tepelné relé, motorová ochrana), <b>Q</b> jistič, <b>S</b> tlačítka a spínače, <b>H</b> signálka, <b>B</b> snímač, <b>M</b> motor, <b>Y</b> cívka ventilu. Norma EN 81346-2 dělí předměty do tříd podle účelu; konkrétní kódy přebírej z podkladů a projektu, ať je schéma jednotné.</p></div>
+</div>
+<details id="elektro-projekt"><summary>Elektro projekt: co všechno k zařízení patří</summary><div>
+<p>Kompletní strukturovaný dokument s výkresy a seznamy, rozdělený do logických celků:</p>
+<ol class="steps"><li><b>technická specifikace</b> – co zařízení dělá, napájení, prostředí,</li><li><b>seznam signálů</b> – každý vstup a výstup PLC: adresa, název, typ, rozsah, popis,</li><li><b>seznam komponent</b> – označení, typ, výrobce, počet,</li><li><b>elektrické schéma</b> – silové a ovládací obvody, PLC karty (napájení karet a společné kontakty),</li><li><b>technologické schéma</b>, <b>diagram umístění</b> a <b>výkres rozvaděče</b>.</li></ol>
+<p>Frekvenční měnič se v ovládacím schématu kreslí jako blok (obdélník na výšku), do kterého vedou vstupy (tlačítka, potenciometr) a ze kterého vycházejí výstupy (relé, signálka). Příklady zapojení motoru: <a href="#asynchronni-styk">reverzace stykači</a>, PLC karty: <a href="#plc-io">vstupy a výstupy PLC</a>.</p>
+</div></details>
+</div>
+</section>
+
+<section id="site" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 5 (Komunikační sítě)</span></div>
+<h2>Komunikaci popíšeš třemi otázkami: jaké je fyzické rozhraní, jak jsou účastníci propojení a kdo s kým mluví</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Model <b>ISO/OSI</b> dělí komunikaci do sedmi vrstev. Penzum se ptá na dvě věci. <b>Fyzická vrstva</b> určuje, jak se bity přenesou vodičem: napěťové úrovně, symetrický nebo nesymetrický přenos, směr komunikace, kódování a konektory (RS-232, RS-485, CAN, Ethernet). <b>Způsob přenosu dat</b> tvoří <b>topologie</b> (sběrnice, linie, kruh, hvězda, strom, mesh) a <b>relace mezi účastníky</b> (leader–follower, klient–server, publisher–subscriber, producent–konzument).</div>
+
+<h3 id="site-osi">Referenční model ISO/OSI</h3>
+<div class="g2">
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Vrstva</th><th>Úkol</th><th>PDU, prostředek</th></tr></thead><tbody>
+<tr><td>7</td><td>aplikační</td><td>rozhraní pro aplikaci, definice dat</td><td>zpráva</td></tr>
+<tr><td>6</td><td>prezentační</td><td>převod formátu (endianita), šifrování, komprese</td><td></td></tr>
+<tr><td>5</td><td>relační</td><td>ustanovení a řízení relace, autentizace, keep-alive</td><td></td></tr>
+<tr><td>4</td><td>transportní</td><td>tok dat přes síť, fragmentace, potvrzování</td><td>segment</td></tr>
+<tr><td>3</td><td>síťová</td><td>adresování a směrování mezi sítěmi</td><td>paket, datagram; směrovač (router)</td></tr>
+<tr><td>2</td><td>spojová (linková)</td><td>rámce, přístup k médiu (MAC), řízení toku, detekce chyb, adresování v segmentu</td><td>rámec; přepínač (switch)</td></tr>
+<tr><td>1</td><td>fyzická</td><td>elektrické a mechanické parametry, kódování, konektory, kabely</td><td>bity; opakovač, rozbočovač (hub)</td></tr>
+</tbody></table></div>
+<div class="card"><h4>Jak vrstvy spolupracují</h4><p>Každá vrstva poskytuje služby vrstvě nad sebou a používá služby vrstvy pod sebou. Logicky komunikují <b>stejné vrstvy</b> obou stran („vodorovně“), data fyzicky putují <b>dolů a nahoru</b> („svisle“) a každá vrstva přidá svou hlavičku.</p><h4>Proč průmysl používá jen část</h4><ul><li>sedm vrstev je pro průmyslové sítě zbytečně mnoho – fieldbusy mají typicky vrstvy <b>1, 2 a 7</b>, funkce 4–6 přebírá aplikační vrstva,</li><li>model neřeší reálný čas, embedded systémy, správu vrstev ani interoperabilitu („chybí 8. vrstva“),</li><li>bezpečnost a synchronizace potřebují přístup napříč vrstvami.</li></ul></div>
+</div>
+
+<h3 id="site-fyzicka">Fyzická vrstva: rozhraní komunikačních sítí</h3>
+<div class="g3">
+<div class="card"><h4>Nesymetrický × symetrický přenos</h4><p><b>Nesymetrický</b> (single-ended): signál proti společné zemi. Jednoduchý a levný, ale málo odolný proti rušení (RS-232). <b>Symetrický</b> (diferenční): informace je v rozdílu napětí na páru vodičů, rušení se na obou projeví stejně a odečte se. Kroucený pár, vysoké rychlosti a vzdálenosti (RS-485, RS-422, CAN, Ethernet).</p></div>
+<div class="card"><h4>Směr komunikace</h4><ul><li><b>point-to-point (simplex)</b> – 1 vysílač, 1 přijímač, jedním směrem,</li><li><b>multidrop</b> – 1 vysílač, více přijímačů,</li><li><b>multipoint</b> – více vysílačů i přijímačů,</li><li><b>half-duplex</b> – oběma směry, ale střídavě,</li><li><b>full-duplex</b> – oběma směry současně.</li></ul></div>
+<div class="card"><h4>Kódování bitů (line code)</h4><ul><li><b>NRZ</b> – úroveň po celý bit, bez klidové úrovně; dlouhé řady stejných bitů neobsahují hrany,</li><li><b>RZ</b> – v každém bitu návrat do klidu; nepotřebuje synchronizaci, ale větší šířku pásma,</li><li><b>Manchester</b> – změna uprostřed bitu (0 = high→low, 1 = low→high); nese hodiny, používá ho FF H1,</li><li>unipolární, bipolární, vícestavové (MLT).</li></ul></div>
+</div>
+<div class="scroll"><table class="stack" id="site-rozhrani"><thead><tr><th>Rozhraní</th><th>Přenos</th><th>Topologie, duplex</th><th>Rychlost × vzdálenost</th><th>Poznámka</th></tr></thead><tbody>
+<tr><td><b>RS-232</b></td><td>nesymetrický, log. 0 = +5…+15 V, log. 1 = −5…−15 V</td><td>bod–bod, full-duplex, asynchronní</td><td>max. ~15 m při 19 200 Bd</td><td>min. 3 vodiče Rx, Tx, GND; řízení toku RTS/CTS; UART; parametrizace a servis</td></tr>
+<tr><td><b>RS-485</b></td><td>diferenční, vodiče A, B + referenční zem C</td><td>sběrnice, multi-leader, half-duplex; 32 jednotkových zátěží na segment (až 256 zařízení)</td><td>15 m při 35 Mbit/s, 1 200 m při 100 kbit/s</td><td>impedance a zakončení 120 Ω; definuje jen vysílač a přijímač, ne konektor; Modbus RTU, Profibus DP</td></tr>
+<tr><td><b>RS-422</b></td><td>diferenční</td><td>jeden vysílač, více přijímačů; full-duplex dvěma páry</td><td>až ~1 200 m</td><td>také výstup enkodérů (Q a Q̅); <i>doplněno</i></td></tr>
+<tr><td><b>CAN</b></td><td>diferenční CAN_H / CAN_L</td><td>sběrnice, multi-leader</td><td>1 Mbit/s do 40 m, 70 kbit/s do 1 200 m</td><td>zakončení 120 Ω; definuje fyzickou i linkovou vrstvu</td></tr>
+<tr><td><b>Ethernet</b></td><td>diferenční, kroucený pár (nebo optika)</td><td>hvězda / strom přes přepínače, full-duplex</td><td>100 Mbit/s – Gbit/s, segment ~100 m</td><td>základ průmyslového Ethernetu</td></tr>
+<tr><td><b>Proudová smyčka + HART</b></td><td>4–20 mA, digitální data jako změna frekvence (FSK) na smyčce</td><td>bod–bod</td><td>nízká rychlost, dlouhá vedení</td><td>diagnostika a parametrizace přístroje po analogovém vedení</td></tr>
+<tr><td><b>MBP</b> (Profibus PA, FF H1)</td><td>Manchester, napájení po sběrnici</td><td>sběrnice / strom</td><td>31,25 kbit/s, do 1 900 m</td><td>jiskrově bezpečné – výbušné prostředí</td></tr>
+<tr><td><b>Optika</b>, <b>rádio</b></td><td>světlo, elmag. vlny</td><td>bod–bod, kruh / hvězda, mesh</td><td>Profibus optikou až 15 km</td><td>odolné proti rušení / bez kabelu (<a href="#sbernice-bezdrat">bezdrát</a>)</td></tr>
+</tbody></table></div>
+
+<h3 id="site-uart">Jak vypadá znak na sériové lince</h3>
+<p>RS-232 (a obecně UART) přenáší <b>asynchronně</b>: klidová úroveň je log. 1, <b>start bit</b> (přechod 1 → 0) synchronizuje přijímač, pak jde 5–9 <b>datových bitů od nejnižšího (LSB first)</b>, volitelná <b>parita</b> a <b>stop bit(y)</b> v log. 1. Obě strany musí mít stejné parametry: rychlost (115 200, 57 600, 19 200, 9 600 Bd…), počet datových bitů, paritu, počet stop bitů, řízení toku.</p>
+<div class="card"><h4>Interaktivně: rámec UART a kódování Manchester</h4><div id="uartCtl"></div><div class="scroll"><div id="uartWave"></div></div><p id="uartOut" class="src" aria-live="polite"></p></div>
+
+<h3 id="site-topologie">Topologie: jak jsou účastníci propojení</h3>
+<div class="g2">
+<div class="card"><h4>Interaktivně: topologie</h4><div class="btns" id="topoBtns"><button data-v="bus" class="on">Sběrnice</button><button data-v="line">Linie</button><button data-v="ring">Kruh</button><button data-v="star">Hvězda</button><button data-v="tree">Strom</button><button data-v="mesh">Mesh</button></div><svg id="topoSv" viewBox="0 0 360 210" width="100%" class="cv" role="img" aria-label="Topologie sítě"></svg><p id="topoOut" aria-live="polite"></p></div>
+<div class="card"><h4>Shrnutí</h4><ul><li><b>sběrnice (bus)</b> – všichni na jednom vedení s odbočkami; levná, porucha vedení vyřadí vše (RS-485, CAN, Profibus),</li><li><b>linie (daisy chain)</b> – zařízení řetězené přes dva porty (EtherCAT),</li><li><b>kruh / dvojitý kruh (ring)</b> – data obíhají; dvojitý kruh přežije přerušení (redundance Profinetu),</li><li><b>hvězda (star)</b> – vše přes centrální přepínač (Ethernet); porucha jednoho kabelu vyřadí jen jedno zařízení,</li><li><b>strom (tree)</b> – hvězdy za sebou,</li><li><b>mesh</b> – zprávy putují přes jiné účastníky (bezdrátové sítě WirelessHART, ZigBee).</li></ul></div>
+</div>
+
+<h3 id="site-relace">Relace mezi účastníky: kdo smí začít mluvit</h3>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg viewBox="0 0 520 250" width="100%" role="img" aria-label="Čtyři typy relací mezi účastníky">
+<defs><marker id="rlA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker></defs>
+<g font-size="12" fill="var(--ink)">
+<text x="10" y="16" font-weight="700">Leader – follower</text><text x="270" y="16" font-weight="700">Klient – server</text>
+<text x="10" y="136" font-weight="700">Publisher – subscriber</text><text x="270" y="136" font-weight="700">Producent – konzument</text></g>
+<g fill="var(--pan)" stroke="var(--line)"><rect x="10" y="30" width="78" height="28" rx="6"/><rect x="150" y="26" width="78" height="22" rx="6"/><rect x="150" y="56" width="78" height="22" rx="6"/><rect x="150" y="86" width="78" height="22" rx="6"/>
+<rect x="270" y="30" width="70" height="22" rx="6"/><rect x="270" y="62" width="70" height="22" rx="6"/><rect x="270" y="94" width="70" height="22" rx="6"/><rect x="420" y="56" width="80" height="34" rx="6"/>
+<rect x="10" y="168" width="80" height="34" rx="6"/><rect x="150" y="148" width="80" height="22" rx="6"/><rect x="150" y="178" width="80" height="22" rx="6"/><rect x="150" y="208" width="80" height="22" rx="6"/>
+<rect x="270" y="176" width="80" height="34" rx="6"/><rect x="420" y="148" width="80" height="22" rx="6"/><rect x="420" y="178" width="80" height="22" rx="6"/><rect x="420" y="208" width="80" height="22" rx="6"/></g>
+<g font-size="11" fill="var(--ink)" text-anchor="middle"><text x="49" y="48">leader</text><text x="189" y="41">follower 1</text><text x="189" y="71">follower 2</text><text x="189" y="101">follower 3</text>
+<text x="305" y="45">klient</text><text x="305" y="77">klient</text><text x="305" y="109">klient</text><text x="460" y="77">server</text>
+<text x="50" y="189">publisher</text><text x="190" y="163">subscriber</text><text x="190" y="193">subscriber</text><text x="190" y="223">bez odběru</text>
+<text x="310" y="197">producent</text><text x="460" y="163">konzument</text><text x="460" y="193">konzument</text><text x="460" y="223">konzument</text></g>
+<g fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#rlA)"><path d="M88 40L148 37M88 44L148 67M88 50L148 96"/><path d="M340 41L418 66M340 73L418 73M340 105L418 82"/>
+<path d="M90 180L148 160M90 188L148 188"/><path d="M350 186L418 160M350 192L418 189M350 198L418 218"/></g>
+</svg>
+</div>
+<div class="card"><ul><li><b>Leader–follower</b> (dříve master–slave) – komunikaci zahajuje jen leader a nečeká na přerušení; follower odpovídá až na vyzvání. Deterministické (Profibus DP, Modbus RTU, EtherCAT).</li><li><b>Klient–server</b> – server naslouchá a poskytuje službu, klient ji vyžádá (Modbus TCP, OPC UA, HMI × PLC).</li><li><b>Publisher–subscriber</b> – subscriber se přihlásí k odběru dat a publisher mu je pošle při změně; kdo se nepřihlásil, nedostane nic (OPC UA PubSub, MQTT).</li><li><b>Producent–konzument</b> – producent pošle novou hodnotu všem najednou, kdo ji potřebuje, ten si ji vezme (CAN, EtherNet/IP).</li></ul></div>
+</div>
+<details id="site-pristup"><summary>Přístup k médiu a adresování</summary><div>
+<div class="g2">
+<div class="card"><h4>Náhodný přístup</h4><p>Nízká latence, jednoduchý protokol, malá režie – ale s rostoucí zátěží klesá účinnost a chybí determinismus.</p><ul><li><b>Aloha</b> – kdo má data, vyšle; bez potvrzení čeká náhodnou dobu a zkusí znovu. Kolize jsou hlavní zdroj chyb, propustnost max. ~18 %.</li><li><b>CSMA</b> (listen before talk) – nejdřív poslouchá, jestli je médium volné. Non-persistent (při obsazení čeká náhodně), 1-persistent (čeká a hned vysílá), p-persistent (vysílá s pravděpodobností p). Varianty CSMA/CD (detekce kolize, Ethernet) a CSMA/CA (vyhýbání se kolizi, CAN – arbitráž podle identifikátoru, Wi-Fi).</li></ul></div>
+<div class="card"><h4>Deterministický přístup a adresování</h4><p>Průmysl potřebuje zaručenou dobu odezvy, proto se používá <b>řízený přístup</b>: leader se postupně ptá (polling), token koluje mezi leadery (Profibus), časové sloty (TDMA, Powerlink), arbitr LAS (Foundation Fieldbus).</p><p>Adresování: <b>unicast</b> (jednomu), <b>anycast</b> (komukoli v dosahu), <b>multicast</b> (skupině), <b>broadcast</b> (všem).</p></div>
+</div>
+</div></details>
+<div class="box tip" data-t="U zkoušky"><p>Fyzická vrstva: nesymetrický × symetrický přenos, simplex/half/full duplex, kódování, a konkrétně RS-232, RS-485, CAN, Ethernet s rychlostí a vzdáleností. Způsoby přenosu: nakresli šest topologií a čtyři relace a ke každé řekni, kde se používá.</p></div>
+</div>
+</section>
+
+<section id="sbernice" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: přednáška 5 (Komunikační sítě)</span></div>
+<h2>Průmyslové sběrnice nahradily svazky kabelů 4–20 mA jedním digitálním vedením</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Místo jednoho vodiče na každý signál vede k přístrojům jedna <b>digitální sběrnice</b>, která nese hodnoty, diagnostiku, alarmy i parametry. Sběrnice se liší úrovní (snímačová, přístrojová, procesní) a hlavně tím, jak zaručí <b>reálný čas</b>. Dnes převládá <b>průmyslový Ethernet</b> (Profinet, EtherCAT, Powerlink, EtherNet/IP) a pro vzdálená a pohyblivá místa <b>bezdrát</b>.</div>
+<div class="g3">
+<div class="card"><h4>Úrovně sběrnic</h4><ul><li><b>sensor bus</b> – AS-Interface,</li><li><b>device bus</b> – Profibus DP, DeviceNet, CANopen,</li><li><b>fieldbus</b> – Profibus PA, Foundation Fieldbus,</li><li><b>průmyslový Ethernet</b> – Profinet, Powerlink, EtherCAT, EtherNet/IP.</li></ul></div>
+<div class="card"><h4>Fieldbus × 4–20 mA</h4><ul class="pros"><li>jednodušší strukturovaná kabeláž, digitální přenos</li><li>diagnostika přístrojů, přenos alarmů, kalibrace</li><li>decentralizace, mezinárodní standard IEC 61158</li></ul><ul class="cons"><li>drahé komponenty, složitější systém</li><li>kompatibilita; instalační náklady ±</li></ul></div>
+<div class="card"><h4>Reálný čas v Ethernetu</h4><p><b>Včasnost</b> – operace proběhne do daného termínu (deadline). <b>Současnost</b> – akce účastníků jsou synchronní v toleranci (jitter), synchronizace hodin <b>PTP (IEEE 1588)</b>. Prostředky: přepínání a segmentace, oddělení RT provozu, priority, UDP místo TCP.</p><ul><li>aplikační vrstva: ~5–200 ms,</li><li>softwarový bypass TCP/IP: ~100 µs – 1 ms,</li><li>úprava HW na úrovni MAC: ~1–100 µs.</li></ul></div>
+</div>
+<div class="scroll"><table class="stack" id="sbernice-prehled"><thead><tr><th>Sběrnice</th><th>Fyzická vrstva / přístup</th><th>Vlastnosti</th></tr></thead><tbody>
+<tr><td><b>AS-Interface</b></td><td>profilový nestíněný kabel (data i napájení), modulace APM</td><td>binární snímače a aktory, 31/62 aktivních zařízení, cyklus 5/10 ms, plug and play; varianta Safety at Work</td></tr>
+<tr><td><b>CAN / CANopen</b></td><td>CAN: diferenční, CSMA/CA, identifikátor = priorita, producent–konzument</td><td>CANopen (CiA): slovník objektů, zprávy NMT (stav uzlů), SDO (přístup k objektům), PDO (časově kritická data); 10 kbit/s @ 5 km … 1 Mbit/s @ 25 m</td></tr>
+<tr><td><b>Profibus DP</b></td><td>RS-485 (12 Mbit/s do 100 m, 9,6 kbit/s do 1 km) nebo optika</td><td>nejrozšířenější fieldbus; leader–follower (multi-leader s tokenem), cyklická výměna se všemi followery, 126 adres, max. 244 B dat; start: power on → parametrizace → konfigurace IO → cyklická výměna</td></tr>
+<tr><td><b>Profibus PA</b></td><td>MBP 31,25 kbit/s, napájení po sběrnici</td><td>procesní automatizace, výbušné zóny</td></tr>
+<tr><td><b>Foundation Fieldbus</b></td><td>H1: 31,25 kbit/s, Manchester, napájení; HSE (Ethernet)</td><td>spojité procesy, náhrada 4–20 mA; arbitr LAS vyzývá zařízení, jiskrová bezpečnost</td></tr>
+<tr><td><b>Modbus</b></td><td>RTU (binárně, sériově RS-485/232), ASCII, TCP</td><td>otevřený, de facto standard; klient–server; bitové a 16bitové funkce (coils, registers)</td></tr>
+<tr><td><b>HART</b></td><td>FSK na proudové smyčce 4–20 mA</td><td>diagnostika a parametrizace po analogovém vedení; WirelessHART</td></tr>
+<tr><td><b>Profinet</b></td><td>Ethernet; CBA (TCP/IP, &gt; 100 ms), IO-RT (cyklus 5–10 ms), IO-IRT (31,25 µs – 1 ms, speciální HW)</td><td>nástupce Profibusu, redundantní topologie, safety; IRT si rezervuje časové okno</td></tr>
+<tr><td><b>EtherCAT</b></td><td>Ethernet, linie, speciální ASIC</td><td>Beckhoff; rámec prochází všemi zařízeními, každé „za letu“ čte a zapisuje svá data (ns zdržení), poslední ho vrací – logický kruh; cyklus od 11 µs, jitter &lt; 1 µs</td></tr>
+<tr><td><b>Ethernet Powerlink</b></td><td>standardní HW, SW bypass</td><td>B&amp;R; Managing Node přiděluje časové sloty Controlled Nodes; cyklus od 200 µs; peer-to-peer, hot-plugging</td></tr>
+<tr><td><b>EtherNet/IP</b></td><td>TCP/UDP/IP, protokol CIP</td><td>Rockwell; IO data přes UDP (producent–konzument), konfigurace přes TCP; PTP; CIP Motion</td></tr>
+<tr><td><b>LON, BACnet, KNX</b></td><td>různá média (kroucený pár, silové vedení, rádio)</td><td>totálně distribuované systémy, automatizace budov; žádný arbitr, peer-to-peer (LonTalk: prediktivní p-persistent CSMA)</td></tr>
+</tbody></table></div>
+<details id="sbernice-bezdrat"><summary>Bezdrátová komunikace v průmyslu</summary><div>
+<div class="g2">
+<div class="card"><h4>Základy</h4><ul><li>rádiové vlny 3 kHz – 300 GHz, modulace analogové (AM, FM) a digitální (ASK, FSK…),</li><li>zesílení v decibelech \( G = 10\log_{10}(P_{out}/P_{in}) \),</li><li>bezlicenční pásma: 433 MHz (10 mW), 2,4 GHz (100 mW), 5,8 GHz (regulace ČTÚ),</li><li><b>Fresnelova zóna</b> – aby nebyly ztráty, musí být aspoň 80 % zóny mezi anténami volných.</li></ul></div>
+<div class="card"><h4>Technologie</h4><ul><li><b>Wi-Fi</b> (IEEE 802.11 a/b/g/n) – fyzická a linková vrstva; 2,4 GHz má 3 nepřekrývající se kanály; DCF (soutěž) × PCF (AP se ptá, QoS),</li><li><b>Bluetooth</b> (802.15.1) – 2,4 GHz FHSS, třídy 1/10/100 m, leader–follower, BLE s malou spotřebou,</li><li><b>IEEE 802.15.4</b> – rádio pro řízení: 868/915 MHz, 2,4 GHz, 250 kbit/s, CSMA/CA, koordinátor / směrovač / koncové zařízení, FFD × RFD,</li><li>nad 802.15.4: <b>ZigBee</b> (profily), <b>WirelessHART</b> (TSMP, TDMA s přeskakováním kanálů, mesh řízený bránou), <b>ISA100.11a</b> (IPv6/6LoWPAN, UDP, tunelování Profibus/HART/Modbus),</li><li>rozlehlé: WiMAX, mobilní sítě (GPRS … 5G) – teleservis.</li></ul></div>
+</div>
+</div></details>
+</div>
+</section>
+
+<section id="plc" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 6 (Řídicí prostředky – přehled), přednáška 12 (reálný čas v PLC), přednáška 4a (připojení karet PLC), návod k projektu (TwinCAT 3)</span></div>
+<h2>PLC je průmyslový počítač, který v nekonečném cyklu čte vstupy, počítá program a zapisuje výstupy</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>Programovatelný logický automat</b> nahradil reléové skříně: logiku místo drátů určuje program. Skládá se z <b>napájení, CPU s pamětí programu a dat, vstupních a výstupních modulů a komunikace</b>. Program běží <b>cyklicky</b>: na začátku cyklu se stavy všech vstupů uloží do <b>obrazu vstupů</b>, program pracuje jen s obrazem, na konci se <b>obraz výstupů</b> najednou zapíše na výstupy. Díky tomu má cyklus známou délku a PLC reaguje v reálném čase.</div>
+
+<h3 id="plc-struktura">Blokový diagram PLC</h3>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg viewBox="0 0 520 300" width="100%" role="img" aria-label="Blokový diagram PLC">
+<defs><marker id="plA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--mut)"/></marker></defs>
+<rect x="110" y="40" width="300" height="210" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="260" y="32" text-anchor="middle" font-size="12" fill="var(--mut)">PLC</text>
+<g fill="var(--pan)" stroke="var(--line)"><rect x="200" y="56" width="120" height="44" rx="8"/><rect x="130" y="120" width="120" height="56" rx="8"/><rect x="270" y="120" width="120" height="56" rx="8"/><rect x="130" y="196" width="120" height="40" rx="8"/><rect x="270" y="196" width="120" height="40" rx="8"/></g>
+<g fill="var(--pan2)" stroke="var(--line)"><rect x="8" y="104" width="92" height="88" rx="8"/><rect x="420" y="104" width="92" height="88" rx="8"/></g>
+<g font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle"><text x="260" y="76">CPU</text><text x="190" y="140">paměť</text><text x="330" y="140">paměť dat</text><text x="54" y="138">vstupní</text><text x="466" y="138">výstupní</text><text x="190" y="221">napájení</text><text x="330" y="221">komunikace</text></g>
+<g font-size="11" fill="var(--mut)" text-anchor="middle"><text x="260" y="92">procesor</text><text x="190" y="158">programu</text><text x="190" y="171">(ROM, flash)</text><text x="330" y="158">(RAM) obraz I/Q,</text><text x="330" y="171">merkery, retentivní</text><text x="54" y="154">moduly</text><text x="54" y="170">DI, AI, čítače</text><text x="466" y="154">moduly</text><text x="466" y="170">DO, AO, PTO</text><text x="54" y="96">snímače</text><text x="466" y="96">akční členy</text><text x="330" y="290">síť, PC, HMI</text></g>
+<g fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#plA)"><path d="M100 148H128"/><path d="M392 148H418"/><path d="M228 118V102"/><path d="M292 102V118"/></g>
+<g fill="none" stroke="var(--mut)" stroke-width="1.6"><path d="M320 78H400V216H390"/><path d="M330 236V274"/></g>
+</svg>
+</div>
+<div class="card"><h4>Části</h4><ul><li><b>napájecí modul</b> – typicky 24 V DC pro CPU a karty,</li><li><b>CPU</b> – procesor vykonává program a operační systém (firmware),</li><li><b>paměť programu</b> – uživatelský program (ROM, flash, zálohovaná RAM),</li><li><b>paměť dat</b> – obraz vstupů (%I), obraz výstupů (%Q), merkery (%M), lokální data (%L), retentivní (zálohovaná) oblast,</li><li><b>vstupní moduly</b> přizpůsobí signály ze snímačů (úrovně, galvanické oddělení optočlenem, filtrace, AD převod),</li><li><b>výstupní moduly</b> spínají akční členy (tranzistor, relé, DA převod),</li><li><b>komunikační rozhraní</b> – programování (PPI, MPI, USB, Ethernet) a sítě (Profibus, Profinet, Modbus, EtherNet/IP…).</li></ul><p><b>Kompaktní</b> PLC má vše v jednom kusu, <b>modulární</b> se skládá z CPU a karet na sběrnici.</p></div>
+</div>
+
+<h3 id="plc-io">Typy vstupů a výstupů PLC</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Typ</th><th>Signál</th><th>Provedení</th><th>Připojuje se</th></tr></thead><tbody>
+<tr><td><b>DI</b> digitální vstup</td><td>24 V DC (log. 0 do 5 V, log. 1 od 13 V), také 230 V AC</td><td>sinking (společná svorka M na 0 V, potřebuje PNP snímač) nebo sourcing; optočlen, vstupní filtr</td><td>tlačítka, koncové spínače, indukční a optické snímače, jazýčkové kontakty</td></tr>
+<tr><td><b>DO</b> digitální výstup</td><td>24 V DC tranzistor (typ. 0,5 A), relé (AC i DC, až jednotky A), triak (AC)</td><td>tranzistorový = rychlý, bez opotřebení, jen DC; reléový = galvanicky oddělený, univerzální, pomalý, opotřebí se</td><td>cívky relé, stykačů a ventilů, signálky</td></tr>
+<tr><td><b>AI</b> analogový vstup</td><td>0–10 V, ±10 V, 4–20 mA, 0–20 mA, Pt100, termočlánky</td><td>AD převod 9–16 bitů, 2/3/4vodičové připojení</td><td>vysílače tlaku, teploty, průtoku, hladiny</td></tr>
+<tr><td><b>AO</b> analogový výstup</td><td>0–10 V, 4–20 mA</td><td>DA převod</td><td>regulační ventily, žádaná hodnota měniče, výkonové jednotky</td></tr>
+<tr><td><b>Rychlé vstupy a výstupy</b></td><td>čítačové vstupy (HSC), pulzní výstupy PTO/PWM</td><td>zpracování mimo cyklus programu</td><td>enkodéry, krokové motory (STEP/DIR), PWM</td></tr>
+<tr><td><b>Komunikační</b></td><td>sběrnice, průmyslový Ethernet</td><td>vzdálené I/O (procesní stanice), měniče, HMI</td><td>viz <a href="#sbernice">Sběrnice</a></td></tr>
+</tbody></table></div>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg class="sch" viewBox="0 0 520 300" width="100%" role="img" aria-label="Připojení vstupní a výstupní karty PLC">
+<path class="sch-w" d="M40 30H480M40 270H480"/><text x="34" y="34" text-anchor="end">L+</text><text x="34" y="274" text-anchor="end">M</text><text class="sch-note" x="480" y="22" text-anchor="end">+24 V DC</text><text class="sch-note" x="480" y="290" text-anchor="end">0 V</text>
+<rect class="sch-f" x="60" y="150" width="190" height="56"/><text class="sch-tag" x="155" y="196" text-anchor="middle">-A1 DI (sinking)</text>
+<path class="sch-w" d="M90 30V60M90 100V150M160 30V60M160 100V150M220 206V270"/>
+<use href="#sch-btn-no" x="90" y="60"/><text class="sch-tag" x="102" y="78">-S1</text>
+<use href="#sch-prox-no" x="160" y="60"/><text class="sch-tag" x="170" y="78">-B1</text><text class="sch-note" x="170" y="92">PNP</text>
+<text class="sch-pin" x="90" y="166" text-anchor="middle">I0.0</text><text class="sch-pin" x="160" y="166" text-anchor="middle">I0.1</text><text class="sch-pin" x="220" y="166" text-anchor="middle">1M</text>
+<rect class="sch-f" x="290" y="60" width="190" height="56"/><text class="sch-tag" x="385" y="82" text-anchor="middle">-A2 DO (tranzistor)</text>
+<path class="sch-w" d="M310 30V60M340 116V150M340 190V270M440 116V150M440 190V270M340 136H385V145M385 185V205H340"/>
+<text class="sch-pin" x="310" y="110" text-anchor="middle">1L+</text><text class="sch-pin" x="340" y="110" text-anchor="middle">Q0.0</text><text class="sch-pin" x="440" y="110" text-anchor="middle">Q0.1</text>
+<use href="#sch-coil" x="340" y="150"/><text class="sch-tag" x="318" y="174" text-anchor="end">-Y1</text>
+<use href="#sch-diode" x="385" y="145" transform="rotate(180 385 165)"/><text class="sch-note" x="398" y="170">-V1</text>
+<use href="#sch-lamp" x="440" y="150"/><text class="sch-tag" x="458" y="174">-H1</text>
+<g class="sch-n"><circle cx="90" cy="30" r="2.6"/><circle cx="160" cy="30" r="2.6"/><circle cx="310" cy="30" r="2.6"/><circle cx="220" cy="270" r="2.6"/><circle cx="340" cy="270" r="2.6"/><circle cx="340" cy="136" r="2.6"/><circle cx="340" cy="205" r="2.6"/></g>
+</svg>
+</div>
+<div class="card"><h4>Jak se karty zapojují</h4><ul><li><b>Vstupní karta (sinking)</b>: tlačítko a PNP snímač přivádějí +24 V na vstup I0.x, společná svorka 1M je na 0 V. Proud teče ze zdroje přes kontakt do vstupu a přes 1M zpět.</li><li><b>Výstupní karta (sourcing, tranzistor)</b>: napájení výstupů na 1L+, sepnutý výstup Q0.x připojí +24 V na zátěž, ta je druhým koncem na 0 V.</li><li>Indukční zátěž (cívka ventilu, relé) dostane <b>nulovou diodu</b> -V1 v závěrném směru – při vypnutí svede napěťovou špičku.</li><li>Zkontroluj proud: tranzistorový výstup typicky 0,5 A; víc → přes relé nebo stykač.</li></ul></div>
+</div>
+
+<h3 id="plc-cyklus">Jak PLC zajišťuje chod programu: cyklus a tasky</h3>
+<div class="g2">
+<div class="card"><h4>Cyklus podle IEC 61131</h4><ol class="steps"><li><b>čtení vstupů</b> – stavy všech vstupů se zkopírují do obrazu vstupů,</li><li><b>vykonání programu</b> – celý program pracuje s obrazem vstupů a zapisuje do obrazu výstupů,</li><li><b>zpracování komunikace</b>,</li><li><b>diagnostika</b> chyb,</li><li><b>zápis výstupů</b> – obraz výstupů se najednou přenese na výstupní moduly.</li></ol><p>Pak se cyklus opakuje. Během programu se vstupy nemění – program vidí <b>konzistentní snímek</b>. Doba cyklu roste s délkou programu a komunikací; hlídá ji <b>watchdog</b> (při překročení PLC přejde do chyby – doplněno).</p></div>
+<div class="card"><h4>Tasky (úlohy)</h4><ul><li><b>kontinuální</b> – běží pořád dokola (jako supersmyčka), nejnižší priorita, přerušují ho periodické tasky,</li><li><b>periodický</b> – spouští ho časovač v daném intervalu (např. 10 ms), má prioritu,</li><li><b>událostní</b> – spustí ho definovaná událost (hrana vstupu, chyba).</li></ul><p>V jednu chvíli běží jen jeden task; jejich počet omezuje výkon CPU. Firmware (operační systém reálného času) musí zajistit včasné spouštění. Viz <a href="#realtime">Systémy reálného času</a>.</p></div>
+</div>
+<div class="card"><h4>Interaktivně: krátký impulz a doba cyklu</h4><div id="scanCtl"></div><div class="scroll"><svg id="scanSv" viewBox="0 0 640 230" width="100%" class="cv" role="img" aria-label="Časový průběh cyklu PLC"></svg></div><p id="scanOut" aria-live="polite"></p><p class="src">Vstup se čte jen na začátku cyklu. Impulz kratší než cyklus může „propadnout“ – proto rychlé signály jdou na čítačové vstupy nebo do událostního tasku. Reakce výstupu trvá až dva cykly.</p></div>
+
+<h3 id="plc-rezimy">Režimy, software model a druhy řídicích prostředků</h3>
+<div class="g3">
+<div class="card"><h4>Režimy PLC</h4><ul><li><b>STOP</b> (HALT) – výstupy neaktivní, vstupy se čtou; editace, kontrola,</li><li><b>RUN</b> – automatický běh, PLC řídí proces, online monitor,</li><li><b>ERROR</b> – chyba SW nebo HW konfigurace, diagnostika z PC,</li><li><b>MAINT</b> – údržba.</li></ul></div>
+<div class="card"><h4>Software model IEC 61131-3</h4><ul><li><b>Configuration</b> – konfigurace PLC a modulů,</li><li><b>Resource</b> – CPU, které vykonává úlohy,</li><li><b>Task</b> – periodické vlákno s programy,</li><li><b>POU</b> – program, funkční blok nebo funkce s kódem,</li><li><b>GVL</b> – globální proměnné a aliasy.</li></ul><p>Siemens: OB (reaguje na událost systému, OB1 = cyklus), FB s instančním DB (má paměť), FC (bez paměti), DB (data), PLC tags, UDT.</p></div>
+<div class="card"><h4>Výhody a nevýhody PLC</h4><ul class="pros"><li>odpadla většina drátových propojů reléové logiky</li><li>reálný čas, standardizované jazyky a I/O</li><li>průmyslová odolnost: −20 až 70 °C, EMC, vibrace</li><li>simulátory, diagnostika, zvládne i elektrikář</li></ul><ul class="cons"><li>vysoká cena za výkon</li><li>přechod na jiného výrobce = přepsat program</li><li>méně efektivní kód, chybí podpora displejů, obrazu, USB…</li></ul></div>
+</div>
+<details id="plc-prostredky"><summary>Řídicí prostředky: regulátor, IPC, procesní stanice, PLC, PAC, soft PLC</summary><div>
+<div class="scroll"><table class="stack"><thead><tr><th>Prostředek</th><th>Co to je</th><th>Kdy</th></tr></thead><tbody>
+<tr><td>Reléový systém</td><td>logika zadrátovaná z relé, časovačů a čítačů; program = zapojení</td><td>jednoduché úlohy, vytvoří elektrikář; nevhodné pro složité</td></tr>
+<tr><td>Bezkontaktní systém</td><td>logika v hardwaru (CPLD), funkce AND, OR, NOT, časovač</td><td>historický mezistupeň</td></tr>
+<tr><td>Regulátor</td><td>jednoduchý levný kompaktní (hlavně teplota), PID s autotuningem, výstup SSR/relé, alarm</td><td>jedna regulační smyčka</td></tr>
+<tr><td>Programovatelné relé</td><td>„nanoPLC“ (Siemens LOGO!): omezené I/O, komunikace, jednoduché prostředí a HMI</td><td>malé aplikace</td></tr>
+<tr><td>PLC / PAC</td><td>malý průmyslový počítač v reálném čase, standard IEC 61131; PAC = moderní označení výkonnějších</td><td>stroje a linky</td></tr>
+<tr><td>IPC</td><td>průmyslové PC: chlazení, EMC, krytí IP, OS uzpůsobený pro RT (Win Embedded, RTX, Linux RT), ověřené starší procesory; hodně komunikace, málo I/O</td><td>výpočetně náročné řízení, vizualizace</td></tr>
+<tr><td>Soft PLC / slot PLC</td><td>PC v roli PLC: software (RT závisí na OS) nebo karta do PC s vlastním systémem; I/O přes procesní stanice</td><td>TwinCAT 3 na PC (projekt)</td></tr>
+<tr><td>Procesní stanice</td><td>vzdálené I/O, bus coupler: registry vstupů a výstupů, <b>bez logiky</b>, ovládá se po síti</td><td>rozšíření I/O daleko od CPU</td></tr>
+<tr><td>PXI, CompactRIO</td><td>měřicí a řídicí platformy NI: modulární karty, FPGA, LabVIEW</td><td>testování, výzkum, letectví</td></tr>
+</tbody></table></div>
+<p><b>Centralizované řízení</b> má jeden hlavní řídicí prvek. <b>Decentralizované (DCS)</b> rozdělí proces mezi více řídicích prvků, které si vyměňují proměnné po síti – vyžaduje složitější parametrizaci sítě. Kategorie Siemens: LOGO!, S7-1200, S7-1500 (dříve S7-200/300/400); Allen-Bradley: MicroLogix, CompactLogix, ControlLogix.</p>
+</div></details>
+<div class="box tip" data-t="U zkoušky"><p>Tři otázky penza: <b>blokový diagram</b> (napájení, CPU, paměť programu a dat, vstupní a výstupní moduly, komunikace – nakreslit), <b>typy vstupů a výstupů</b> (DI, DO tranzistor/relé, AI, AO, rychlé čítačové a pulzní, komunikační; sinking/sourcing) a <b>chod programu</b> (cyklus čtení vstupů → program s obrazem → komunikace a diagnostika → zápis výstupů; tasky kontinuální, periodické, událostní; režimy).</p></div>
+</div>
+</section>
+
+<section id="programovani" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: přednáška 6 (programování PLC), návod a zadání PLC projektu (TwinCAT 3); přednáška 7 v podkladech není</span></div>
+<h2>Program PLC se píše v jazycích IEC 61131-3 a skládá z funkčních bloků a stavových automatů</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Norma <b>IEC 61131-3</b> sjednotila programovací jazyky, aby si programátoři i elektrikáři rozuměli: grafické <b>LD</b> (ladder, kontaktní schéma), <b>FBD</b> (funkční bloky) a <b>SFC</b> (sekvence kroků) a textové <b>ST</b> (strukturovaný text, u Siemens SCL) a <b>IL</b> (seznam instrukcí). Program se dělí na <b>POU</b>: programy, funkční bloky (mají paměť) a funkce (nemají). Sekvenční řízení stroje se nejlépe zapíše jako <b>stavový automat</b>.</div>
+<div class="g3">
+<div class="card"><h4>Jazyky</h4><ul><li><b>LD</b> – kontakty a cívky mezi dvěma svislými lištami, vychází z reléových schémat,</li><li><b>FBD</b> – propojené bloky (AND, OR, časovače),</li><li><b>ST</b> – textový jazyk podobný Pascalu: IF, CASE, FOR, WHILE,</li><li><b>IL</b> – jazyk podobný assembleru (CAL volá instanci FB),</li><li><b>SFC</b> – kroky a přechody pro sekvence.</li></ul></div>
+<div class="card"><h4>Datové typy</h4><ul><li>BOOL (bit), BYTE 8 b, WORD 16 b, DWORD 32 b, LWORD 64 b,</li><li>SINT 1 B, INT 2 B, DINT 4 B, LINT 8 B a jejich bezznaménkové U-varianty (USINT, UINT, UDINT, ULINT),</li><li>REAL 4 B, LREAL 8 B (IEC 60559),</li><li>TIME, STRING, pole a struktury (DUT).</li></ul></div>
+<div class="card"><h4>Paměťové oblasti (Siemens)</h4><ul><li>vstupy %I0.0 (bit), %IW0 (slovo),</li><li>výstupy %Q0.0, %QW0,</li><li>merkery %M0.0, %MW0 (globální),</li><li>lokální %L0.0, %LW0,</li><li>retentivní oblast přežije výpadek napájení.</li></ul></div>
+</div>
+<h3 id="programovani-funkce">Základní konstrukce: logika, časovače, čítače, hrany</h3>
+<div class="g2">
+<div class="card"><h4>Časovač TON a detekce hrany</h4><div id="tonWave"></div><p><b>TON</b> (zpožděné zapnutí): výstup Q sepne, když vstup IN trvá aspoň PT; při IN = 0 se vynuluje. <b>TOF</b> (zpožděné vypnutí): Q drží ještě PT po pádu IN. <b>R_TRIG / F_TRIG</b> dá na výstupu Q jedničku jen na <b>jeden cyklus</b> při náběžné / sestupné hraně. <b>CTU</b> čítá náběžné hrany, při dosažení PV sepne Q (dokud nepřijde reset); CTD čítá dolů, CTUD oběma směry.</p></div>
+<div class="card"><h4>Vestavěné funkce</h4><ul><li>bitové (nastav bit), základní (časovač, čítač),</li><li>aritmetické (ADD, MUL, DIV), bitové posuny,</li><li>porovnávací (EQ, GT, LE), převody typů (REAL_TO_INT),</li><li>matematické (ABS, SIN, EXP), textové,</li><li>komunikační (pošli byte) a technologické (PID, řízená osa).</li></ul><p>Přiřazení se podle místa chová jako <b>cívka</b> (na vlastním řádku každý cyklus) nebo <b>SET/RESET</b> (uvnitř IF – hodnota zůstane).</p></div>
+</div>
+<h3 id="programovani-vrata">Příklad z přednášky: automatická vrata</h3>
+<p>Tři tlačítka (zavřít, otevřít, stop) a dva koncové spínače NC. Pohyb se spustí tlačítkem a běží, dokud nesepne (rozpojí) koncový spínač nebo nepřijde stop; oba směry se vzájemně blokují. V LD je to dvakrát samodržný obvod, v ST stejná logika:</p>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg viewBox="0 0 500 250" width="100%" role="img" aria-label="Ladder: zavírání a otevírání vrat se samodržením a blokováním">
+<path d="M20 15V245M480 15V245" fill="none" stroke="var(--ink)" stroke-width="2.4"/>
+<g fill="none" stroke="var(--ink)" stroke-width="1.8"><path d="M20 45H60M72 45H160M172 45H230M242 45H300M312 45H388M412 45H480M40 45V90H60M72 90H110V45"/><path d="M60 33V57M72 33V57M160 33V57M172 33V57M230 33V57M242 33V57M300 33V57M312 33V57M60 78V102M72 78V102"/><path d="M162 55L170 35M302 55L310 35"/><path d="M392 33A14 14 0 0 0 392 57M408 33A14 14 0 0 1 408 57"/></g><g font-size="11" fill="var(--ink)" text-anchor="middle"><text x="66" y="27">bZavrit</text><text x="166" y="27">bStop</text><text x="236" y="27">kZavreno</text><text x="306" y="27">qOtevira</text><text x="400" y="27">qZavira</text><text x="66" y="116">qZavira</text></g><g font-size="10" fill="var(--mut)" text-anchor="middle"><text x="166" y="71">|/|</text><text x="236" y="71">| |</text><text x="306" y="71">|/|</text><text x="400" y="71">( )</text></g>
+<g fill="none" stroke="var(--ink)" stroke-width="1.8"><path d="M20 160H60M72 160H160M172 160H230M242 160H300M312 160H388M412 160H480M40 160V205H60M72 205H110V160"/><path d="M60 148V172M72 148V172M160 148V172M172 148V172M230 148V172M242 148V172M300 148V172M312 148V172M60 193V217M72 193V217"/><path d="M162 170L170 150M302 170L310 150"/><path d="M392 148A14 14 0 0 0 392 172M408 148A14 14 0 0 1 408 172"/></g><g font-size="11" fill="var(--ink)" text-anchor="middle"><text x="66" y="142">bOtevrit</text><text x="166" y="142">bStop</text><text x="236" y="142">kOtevreno</text><text x="306" y="142">qZavira</text><text x="400" y="142">qOtevira</text><text x="66" y="231">qOtevira</text></g><g font-size="10" fill="var(--mut)" text-anchor="middle"><text x="166" y="186">|/|</text><text x="236" y="186">| |</text><text x="306" y="186">|/|</text><text x="400" y="186">( )</text></g>
+</svg>
+<p class="src">Kontakt | | vede, když je proměnná TRUE, |/| (negovaný) vede při FALSE. Paralelní kontakt pod tlačítkem je samodržení, negovaný kontakt druhého směru je blokování. bStop je tlačítko NO, proto negovaný kontakt; koncové spínače jsou NC (TRUE = poloha nedosažena), proto normální kontakt.</p>
+</div>
+<pre><code class="language-st" data-file="MAIN.st">(* bZavrit, bOtevrit, bStop: tlačítka (NO)
+   kZavreno, kOtevreno: koncové spínače (NC → TRUE = poloha nedosažena) *)
+qZavira  := (bZavrit  OR qZavira)  AND NOT bStop
+            AND kZavreno  AND NOT qOtevira;
+qOtevira := (bOtevrit OR qOtevira) AND NOT bStop
+            AND kOtevreno AND NOT qZavira;</code></pre>
+</div>
+
+<h3 id="programovani-automat">Stavový automat v ST (kostra jako v projektu)</h3>
+<div class="g2">
+<pre><code class="language-st" data-file="FB_ProductionCell.st">CASE eState OF
+  E_CellState.IDLE:                      (* bezpečný výchozí stav *)
+    AllOutputsOff();
+    IF bStart AND bEnable THEN eState := E_CellState.RUN_FILL; END_IF
+  E_CellState.RUN_FILL:                  (* plnění bedny *)
+    IF nCans >= 3 THEN eState := E_CellState.RUN_TRANSPORT; END_IF
+  E_CellState.RUN_TRANSPORT:
+    (* ... *)
+  E_CellState.FAULT:                     (* porucha: vše zastavit *)
+    AllOutputsOff();
+    IF bReset AND NOT bFaultActive THEN eState := E_CellState.IDLE; END_IF
+END_CASE
+IF bStop OR bFaultActive THEN eState := E_CellState.FAULT; END_IF</code></pre>
+<div class="card"><h4>Proč stavový automat</h4><ul><li>v každém stavu je jasné, které výstupy jsou aktivní a co čeká na přechod,</li><li>STOP a porucha vedou z <b>libovolného</b> stavu do bezpečného stavu – žádný neřízený pohyb,</li><li>po RESETu se navazuje ze známého stavu (bez zdvojené manipulace),</li><li>stav se dá zobrazit na HMI jako diagnostika.</li></ul><p class="src">Názvy stavů jsou ilustrační; v projektu platí deklarace z dodané šablony (E_CellState).</p></div>
+</div>
+
+<details id="programovani-twincat"><summary>TwinCAT 3: struktura projektu a práce online</summary><div>
+<div class="g2">
+<div class="card"><h4>Prostředí</h4><ul><li><b>XAE</b> (engineering, postavené na Visual Studiu) – tvorba programu; <b>XAR</b> / UM Runtime – běh virtuálního PLC na PC; moduly spolu mluví po vnitřní sběrnici <b>ADS</b>,</li><li>projekt: <b>DUTs</b> (vlastní typy, struktury), <b>GVLs</b> (globální proměnné), <b>POUs</b> (programy, FB, funkce v ST, LD, FBD, SFC), <b>VISUs</b> (obrazovky HMI), <b>PlcTask</b> (perioda, priorita),</li><li>knihovna simulátoru se instaluje přes Library Repository a přidá v References,</li><li>licence TC1200 (PLC) zdarma na 7 dní, pak obnovit.</li></ul></div>
+<div class="card"><h4>Od kódu k běhu</h4><ol><li>Build (sestavení), Activate Configuration,</li><li>spustit runtime (Run mode), <b>Login</b> – nahrát program,</li><li><b>Start</b> – PLC do RUN,</li><li>online: hodnoty proměnných u kódu; <b>Write values</b> zapíše natrvalo, <b>Force values</b> dočasně vnutí hodnotu, Single cycle krokuje po cyklech, Reset cold / origin,</li><li>Logout → úpravy → Login s nahráním jen změn (online change).</li></ol></div>
+</div>
+<p><b>Postup tvorby programu</b> obecně: hardwarová konfigurace → konfigurace komunikace → seznam proměnných (tag list) → program (OB, FB, DB) → nahrání (download) → testování (online monitor). U technologického procesu předchází funkční popis od technologa (slovně, vývojovým diagramem, maticí), seznam zařízení a I/O, konfigurace HW PLC a SCADA, tvorba a testování programů a uvedení do provozu.</p>
+</div></details>
+<div class="lab"><h4>Samostatný projekt (16 b, min. 8 b)</h4><ul><li>Virtuální skladovací linka v TwinCAT 3: tři vstupní dopravníky plechovek, překladač (3 plechovky do bedny), dopravník beden, zakladač s osami X/Y a sklad 3 × 4. V režimu AUTO uložit 5 beden na pozice z individuálního zadání, v režimu MANUAL vlastní ovládací prvky v HMI s interlocky.</li><li>Enable / START / STOP / RESET, stavové automaty, porucha jednoho pásu vyřadí jen ten pás, porucha společného zařízení zastaví bezpečně; poruchu poznat ze zpětných vazeb, ne z přepínače simulátoru.</li><li>Polohování os: vlastní kalibrace, PI regulátor s omezením integrace (anti-windup), časový krok z periody tasku MAIN.</li><li>Odevzdání: Projekt.tnzip, Dokumentace.pdf (architektura, stavový diagram, elektrické/pneumatické schéma, I/O, regulace, testy), Demonstrace.mp4.</li><li>Hodnocení: schéma 3, struktura 2, stavový automat 2, režimy a interlocky 2, kód 1, HMI a diagnostika 2, splnění zadání 1, invence 1, protokol 2.</li></ul></div>
+</div>
+</section>
+
+<section id="hmi" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 8 (Rozhraní člověk–stroj)</span></div>
+<h2>HMI je okno operátora do stroje: zobrazuje a nastavuje, ale řídí pořád PLC</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>HMI</b> (Human Machine Interface) je panel nebo počítač u stroje, kde operátor vidí provozní veličiny, stavy a alarmy, nastavuje parametry a ručně ovládá. Do systému se připojuje <b>komunikací k PLC</b>: HMI jako klient cyklicky (každých <b>50–300 ms</b>) čte a zapisuje proměnné PLC, které je server. Tato výměna <b>není v reálném čase</b> – operátorovi zpoždění nevadí, proto logika, blokování a bezpečnost musí být v PLC. Pro celý závod se stejná úloha řeší systémem <b>SCADA</b>.</div>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg viewBox="0 0 520 270" width="100%" role="img" aria-label="Začlenění HMI a SCADA do systému">
+<defs><marker id="hmA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--mut)"/></marker></defs>
+<g fill="var(--pan)" stroke="var(--line)"><rect x="20" y="20" width="120" height="44" rx="8"/><rect x="190" y="20" width="140" height="44" rx="8"/><rect x="380" y="20" width="120" height="44" rx="8"/>
+<rect x="20" y="120" width="110" height="44" rx="8"/><rect x="195" y="120" width="130" height="44" rx="8"/><rect x="390" y="120" width="110" height="44" rx="8"/>
+<rect x="195" y="214" width="130" height="40" rx="8"/></g>
+<g font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle"><text x="80" y="47">MES</text><text x="260" y="47">SCADA (velín)</text><text x="440" y="40">historie,</text><text x="440" y="56">reporty</text>
+<text x="75" y="140">HMI</text><text x="75" y="156">stroje A</text><text x="260" y="147">PLC (server)</text><text x="445" y="140">HMI</text><text x="445" y="156">stroje B</text>
+<text x="260" y="239">I/O, snímače</text></g>
+<g fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#hmA)" marker-start="url(#hmA)"><path d="M133 142H192"/><path d="M387 142H328"/><path d="M260 67V117"/><path d="M143 42H187"/><path d="M333 42H377"/><path d="M260 167V211"/></g>
+<g font-size="11" fill="var(--mut)"><text x="162" y="134" text-anchor="middle">polling</text><text x="358" y="134" text-anchor="middle">polling</text><text x="266" y="98">OPC UA / ovladač</text><text x="266" y="194">I/O, sběrnice</text><text x="20" y="190">50–300 ms, klient → server</text></g>
+</svg>
+</div>
+<div class="card"><h4>Typická integrace</h4><ul><li>HMI je připojené <b>komunikací</b> (Modbus, EtherNet/IP, Profinet…) k PLC nebo IPC, ne přímo k I/O,</li><li><b>cyklická výměna dat (polling)</b>: HMI klient se ptá, PLC server odpovídá; perioda 50–300 ms – čím kratší, tím plynulejší a aktuálnější obraz, ale vyšší zátěž,</li><li>HMI nemá RTOS, jitter operátor strpí – <b>bezpečnostní funkce ani interlocky nepatří do HMI</b>,</li><li>v distribuovaném systému (DCS) je jedno společné HMI, nebo HMI u každého stroje a nad nimi SCADA,</li><li><b>OPLC</b> = HMI a PLC v jednom kusu: jen jedna komponenta, ale při poruše se mění celá.</li></ul></div>
+</div>
+<div class="g3">
+<div class="card"><h4>Co HMI umí</h4><ul><li>vizualizace provozních veličin,</li><li>monitorování stavu a alarmů (chyb),</li><li>nastavení provozních a limitních parametrů,</li><li>ruční ovládání (manuální režim),</li><li>kvitování (potvrzení) poruch.</li></ul><p>Proč: u jednoduchého stroje (kotoučová pila) vše zkontroluje oko. Na rozlehlé lince s mnoha stanovišti to nejde – operátor potřebuje souhrnný obraz.</p></div>
+<div class="card"><h4>Barvy stavů</h4><p>Nepsaná pravidla (podle PackML):</p><ul><li><span class="pill ok">zelená</span> normální provoz,</li><li><span class="pill hot">červená</span> porucha nebo problém,</li><li><span class="pill">žlutá</span> aktivní provoz nebo nebezpečí,</li><li><span class="pill">bílá / modrá</span> informace.</li></ul><p>Vizualizace má být jednoduchá a názorná – barva jen tam, kde nese význam.</p></div>
+<div class="card"><h4>Interaktivně: alarm a kvitování</h4><div id="hmiCtl"></div><svg id="hmiSv" viewBox="0 0 240 120" width="100%" class="cv" role="img" aria-label="Nádrž na panelu HMI"></svg><div class="btns"><button id="hmiAck">Kvitovat</button></div><p id="hmiOut" aria-live="polite"></p></div>
+</div>
+
+<h3 id="hmi-scada">SCADA: dohled nad celým procesem</h3>
+<div class="g3">
+<div class="card"><h4>Co to je</h4><p><b>Supervisory Control and Data Acquisition</b> – software nad skutečným řídicím systémem (PLC), bez nějž nefunguje. Spolu s PLC/DCS a procesem tvoří <b>systém řízení technologických procesů</b> (PCS / ICS). Produkty: InTouch, WinCC, ControlWeb. Realizace: kancelářské PC ve velínu, panelové PC a operátorské panely ve výrobě.</p></div>
+<div class="card"><h4>Funkce</h4><ul><li><b>provozně-technické</b> – nastavení veličin, recepty,</li><li><b>poruchové</b> – alarmy a stavy,</li><li><b>statistické</b> – efektivita výroby, historie veličin, motohodiny,</li><li><b>bilanční</b> – protokoly, spotřeba materiálu,</li><li><b>logistické</b> – plán spotřeby materiálu.</li></ul></div>
+<div class="card"><h4>Struktura</h4><ul><li><b>komunikační ovladač</b> – spojení s PLC (data a příkazy),</li><li><b>runtime</b> – běhové prostředí, <b>konfigurace</b>,</li><li><b>databáze</b>, <b>grafika</b>,</li><li><b>zpracování alarmů</b> podle limitů,</li><li><b>archivace</b> hodnot pro historii.</li></ul></div>
+</div>
+<details id="hmi-toky"><summary>Toky dat operátor – SCADA – PLC</summary><div>
+<div class="scroll"><table class="stack"><thead><tr><th>Směr</th><th>Co se předává</th></tr></thead><tbody>
+<tr><td>operátor → SCADA</td><td>příkazy, parametry (limity, časy, žádané hodnoty), kvitování, volba cest a receptur</td></tr>
+<tr><td>SCADA → PLC</td><td>uživatelská data (výše) a systémová data (pro komunikaci, archivaci, hlášení, protokoly)</td></tr>
+<tr><td>PLC → SCADA</td><td>aktuální hodnoty a stavy všech zařízení, informace o poruchách a alarmech</td></tr>
+<tr><td>SCADA → operátor</td><td>zobrazení hodnot a stavů, statistiky (bilance), trendy historické i aktuální</td></tr>
+</tbody></table></div>
+</div></details>
+<h3 id="hmi-opc">OPC a OPC UA: jednotné rozhraní mezi aplikacemi</h3>
+<div class="g2">
+<div class="card"><h4>Proč ovladač</h4><p>SCADA a PLC jsou dvě aplikace, které se „neznají“. Bez standardu potřebuje každý SCADA systém zvláštní ovladač pro každé PLC. <b>OPC</b> (OLE for Process Control, OPC Foundation) zavedlo jednotné rozhraní klient–server postavené na technologii COM: data jsou <b>tagy</b>, čtení synchronní (čeká, nebo z cache serveru) a asynchronní (zpětné volání při změně, perioda ~0,5–1 s). Základem je OPC Data Access.</p></div>
+<div class="card"><h4>OPC UA</h4><p><b>Unified Architecture</b> – otevřený, multiplatformní M2M standard nezávislý na Windows/COM, nad TCP/IP, HTTP a SOAP. <b>Architektura orientovaná na služby</b> (SOA) a <b>informační model</b> – strukturovaná data i funkce. Služby: Data Access, Alarms and Conditions, Historical Access, Discovery, PubSub. Propojuje vše od PLC přes SCADA a MES po ERP a je standardem interoperability <a href="#trendy">Průmyslu 4.0</a>.</p></div>
+</div>
+<div class="box tip" data-t="U zkoušky"><p>HMI = rozhraní člověk–stroj (panel, PC; funkce: vizualizace, alarmy, parametry, ruční ovládání). Integrace: komunikací k PLC, polling 50–300 ms, klient–server, není RT, HMI u stroje × SCADA pro celý proces, OPC UA nahoru k MES.</p></div>
+</div>
+</section>
+
+<section id="mes" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 9 (Řízení výroby a podniku)</span></div>
+<h2>ERP řídí podnik a říká, co vyrobit; MES řídí výrobu a říká, jak a kdy</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>ERP</b> (Enterprise Resource Planning) je podnikový informační systém: zpracovává požadavky okolního světa (objednávky, nákup, sklady, účetnictví) a <b>poveluje výrobu jako celek</b> v horizontu dnů. <b>MES</b> (Manufacturing Execution System) je výrobní informační systém: požadavky ERP přeloží na <b>detailní plány, receptury a povely</b> pro operátorskou úroveň a řídicí buňky, sbírá data z výroby a vrací ERP skutečný stav (kapacity, vyrobené kusy, KPI). Rozhraní mezi nimi standardizuje <b>ISA-95</b>.</div>
+<div class="g2">
+<div class="card"><h4>MES – funkce</h4><ol><li>správa výrobních zdrojů (lidé, stroje, materiál),</li><li>správa výrobních postupů (receptury),</li><li>detailní plánování výroby,</li><li>dispečerské řízení,</li><li>řízení výroby,</li><li>sběr dat,</li><li>sledování výrobků a jejich rodokmen (genealogie),</li><li>řízení jakosti,</li><li>výkonnostní analýzy.</li></ol><p>MES navádí a spouští aktivity v závodě podle aktuálních dat a hlásí, jak se ve výrobě děje – ideálně od zadání objednávky do výroby až po dodání.</p></div>
+<div class="card"><h4>ERP – funkce</h4><ul><li>vyřizování objednávek, prodej a distribuce,</li><li>nákup materiálu, řízení skladových zásob,</li><li>lidské zdroje, správa majetku,</li><li>závazky a pohledávky, fakturace, účetnictví, výpočty ziskovosti,</li><li>prognózování, plánování výroby podle objednávek a kapacit,</li><li>řízení vztahů se zákazníky a dodavateli.</li></ul><p><b>Přínos</b>: rychlejší podnikové procesy, centralizovaná a vyčištěná data, méně chyb, rychlejší reporting pro vedení, účetnictví podle mezinárodních standardů.</p></div>
+</div>
+<h3 id="mes-spoluprace">Jak spolu ERP a MES spolupracují</h3>
+<div class="g2">
+<div class="dia" style="padding:6px">
+<svg viewBox="0 0 470 220" width="100%" role="img" aria-label="Výměna informací mezi ERP a MES">
+<defs><marker id="meA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--mut)"/></marker></defs>
+<g fill="var(--pan)" stroke="var(--line)"><rect x="135" y="10" width="200" height="40" rx="8"/><rect x="135" y="110" width="200" height="40" rx="8"/><rect x="135" y="176" width="200" height="36" rx="8"/></g>
+<g font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle"><text x="235" y="35">ERP (L4)</text><text x="235" y="135">MES (L3)</text><text x="235" y="199">SCADA, PLC (L2, L1)</text></g>
+<g fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#meA)"><path d="M200 52V108"/><path d="M270 108V52"/><path d="M200 152V174"/><path d="M270 174V152"/></g>
+<g font-size="11" fill="var(--ink)"><text x="194" y="72" text-anchor="end">plán výroby,</text><text x="194" y="86" text-anchor="end">definice výrobku,</text><text x="194" y="100" text-anchor="end">zakázky</text><text x="276" y="72">kapacity,</text><text x="276" y="86">skutečná výroba,</text><text x="276" y="100">KPI, spotřeba</text>
+<text x="194" y="168" text-anchor="end">povely, receptury</text><text x="276" y="168">data, alarmy</text></g>
+</svg>
+</div>
+<div class="card"><h4>Úkoly obou stran</h4><p><b>ERP</b>: nápad a definice výrobku (s vývojem), zajištění zdrojů (zařízení, materiál, lidé), marketing a smlouvy, plánování výroby podle objednávek a kapacit.</p><p><b>MES</b>: výrobní dokumentace a receptury, konfigurace strojů a linek, stanovení kapacit z připravenosti zdrojů (předá ERP), detailní kroky a plány výroby, přidělení pracovníků, připravenost zařízení (údržba, čištění) a materiálu, předání programů strojům, povely a sledování odezvy, sběr dat (měření, zásahy s ID operátora, reporty), porovnání plánu se skutečností podle KPI a předání ERP.</p></div>
+</div>
+<div class="g3">
+<div class="card"><h4>ISA-95 a MOM</h4><p>Mezinárodní, technologicky nezávislý standard pro <b>integraci podnikových a řídicích systémů</b>: modeluje funkce a toky informací mezi obchodní úrovní (ERP) a výrobou (MES, batch, SCADA, PLC). Je platformou pro standardizovaný MES, nazvaný <b>MOM</b> (Manufacturing Operations Management) se čtyřmi pilíři: <b>výroba, kvalita, sklad, údržba</b>.</p></div>
+<div class="card"><h4>MES × MOM</h4><p><b>MES</b> je konkrétní softwarový produkt na úrovni 3 – dá se koupit. <b>MOM</b> koupit nejde: je to platforma, způsob myšlení a komunikace, který poskytuje služby pro funkce typu MES.</p></div>
+<div class="card"><h4>B2MML</h4><p><b>Business to Manufacturing Markup Language</b> – XML podle objektových modelů ISA-95 pro výměnu informací mezi ERP a MES/MOM, přímo (oba znají B2MML) nebo přes prostředníka (službu). Objektový model = třídy (např. „tank“) s vlastnostmi a metodami v knihovnách – opakované použití a standardizace.</p></div>
+</div>
+<details id="mes-historie"><summary>Jak se k ERP a MES došlo (4 stupně) a typy výroby</summary><div>
+<ol class="steps"><li><b>Před ERP a MES</b> – „operativní řízení“: systém jen radí operátorovi off-line, doporučení z vedení, zásahy ručně, doba reakce směna až den.</li><li><b>Zavedení ERP</b> – rychlé vyhodnocení výsledků, ale pomalé a chybné předávání informací (papír, fax) → hromadění zásob a expedice na skladech.</li><li><b>Zavedení MES</b> (standard MESA) – just-in-time, štíhlá výroba (malé šarže, výroba podle zákazníka), trasování, reporting, kvalita.</li><li><b>ISA-95</b> – standardizované rozhraní a MOM.</li></ol>
+<p>Typ výroby rozhoduje o prostředcích: <b>spojité</b> procesy (tok produktu, analogové veličiny, regulace, výroba na sklad), <b>diskrétní</b> (kusová výroba, velká variabilita, detailní plánování) a <b>dávkové</b> (receptury, tlak na variabilitu) – viz <a href="#pyramida-podniky">Pyramida</a>.</p>
+</div></details>
+<details id="mes-plm"><summary>PLM: řízení životního cyklu výrobku</summary><div>
+<div class="g2">
+<div class="card"><h4>Co je PLM</h4><p>Informační systém, který organizuje informace o výrobku ve všech fázích jeho života (součástí je správa dokumentů a dat <b>PDM</b>). Fáze: <b>inkubace</b> (myšlenka, výzkum, vývoj) → <b>zavádění</b> na trh → <b>růst</b> → <b>zralost</b> → <b>pokles</b> → <b>ukončení</b> podpory.</p></div>
+<div class="card"><h4>ERP × PLM × MES</h4><ul><li><b>ERP</b> – <i>za kolik a s čím</i> se výrobek vyrobí: náklady, cena, marže, sklady, logistika; uživatelé účetní a plánovači,</li><li><b>PLM</b> – <i>jak a proč</i> má být výrobek vyroben: vlastnosti, design, výpočty, specifikace, požadavky; uživatelé konstruktéři a vývojáři,</li><li><b>MES</b> – <i>vyrábí</i>: řídí výrobu a její části podle ERP a poveluje nižší úrovně.</li></ul></div>
+</div>
+</div></details>
+<div class="box tip" data-t="U zkoušky"><p>Dvě otázky penza: co je <b>MES</b> a jeho základní funkce (výrobní informační systém mezi ERP a SCADA/PLC: plánování, dispečink, sběr dat, genealogie, kvalita, výkonnost) a co je <b>ERP</b> a jeho základní funkce (podnikový systém: objednávky, nákup, sklady, finance, plán výroby). Přidej, co si vyměňují a že rozhraní popisuje ISA-95.</p></div>
+</div>
+</section>
+
+<section id="bezpecnost" class="band" data-req="1">
+<div class="in">
+<div class="sh"><span class="req">Penzum</span><span class="src">Zdroje: přednáška 10 (Bezpečnost)</span></div>
+<h2>Funkční bezpečnost: bezpečnostní vstup, logika a výstup převedou stroj do bezpečného stavu</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Čeština má jedno slovo pro dvě věci: <b>safety</b> (bezpečnost lidí a zařízení, funkční bezpečnost) a <b>security</b> (kyberbezpečnost, ochrana před útokem). Funkční bezpečnost stroje stojí na <b>bezpečnostní funkci</b>: když hrozí újma, systém musí stroj spolehlivě převést do <b>bezpečného stavu</b>. Realizuje ji řetězec <b>bezpečnostní vstup</b> (STOP tlačítko, světelná závora, zámek dveří) → <b>bezpečnostní logika</b> (bezpečnostní relé, monitor, safety PLC) → <b>bezpečnostní výstup</b> (bezpečnostní stykače, měnič se safety funkcí). Jak spolehlivá musí funkce být, určuje míra rizika (SIL).</div>
+<div class="dia" style="padding:6px">
+<svg viewBox="0 0 640 200" width="100%" role="img" aria-label="Řetězec bezpečnostní funkce">
+<defs><marker id="sfA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="var(--mut)"/></marker></defs>
+<g fill="var(--pan)" stroke="var(--line)"><rect x="10" y="20" width="190" height="160" rx="10"/><rect x="225" y="20" width="190" height="160" rx="10"/><rect x="440" y="20" width="190" height="160" rx="10"/></g>
+<g font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle"><text x="105" y="46">vstupy</text><text x="320" y="46">logika</text><text x="535" y="46">výstupy</text></g>
+<g font-size="12" fill="var(--ink)" text-anchor="middle"><text x="105" y="72">STOP / nouzové tlačítko</text><text x="105" y="92">světelná závora</text><text x="105" y="112">zámek ochranných dveří</text><text x="105" y="132">bezp. koncový spínač</text><text x="105" y="152">nožní, souhlasné (deadman),</text><text x="105" y="168">dvouruční ovládání</text>
+<text x="320" y="80">bezpečnostní relé</text><text x="320" y="96" font-size="11" fill="var(--mut)">1 STOP okruh, nejjednodušší</text><text x="320" y="122">bezpečnostní monitor</text><text x="320" y="138" font-size="11" fill="var(--mut)">více okruhů</text><text x="320" y="160">safety PLC</text><text x="320" y="174" font-size="11" fill="var(--mut)">linky, velké technologie</text>
+<text x="535" y="80">bezpečnostní stykače</text><text x="535" y="102">frekvenční měniče</text><text x="535" y="118">a servoměniče</text><text x="535" y="134">s bezpečnostními funkcemi</text></g>
+<g fill="none" stroke="var(--mut)" stroke-width="1.8" marker-end="url(#sfA)"><path d="M202 100H223"/><path d="M417 100H438"/></g>
+</svg>
+</div>
+<div class="g3">
+<div class="card"><h4>Riziko</h4><p>\( \text{riziko} = \text{pravděpodobnost újmy} \times \text{závažnost následků} \). Pravděpodobnost = frekvence nebezpečné činnosti × zranitelnost (za rok). Letadlo: vzácné nehody s mnoha oběťmi; auto: časté nehody s jednotlivci. Proces je <b>funkčně bezpečný</b>, pokud je pravděpodobnost újmy lidem, škody na prostředí nebo ztráty <b>přijatelná</b> (míru stanoví norma).</p></div>
+<div class="card"><h4>SIL</h4><p><b>Safety Integrity Level</b> – odstupňovaný soubor opatření, jak moc musí bezpečnostní funkce (SIF) snížit riziko na tolerovatelnou úroveň. Čím větší redukce, tím vyšší SIL. Požadavky kvantitativní (minimální redundance, tolerance chyb HW – HFT, podíl bezpečných poruch – SFF) i kvalitativní (management bezpečnosti, vhodné komponenty, požadavky na software). Měří se <b>PFD</b> (pravděpodobnost selhání na vyžádání, „low demand“) nebo <b>PFH</b> (za hodinu, „high demand“).</p></div>
+<div class="card"><h4>Legislativa a normy</h4><ul><li>zákon č. 22/1997 Sb. – výrobky na trhu musí být bezpečné,</li><li>NV 176/2008 Sb. (strojní směrnice 2006/42/ES),</li><li>NV 17/2003 Sb. (nízké napětí), NV 378/2001 Sb. (bezpečný provoz zařízení),</li><li><b>IEC 61508</b> – mezinárodní norma funkční bezpečnosti.</li></ul></div>
+</div>
+<div class="g2">
+<div class="card"><h4>Jak bojovat s chybami</h4><ul><li><b>předcházení</b> – kvalita návrhu, stínění, vhodné provozní podmínky,</li><li><b>odstranění</b> – verifikace a validace, údržba, předpověď (simulace, historická data, testy),</li><li><b>maskování</b> – <b>redundance</b>: dvě zařízení dělají totéž, při chybě převezme druhé → odolnost proti chybám,</li><li><b>detekce</b> – watchdog (periodicky obnovovaný časovač); <b>zotavení</b> – restart; načtení posledního správného stavu.</li></ul><p>Bezpečnostní obvody jsou proto <b>dvoukanálové</b> a sledují samy sebe – jedna porucha nesmí funkci vyřadit.</p></div>
+<div class="card"><h4>Pojmy</h4><ul><li><b>závada (fault)</b> – defekt, potenciální příčina chyby,</li><li><b>chyba (error)</b> – nesprávný stav systému, může vést k selhání,</li><li><b>porucha, selhání (failure)</b> – systém neplní funkci,</li><li><b>havárie</b> – porucha s vážnými následky,</li><li><b>odolnost proti poruchám</b> – závada nevede k poruše,</li><li><b>bezpečnost (safety)</b> – porucha nevede k havárii.</li></ul><p>Zdroje: specifikace, návrh, implementace, opotřebení mechaniky, skryté vady elektroniky, prostředí (EMC, ESD, teplota, vibrace), software (neopotřebí se, ale má 5–30 chyb na 1 000 řádků), člověk.</p></div>
+</div>
+
+<h3 id="bezpecnost-spolehlivost">Spolehlivost: intenzita poruch, MTBF a blokové diagramy</h3>
+<div class="g2">
+<div class="card"><h4>Ukazatele</h4><ul><li><b>intenzita poruch λ</b> – očekávaný počet poruch za jednotku času (na milion hodin nebo <b>FIT</b> = poruch za 10<sup>9</sup> h),</li><li><b>MTBF</b> – střední doba mezi poruchami (opravovaný systém), <b>MTTF</b> – střední doba do poruchy (bez opravy), MTTF<sub>d</sub> – do nebezpečné poruchy,</li><li>exponenciální rozdělení (λ konstantní):</li></ul>
+\[ R(t) = \e^{-\lambda t}, \quad F(t) = 1 - R(t), \quad \mathrm{MTBF} = \frac{1}{\lambda}, \quad A = \frac{\mathrm{MTTF}}{\mathrm{MTTF}+\mathrm{MTTR}} \]
+<p>A je pohotovost (dostupnost), MTTR střední doba opravy. Exponenciální rozdělení <b>nemá paměť</b>: zařízení, které už 12 let funguje, má do poruchy stále v průměru MTBF.</p></div>
+<div class="card"><h4>Interaktivně: kalkulačka spolehlivosti</h4><div id="relCtl"></div><p class="out" id="relOut" aria-live="polite"></p><p class="src">Příklad z přednášky: PLC s MTBF 24,6 roku funguje 5 let bez poruchy s pravděpodobností 81,6 %; z 10 kusů se za 5 let porouchají asi 2; dobu MTBF přežije 36,8 %.</p></div>
+</div>
+<div class="g2">
+<div class="card"><h4>Blokový diagram spolehlivosti (RBD)</h4><p>Systém se rozloží na bloky. <b>Sériově</b> (všechny musí fungovat): \( R_S = \prod R_i \). <b>Paralelně</b> (stačí jeden – redundance): \( R_P = 1 - \prod (1 - R_i) \).</p><div id="rbdCtl"></div><svg id="rbdSv" viewBox="0 0 360 140" width="100%" class="cv" role="img" aria-label="Blokový diagram spolehlivosti"></svg><p class="out" id="rbdOut" aria-live="polite"></p></div>
+<div class="card"><h4>FTA a FMEA</h4><ul><li><b>FTA</b> (analýza stromu poruch) – <b>shora dolů</b> (deduktivně): od nežádoucí události k jejím příčinám, zápis stromem s logickými hradly, ohodnocení pravděpodobnostmi a výpočet celkové pravděpodobnosti.</li><li><b>FMEA</b> (analýza možného výskytu a vlivu vad) – <b>zdola nahoru</b> (induktivně): pro každou součást možné poruchy, jejich příčiny, následky, závažnost, četnost a odhalitelnost; zápis tabulkou.</li><li><b>formální metody</b> – matematika, modelování, logika: věrohodnější, ale náročné.</li></ul></div>
+</div>
+
+<h3 id="bezpecnost-kyber">Kyberbezpečnost v průmyslovém podniku</h3>
+<div class="g3">
+<div class="card"><h4>Co chráníme</h4><p>Model <b>CIA</b>: důvěrnost (Confidentiality), celistvost (Integrity), dostupnost (Availability) dat i zařízení. Hrozby <b>vnitřní</b> (i známá zařízení v síti, neúmyslně) a <b>vnější</b> (útočníci, úmyslně). Oblasti: prevence, detekce, náprava. Příklad: <b>Stuxnet</b> (2010) – červ, který upravoval software PLC Siemens kvůli sabotáži.</p></div>
+<div class="card"><h4>Útoky</h4><ul><li>backdoor (úmyslný i nechtěný),</li><li>Denial of Service – nedostupnost služby,</li><li>přímý přístup: červ, keylogger, trojan, ransomware,</li><li>odposlech, spoofing (podvržená data), tampering (úprava zařízení),</li><li>phishing a sociální inženýrství.</li></ul></div>
+<div class="card"><h4>Obrana</h4><p>Úsilí a cena prolomení mají odpovídat hodnotě chráněného. <b>Fyzický přístup</b> (autorizace, autentizace, čipy, biometrie, kamery), <b>počítačový systém</b> (antivir, VPN, firewall), <b>informace</b> (zálohy, šifrování, kontrolní součty, HW klíče, úložiště certifikátů).</p></div>
+</div>
+<div class="box tip" data-t="U zkoušky"><p>Penzum chce <b>typické komponenty</b>: vstupy (nouzové STOP, světelná závora, bezpečnostní zámek a koncový spínač, nožní a souhlasný spínač, dvouruční ovládání), logika (bezpečnostní relé, monitor, safety PLC), výstupy (bezpečnostní stykače, měniče se safety funkcemi). Přidej, k čemu slouží (bezpečnostní funkce, SIL, redundance).</p></div>
+</div>
+</section>
+
+<section id="regulace" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: prezentace Regulace I (Jirgl), návod k úloze 6 (Regulace), doplněk Metoda inverzního regulátoru (Mihálik)</span></div>
+<h2>Regulace měří výsledek a podle odchylky upravuje akční zásah – PID regulátor to dělá třemi složkami</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> <b>Ovládání</b> pošle povel a nekontroluje, co se stalo. <b>Regulace</b> měří regulovanou veličinu y, porovná ji s žádanou hodnotou w a podle <b>regulační odchylky</b> \( e = w - y \) mění akční zásah u – i když na soustavu působí porucha. Abys regulátor nastavil, potřebuješ znát <b>dynamiku soustavy</b>: změříš přechodovou charakteristiku, určíš typ a parametry a pak navrhneš PID (empiricky Ziegler–Nichols, nebo inverzním regulátorem) a doladíš ho.</div>
+<div class="dia"><div id="loopBlk"></div></div>
+<div class="g3">
+<div class="card"><h4>Signály smyčky</h4><ul><li><b>w</b> – žádaná hodnota (setpoint),</li><li><b>e = w − y</b> – regulační odchylka,</li><li><b>u</b> – akční zásah (manipulated variable),</li><li><b>y</b> – regulovaná veličina (process value),</li><li><b>v</b> – porucha (disturbance).</li></ul><p>Ve skutečné smyčce je navíc <b>akční člen</b> s přívodem energie a <b>senzor</b> – PLC k tomu potřebuje AD převod a standardizaci, DA převod a destandardizaci.</p></div>
+<div class="card"><h4>Vlastnosti systémů</h4><ul><li>lineární (platí superpozice) × nelineární – linearizace v pracovním bodě (Taylorova řada),</li><li>statické (bez paměti) × dynamické (akumulátory energie),</li><li>kauzální, časově invariantní, stabilní (BIBO: omezený vstup → omezený výstup),</li><li>SISO, MIMO; sériové, paralelní a zpětnovazební spojení.</li></ul></div>
+<div class="card"><h4>PID regulátor</h4>
+\[ u(t) = K\Big[e(t) + \frac{1}{T_I}\!\int_0^t\! e(\tau)\,\dd\tau + T_D\frac{\dd e}{\dd t}\Big] \]
+\[ u(t) = K_P\,e + K_I\!\int e\,\dd\tau + K_D\frac{\dd e}{\dd t} \]
+<p>Převod: \( K_P = K,\ K_I = K/T_I,\ K_D = K\,T_D \). V přenosech: \( F_R(p) = K_P + K_I/p + K_D\,p \).</p></div>
+</div>
+
+<h3 id="regulace-soustavy">Typy soustav podle přechodové charakteristiky</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Soustava</th><th>Odezva na skok</th><th>Parametry</th><th>Příklad</th></tr></thead><tbody>
+<tr><td>statická (proporcionální)</td><td>okamžitě nová hodnota</td><td>zesílení \( K = \Delta y/\Delta u \)</td><td>dělič napětí, ventil v potrubí</td></tr>
+<tr><td>setrvačná 1. řádu</td><td>exponenciála bez inflexe, 63 % za T</td><td>K, časová konstanta T</td><td>ohřev kapaliny (jeden akumulátor)</td></tr>
+<tr><td>setrvačná 2. a vyššího řádu</td><td>esovitá křivka s inflexním bodem</td><td>K, doba průtahu \(T_u\), doba náběhu \(T_n\) (tečna v inflexi)</td><td>sériové spojení více 1. řádů</td></tr>
+<tr><td>kmitavá 2. řádu</td><td>tlumené kmity kolem nové hodnoty</td><td>K, frekvence kmitů \( \omega_k = 2\pi/T_k \), tlumení ξ</td><td>pružina s hmotou</td></tr>
+<tr><td>bez autoregulace (astatická)</td><td>trvale roste / klesá, neustálí se</td><td>rychlost náběhu</td><td>napouštění nádrže, servomotor na polohu</td></tr>
+<tr><td>s dopravním zpožděním</td><td>reaguje až po době τ</td><td>\( \tau = l/v \)</td><td>dopravník, dlouhé potrubí</td></tr>
+</tbody></table></div>
+
+<h3 id="regulace-zn">Návrh regulátoru: Ziegler–Nichols a inverzní regulátor</h3>
+<div class="g2">
+<div class="card"><h4>Ziegler–Nichols (úloha 6)</h4><p>Klasicky se smyčka s P regulátorem dovede na mez stability a odečte se <b>kritické zesílení</b> \( K_{krit} \) a <b>perioda kmitů</b> \( T_{krit} \). Na reálném zařízení je to nebezpečné, proto se odhadnou z přechodové charakteristiky (soustava 2. a vyššího řádu se zesílením 1; při zesílení \(K_S\) vyděl \(K_{krit}\) hodnotou \(K_S\) – doplněno):</p>
+\[ K_{krit} \approx \frac{\pi}{2}\cdot\frac{T_n}{T_u} + 1, \qquad T_{krit} \approx 4\,T_u \]
+<div class="scroll"><table><thead><tr><th>Regulátor</th><th>K</th><th>T<sub>I</sub></th><th>T<sub>D</sub></th></tr></thead><tbody><tr><td>P</td><td>0,5 K<sub>krit</sub></td><td></td><td></td></tr><tr><td>PI</td><td>0,45 K<sub>krit</sub></td><td>0,83 T<sub>krit</sub></td><td></td></tr><tr><td>PID</td><td>0,6 K<sub>krit</sub></td><td>0,5 T<sub>krit</sub></td><td>0,125 T<sub>krit</sub></td></tr></tbody></table></div><p>Tabulka platí pro tvar s K, T<sub>I</sub>, T<sub>D</sub> – pro K<sub>P</sub>, K<sub>I</sub>, K<sub>D</sub> přepočítej. Výsledek je jen návrh, vždy se dolaďuje.</p></div>
+<div class="card"><h4>Metoda inverzního regulátoru</h4><p>Regulátor zvolíme tak, aby se otevřená smyčka chovala jako integrátor: \( F_R(p)\,F_S(p) = K_R K_S / p \). Uzavřená smyčka je pak článek 1. řádu \( F(p) = 1/(Tp+1) \) s \( T = 1/(K_R K_S) \) – bez překmitu a <b>laděním jediného čísla</b> \( K_R \) se zrychluje.</p><p>Příklad: \( F_S = \dfrac{5}{p(12p+1)} \Rightarrow F_R = K_R(12p+1) \), tedy \( K_P = K_R,\ K_I = 0,\ K_D = 12K_R \). Pro 1. řád \( F_S = \dfrac{K_S}{Tp+1} \) vyjde PI: \( K_P = K_R T,\ K_I = K_R \). Začni malým \( K_R \) (0,1) a zdvojnásobuj, dokud je odezva tlumená.</p></div>
+</div>
+<div class="card"><h4>Interaktivně: PID smyčka se saturací</h4><div id="pidCtl"></div><div class="btns"><button id="pidZN">Nastavit podle Zieglera–Nicholse</button><button id="pidInv">Inverzní regulátor (K<sub>R</sub> = 0,2)</button></div><div id="pidPlot"></div><p id="pidOut" aria-live="polite"></p><p class="src">Akční zásah je omezený na 0–100 % (jako topení v úloze 6). Bez omezení integrace (anti-windup) integrační složka při saturaci „přebudí“ a vznikne velký překmit – windup.</p></div>
+<details id="regulace-slozky"><summary>Co dělá která složka</summary><div>
+<div class="g3">
+<div class="card"><h4>P</h4><p>Zásah úměrný odchylce. Rychlá reakce, ale u statické soustavy zůstane <b>trvalá odchylka</b>; velké K vede ke kmitání.</p></div>
+<div class="card"><h4>I</h4><p>Sčítá odchylku v čase, dokud nezmizí – <b>odstraní trvalou odchylku</b>. Zpomaluje a zvyšuje překmit; při saturaci akčního členu hrozí windup.</p></div>
+<div class="card"><h4>D</h4><p>Reaguje na <b>rychlost změny</b> odchylky – tlumí a předbíhá. Zesiluje šum, proto se v praxi filtruje.</p></div>
+</div>
+</div></details>
+<div class="lab"><h4>Na cvičení (úloha 6 – Regulace, DataLab + ControlWeb)</h4><ul><li>DataLab: DI (sinking, log. 0 = 0–3 V, log. 1 = 8–35 V), DO (otevřený kolektor, sourcing), AO 12 bitů 0–10 V (max. hodnota 4 000), AI 16 bitů ±32 767 (±24 V a ±5 V), sigma-delta.</li><li>Standardizace potenciometru na −10 až 110 °C (směrnice a posun), změření přechodové charakteristiky ohřevu (skok 100 %), určení typu, řádu a parametrů.</li><li>Návrh PID podle ZN (nebo inverzním regulátorem) a doladění na 40 °C s odchylkou a překmitem do 1 %; alarm (signálka) při překročení, kvitování tlačítkem.</li></ul></div>
+</div>
+</section>
+
+<section id="realtime" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: přednáška 12 (Systémy řízení v reálném čase)</span></div>
+<h2>Reálný čas neznamená rychle, ale včas: odezva musí přijít do pevného termínu</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Řídicí prostředek na úrovni buněk (PLC, soft PLC, CNC) musí na podnět vykonat akční zásah <b>nejpozději v definovaném čase</b> (deadline). Zajišťuje to jeho systémové programové vybavení: buď jednoduchá <b>supersmyčka</b> (funkce volané dokola za sebou), nebo <b>operační systém reálného času</b> (RTOS) s prioritami a deterministickým plánovačem. Sám preemptivní multitasking z OS ještě RTOS nedělá – rozhoduje <b>determinismus</b>.</div>
+<div class="g2">
+<div class="card"><h4>Supersmyčka</h4><p>Úlohy jsou funkce volané za sebou v nekonečném cyklu (jako cyklus PLC), často jako stavový automat. Bez OS, minimální režie.</p><ul class="pros"><li>jednoduchá a rychlá implementace</li><li>vysoká rychlost, malá režie</li></ul><ul class="cons"><li>větší program nebo komunikace = delší cyklus; přesnou periodu je nutné dopočítávat</li><li>u složitějších úloh se reálný čas zaručí těžko</li><li>úprava rozloží časování celého systému, komunikace přes globální proměnné, přerušení přes příznaky</li></ul></div>
+<div class="card"><h4>RTOS</h4><p>Úloha se rozloží do samostatných vláken s prioritami; jádro (kernel) s deterministickým plánovačem rozhoduje, které běží. Selhání jednoho vlákna nemusí shodit celý systém.</p><ul class="pros"><li>nezávislé úlohy, snadné úpravy a priority</li><li>komunikace přes synchronizační objekty, reakce na přerušení funkcemi RTOS</li><li>kódu rozumí i nový kolega</li></ul><ul class="cons"><li>větší složitost a režie OS</li><li>programátor musí úlohu přizpůsobit RTOS a HW (RTOS je podmínka nutná, ne postačující)</li></ul></div>
+</div>
+<div class="g3">
+<div class="card"><h4>Deadline</h4><ul><li><b>hard</b> – musí být splněna vždy; pozdní data jsou bezcenná až nebezpečná, nesplnění = selhání systému,</li><li><b>firm</b> – výjimečné nesplnění nevadí, ale pozdní výsledek se zahodí,</li><li><b>soft</b> – stačí splnit v průměru.</li></ul></div>
+<div class="card"><h4>Plánování (scheduling)</h4><ul><li><b>FIFO</b> (FCFS) – v pořadí příchodu,</li><li><b>cyclic executive</b> – pevný rozvrh, obdoba supersmyčky,</li><li><b>round robin</b> – každá úloha dostane stejné časové kvantum,</li><li><b>fixed priority</b> – vyšší priorita vyhraje, při stejné dokončí dřív příchozí,</li><li><b>fixed priority preemptive round robin</b> – priority + round robin mezi stejnými.</li></ul><p>Úloha je stavový automat: <b>Ready</b> (připravena), <b>Running</b> (běží), <b>Blocked</b> (čeká na událost).</p></div>
+<div class="card"><h4>Pojmy a příklady</h4><ul><li><b>thread</b> (vlákno, task), <b>kernel</b> (jádro), <b>scheduler</b> (plánovač), <b>priorita</b>, <b>interrupt</b> (přerušení z HW), <b>preempce</b> (vynucené přerušení vlákna),</li><li><b>synchronizační primitiva</b>: mutex, semafor, fronta,</li><li><b>deadlock</b> – žádné vlákno nemůže pokračovat, systém stojí,</li><li>součásti RTOS: správa tasků, paměti, meziprocesová komunikace, správa zařízení (HAL), správa času,</li><li>POSIX: QNX, LynxOS, VxWorks, RTLinux; Win32: Windows CE, RTX; embedded: FreeRTOS, embOS, µC/OS.</li></ul></div>
+</div>
+<p>PLC podle IEC 61131 je typický příklad: firmware s RTOS spouští <b>periodické</b> a <b>událostní</b> úlohy podle priorit a mezitím vykonává <b>kontinuální</b> úlohu (viz <a href="#plc-cyklus">cyklus PLC</a>). Pro komunikaci v reálném čase je nutná spolupráce RT softwaru a hardwaru (viz <a href="#sbernice">průmyslový Ethernet</a>).</p>
+</div>
+</section>
+
+<section id="trendy" class="band" data-req="0">
+<div class="in">
+<div class="sh"><span class="noreq">Mimo penzum</span><span class="src">Zdroje: přednáška 11 (Moderní metody a trendy)</span></div>
+<h2>Průmysl 4.0: každý stroj má digitální obraz a komunikuje s ostatními</h2>
+<div class="big"><b class="k">Hlavní myšlenka.</b> Po páře (1. revoluce, konec 18. stol.), elektřině a masové výrobě (2., kolem 1870) a PLC, automatizaci a MES (3., od 1969) přichází <b>propojená síť autonomních entit</b> přes internet (4., kolem 2016). Každý fyzický systém má <b>virtuální dvojče</b>, subsystémy si vyměňují data podle potřeby (OPC UA, IIoT, cloud) a rozhodují decentralizovaně. Prakticky to znamená <b>virtuální zprovoznění</b>, <b>digitální továrnu</b> a <b>prediktivní údržbu</b>.</div>
+<div class="g3">
+<div class="card"><h4>Virtuální zprovoznění</h4><p>Skutečné (nebo simulované) PLC řídí <b>digitální model</b> stroje – ověří se mechanické i elektrické funkce dřív, než stroj existuje. Rychlejší start výroby, levnější změny, méně fyzických pokusů, odladění chybových scénářů. Tak funguje i <a href="#programovani">projekt</a> v TwinCAT (simulovaná linka). Nástroje: Process Simulate, Plant Simulation, TIA Portal, SIMBA.</p></div>
+<div class="card"><h4>Digitální továrna a dvojče</h4><p><b>Digitální továrna</b> – síť digitálních metod, modelů a nástrojů nad daty o výrobku: plánování, ověřování a zlepšování továrny; všechny informace na jednom místě po celý životní cyklus (PLM s PDM a MES). <b>Digitální dvojče</b> – vícefyzikální, pravděpodobnostní simulace, která zrcadlí život fyzického dvojčete: návrh, prototypy, zprovoznění, monitorování, školení, optimalizace.</p></div>
+<div class="card"><h4>VR, AR a cloud</h4><p><b>Virtuální realita</b> – umělý prostor (rozmístění linek, simulace). <b>Rozšířená realita</b> – virtuální informace v zorném poli při přímém pohledu (brýle optical see-through, tablet video see-through). <b>Cloud</b>: samoobsluha, standardní nabídka, automatizace, platba za použití; IaaS, PaaS, SaaS (AWS, Azure, Google Cloud).</p></div>
+</div>
+<div class="g2">
+<div class="card"><h4>Principy Průmyslu 4.0</h4><ul><li><b>interoperabilita</b> – CPS, lidé a komponenty spolu komunikují (IoT, IoS), syntakticky i sémanticky; standard OPC UA,</li><li><b>virtualizace</b> – propojení fyzických systémů s modely a simulacemi,</li><li><b>decentralizace</b> – autonomní paralelní rozhodování v subsystémech,</li><li><b>reálný čas</b> – podmínka pro komunikaci, rozhodování i řízení,</li><li><b>orientace na služby</b> (SOA),</li><li><b>modularita a rekonfigurovatelnost</b>.</li></ul><p>Referenční architektura <b>RAMI 4.0</b> umožní zařadit jakékoli zařízení. Iniciativy: Platform Industrie 4.0 (Německo), Alliance Industrie du Futur (Francie), Piano Industria 4.0 (Itálie).</p></div>
+<div class="card"><h4>Pojmy</h4><ul><li><b>CPS</b> (kyberneticko-fyzikální systém) – fyzické zařízení spojené se svým virtuálním modelem, inteligentní entita komunikující s ostatními,</li><li><b>AAS</b> (Asset Administration Shell) – standardní rozhraní, které připojí stroj nebo výrobek do Průmyslu 4.0 a uchovává všechna jeho data,</li><li><b>IIoT</b> – průmyslový internet věcí, sběr dat do cloudu (např. MindSphere),</li><li><b>smart factory</b> – události z výroby se vracejí do PLM, řízení s pomocí strojového učení,</li><li><b>logistika</b> – automatické vozíky, decentralizace, komunikace IoT, detekce překážek.</li></ul></div>
+</div>
+<details id="trendy-udrzba"><summary>Typy údržby a prediktivní údržba</summary><div>
+<ol class="steps"><li><b>reaktivní</b> – opravuje se, až se něco porouchá (odstávky),</li><li><b>intervalová</b> – kontrola nebo výměna v pravidelných intervalech,</li><li><b>proaktivní</b> – včasné odhalení a odstranění příčin defektů,</li><li><b>prediktivní</b> – měření a vyhodnocení (umělá inteligence, multikriteriální model, P-F křivka) odhalí potřebu údržby dřív, než porucha nastane.</li></ol>
+<p>Prediktivní údržba potřebuje digitalizovat a evidovat všechny stroje, zapisovat poruchy, opravy a prostoje, měřit a historizovat data z procesu a využít strojové učení. Výsledek se technikovi může ukázat třeba rozšířenou realitou.</p>
+</div></details>
+</div>
+</section>
+
+<section id="kviz" class="band">
+<div class="in">
+<h2>Kartičky na opakování</h2>
+<p>Zkus odpovědět nahlas, pak odkryj. Co umíš, označ „Umím“ – karta zešedne (pamatuje se v tomto prohlížeči). Filtr „Jen penzum“ nechá jen otázky z penza.</p>
+<div class="qf" id="qf" role="group" aria-label="Filtr témat"></div>
+<p class="src" id="qStat"></p>
+<div id="cards"></div>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in"><p class="src">Studijní pomůcka vytvořená z podkladů k předmětu BPC-PPA (přednášky, návody k laboratořím, zadání projektu, vyhláška ZS 2026). Text je zpracovaný vlastními slovy; při rozporu mají přednost přednášky a vyhláška.</p></div></footer>
+
+<script src="../../engine/content.js"></script>
+<script src="../../engine/plot.js"></script>
+<script src="../../engine/sim.js"></script>
+<script src="guide.js"></script>
+<script src="../../engine/guide.js"></script>
+<script src="../../engine/search.js"></script>
+<script src="glossary.js"></script>
+<script src="../../engine/glossary.js" data-mode="auto"></script>
+</body>
+</html>
