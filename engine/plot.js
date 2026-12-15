@@ -6,16 +6,17 @@
        series:[{data:[[x,y],…] | fn:x=>y, n, c:1–6, dash:'dash'|'dot', label, area, step, thin, tip}],
        marks:[{x, y, shape:'x'|'o'|'dot'|'sq'|'arrow', dir:[dx,dy], c, label, size}],
        lines:[{x}|{y}, c, label], areas:[{x0,x1,y0,y1,c}], notes:[{x,y,text,c,anchor,dx,dy}] }
-     Axes: label in the form „quantity [unit]“, e.g. 't [s]', '|G| [dB]', 'ω [rad/s]'.
+     Axes: label in the form „quantity [unit]“, e.g. 't [s]', '|F| [dB]', 'ω [rad/s]'.
 
    Studovna.ctrl – transfer functions as in MATLAB: numerator and denominator, coefficients from the highest power.
-     const G = ctrl.tf([1], [1, 0.6, 1]);           // or ctrl.tf('1', '1 0.6 1', {delay: 0.5})
+     const F = ctrl.tf([1], [1, 0.6, 1]);           // or ctrl.tf('1', '1 0.6 1', {delay: 0.5})
+     Notation (Czech convention): transfer function F(p), Laplace variable p – axes, ctrl.tex and examples use it.
      ctrl.series(G1, G2), ctrl.parallel(G1, G2), ctrl.feedback(G, H = 1, sign = -1)
      ctrl.poles(G), ctrl.zeros(G), ctrl.dcgain(G), ctrl.margins(G), ctrl.stepinfo(G)
      ctrl.bode(el, G | [G1, G2], {w:[wmin, wmax], margins, asym, labels, hz})
      ctrl.nyquist(el, G, {w, r}),  ctrl.step(el, G | […], {t, labels, info}),  ctrl.impulse(el, …)
      ctrl.pzmap(el, G | […]),  ctrl.rlocus(el, L, {k})
-     ctrl.tex(G) → LaTeX for the transfer function (for \( … \))
+     ctrl.tex(F) → LaTeX for the transfer function in p (for \( … \)); ctrl.tex(F, 's') for another variable
    Declarative (no JS, also in drill questions):
      <div class="ctrl" data-plot="bode|nyquist|step|impulse|pz|rlocus" data-num="1" data-den="1 0.6 1"
           data-delay="0.5" data-feedback="1" data-margins data-asym data-w="0.01 100" data-t="20"
@@ -53,7 +54,8 @@ S.plot=(host,spec)=>{const P={spec,update(s){if(s)P.spec=s;draw()}};host.classLi
   for(const l of sp.lines||[]){if(l.x!=null)xs.push(l.x);if(l.y!=null)ys.push(l.y)}
   let [x0,x1]=axRange(xs,X),[y0,y1]=axRange(ys,Y);
   const yt0=Y.log?ticksLog(y0,y1):ticksLin(y0,y1,Y.step);const lab=Y.ticks||yt0.t;
-  const L=Math.max(40,Math.max(...lab.map(v=>tkLabel(v,Y.log,Y.fmt).replace(/[{}^]/g,'').length))*7+18),R=14,T=10,B=X.label?44:26;
+  /* left margin: widest tick label + room for the rotated axis title, so they never touch */
+  const L=Math.max(40,Math.max(...lab.map(v=>tkLabel(v,Y.log,Y.fmt).replace(/[{}^]/g,'').length))*7+(Y.label?30:18)),R=14,T=10,B=X.label?44:26;
   let pw=W-L-R,narrow=false;
   if(sp.equal&&!X.log&&!Y.log){if(!sp.h)H=Math.round(Math.min(460,Math.max(240,pw*(y1-y0)/(x1-x0)+T+B)));const need=(H-T-B)*(x1-x0)/(y1-y0);if(need<pw-10){pw=Math.round(need);W=L+R+pw;narrow=true}}
   const ph=H-T-B,nx=Math.max(3,Math.min(10,Math.round(pw/90))),ny=Math.max(3,Math.min(8,Math.round(ph/48)));
@@ -190,9 +192,9 @@ C.stepinfo=(G,tmax,tol=.02)=>{tmax=tmax||autoT([G]);const r=C.response(G,tmax),s
  const t10=r.find(p=>p[1]/yf>=.1),t90=r.find(p=>p[1]/yf>=.9);o.rise=t10&&t90?t90[0]-t10[0]:NaN;
  let ts=0;for(let i=r.length-1;i>=0;i--){if(Math.abs(r[i][1]-yf)>tol*Math.abs(yf)){ts=r[Math.min(i+1,r.length-1)][0];break}}o.settling=ts;o.tol=tol;return o};
 /* LaTeX output */
-const polyTex=(p,v='s')=>{const n=p.length-1;let s='';p.forEach((c,i)=>{if(Math.abs(c)<1e-12)return;const e=n-i,a=Math.abs(c),cs=+a.toPrecision(4);let t=(e===0||cs!==1?String(cs).replace('.','{,}'):'')+(e>0?v+(e>1?'^{'+e+'}':''):'');
+const polyTex=(p,v='p')=>{const n=p.length-1;let s='';p.forEach((c,i)=>{if(Math.abs(c)<1e-12)return;const e=n-i,a=Math.abs(c),cs=+a.toPrecision(4);let t=(e===0||cs!==1?String(cs).replace('.','{,}'):'')+(e>0?v+(e>1?'^{'+e+'}':''):'');
  s+=(s?(c<0?' - ':' + '):(c<0?'-':''))+t});return s||'0'};
-C.tex=(G,v='s')=>{const d=G.delay?' \\mathrm{e}^{-'+String(+G.delay.toPrecision(4)).replace('.','{,}')+v+'}':'';return G.den.length===1&&G.den[0]===1?polyTex(G.num,v)+d:'\\dfrac{'+polyTex(G.num,v)+'}{'+polyTex(G.den,v)+'}'+d};
+C.tex=(G,v='p')=>{const d=G.delay?' \\mathrm{e}^{-'+String(+G.delay.toPrecision(4)).replace('.','{,}')+v+'}':'';return G.den.length===1&&G.den[0]===1?polyTex(G.num,v)+d:'\\dfrac{'+polyTex(G.num,v)+'}{'+polyTex(G.den,v)+'}'+d};
 
 /* ---------- control theory plots ---------- */
 const arr=G=>Array.isArray(G)?G:[G];
@@ -209,7 +211,7 @@ C.bode=(host,Gs,o={})=>{Gs=arr(Gs);const w=o.w||autoW(Gs),ws=S.logspace(Math.log
   if(isFinite(m.wpc)){ml.push({x:m.wpc*k,c:5});pl.push({x:m.wpc*k,c:5});ma.push({x:m.wpc*k,y:-m.gm,shape:'dot',c:5,label:'GM = '+fmt(m.gm,3)+' dB'})}
   info.push(`Fázová bezpečnost <b>${isFinite(m.pm)?fmt(m.pm,3)+'°':'∞'}</b>${isFinite(m.wgc)?' při '+(hz?'f':'ω')+' = '+fmt(m.wgc*k,3)+(hz?' Hz':' rad/s'):''}, amplitudová bezpečnost <b>${isFinite(m.gm)?fmt(m.gm,3)+' dB':'∞'}</b>${isFinite(m.wpc)?' při '+(hz?'f':'ω')+' = '+fmt(m.wpc*k,3)+(hz?' Hz':' rad/s'):''}`)}
  const pmin=Math.min(...ph.flatMap(s=>s.data.map(p=>p[1]))),pmax=Math.max(...ph.flatMap(s=>s.data.map(p=>p[1]))),pst=pmax-pmin>400?90:45;
- const A=S.plot(a,{title:o.title,h:o.h||220,x:{log:true,min:w[0]*k,max:w[1]*k},y:{label:'|G| [dB]'},series:mag,marks:ma,lines:ml,legend:false});
+ const A=S.plot(a,{title:o.title,h:o.h||220,x:{log:true,min:w[0]*k,max:w[1]*k},y:{label:'|F| [dB]'},series:mag,marks:ma,lines:ml,legend:false});
  const B=S.plot(b,{h:o.h||220,x:{log:true,min:w[0]*k,max:w[1]*k,label:xl},y:{label:'φ [°]',step:pst},series:ph,marks:pa,lines:pl,info:info.join('')||o.info});
  return {mag:A,phase:B}};
 C.nyquist=(host,G,o={})=>{const w=o.w||autoW([G]),ws=S.logspace(Math.log10(w[0])-1,Math.log10(w[1])+1,o.n||1500),pts=ws.map(x=>C.freq(G,x));
@@ -217,7 +219,7 @@ C.nyquist=(host,G,o={})=>{const w=o.w||autoW([G]),ws=S.logspace(Math.log10(w[0])
  const cl=p=>Math.hypot(...p)<=R*1.5?p:[NaN,NaN],pos=pts.map(cl),neg=pos.map(([x,y])=>[x,-y]);
  const vis=pos.filter(p=>isFinite(p[0])),ar=[.25,.5].map(f=>Math.floor(vis.length*f)).map(i=>{const a=vis[i],b=vis[Math.min(i+3,vis.length-1)];return a&&b?{x:a[0],y:a[1],shape:'arrow',dir:[b[0]-a[0],b[1]-a[1]],c:1,size:6}:null}).filter(Boolean);
  const ext=[...vis,[-1,0],[0,0]];const xr=[Math.min(...ext.map(p=>p[0])),Math.max(...ext.map(p=>p[0]))],yr=Math.max(...ext.map(p=>Math.abs(p[1])));
- return S.plot(host,{title:o.title,h:o.h,equal:true,x:{label:'Re G(jω)',min:xr[0]-(xr[1]-xr[0])*.08,max:xr[1]+(xr[1]-xr[0])*.08},y:{label:'Im G(jω)',min:-yr*1.1,max:yr*1.1},sep:' + j',
+ return S.plot(host,{title:o.title,h:o.h,equal:true,x:{label:'Re F(jω)',min:xr[0]-(xr[1]-xr[0])*.08,max:xr[1]+(xr[1]-xr[0])*.08},y:{label:'Im F(jω)',min:-yr*1.1,max:yr*1.1},sep:' + j',
   series:[{data:pos,c:1,label:'ω > 0'},{data:neg,c:1,dash:'dash',thin:true,label:'ω < 0',tip:false}],marks:[{x:-1,y:0,shape:'x',c:2,label:'−1'},...ar],info:o.info,legend:o.legend})};
 C.step=(host,Gs,o={},kind='step')=>{Gs=arr(Gs);const T=o.t||autoT(Gs),ser=Gs.map((G,i)=>({data:C.response(G,T,kind),c:i+1,label:o.labels&&o.labels[i]}));let info=o.info,lines=[];
  if(kind==='step'&&o.info!==false&&Gs.length===1){const si=C.stepinfo(Gs[0],T);
@@ -227,7 +229,7 @@ C.step=(host,Gs,o={},kind='step')=>{Gs=arr(Gs);const T=o.t||autoT(Gs),ser=Gs.map
 C.impulse=(host,Gs,o={})=>C.step(host,Gs,o,'impulse');
 C.pzmap=(host,Gs,o={})=>{Gs=arr(Gs);const marks=[];Gs.forEach((G,i)=>{for(const p of C.poles(G))marks.push({x:p[0],y:p[1],shape:'x',c:Gs.length>1?i+1:2});for(const z of C.zeros(G))marks.push({x:z[0],y:z[1],shape:'o',c:Gs.length>1?i+1:1})});
  const ext=Math.max(1,...marks.map(m=>Math.max(Math.abs(m.x),Math.abs(m.y))))*1.3;
- return S.plot(host,{title:o.title,h:o.h,equal:true,x:{label:'Re s',min:-ext,max:Math.max(ext*.4,...marks.map(m=>m.x*1.3))},y:{label:'Im s',min:-ext,max:ext},areas:[{x1:0,c:3}],marks,info:o.info||'× póly, ○ nuly; zelená polorovina = stabilní oblast',tip:false})};
+ return S.plot(host,{title:o.title,h:o.h,equal:true,x:{label:'Re p',min:-ext,max:Math.max(ext*.4,...marks.map(m=>m.x*1.3))},y:{label:'Im p',min:-ext,max:ext},areas:[{x1:0,c:3}],marks,info:o.info||'× póly, ○ nuly; zelená polorovina = stabilní oblast',tip:false})};
 C.rlocus=(host,L,o={})=>{L=C.rational(L);const n=L.den.length-1,ks=[0,...S.logspace(-4,4,700).map(x=>x*Math.abs(L.den[0]/L.num[0]))];let prev=null;const br=Array.from({length:n},()=>[]);
  for(const k of ks){let r=C.roots(C.add(L.den,L.num.map(x=>x*k)));while(r.length<n)r.push([NaN,NaN]);
   if(prev){const used=new Set(),m=[];for(const p of prev){let bi=-1,bd=Infinity;r.forEach((q,j)=>{if(used.has(j))return;const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;bi=j}});used.add(bi);m.push(r[bi])}r=m}
@@ -235,7 +237,7 @@ C.rlocus=(host,L,o={})=>{L=C.rational(L);const n=L.den.length-1,ks=[0,...S.logsp
  const marks=[...C.roots(L.den).map(p=>({x:p[0],y:p[1],shape:'x',c:2})),...C.roots(L.num).map(z=>({x:z[0],y:z[1],shape:'o',c:1}))];
  if(o.k!=null)for(const p of C.roots(C.add(L.den,L.num.map(x=>x*o.k))))marks.push({x:p[0],y:p[1],shape:'sq',c:4,size:5});
  const core=marks.length?Math.max(1,...marks.map(m=>Math.max(Math.abs(m.x),Math.abs(m.y)))):1,ext=o.r||core*2.2;
- return S.plot(host,{title:o.title,h:o.h,equal:true,x:{label:'Re s',min:-ext,max:ext*.6},y:{label:'Im s',min:-ext,max:ext},areas:[{x1:0,c:3}],tip:false,
+ return S.plot(host,{title:o.title,h:o.h,equal:true,x:{label:'Re p',min:-ext,max:ext*.6},y:{label:'Im p',min:-ext,max:ext},areas:[{x1:0,c:3}],tip:false,
   series:br.map(b=>({data:b,c:1})),marks,info:o.info||('× póly otevřené smyčky, ○ nuly'+(o.k!=null?', ■ póly uzavřené smyčky pro K = '+fmt(o.k,3):''))})};
 S.ctrl=C;
 

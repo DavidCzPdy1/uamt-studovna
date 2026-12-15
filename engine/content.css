@@ -114,6 +114,9 @@ svg.wave .dg-lbl{font:12px Inter,system-ui,sans-serif;font-style:normal}
 .pl-mk{stroke:var(--cc,var(--ink));fill:none;stroke-width:2}.pl-mk.dot{fill:var(--cc,var(--ink))}
 .pl-ann{stroke:var(--cc,var(--mut));stroke-width:1.3;stroke-dasharray:5 4}
 .pl-note{fill:var(--cc,var(--ink));font-size:12px;font-weight:600}
+/* text halo: a label that crosses a curve or a wire stays readable (paint-order draws the stroke under the glyphs).
+   --halo = background behind the figure; set it where a figure sits on another surface */
+.pl-note,.dg-lbl,.dg-sign,svg .halo{paint-order:stroke;stroke:var(--halo,var(--bg));stroke-width:3.5px;stroke-linejoin:round}
 .pl-cross{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3}
 .pl-hl{fill:var(--bg);stroke:var(--cc,var(--c1));stroke-width:2}
 .pl-leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:4px 0 0 52px}

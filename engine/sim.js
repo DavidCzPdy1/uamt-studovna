@@ -41,6 +41,8 @@ S.ui.controls=(host,defs,onChange)=>{const v={};host.classList.add('sim-ctl');ho
 
 /* ---------- shared core: canvas, loop, buttons ---------- */
 const col=n=>S.color(n==='x'?'ax-x':n==='y'?'ax-y':n==='z'?'ax-z':n||'ink');
+/* text halo in the canvas colour, so labels stay readable over links and axes (same idea as .halo in SVG) */
+const halo=(ctx,t,x,y)=>{ctx.save();ctx.strokeStyle=S.color('bg');ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.fillStyle='transparent';ctx.strokeText(t,x,y);ctx.restore()};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function core(host,spec,mode){host.classList.add('sim');if(mode==='3d')host.classList.add('s3d');host.replaceChildren();
  const cv=D.createElement('canvas');cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label',spec.alt||(mode==='3d'?'3D zobrazení – táhni myší pro otočení':'Simulace'));host.appendChild(cv);
@@ -100,7 +102,7 @@ S.sim=(host,spec)=>{spec.world=spec.world||[-1,1,-1,1];const A=core(host,spec,'2
   arrow(x1,y1,x2,y2,o={}){sty(o);const a=V.X(x1),b=V.Y(y1),c=V.X(x2),d=V.Y(y2),an=Math.atan2(d-b,c-a),hl=o.head||10;
    ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c-Math.cos(an)*hl*.6,d-Math.sin(an)*hl*.6);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col(o.c);
    ctx.beginPath();ctx.moveTo(c,d);ctx.lineTo(c-hl*Math.cos(an-.4),d-hl*Math.sin(an-.4));ctx.lineTo(c-hl*Math.cos(an+.4),d-hl*Math.sin(an+.4));ctx.closePath();ctx.fill()},
-  text(x,y,s,o={}){ctx.fillStyle=col(o.c);ctx.font=`${o.bold?'600 ':''}${o.size||14}px ${o.serif?'"Source Serif 4",Georgia,serif':'Inter,system-ui,sans-serif'}`;ctx.textAlign=o.align||'left';ctx.textBaseline=o.base||'middle';ctx.fillText(s,V.X(x)+(o.dx||0),V.Y(y)+(o.dy||0))},
+  text(x,y,s,o={}){ctx.fillStyle=col(o.c);ctx.font=`${o.bold?'600 ':''}${o.size||14}px ${o.serif?'"Source Serif 4",Georgia,serif':'Inter,system-ui,sans-serif'}`;ctx.textAlign=o.align||'left';ctx.textBaseline=o.base||'middle';halo(ctx,s,V.X(x)+(o.dx||0),V.Y(y)+(o.dy||0));ctx.fillText(s,V.X(x)+(o.dx||0),V.Y(y)+(o.dy||0))},
   frame(x,y,a=0,len=.3,o={}){g.arrow(x,y,x+len*Math.cos(a),y+len*Math.sin(a),{c:'x',w:2.5});g.arrow(x,y,x-len*Math.sin(a),y+len*Math.cos(a),{c:'y',w:2.5});
    if(o.label)g.text(x,y,o.label,{c:'mut',dx:-6,dy:12,align:'right',size:12})},
   spring(x1,y1,x2,y2,o={}){const n=o.coils||8,wd=o.width||.08,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,e=.12,pts=[[x1,y1],[x1+dx*e,y1+dy*e]];
@@ -151,7 +153,7 @@ S.view3d=(host,spec)=>{const A=core(host,spec,'3d'),ctx=A.ctx,v0={az:spec.view&&
    else if(q.kind==='h'){const [a,b]=q.P,an=Math.atan2(b[1]-a[1],b[0]-a[0]),hl=o.head||9;ctx.fillStyle=col(o.c);ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(b[0]-hl*Math.cos(an-.4),b[1]-hl*Math.sin(an-.4));ctx.lineTo(b[0]-hl*Math.cos(an+.4),b[1]-hl*Math.sin(an+.4));ctx.closePath();ctx.fill()}
    else if(q.kind==='p'){ctx.beginPath();q.P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(o.fill){ctx.globalAlpha=o.alpha||1;ctx.fillStyle=col(o.fill);ctx.fill();ctx.globalAlpha=1}if(o.w!==0)ctx.stroke()}
    else if(q.kind==='d'){ctx.fillStyle=col(o.c);ctx.beginPath();ctx.arc(q.P[0][0],q.P[0][1],o.size||4,0,2*Math.PI);ctx.fill()}
-   else if(q.kind==='t'){ctx.fillStyle=col(o.c);ctx.font=`${o.bold?'700 ':''}${o.size||13}px Inter,system-ui,sans-serif`;ctx.textAlign=o.align||'left';ctx.textBaseline='middle';ctx.fillText(o.s,q.P[0][0]+(o.dx||0),q.P[0][1]+(o.dy||0))}}};
+   else if(q.kind==='t'){ctx.fillStyle=col(o.c);ctx.font=`${o.bold?'700 ':''}${o.size||13}px Inter,system-ui,sans-serif`;ctx.textAlign=o.align||'left';ctx.textBaseline='middle';halo(ctx,o.s,q.P[0][0]+(o.dx||0),q.P[0][1]+(o.dy||0));ctx.fillText(o.s,q.P[0][0]+(o.dx||0),q.P[0][1]+(o.dy||0))}}};
  A.setPaint(draw);
  /* rotation and zoom */
  const cv=A.cv,pts=new Map();let pinch=0;

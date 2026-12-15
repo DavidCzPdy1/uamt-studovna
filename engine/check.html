@@ -27,6 +27,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 $('#pid').textContent=S.subject||'(chybí ?p=…)';
 if(!S.subject){$('#sum').textContent='Doplň do adresy ?p=id-predmetu.'}
 else{const p='../subjects/'+S.subject+'/';S.load([p+'subject.js','content.js','drill-api.js',p+'questions.js'],src=>{$('#sum').innerHTML='<span class="bad">Nepodařilo se načíst</span> '+esc(src)+' – chyba v souboru nebo špatné id.'},run)}
+/* figures: render the guide in a hidden frame and look for labels that overlap each other
+   or stick out of their SVG (the static checks above cannot see layout) */
+function figs(){const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');
+ f.style.cssText='position:absolute;left:-10000px;top:0;width:1100px;height:900px;border:0';
+ f.src='../subjects/'+S.subject+'/guide.html';document.body.appendChild(f);
+ f.addEventListener('load',()=>setTimeout(()=>{let out=[];try{const d=f.contentDocument;d.querySelectorAll('details').forEach(x=>x.open=true);
+  setTimeout(()=>{try{out=scanFigs(d)}catch(e){out=['kontrola selhala: '+e.message]}
+   const n=$('#dgnote');n.outerHTML=out.length?`<span class="bad">Obrázky: ${out.length} problém(ů) s popisky</span><ul>${out.slice(0,30).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:'<span class="ok">Obrázky: popisky se nepřekrývají a nevyčnívají.</span>';f.remove()},600)}catch(e){$('#dgnote').textContent='Obrázky nešly zkontrolovat: '+e.message;f.remove()}},1500))}
+function scanFigs(d){const out=[];
+ const svgs=[...d.querySelectorAll('svg')].filter(s=>!s.closest('.katex,button,.code,nav')&&!s.parentElement.closest('svg')&&s.getBoundingClientRect().width>80);
+ const inter=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+ for(const svg of svgs){const sr=svg.getBoundingClientRect(),sec=svg.closest('section'),name=(svg.getAttribute('aria-label')||'obrázek')+(sec&&sec.id?' (#'+sec.id+')':'');
+  const T=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()&&t.getBoundingClientRect().width>0).map(t=>({s:t.textContent.trim().slice(0,30),r:t.getBoundingClientRect()}));
+  for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i].r,b=T[j].r,m=Math.min(a.width*a.height,b.width*b.height);if(inter(a,b)>.12*m)out.push(name+': „'+T[i].s+'“ přes „'+T[j].s+'“')}
+  for(const t of T)if(t.r.left<sr.left-1||t.r.right>sr.right+1||t.r.top<sr.top-1||t.r.bottom>sr.bottom+1)out.push(name+': „'+t.s+'“ vyčnívá z obrázku (zvětši viewBox nebo posuň text)')}
+ return out}
 async function run(){
  const {G,TOP,SEC}=S.drill;let ids=null,note='',gtxt=null;
  try{const r=await fetch('../subjects/'+S.subject+'/guide.html');const t=await r.text();gtxt=t;ids=new Set([...t.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]))}
@@ -63,7 +79,8 @@ async function run(){
   if(errs.size)bad++;
   const src=g.f.toString().replace(/\s+/g,' ').slice(0,90);
   rows.push(`<tr><td>${gi+1}</td><td>${esc(TOP[g.t]||g.t)}</td><td><code>#${esc(g.a||'')}</code></td><td>${Object.entries(types).map(([t,n])=>t+' '+n).join(', ')}</td><td>${errs.size?'<span class="bad">'+[...errs].map(esc).join('<br>')+'</span>':'<span class="ok">OK</span>'}</td><td><code>${esc(src)}…</code></td></tr>`)});
- $('#sum').innerHTML=(bad?`<span class="bad">${bad} z ${G.length} typů otázek má chybu.</span>`:`<span class="ok">Všech ${G.length} typů otázek je v pořádku.</span>`)+(note?'<br>'+note:'')+(gnote?'<br>'+gnote:'');
+ $('#sum').innerHTML=(bad?`<span class="bad">${bad} z ${G.length} typů otázek má chybu.</span>`:`<span class="ok">Všech ${G.length} typů otázek je v pořádku.</span>`)+(note?'<br>'+note:'')+(gnote?'<br>'+gnote:'')+'<br><span id="dgnote">Příručka: kontroluji popisky v obrázcích…</span>';
+ if(gtxt)figs();else $('#dgnote').remove();
  $('#out').innerHTML=`<table><thead><tr><th>#</th><th>Téma</th><th>Kotva</th><th>Vygenerováno</th><th>Výsledek</th><th>Začátek generátoru</th></tr></thead><tbody>${rows.join('')}</tbody></table>`}
 }
 </script>

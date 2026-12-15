@@ -130,7 +130,7 @@ D.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.mat
 /* ---------- SVG helpers ---------- */
 const NS='http://www.w3.org/2000/svg';
 const el=(n,a,p)=>{const e=D.createElementNS(NS,n);for(const k in a||{})if(a[k]!=null)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
-/* text with simple notation: G_1(s), x^2, \omega_n, K_{p} */
+/* text with simple notation: F_R(p), x^2, \omega_n, K_{p} */
 const GREEK={alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',lambda:'λ',mu:'μ',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',Sigma:'Σ',tau:'τ',phi:'φ',varphi:'φ',psi:'ψ',omega:'ω',Omega:'Ω'};
 function stext(parent,str,attrs){const t=el('text',attrs,parent);str=String(str).replace(/\\([A-Za-z]+)/g,(m,g)=>GREEK[g]||m);
  const re=/([_^])(\{[^}]*\}|.)/g;let i=0,m;
@@ -141,12 +141,12 @@ S.svg={el,text:stext};
 
 /* ---------- block diagram ----------
    Studovna.blocks(el,{w:640,h:220,
-     nodes:{w:{x:30,y:90,t:'io',label:'w(t)'}, s:{x:110,y:90,t:'sum'}, C:{x:230,y:90,label:'C(s)'},
-            G:{x:400,y:90,label:'G(s)'}, b:{x:520,y:90,t:'pt'}, y:{x:610,y:90,t:'io',label:'y(t)',side:'right'}},
-     edges:[['w','s',{sign:'+'}],['s','C',{label:'e'}],['C','G',{label:'u'}],['G','b'],['b','y'],
+     nodes:{w:{x:30,y:90,t:'io',label:'w(t)'}, s:{x:110,y:90,t:'sum'}, R:{x:230,y:90,label:'F_R(p)'},
+            S:{x:400,y:90,label:'F_S(p)'}, b:{x:520,y:90,t:'pt'}, y:{x:610,y:90,t:'io',label:'y(t)',side:'right'}},
+     edges:[['w','s',{sign:'+'}],['s','R',{label:'e'}],['R','S',{label:'u'}],['S','b'],['b','y'],
             ['b','s',{via:[[520,170],[110,170]],sign:'−'}]]})
    t: 'blk' (default, optional w/h) | 'sum' | 'pt' (branch point) | 'io' (input/output without a box)
-   label may contain _ and ^ (G_1(s)) and Greek letters (\omega). */
+   label may contain _ and ^ (F_R(p)) and Greek letters (\omega). */
 S.blocks=(host,spec)=>{
  const W=spec.w||640,H=spec.h||220,N=spec.nodes||{};host.classList.add('dg-host');
  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'dg blocks',role:'img','aria-label':spec.alt||'Blokové schéma'});
@@ -163,7 +163,9 @@ S.blocks=(host,spec)=>{
    const [x1,y1]=pts[bi],[x2,y2]=pts[bi+1],hor=Math.abs(y2-y1)<Math.abs(x2-x1);
    stext(svg,o.label,{x:(x1+x2)/2+(hor?0:8),y:(y1+y2)/2+(hor?-7:4),class:'dg-lbl','text-anchor':hor?'middle':'start'})}
   if(o.sign&&B.t==='sum'){const q=pts[pts.length-2],dx=q[0]-B.x,dy=q[1]-B.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
-   el('text',{x:B.x+ux*22+(Math.abs(uy)>.5?10:0),y:B.y+uy*22+(Math.abs(ux)>.5?-6:0)+5,class:'dg-sign','text-anchor':'middle'},svg).textContent=o.sign.replace('-','−')}}
+   /* sign beside the arrowhead, never on it: above a horizontal input, right of a vertical one */
+   const hor=Math.abs(ux)>=Math.abs(uy),r=13;
+   el('text',{x:hor?B.x+ux*(r+9):B.x+11,y:hor?B.y-9:B.y+uy*(r+9)+5,class:'dg-sign','text-anchor':'middle'},svg).textContent=o.sign.replace('-','−')}}
  for(const [k,n] of Object.entries(N)){const t=n.t||'blk',b=box(n);
   if(t==='blk'){el('rect',{x:n.x-b.w/2,y:n.y-b.h/2,width:b.w,height:b.h,rx:3,class:'dg-blk'},svg);stext(svg,n.label!=null?n.label:k,{x:n.x,y:n.y+6,class:'dg-txt','text-anchor':'middle'})}
   else if(t==='sum'){el('circle',{cx:n.x,cy:n.y,r:b.r,class:'dg-blk'},svg);const d=b.r*.7071;el('path',{d:`M${n.x-d},${n.y-d}L${n.x+d},${n.y+d}M${n.x+d},${n.y-d}L${n.x-d},${n.y+d}`,class:'dg-wire thin'},svg)}
