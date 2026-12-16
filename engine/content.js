@@ -36,6 +36,23 @@ S.color=name=>{if(cCache[name])return cCache[name];
 D.addEventListener('studovna:theme',()=>{cCache={}});
 
 /* ---------- numbers in Czech format ---------- */
+/* Stable numbers for live results: always d decimals, Czech comma, true minus, never "−0".
+   o.sign:true → explicit "+" for positive values (for quantities that are naturally ±, e.g. an error or an angle);
+   o.w → pad to at least w characters with figure spaces, so the text after the number does not move.
+   Thousands are grouped only from 10 000, with a figure space (as wide as a digit), so padding stays exact. */
+S.num=(v,d=2,o={})=>{if(typeof v!=='number'||!isFinite(v))return S.fmt(v);let r=+v.toFixed(d);if(Object.is(r,-0)||r===0)r=0;
+ let s=Math.abs(r).toFixed(d).replace('.',',');const [ip,fp]=s.split(',');s=(ip.length>4?ip.replace(/\B(?=(\d{3})+(?!\d))/g,'\u2007'):ip)+(fp!=null?','+fp:'');s=(r<0?'−':o.sign&&r>0?'+':o.sign?'\u2007':'')+s;
+ return o.w&&s.length<o.w?'\u2007'.repeat(o.w-s.length)+s:s};
+/* The same number as a value chip for result lines (HTML; assign with innerHTML): every number that changes with a control
+   is shown this way, so the eye finds it and it stays at the same place. Never inside canvas/SVG text. */
+S.nv=(v,d=2,o={})=>{const t=S.num(v,d,o);return `<b class="nv" style="min-width:${t.length}ch">${t}</b>`};
+/* the box is at least as wide as its characters (in ch, right-aligned): even if a font draws some glyph narrower, the words around stay put */
+S.nvNone=(w=4)=>`<b class="nv" style="min-width:${w}ch">\u2012</b>`;
+/* Live results ([aria-live]) only grow: their height is kept at the largest seen until the width changes,
+   so a line that wraps differently does not make the page below jump. */
+(()=>{if(typeof MutationObserver==='undefined')return;const grow=el=>{if(!el||el.id==='toast')return;const h=el.offsetHeight;if(h>160)return;if(h>(+el.dataset.mh||0)){el.dataset.mh=h;el.style.minHeight=h+'px'}};
+ new MutationObserver(ms=>{for(const m of ms){const t=m.target.nodeType===1?m.target:m.target.parentElement;grow(t&&t.closest('[aria-live]'))}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+ let w=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-w)<4)return;w=innerWidth;document.querySelectorAll('[aria-live][data-mh]').forEach(el=>{el.style.minHeight='';el.dataset.mh=0;grow(el)})})})();
 S.fmt=(v,dig=3)=>{if(typeof v!=='number'||isNaN(v))return '–';if(!isFinite(v))return (v<0?'−':'')+'∞';
  const a=Math.abs(v);let s;
  if(a!==0&&(a>=1e6||a<1e-3)){const e=Math.floor(Math.log10(a));let m=+(v/10**e).toPrecision(dig);s=String(m).replace('.',',')+' · 10^'+e}
@@ -46,7 +63,10 @@ S.fmt=(v,dig=3)=>{if(typeof v!=='number'||isNaN(v))return '–';if(!isFinite(v))
    In text:  \( … \) inline,  \[ … \] or $$ … $$ on a line of its own.
    Elements: <span class="tex">x^2</span>, <div class="tex d">…</div> (d = display).
    Macros:   shared ones below + Studovna.meta.texMacros from the subject's subject.js. */
-S.texMacros={
+/* \odv{id}{symbol}: a symbol derived elsewhere – dotted, hover shows where it comes from, click jumps there (with a way back).
+   Only these two KaTeX commands are trusted; nothing else in a formula can add HTML. */
+S.texTrust=c=>c.command==='\\htmlData'||c.command==='\\htmlClass';
+S.texMacros={'\\odv':'\\htmlClass{odv}{\\htmlData{odv=#1}{#2}}',
  '\\R':'\\mathbb{R}','\\C':'\\mathbb{C}','\\N':'\\mathbb{N}','\\Z':'\\mathbb{Z}',
  '\\e':'\\mathrm{e}','\\j':'\\mathrm{j}','\\dd':'\\mathrm{d}','\\diff':'\\,\\mathrm{d}',
  '\\Lap':'\\mathcal{L}','\\Ztr':'\\mathcal{Z}','\\Fou':'\\mathcal{F}',
@@ -75,7 +95,7 @@ function renderMath(root){
  for(const el of els)if(!el.dataset.tex)el.dataset.tex=el.textContent;
  S.need('katex').then(()=>{const macros=Object.assign({},S.texMacros,(S.meta&&S.meta.texMacros)||{});
   for(const el of els){if(el.dataset.done)continue;
-   try{katex.render(el.dataset.tex,el,{displayMode:el.classList.contains('d'),throwOnError:false,strict:'ignore',macros:Object.assign({},macros),trust:false})}catch(e){el.textContent=el.dataset.tex}
+   try{katex.render(el.dataset.tex,el,{displayMode:el.classList.contains('d'),throwOnError:false,strict:'ignore',macros:Object.assign({},macros),trust:S.texTrust})}catch(e){el.textContent=el.dataset.tex}
    el.dataset.done='1';const err=el.querySelector('.katex-error');if(err){el.classList.add('tex-err');console.warn('Chyba v matematice:',el.dataset.tex,'–',err.title)}}
  }).catch(()=>{for(const el of els)el.classList.add('tex-raw')});
 }
@@ -133,7 +153,7 @@ const el=(n,a,p)=>{const e=D.createElementNS(NS,n);for(const k in a||{})if(a[k]!
 /* text with simple notation: F_R(p), x^2, \omega_n, K_{p} */
 const GREEK={alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',lambda:'λ',mu:'μ',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',Sigma:'Σ',tau:'τ',phi:'φ',varphi:'φ',psi:'ψ',omega:'ω',Omega:'Ω'};
 function stext(parent,str,attrs){const t=el('text',attrs,parent);str=String(str).replace(/\\([A-Za-z]+)/g,(m,g)=>GREEK[g]||m);
- /* recursive, so an index inside an exponent works too: e^{-T_d p}, \omega_n^2 */
+ /* recursive, so an index inside an exponent works too: e^{-\tau p}, \omega_n^2 */
  const put=(host,s)=>{let i=0;while(i<s.length){const c=s[i];
    if((c==='_'||c==='^')&&i+1<s.length){let v,j;if(s[i+1]==='{'){let d=1;j=i+2;while(j<s.length&&d){if(s[j]==='{')d++;else if(s[j]==='}')d--;j++}v=s.slice(i+2,j-1)}else{v=s[i+1];j=i+2}
     put(el('tspan',{'baseline-shift':c==='_'?'sub':'super','font-size':'72%'},host),v);i=j;continue}

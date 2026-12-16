@@ -15,7 +15,8 @@ details{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{background:var(--pan);font-weight:600}
 button,.btn{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}button:hover{border-color:var(--sl)}button.on{background:var(--sl);color:#fff;border-color:var(--sl)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 input,select{font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}label{font-size:14px;color:var(--mut);display:block}
-.pros li::marker{content:"+ ";color:var(--ok);font-weight:700}.cons li::marker{content:"− ";color:var(--red);font-weight:700}
+/* pros always green "+", cons always red "−" – fixed colours, independent of the subject accent (--red is the accent!) */
+.pros li::marker{content:"+ ";color:var(--ok);font-weight:700}.cons li::marker{content:"− ";color:var(--no);font-weight:700}
 svg text{font-family:Inter,sans-serif}.dia{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 /* --- header, navigation, required topics, exam questions, flashcards (shared components) --- */
@@ -93,3 +94,11 @@ dialog.srch::backdrop{background:rgba(0,0,0,.55)}
 html.in-frame nav.sec{display:none}
 /* no sticky ribbon in the frame, so anchors need only a small gap above */
 html.in-frame{scroll-padding-top:20px}
+
+/* results that change while you drag a slider: digits of equal width */
+html :is(.out,.res,.sim-t,[aria-live]){font-variant-numeric:tabular-nums}
+/* (`html` raises specificity: a subject's own `.out{font:…}` shorthand would otherwise reset it to normal) */
+/* value chip (S.nv): number that changes with a control – subject colour on a light tint, fixed digit width */
+.nv{display:inline-block;text-align:right;box-sizing:content-box;font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:5px;padding:0 .28em;line-height:1.25;white-space:pre}
+/* a result line with chips: the words are neutral, only the values carry the colour */
+html :is(.out,.res):has(.nv){color:var(--ink);font-weight:500}

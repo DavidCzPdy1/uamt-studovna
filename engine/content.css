@@ -168,5 +168,10 @@ svg.wave .dg-lbl{font:12px Inter,system-ui,sans-serif;font-style:normal}
 /* ---------- glossary (engine/glossary.js) – shared by guide and drill ---------- */
 .gl{text-decoration:underline dotted 1px;text-decoration-color:color-mix(in srgb,var(--sl) 55%,transparent);text-underline-offset:3px;cursor:help}
 .gl:hover{text-decoration-color:var(--sl)}
-#glTip{position:fixed;z-index:50;max-width:min(300px,calc(100vw - 24px));background:var(--ink);color:var(--bg);font:13px/1.4 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
-#glTip.on{opacity:1}#glTip b{font-weight:700}
+#glTip,#odvTip{position:fixed;z-index:50;max-width:min(300px,calc(100vw - 24px));background:var(--ink);color:var(--bg);font:13px/1.4 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
+#glTip.on,#odvTip.on{opacity:1}#glTip b,#odvTip b{font-weight:700}#odvTip{max-width:min(360px,calc(100vw - 24px))}#odvTip i{opacity:.75}
+
+/* symbol derived elsewhere (\odv{id}{…} or a.odv): dashed underline in the subject colour, click jumps to the derivation */
+.odv,[data-odv]{cursor:pointer}.katex .odv,a.odv{border-bottom:1.5px dashed var(--acc);text-decoration:none;color:inherit}.katex .odv:hover,a.odv:hover{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:3px}
+#odvBack{position:fixed;right:18px;bottom:18px;z-index:60;background:var(--acc);color:var(--on-acc);border:0;border-radius:99px;padding:10px 16px;font:600 15px/1 Inter,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer}
+#odvBack[hidden]{display:none}

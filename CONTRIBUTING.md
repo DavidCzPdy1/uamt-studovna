@@ -2,6 +2,8 @@
 
 Hotový vzor se vším, co studovna umí, je `subjects/mpc-aup/`. Když si nevíš rady, podívej se, jak je to udělané tam.
 
+Chybu nebo nápad nemusíš opravovat sám: tlačítko s bublinou a vykřičníkem (vedle ikony GitHubu) otevře nové issue, ve kterém je už vyplněná stránka a kapitola (v drillu otázka), na kterou se zrovna díváš. Stačí dopsat, co je špatně.
+
 ## Jazyk projektu
 
 Kód je anglicky, obsah česky. Názvy souborů, složek, funkcí, proměnných, CSS tříd, klíčů v datech a komentáře v kódu piš **anglicky**. Česky je jen to, co čte student: texty na stránkách, otázky, slovníček a tahle dokumentace. Výjimkou jsou **kotvy** (`id` kapitol a podkapitol, např. `#pyramida`) a klíče témat v drillu – jsou vidět v adrese a odkazech, proto zůstávají česky (bez diakritiky).
@@ -97,11 +99,13 @@ Studovna.defineSubject({
 | jiný graf (průběh funkce, body, model) | `Studovna.plot` – ne ručně kreslené SVG křivky |
 | 2D simulace, robotika v rovině, krokování algoritmů (graf, mřížka, populace, hejno, shluky) | `Studovna.sim` (stav v proměnných, `A.paint()` po kroku; čtvercový svět s `side:true` = kresba vlevo, ovládání a texty vpravo v `A.side`) |
 | 3D, manipulátory, souřadné systémy | `Studovna.view3d` + `Studovna.m3` (DH) |
-| posuvníky a kalkulačky | `Studovna.ui.controls`, čísla `Studovna.fmt` |
+| posuvníky a kalkulačky | `Studovna.ui.controls`, čísla ve výsledcích jako hodnotový štítek `Studovna.nv(v, d, {sign, w})` (pevný počet míst a šířka, nic neodskakuje), v plátně a SVG `Studovna.num`, jinde `Studovna.fmt` |
 
 Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\unit{rad/s}`), osy grafů „veličina [jednotka]“, vektory `\vb{x}`, matice `\mat{A}`, imaginární jednotka `\j`. Barvy jen přes tokeny (`var(--ink)`, `var(--c1)`…`var(--c6)`), souřadné osy x/y/z = červená/zelená/modrá. Obrázky jen vlastní nebo s vhodnou licencí, vždy `alt` a zdroj. Animace se spouští tlačítkem, nikdy sama.
 
 **Řízení:** obecný přenos značíme `F(p)` s Laplaceovou proměnnou `p` (ne `G(s)`): `F(p) = Y(p)/U(p)`, frekvenční přenos `F(jω)`, póly a nuly v rovině `p`. Členy smyčky rozliš indexem – `F_R(p)` regulátor, `F_S(p)` soustava. `Studovna.ctrl.tex()` i osy grafů (Bode, Nyquist, póly a nuly) to dodrží samy; u `tf` v Pythonu a MATLABu pojmenuj proměnnou `F`.
+
+**Časy v řízení:** časová konstanta `T` (`T₁`, `T₂`…, setrvačný člen `K/(Tp + 1)`), dopravní zpoždění `τ` (`e^(−τp)`, u dopravníku `τ = l/v`), časové konstanty regulátoru `T_I`, `T_D`. Písmeno `τ` jinak pro čas nepoužívej (doba letu, integrační proměnná → `t`, `t′`); výjimkou je jiná veličina téhož písmene v oboru (moment v robotice, trajektorie v RL).
 
 `engine/check.html` hlásí i chybné vzorce (v otázkách i v příručce), obrázky bez `alt`, kód bez jazyka a popisky v obrázcích, které se překrývají nebo vyčnívají z `viewBox`.
 
@@ -121,12 +125,12 @@ Každá kapitola má stejnou kostru (viz šablona):
 - seznam kapitol `nav.sec` (odkazy na `id` sekcí, `class="reql"` = kapitola s penzem) se ve studovně sám přenese do levého panelu a zvýrazňuje kapitolu, ve které čtenář právě je; v samostatně otevřené příručce je to vodorovná lišta;
 - `<h2>` jako tvrzení („ISA-88: dávkové řízení oddělí recepturu od zařízení“), ne jen název tématu;
 - blok **Hlavní myšlenka** (`.big`) – 2 až 4 věty: k čemu, proč, jak to funguje;
-- karty **Z čeho se skládá / Proč / Výhody a nevýhody** (`.g3 .card`, seznamy `.pros` a `.cons`);
+- karty **Z čeho se skládá / Proč / Výhody a nevýhody** (`.g3 .card`, seznamy `.pros` a `.cons` – engine k nim sám dá zelené „+“ a červené „−“ nezávisle na barvě předmětu; znaménka nepiš ručně a každý seznam výhod/nevýhod tak označ);
 - detaily, definice a odvození do `<details>` – stránka má jít přečíst „nahrubo“ a rozkliknout jen to potřebné.
 
 Pravidla:
 
-- **Příručka je pro pochopení, ne pro nasprtání zkoušky.** Vysvětluj vlastními slovy, proč a jak věci fungují, na vlastních příkladech. Nekopíruj definice ze slajdů. Každý **algoritmus nebo postup** (prohledávání, učení, filtr, optimalizace, transformace…) dostane **interaktivní ukázku**, kterou jde krokovat nebo měnit posuvníky (`Studovna.sim`, `Studovna.view3d`, `Studovna.plot`).
+- **Příručka je hlavně pro pochopení učiva.** Vysvětluj vlastními slovy, proč a jak věci fungují, na vlastních příkladech. Nekopíruj definice ze slajdů. Každý **algoritmus nebo postup** (prohledávání, učení, filtr, optimalizace, transformace…) dostane **interaktivní ukázku**, kterou jde krokovat nebo měnit posuvníky (`Studovna.sim`, `Studovna.view3d`, `Studovna.plot`).
 - **Interaktivní ukázka musí být názorná a aktuální:** zvýrazni aktuální stav (právě zpracovaný prvek, aktivní uzel, otevřené / uzavřené), u kroku napiš, co se změnilo a proč, legendou vysvětli barvy a po každé změně ovládání překresli i text. Výchozí stav musí dávat smysl ještě před prvním klepnutím.
 - **Žádné ukázkové ani zkušební testy.** Do předmětu nepatří přepsané písemky, „ukázková zkouška“, originální znění zkouškových otázek ani režim „zkušební test“ – je to cizí autorský obsah a vede k učení nazpaměť. Ke zkoušce stačí věcné informace (forma, body) a oficiální okruhy; procvičování obstarává drill.
 - **Kotvy jsou API.** `id` sekcí, podnadpisů a `<details>` používají odkazy z drillu, penza i otázek ke zkoušce. Piš je ASCII bez diakritiky (`id="fyz"`), unikátní a po zveřejnění je neměň. Odkaz na `<details>` ho sám rozbalí.

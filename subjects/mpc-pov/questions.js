@@ -270,6 +270,6 @@ add('klas',0,2,'metriky',()=>pick([
 add('klas',0,1,'boosting',()=>S('Který Markovův model se typicky používá pro rozpoznávání řeči?','levo-pravý (jen přechody vpřed)',['ergodický (každý s každým)','model bez smyček','model s jedním stavem','plně skrytý bez přechodů'],'a_ij = 0 pro j < i.'));
 add('ocr',0,1,'carove',()=>S('Jaké osvětlení zvolíš pro strojové čtení Braillova písma?','šikmé směrové (body vrhají stín)',['difúzní kopule','zadní (transmisní)','koaxiální bílé','UV pro fluorescenci'],'Body i papír mají stejnou barvu – rozliší je jen světlo a stín.'));
 add('tri',0,1,'metody3d',()=>pick([
- ()=>{const t=pick([2,6.67,10,66.7,200]);return NU(`Pulz ToF se vrátil za ${fmt(t,2)} ns. Jak daleko je objekt? (c = 3·10⁸ m/s, d = c·τ/2)`,+(0.15*t).toFixed(3),.01,'m',`d = 3·10⁸ · ${fmt(t,2)}·10⁻⁹ / 2 = ${fmt(.15*t,3)} m.`)},
+ ()=>{const t=pick([2,6.67,10,66.7,200]);return NU(`Pulz ToF se vrátil za ${fmt(t,2)} ns. Jak daleko je objekt? (c = 3·10⁸ m/s, d = c·t/2)`,+(0.15*t).toFixed(3),.01,'m',`d = 3·10⁸ · ${fmt(t,2)}·10⁻⁹ / 2 = ${fmt(.15*t,3)} m.`)},
  ()=>{const l=pick([532,633,850]),n=pick([2,3,5,8]);return NU(`Interferometr s laserem ${l} nm ukáže změnu o ${n} interferenčních řádů. Jaká je deformace? (d = λ/2 · ΔS)`,+(l/2*n/1000).toFixed(4),.0005,'µm',`${l}/2 · ${n} = ${l/2*n} nm = ${fmt(l/2*n/1000,3)} µm.`)}])());
 }

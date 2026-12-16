@@ -71,7 +71,56 @@ S.fsToggle=async()=>{const v=calm()?null:veil();if(v){v.style.transition='opacit
  fsPaint();if(v){await new Promise(r=>setTimeout(r,90));await frames(2);v.style.transition='opacity 220ms ease-out';v.classList.remove('on')}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs-toggle]');if(!b)return;
  if(fsViaHub()){S.post('fs');return}S.fsToggle()});
-const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const b=document.createElement('button');b.type='button';b.className='theme-btn theme-fab';b.setAttribute('data-theme-toggle','');document.body.appendChild(b)}paint()};
+/* ---------- link to the repository ----------
+   <a data-repo-link></a> becomes a round GitHub button (next to the theme switch);
+   on pages with <html data-repo-links>, <code> naming a repo file (CONTRIBUTING.md, engine/sim.js, …) links to it on GitHub. */
+S.repo='https://github.com/uamt-studenti/uamt-studovna';
+S.repoFile=p=>S.repo+(/\/$/.test(p)?'/tree/main/'+p.replace(/\/$/,''):'/blob/main/'+p);
+const GH='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
+const ROOTF=new Set(['README.md','CONTRIBUTING.md','AGENTS.md','CLAUDE.md','index.html','subject.html']);
+const ENGF=new Set(['core.js','content.js','content.css','plot.js','sim.js','guide.css','drill.js','drill-api.js','drill.html','glossary.js','search.js','tokens.css','check.html','components.html']);
+const repoPath=t=>{if(/[<>*\s]|&lt;/.test(t))return null;if(ROOTF.has(t))return t;
+ if(/^(engine|subjects|templates|tools)(\/[\w.-]+)*\/?$/.test(t))return t;
+ if(root.dataset.page==='components'&&ENGF.has(t))return 'engine/'+t;return null};
+S.repoLinks=(r=document)=>{r.querySelectorAll('[data-repo-link]').forEach(a=>{a.href=S.repo;a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=GH;a.setAttribute('aria-label','Repozitář na GitHubu');a.title='Repozitář na GitHubu'});
+ if(!root.hasAttribute('data-repo-links'))return;
+ r.querySelectorAll('code').forEach(c=>{if(c.closest('a,pre'))return;const p=repoPath(c.textContent.trim());if(!p)return;const a=document.createElement('a');a.href=S.repoFile(p);a.className='repo-file';a.title='Otevřít '+p+' na GitHubu';c.replaceWith(a);a.appendChild(c)})};
+/* ---------- report an issue ----------
+   <a data-issue-link></a> becomes a round button that opens a new GitHub issue pre-filled with the page, the section the reader is looking at
+   (in the subject shell: the visible guide/drill frame) and a short template – the reader only describes the problem. */
+const ISS='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.75 1h10.5C14.22 1 15 1.78 15 2.75v7.5c0 .97-.78 1.75-1.75 1.75H8.06l-2.57 2.57A1.46 1.46 0 0 1 3 13.54V12h-.25A1.75 1.75 0 0 1 1 10.25v-7.5C1 1.78 1.78 1 2.75 1Zm0 1.5a.25.25 0 0 0-.25.25v7.5c0 .14.11.25.25.25h1c.41 0 .75.34.75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h5.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/><path d="M8 3.6c.41 0 .75.34.75.75v2.6a.75.75 0 0 1-1.5 0v-2.6c0-.41.34-.75.75-.75Z"/><circle cx="8" cy="8.9" r=".9"/></svg>';
+S.issueUrl=()=>{let w=window;const f=document.querySelector('iframe[role=tabpanel]:not([aria-hidden=true])');try{if(f&&f.contentDocument&&f.contentWindow.location.href!=='about:blank')w=f.contentWindow}catch(e){}
+ const d=w.document,L=w.location,cl=t=>(t||'').replace(/\s+/g,' ').trim(),cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t,pg=d.documentElement.dataset.page||'',m=L.pathname.match(/(?:^|\/)((?:subjects|engine)\/.*|[\w-]+\.html)$/);
+ const WS=w.Studovna||S,meta=WS.meta||(WS.subjects||{})[WS.subject]||null;let id=meta&&meta.id||(L.pathname.match(/\/subjects\/([^/]+)\//)||[])[1];if(!id)try{id=new URLSearchParams(location.search).get('p')}catch(e){}
+ const code=meta&&meta.code||(id?id.toUpperCase():''),subj=code?code+(meta&&meta.name?' – '+meta.name:''):'';
+ let where='',anchor=L.hash,lines=[];
+ if(pg==='drill'){
+  /* the drill: topic, type, the question as shown (also generated numbers), its options and, if answered, the feedback */
+  const c=w.__drill&&w.__drill.cur,mt=[...d.querySelectorAll('#meta span')].map(x=>cl(x.textContent)),q=d.getElementById('q'),ans=d.getElementById('ans'),fb=d.getElementById('fb');
+  where='Drill'+(mt[0]?' › '+mt[0]:'');anchor='';
+  lines.push(`**Otázka:** ${cut(cl(q&&q.textContent),400)}`);
+  const op=ans?[...ans.querySelectorAll('.opt,.mrow,.orow')].map((o,i)=>{const t=o.classList.contains('opt')?o.lastElementChild:o.querySelector(':scope>div,:scope>span');return `${i+1}) ${cut(cl(t?t.textContent:o.textContent),120)}`}):[];if(op.length)lines.push('**Možnosti:** '+op.join(' · '));
+  if(mt[1])lines.push(`**Typ:** ${mt.slice(1).join(', ')}`);
+  const ni=d.getElementById('numIn');if(ni&&ni.value)lines.push(`**Moje odpověď:** ${cut(ni.value,40)}`);
+  if(fb&&cl(fb.textContent))lines.push(`**Vyhodnocení:** ${cut(cl(fb.innerText),300)}`);
+  if(c)lines.push(`**ID:** téma \`${c.t}\`, otázka č. ${c.gi} v questions.js`)}
+ else{
+  /* the guide or another page: the heading path (h2 › h3 › h4) above the top edge of the view; above the first chapter = the intro */
+  const H=[...d.querySelectorAll('h1,h2,h3,h4')].filter(h=>h.offsetParent&&!h.closest('nav,aside,header.band .corner'));let path=[],idh=null;
+  for(const h of H){if(h.getBoundingClientRect().top>120)break;const lv=+h.tagName[1];path=path.filter(x=>x.lv<lv);const sc=h.closest('section[id]');path.push({lv,t:cut(cl(h.textContent),80),id:h.id||(lv===2&&sc?sc.id:'')})}
+  if(path.length&&path[path.length-1].lv>1){path=path.filter(x=>x.lv>1);for(const x of path)if(x.id)idh=x;anchor=idh?'#'+idh.id:''}else{path=[];anchor=''}
+  const kind=pg==='hub'?'Rozcestník':/guide\.html$/.test(L.pathname)?'Příručka':pg==='components'?'Komponenty':cl(d.title);
+  where=[kind+(path.length?'':' › úvod'),...path.map(x=>x.t)].join(' › ')}
+ const web=/^https?:$/.test(L.protocol)&&!/^(localhost|127\.|\[::1\])/.test(L.hostname),link=(web?L.origin+L.pathname:(m?m[1]:L.pathname))+L.search+anchor;
+ const last=where.split(' › ').filter(x=>x!=='úvod').pop().replace(/ › úvod$/,''),title=(code?'['+code+'] ':'')+cut(last,70)+': ';
+ const body=(subj?`**Předmět:** ${subj}\n`:'')+`**Kde:** ${where}\n`+(lines.length?lines.join('\n')+'\n':'')+`**Odkaz:** ${link}\n\n**Co je špatně:**\n\n\n**Jak by to mělo být:**\n`;
+ return S.repo+'/issues/new?'+new URLSearchParams({title,body})};
+S.issueLinks=(r=document)=>r.querySelectorAll('[data-issue-link]').forEach(a=>{a.href=S.repo+'/issues/new';a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=ISS;
+ a.setAttribute('aria-label','Nahlásit chybu nebo nápad (GitHub issue)');a.title='Nahlásit chybu nebo nápad (GitHub issue)';
+ /* filled in at the last moment, so it describes what is on screen now (also for middle click and the context menu) */
+ const up=()=>{try{a.href=S.issueUrl()}catch(e){}};['pointerdown','focus','click'].forEach(ev=>a.addEventListener(ev,up))});
+const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const w=document.createElement('div');w.className='fab-stack';
+  w.innerHTML='<a class="theme-btn" data-issue-link></a><a class="theme-btn" data-repo-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paint();S.repoLinks();S.issueLinks()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
 /* Ctrl+K / ⌘K / "/" opens search: on the page itself (S.openSearch) or via the subject frame */
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),t=e.target,typing=t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable);

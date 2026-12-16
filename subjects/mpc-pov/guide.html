@@ -51,6 +51,10 @@ canvas.cv,svg.cv{width:100%;height:auto;display:block;border-radius:8px;backgrou
 .cvw .cvt td{border:1px solid var(--line);width:46px;height:34px;text-align:center;vertical-align:middle;font:600 14px/1 Inter,sans-serif;padding:0;font-variant-numeric:tabular-nums}
 .cvw .cvt input{display:block;box-sizing:border-box;width:100%;height:34px;min-height:0;margin:0;border:0;border-radius:0;text-align:center;font:600 14px/1 Inter,sans-serif;background:var(--bg);color:var(--ink);padding:0;-moz-appearance:textfield;appearance:textfield}.cvw .cvt input::-webkit-inner-spin-button,.cvw .cvt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #fiG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}#fiG figure{margin:0}#fiG figcaption{font-size:13px;color:var(--mut);margin-bottom:4px}#fiG .cv{width:100%;height:auto}
+.thCtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;align-items:start;margin-bottom:14px}.thCtl .sim-ctl{grid-template-columns:1fr;margin-top:4px}.thH{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.shWrap{position:relative}.shWrap canvas{image-rendering:pixelated}#shOv{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none;overflow:visible}#shOv *{vector-effect:non-scaling-stroke}
+.shLeg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:8px 0 4px}.shLeg span{display:inline-flex;align-items:center;gap:6px}.shLeg i{display:inline-block;width:22px}
+#hdSv{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none;margin:4px 0 6px}#hdB{margin:2px 0 6px;gap:6px}#hdB button{padding:6px 10px;font-size:14px;min-height:36px}#clsB{margin:8px 0 2px}#clsB button{padding:6px 10px;font-size:14px;min-height:36px}#clsB button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 </style>
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
@@ -828,7 +832,7 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 
 <h3 id="prah-lab">Interaktivně: histogram, práh a Otsu</h3>
 <div class="card">
-<div id="thCtl"></div>
+<div class="thCtl"><div><div class="thH">Metoda prahování</div><div id="thCtlL"></div></div><div><div class="thH">Vlastnosti snímku</div><div id="thCtlR"></div></div></div>
 <div class="g2"><canvas class="cv" id="thIn" width="256" height="192" aria-label="Vstupní obraz"></canvas><canvas class="cv" id="thOut" width="256" height="192" aria-label="Binární obraz"></canvas></div>
 <div id="thPlot"></div>
 <p class="out" id="thOut2" aria-live="polite"></p>
@@ -1163,7 +1167,7 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 <tr><td><b>Teodolity</b></td><td>2 a víc teodolitů měří úhly</td><td>relativní chyba pod 10⁻⁶, ale pomalé (stavebnictví, geodézie)</td></tr>
 <tr><td><b>Shape-from-X</b></td><td>ze stínování (normály z jasu, známé světlo a kamera), ze siluety, z textury</td><td>jedna kamera, předpoklady o povrchu</td></tr>
 <tr><td><b>Interferometrie</b></td><td>Michelson; více vlnových délek, bílé světlo, holografická, skvrnová (speckle)</td><td>extrémně přesná (deformace \(d_z=\tfrac{\lambda}{2}\Delta S\), ΔS = změna interferenčního řádu), ale jednoznačná jen v rozsahu λ/2 a nevíš, zda řád roste, či klesá (konkávní × konvexní); deformace, povrchy</td></tr>
-<tr><td><b>Doba letu (ToF)</b></td><td><b>dToF</b>: \(d=c\,\tau/2\) (pulz; LiDAR, dálkoměry); <b>iToF</b>: fázový posun modulovaného světla (3D ToF kamery)</td><td>dToF velký dosah, drahá pikosekundová elektronika (1 ns ≈ 15 cm vzdálenosti); iToF vysoké rozlišení na krátkou vzdálenost, fázová nejednoznačnost, rušení. Vysílač i přijímač jsou u sebe – bez zákrytů jako u triangulace</td></tr>
+<tr><td><b>Doba letu (ToF)</b></td><td><b>dToF</b>: \(d=c\,t/2\) (t = doba letu tam a zpět) (pulz; LiDAR, dálkoměry); <b>iToF</b>: fázový posun modulovaného světla (3D ToF kamery)</td><td>dToF velký dosah, drahá pikosekundová elektronika (1 ns ≈ 15 cm vzdálenosti); iToF vysoké rozlišení na krátkou vzdálenost, fázová nejednoznačnost, rušení. Vysílač i přijímač jsou u sebe – bez zákrytů jako u triangulace</td></tr>
 <tr><td><b>Hluboké učení</b></td><td>hluboké stereo a MVS, monokulární odhad hloubky, NeRF, 3D Gaussian splatting</td><td>husté pokrytí i hladkých ploch; monokulárně <b>nejednoznačné měřítko</b>, „halucinace“ zakrytých částí</td></tr>
 </tbody></table>
 
@@ -1225,7 +1229,8 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 <tr><td>Eulerovo číslo</td><td>počet souvislých částí − počet děr</td><td>topologicky invariantní</td></tr>
 <tr><td>Vektor tvaru</td><td>délky paprsků z těžiště k hranici</td><td>cyklický posun → rotace, normalizace → měřítko</td></tr>
 </tbody></table></div>
-<div class="card"><h4>Interaktivně: spočítej příznaky</h4><div id="shCtl"></div><canvas class="cv" id="shCv" width="240" height="240" aria-label="Objekt s těžištěm a hlavní osou"></canvas><div id="shTab"></div></div>
+<div class="card"><h4>Interaktivně: spočítej příznaky</h4><div id="shCtl"></div><div class="shWrap"><canvas class="cv" id="shCv" width="120" height="120" aria-label="Binární objekt (pixely)"></canvas><svg id="shOv" viewBox="0 0 120 120" aria-label="Těžiště, hlavní a vedlejší osa, ekvivalentní elipsa a konvexní obal"></svg></div>
+<div class="shLeg"><span><i style="border-top:2.5px solid var(--acc)"></i>hlavní osa a těžiště</span><span><i style="border-top:2px solid var(--acc2)"></i>vedlejší osa</span><span><i style="border-top:2px dashed var(--acc2)"></i>elipsa se stejnými momenty 2. řádu</span><span><i style="border-top:2px dashed var(--mut)"></i>konvexní obal</span><span><i style="border-top:1.5px dotted var(--ink)"></i>osa x, od ní úhel orientace θ</span></div><div id="shTab"></div></div>
 </div>
 <p class="src">Otoč a zvětši objekt: plocha a obvod se mění s měřítkem, kompaktnost, konvexnost, výstřednost, Eulerovo číslo a Huovy invarianty skoro ne (drobné změny způsobuje rastr). Orientace se mění s otočením.</p>
 
@@ -1257,8 +1262,11 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 \[H_{energy}=\frac1{N^2}\sum_q h(q)^2=\sum_q p(q)^2\qquad H_{entropy}=-\sum_q p(q)\log_2 p(q)\]
 <ul><li><b>průměr</b> = střední jas</li><li><b>kontrast</b> = rozptyl jasů kolem průměru</li><li><b>energie</b> (uniformita) – velká, když je jas jednolitý (jedna úroveň → 1)</li><li><b>entropie</b> – míra neuspořádanosti; velká pro rovnoměrný histogram (max log₂ L pro L úrovní)</li></ul>
 <p class="src">Na slajdu jsou energie a entropie zapsané s faktorem 1/N a entropie bez minus. Zde jsou zapsané přes pravděpodobnosti p(q) = h(q)/N; s minus je entropie kladná.</p></div>
-<div class="card"><h4>Kalkulačka</h4><div class="calc"><div><label for="hdIn">Četnosti h(q) pro úrovně q = 0, 1, 2, … (odděl čárkou nebo mezerou)</label><input id="hdIn" type="text" value="0 2 6 10 6 2 0 0"></div></div><p class="out" id="hdOut" aria-live="polite"></p>
-<p class="src">Zkus jednolitý histogram (např. „0 0 30 0“) a rovnoměrný („5 5 5 5 5 5 5 5“): energie a entropie jdou proti sobě.</p></div>
+<div class="card"><h4>Interaktivně: nakresli histogram</h4>
+<svg id="hdSv" viewBox="0 0 340 176" role="img" aria-label="Histogram 16 jasových úrovní – klikni nebo táhni myší pro nastavení četností"></svg>
+<div class="qf" id="hdB" role="group" aria-label="Typické histogramy"><button type="button" data-k="one">jednolitý</button><button type="button" data-k="uni">rovnoměrný</button><button type="button" data-k="gau">normální</button><button type="button" data-k="bi">dvouvrcholový</button><button type="button" data-k="rnd">náhodný</button><button type="button" data-k="zero">smazat</button></div>
+<p class="out" id="hdOut" aria-live="polite"></p>
+<p class="src">Klikni do grafu nebo táhni myší a sloupce se nastaví do výšky kurzoru. Porovnej jednolitý a rovnoměrný histogram: energie a entropie jdou proti sobě.</p></div>
 </div>
 
 <div class="lab"><h4>Laboratoř 9 – segmentace, popis a klasifikace v MATLABu</h4><ol>
@@ -1292,11 +1300,13 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 </div>
 
 <h3 id="klas-lab">Interaktivně: příznakový prostor a hranice tříd</h3>
-<p>Tři třídy objektů ve 2D příznakovém prostoru. Klikni a přidej neznámý vzor – barva pozadí ukazuje, kam by ho klasifikátor zařadil. Porovnej minimální vzdálenost od etalonu (hranice jsou přímky – osy mezi etalony), nejbližšího souseda (paměťový, hranice poskládaná z os mezi trénovacími vzory) a ručně nastavená pravidla (rozhodovací strom jako v úloze 9).</p>
+<p>Tři třídy objektů ve 2D příznakovém prostoru. Barva pozadí ukazuje, kam klasifikátor zařadí vzor v daném místě. Křížek je testovaný vzor – klikni nebo ho táhni a čáry ukážou, <b>proč</b> dostal svou třídu (vzdálenosti k etalonům, hlasy <i>k</i> nejbližších sousedů v jejich okolí, nebo cesta pravidly). Porovnej minimální vzdálenost od etalonu (hranice jsou přímky – osy mezi etalony), <i>k</i>-NN (paměťový; pro <i>k</i> = 1 hranice poskládaná z os mezi trénovacími vzory, větší <i>k</i> ji vyhladí a odolá odlehlým vzorům) a pravidla (rozhodovací strom jako v úloze 9: dva uzly, každý porovná jeden příznak s prahem; po změně dat se strom naučí znovu – vybere příznaky i prahy s nejlepší úspěšností – a každý list dostane třídu, která v něm má většinu trénovacích vzorů. Posuvníky pak posouvají už jen prahy, třídy listů zůstávají – úspěšnost ukáže, o kolik se ručně posunutý strom zhorší). Tlačítka nad grafem mění trénovací data – každé další kliknutí na náhodnou sadu rozhází shluky znovu.</p>
 <div class="card">
 <div id="clsCtl"></div>
-<svg class="cv" id="clsSv" viewBox="0 0 560 340" width="100%" role="img" aria-label="Příznakový prostor – kliknutím přidej vzor" style="cursor:crosshair"></svg>
-<p class="out" id="clsOut" aria-live="polite"></p>
+<div class="qf" id="clsB" role="group" aria-label="Trénovací data"><button type="button" data-k="def">tvary z úlohy</button><button type="button" data-k="rnd">náhodné shluky</button><button type="button" data-k="ovl">překrývající se</button><button type="button" data-k="cor">protáhlé (korelace)</button></div>
+<svg class="cv" id="clsSv" viewBox="0 0 560 340" width="100%" role="img" aria-label="Příznakový prostor – kliknutím nebo tažením posuň testovaný vzor" style="cursor:crosshair;touch-action:none"></svg>
+<p class="out" id="clsOut" aria-live="polite"></p><p class="out" id="clsWhy" aria-live="polite" style="font-size:16px"></p>
+<p class="src">Bez normalizace se příznaky sčítají ve svých jednotkách: kompaktnost má mnohem větší rozsah čísel než konvexnost, takže rozhoduje skoro jen ona a hranice jsou skoro svislé. Normalizace (÷ σ) dá oběma příznakům stejnou váhu, Mahalanobis navíc zohlední rozptyl a korelaci příznaků uvnitř tříd. „Kružnice“ (body ve stejné vzdálenosti) je u Manhattanu kosočtverec a u Čebyševa čtverec, proto jsou jejich hranice lomené.</p>
 </div>
 
 <h3 id="linearni">Lineární klasifikátor a minimální vzdálenost</h3>
@@ -1320,7 +1330,7 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 <tr><td>Kvadratická (obecná)</td><td>\(\sqrt{(X-Y)^\top A\,(X-Y)}\)</td><td>A = I → Eukleidovská, A = Σ⁻¹ → Mahalanobisova; u histogramů A váží podobnost sousedních binů</td></tr>
 </tbody></table></div>
 <div class="card"><p>Eukleidovská metrika <b>selže</b>, když mají příznaky různé rozsahy (kompaktnost 12–30 vs. konvexnost 0,6–1) nebo jsou korelované – rozhodne příznak s největšími čísly. Pomůže <b>normalizace</b> (vydělit směrodatnou odchylkou) nebo rovnou <b>Mahalanobisova</b> metrika, která navíc „natočí“ prostor podle korelace.</p>
-<p>V interaktivním grafu výše přepni <b>Metrika</b>: u minimální vzdálenosti se Mahalanobisovou metrikou (se společnou kovariancí tříd) hranice natočí podle tvaru shluků – pořád to jsou přímky.</p></div>
+<p>V interaktivním grafu výše přepni <b>Metrika</b>: u minimální vzdálenosti se Mahalanobisovou metrikou (se společnou kovariancí tříd) hranice natočí podle tvaru shluků – pořád to jsou přímky. Manhattan a Čebyšev dají hranice lomené a okolí <i>k</i>-NN je u nich kosočtverec, resp. čtverec.</p></div>
 </div>
 <p class="src">Doplněno podle balíčku otázek (skripta 2008, starší termíny písemek); v letošních přednáškách to není nebo jen okrajově.</p>
 
@@ -1394,9 +1404,9 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 <div class="card">
 <div id="mvCtl"></div>
 <div class="g2"><canvas class="cv" id="mvIn" width="320" height="120" aria-label="Vstupní snímek"></canvas><canvas class="cv" id="mvOut" width="320" height="120" aria-label="Detekovaný pohyb"></canvas></div>
-<p><button type="button" id="mvPlay">▶ Přehrát</button> <button type="button" id="mvStep">Krok</button> <button type="button" id="mvLight">Rozsvítit / zhasnout scénu</button></p>
+<p><button type="button" id="mvPlay">▶ Přehrát</button> <button type="button" id="mvStep">Krok</button> <button type="button" id="mvLight">Zhasnout scénu</button></p>
 <p class="out" id="mvOut2" aria-live="polite"></p>
-<p class="src">Auto má jednolitou karoserii: rozdíl sousedních snímků najde jen přední a zadní okraj, rozdíl s modelem pozadí celé auto. Po změně osvětlení statický model „vidí pohyb“ všude; dynamický se během klidné scény přizpůsobí.</p>
+<p class="src">Auto má jednolitou karoserii: rozdíl sousedních snímků najde jen přední a zadní okraj, rozdíl s modelem pozadí celé auto. Kumulovaný rozdíl si pamatuje posledních N snímků (novější váží víc), takže za autem zůstává slábnoucí stopa i potom, co odjede ze záběru. Po zhasnutí (scéna ztmavne na 40 %) statický model „vidí pohyb“ všude a už se z toho nevzpamatuje. Dynamický se přizpůsobí, jakmile je scéna klidná – když auto odjede ze záběru nebo když nastavíš rychlost 0.</p>
 </div>
 
 <h3 id="optickytok">Optický tok</h3>

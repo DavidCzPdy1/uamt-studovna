@@ -163,7 +163,8 @@ cards:[
 /* ---------- interactive widgets ---------- */
 {
 const S=Studovna,D=document,$=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)];
-const nf=(v,d=2)=>S.fmt(+(+v).toFixed(d),12);
+/* fixed number of decimals everywhere (results must not jump while a slider moves) */
+const nf=(v,d=2,o)=>S.num(+v,d,o),nv=(v,d=2,o)=>S.nv(+v,d,o);
 const on=(id,ev,f)=>{const e=D.getElementById(id);if(e)e.addEventListener(ev,f);return e};
 /* button group: sets .on and calls cb(value) */
 const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!host.contains(b))return;
@@ -253,7 +254,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
  const draw=()=>{const D=v.d/100,U=v.u,pts=[[0,0]];for(let k=0;k<3;k++){const t1=k+D;pts.push([k,U],[t1,U],[t1,0],[k+1,0])}
   const spec={h:200,x:{label:'t [T]',min:0,max:3,step:1},y:{label:'u [V]',min:0,max:26},series:[{data:pts,c:1,label:'PWM'},{data:[[0,D*U],[3,D*U]],c:2,dash:'dash',label:'střední hodnota'}],legend:true};
   S.plot($('#pwmPlot'),spec);
-  $('#pwmOut').innerHTML=`U<sub>s</sub> = D · U = ${nf(D,2)} · ${U} V = ${nf(D*U,2)} V → otáčky ≈ ${nf(D*U*K,0)} ot/min <span class="src">(motor ${K} ot/min na volt)</span>`};
+  $('#pwmOut').innerHTML=`U<sub>s</sub> = D · U = ${nv(D,2)} · ${nv(+U,0,{w:2})} V = ${nv(D*U,2,{w:5})} V → otáčky ≈ ${nv(D*U*K,0,{w:5})} ot/min <span class="src">(motor ${K} ot/min na volt)</span>`};
  const v=S.ui.controls(c,[{id:'d',label:'Střída D',min:0,max:100,step:1,value:40,unit:'%'},{id:'u',label:'Napájení U',min:5,max:24,step:1,value:12,unit:'V'}],()=>draw());
  c.addEventListener('change',()=>draw());draw();D.addEventListener('studovna:theme',draw)}}
 
@@ -291,11 +292,11 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
   const rows=q.map(([x,y],k)=>`<tr${k===i?' style="background:var(--pan);font-weight:700"':''}><td>${k+1}</td><td>${mode==='micro'?nf(x,2):sg(x)}</td><td>${mode==='micro'?nf(y,2):sg(y)}</td><td>${nf((Math.atan2(y,x)*180/Math.PI+360)%360,1)}°</td></tr>`).join('');
   $('#stTab').innerHTML=`<div class="scroll" style="max-height:230px;overflow:auto"><table><thead><tr><th>krok</th><th>I<sub>A</sub></th><th>I<sub>B</sub></th><th>úhel</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   const nOn=(Math.abs(a)>0.01)+(Math.abs(b)>0.01);
-  $('#stOut').textContent=`${NAME[mode]}: krok ${i+1} z ${q.length} na otáčku modelu, buzené fáze: ${nOn}. `+(mode==='half'?'Střídají se 1 a 2 fáze – poloviční krok, moment kolísá.':mode==='full'?'Vždy dvě fáze – pole mezi póly, větší moment.':mode==='micro'?'Proudy fází se mění po sinu a kosinu – krok je rozdělený na 4 mikrokroky.':'Vždy jen jedna fáze – nejmenší moment.')};
+  $('#stOut').innerHTML=`${NAME[mode]}: krok ${nv(i+1,0,{w:2})} z ${q.length} na otáčku modelu, buzené fáze: ${nv(nOn,0)}. `+(mode==='half'?'Střídají se 1 a 2 fáze – poloviční krok, moment kolísá.':mode==='full'?'Vždy dvě fáze – pole mezi póly, větší moment.':mode==='micro'?'Proudy fází se mění po sinu a kosinu – krok je rozdělený na 4 mikrokroky.':'Vždy jen jedna fáze – nejmenší moment.')};
  const step=d=>{const n=SEQ[mode].length;i=(i+d+n)%n;draw()};
  group('#stMode',v=>{mode=v;i=0;draw()});on('stFwd','click',()=>step(1));on('stBack','click',()=>step(-1));
  on('stRun','click',e=>{if(timer){clearInterval(timer);timer=0;e.target.textContent='Spustit'}else{timer=setInterval(()=>step(1),mode==='micro'?180:450);e.target.textContent='Zastavit'}});draw();
- const calc=()=>{const f=+$('#stF').value,z=+$('#stZ').value,n=+$('#stN').value;const mu=f*60/(z*n);$('#stCalc').textContent=isFinite(mu)&&mu>0?`μ = ${nf(f,3)} · 60 / (${z} · ${nf(n,3)}) = ${nf(mu,2)} mikrokroků na krok`:'zadej kladná čísla'};
+ const calc=()=>{const f=+$('#stF').value,z=+$('#stZ').value,n=+$('#stN').value;const mu=f*60/(z*n);$('#stCalc').innerHTML=isFinite(mu)&&mu>0?`μ = ${nv(f,3)} · 60 / (${nv(+z,0)} · ${nv(n,3)}) = ${nv(mu,2)} mikrokroků na krok`:'zadej kladná čísla'};
  ['stF','stZ','stN'].forEach(id=>on(id,'input',calc));calc()}}
 
 /* ===== VFD block diagram ===== */
@@ -308,11 +309,11 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
  const draw=()=>{const f=v.f,p=+v.p,ns=60*f/p,sk=Math.min(0.9,0.2*50/f),Mk=1;const Mm=s=>s<=0?0:2*Mk/(s/sk+sk/s);
   const nmax=60*80/p,pts=[];for(let k=0;k<=240;k++){const n=ns*k/240;pts.push([n,Mm((ns-n)/ns)])}
   const mz=v.mz;let info,mark=[];
-  if(mz>=Mk){info=`Zátěž je větší než moment zvratu – motor se nerozběhne (n_s = ${nf(ns,0)} ot/min).`}
+  if(mz>=Mk){info=`Zátěž je větší než moment zvratu – motor se nerozběhne (n_s = ${nv(ns,0,{w:5})} ot/min).`}
   else{const r=Mk/Math.max(mz,1e-6),s=mz<1e-6?0:sk*(r-Math.sqrt(r*r-1)),n=ns*(1-s);mark=[{x:n,y:mz,shape:'o',c:1,label:'pracovní bod'}];
-   info=`n_s = 60 · ${f} / ${p} = ${nf(ns,0)} ot/min, pracovní bod n ≈ ${nf(n,0)} ot/min, skluz s ≈ ${nf(s*100,1)} %.`}
+   info=`n_s = 60 · ${nv(+f,0,{w:3})} / ${nv(+p,0)} = ${nv(ns,0,{w:5})} ot/min, pracovní bod n ≈ ${nv(n,0,{w:5})} ot/min, skluz s ≈ ${nv(s*100,1,{w:4})} %.`}
   const spec={h:230,x:{label:'n [ot/min]',min:0,max:nmax*1.05},y:{label:'M / M_k [–]',min:0,max:1.3},series:[{data:pts,c:1,label:'moment motoru'},{data:[[0,mz],[nmax,mz]],c:3,dash:'dash',label:'zátěž'}],lines:[{x:ns,c:2,label:'n_s'}],marks:mark,legend:true};
-  P?P.update(spec):(P=S.plot($('#imPlot'),spec));$('#imOut').textContent=info};draw();D.addEventListener('studovna:theme',draw)}}
+  P?P.update(spec):(P=S.plot($('#imPlot'),spec));$('#imOut').innerHTML=info};draw();D.addEventListener('studovna:theme',draw)}}
 
 /* ===== pneumatic circuit ===== */
 {const sv=$('#pnSv');if(sv){let mode='a',y1=false,y2=false,latch=false,bis='right',pos=0,vo=0,raf=0,last=0,auto=false;
@@ -371,7 +372,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
   const fr=[['klid',1],['S',0],...bits.map((b,k)=>['D'+k,b])];if(pb!=null)fr.push(['P',pb]);for(let k=0;k<+v.sb;k++)fr.push(['Stop',1]);fr.push(['klid',1]);
   let tx='',lab='',man='';const data=[];for(const [l,b] of fr){tx+=String(b)+String(b);lab+='=.';data.push(l);const idle=l==='klid';man+=idle?'xx':(b?'01':'10')}
   S.wave($('#uartWave'),{signals:[{name:'pole',d:lab,data,c:3},{name:'TX (NRZ)',d:tx,c:1},{name:'Manchester',d:man,c:2}],cell:15,labelW:96,alt:'Rámec UART a kódování Manchester'});
-  const nb=fr.length-2;$('#uartOut').textContent=`'${v.ch}' = ${code} = ${code.toString(2).padStart(8,'0')}b; posílá se od LSB: ${bits.join('')}. Jedniček v datech: ${ones}`+(pb!=null?`, paritní bit ${pb} (${v.par==='even'?'sudý':'lichý'} počet jedniček včetně parity)`:'')+`. Rámec má ${nb} bitů → při 9 600 Bd trvá ${nf(nb/9.6,3)} ms. Na vodiči RS-232 je log. 1 záporné napětí.`};draw()}}
+  const nb=fr.length-2;$('#uartOut').innerHTML=`'${v.ch}' = ${nv(code,0,{w:3})} = <b class="nv">${code.toString(2).padStart(8,'0')}</b>b; posílá se od LSB: <b class="nv">${bits.join('')}</b>. Jedniček v datech: ${nv(ones,0)}`+(pb!=null?`, paritní bit ${nv(pb,0)} (${v.par==='even'?'sudý':'lichý'} počet jedniček včetně parity)`:'')+`. Rámec má ${nv(nb,0,{w:2})} bitů → při 9 600 Bd trvá ${nv(nb/9.6,3)} ms. Na vodiči RS-232 je log. 1 záporné napětí.`};draw()}}
 
 /* ===== topologies ===== */
 {const sv=$('#topoSv');if(sv){const TXT={bus:'Sběrnice: jedno vedení s odbočkami, zakončené na koncích. Levná, ale přerušení vedení vyřadí všechny (RS-485, CAN, Profibus).',line:'Linie (daisy chain): každé zařízení má dva porty a posílá data dál. Bez přepínačů, porucha přeruší zbytek linky (EtherCAT, Profinet linie).',ring:'Kruh: data obíhají dokola; dvojitý kruh nebo redundantní kruh vydrží jedno přerušení (redundance v Profinetu).',star:'Hvězda: všichni přes centrální přepínač. Porucha kabelu vyřadí jen jedno zařízení, porucha přepínače všechny (Ethernet).',tree:'Strom: hvězdy pospojované za sebou, hierarchická struktura velkých sítí.',mesh:'Mesh: uzly předávají zprávy přes sousedy, existuje více cest – typické pro bezdrát (WirelessHART, ZigBee).'};
@@ -400,7 +401,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
   h+=wave(ip,142,2)+wave(qp,192,3);
   for(const [s] of img)h+=`<circle cx="${X(s)}" cy="${92}" r="3" fill="var(--acc2)"/>`;
   sv.innerHTML=h;
-  $('#scanOut').innerHTML=first==null?`<b>Impulz propadl:</b> trval ${w} ms a žádné čtení vstupů (tečky na začátku cyklů) nepadlo do doby, kdy byl vstup sepnutý. Program o něm neví.`:`Impulz zachycen při čtení vstupů v ${nf(first,1)} ms. Výstup se změní až při zápisu na konci cyklu v ${nf(qOn,1)} ms – <b>reakce ${nf(qOn-t0,1)} ms</b> (nejhůř skoro 2 cykly = ${2*T} ms).`};draw()}}
+  $('#scanOut').innerHTML=first==null?`<b>Impulz propadl:</b> trval ${nv(w,0)} ms a žádné čtení vstupů (tečky na začátku cyklů) nepadlo do doby, kdy byl vstup sepnutý. Program o něm neví.`:`Impulz zachycen při čtení vstupů v ${nv(first,1)} ms. Výstup se změní až při zápisu na konci cyklu v ${nv(qOn,1)} ms – <b>reakce ${nv(qOn-t0,1)} ms</b> (nejhůř skoro 2 cykly = ${2*T} ms).`};draw()}}
 
 /* ===== TON / TOF / R_TRIG timing ===== */
 {const e=$('#tonWave');if(e)S.wave(e,{tick:'cyklus',every:2,cell:26,labelW:96,alt:'Časovač TON, TOF a detekce hrany',signals:[{name:'IN',d:'0111111100111100'},{name:'TON (PT = 3)',d:'0000111100000100',c:2},{name:'TOF (PT = 3)',d:'0111111111111111',c:3},{name:'R_TRIG.Q',d:'0100000000100000',c:4}]})}
@@ -417,14 +418,14 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
 
 /* ===== reliability ===== */
 {const c=$('#relCtl');if(c){const v=S.ui.controls(c,[{id:'m',label:'MTBF',min:1,max:50,step:0.1,value:24.6,unit:'let',digits:3},{id:'t',label:'Doba provozu t',min:0,max:40,step:0.5,value:5,unit:'let',digits:3},{id:'n',label:'Počet kusů',min:1,max:50,step:1,value:10}],()=>draw());
- const draw=()=>{const l=1/v.m,R=Math.exp(-l*v.t),F=1-R;$('#relOut').innerHTML=`λ = 1/MTBF = ${nf(l,4)} /rok · R(${nf(v.t,1)}) = e<sup>−t/MTBF</sup> = <b>${nf(R*100,1)} %</b> · F = ${nf(F*100,1)} % · z ${v.n} kusů se porouchá ≈ ${nf(v.n*F,1)}`};draw()}
+ const draw=()=>{const l=1/v.m,R=Math.exp(-l*v.t),F=1-R;$('#relOut').innerHTML=`λ = 1/MTBF = ${nv(l,4)} /rok · R(${nv(v.t,1)}) = e<sup>−t/MTBF</sup> = <b>${nv(R*100,1)} %</b> · F = ${nv(F*100,1)} % · z ${nv(v.n,0)} kusů se porouchá ≈ ${nv(v.n*F,1)}`};draw()}
  const r=$('#rbdCtl');if(r){const v=S.ui.controls(r,[{id:'cfg',label:'Zapojení',options:[['s','3 bloky sériově'],['p','3 bloky paralelně'],['m','(1 ∥ 2) a 3 sériově']],value:'m'},{id:'r1',label:'R₁',min:0.5,max:0.999,step:0.001,value:0.9,digits:3},{id:'r2',label:'R₂',min:0.5,max:0.999,step:0.001,value:0.9,digits:3},{id:'r3',label:'R₃',min:0.5,max:0.999,step:0.001,value:0.95,digits:3}],()=>draw());
  const bx=(x,y,t)=>`<rect x="${x}" y="${y}" width="56" height="30" rx="5" fill="var(--pan)" stroke="var(--line)"/><text x="${x+28}" y="${y+20}" font-size="13" text-anchor="middle" fill="var(--ink)">${t}</text>`,ln=d=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
  const draw=()=>{const {r1,r2,r3}=v;let R,h='',how;
   if(v.cfg==='s'){R=r1*r2*r3;h=ln('M10 70H50M106 70H152M208 70H254M310 70H350')+bx(50,55,'1')+bx(152,55,'2')+bx(254,55,'3');how=`R = R₁·R₂·R₃`}
   else if(v.cfg==='p'){R=1-(1-r1)*(1-r2)*(1-r3);h=ln('M10 70H120M240 70H350M120 25V115M240 25V115M120 25H152M208 25H240M120 70H152M208 70H240M120 115H152M208 115H240')+bx(152,10,'1')+bx(152,55,'2')+bx(152,100,'3');how=`R = 1 − (1−R₁)(1−R₂)(1−R₃)`}
   else{R=(1-(1-r1)*(1-r2))*r3;h=ln('M10 70H60M60 40V100M60 40H90M146 40H176M60 100H90M146 100H176M176 40V100M176 70H230M286 70H350')+bx(90,25,'1')+bx(90,85,'2')+bx(230,55,'3');how=`R = [1 − (1−R₁)(1−R₂)]·R₃`}
-  $('#rbdSv').innerHTML=h;$('#rbdOut').textContent=`${how} = ${nf(R,4)}`};draw()}}
+  $('#rbdSv').innerHTML=h;$('#rbdOut').innerHTML=`${how} = ${nv(R,4)}`};draw()}}
 
 /* ===== control loop (blocks) ===== */
 {const e=$('#loopBlk');if(e)S.blocks(e,{w:730,h:190,alt:'Regulační smyčka',nodes:{
@@ -433,7 +434,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
 
 /* ===== PID loop simulation ===== */
 {const c=$('#pidCtl');if(c){let P;
- const PL={p1:{n:'1. řád: K = 0,6 °C/%, T = 20 s',K:0.6,T:[20],d:0},p2:{n:'2. řád: K = 0,6 °C/%, T₁ = 20 s, T₂ = 5 s',K:0.6,T:[20,5],d:0},p3:{n:'2. řád + dopravní zpoždění 3 s',K:0.6,T:[20,5],d:3}};
+ const PL={p1:{n:'1. řád: K = 0,6 °C/%, T = 20 s',K:0.6,T:[20],d:0},p2:{n:'2. řád: K = 0,6 °C/%, T₁ = 20 s, T₂ = 5 s',K:0.6,T:[20,5],d:0},p3:{n:'2. řád + dopravní zpoždění τ = 3 s',K:0.6,T:[20,5],d:3}};
  const v=S.ui.controls(c,[{id:'pl',label:'Soustava',options:Object.entries(PL).map(([k,o])=>[k,o.n]),value:'p2'},{id:'kp',label:'K<sub>P</sub> [%/°C]',min:0,max:30,step:0.1,value:3,digits:3},{id:'ki',label:'K<sub>I</sub> [%/(°C·s)]',min:0,max:5,step:0.005,value:0.12,digits:3},{id:'kd',label:'K<sub>D</sub> [%·s/°C]',min:0,max:60,step:0.5,value:0,digits:3},{id:'aw',label:'omezení integrace (anti-windup)',type:'check',value:false}],()=>draw());
  const sim=(o,kp,ki,kd,aw,tEnd=240,dt=0.05)=>{const n=Math.round(tEnd/dt),dn=Math.round(o.d/dt),buf=new Array(dn+1).fill(0);let x1=0,x2=0,I=0,yPrev=20;const Y=[],U=[];
   for(let k=0;k<=n;k++){const t=k*dt,y=20+(o.T.length>1?x2:x1),e=40-y,dy=(y-yPrev)/dt;yPrev=y;
@@ -446,12 +447,12 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
  const draw=()=>{const o=PL[v.pl],{Y,U}=sim(o,v.kp,v.ki,v.kd,v.aw);const ymax=Math.max(...Y.map(p=>p[1]));
   const spec={h:250,x:{label:'t [s]',min:0,max:240},y:{label:'y [°C], u [%]',min:0,max:105},series:[{data:Y,c:1,label:'teplota y'},{data:U,c:3,thin:true,label:'akční zásah u'}],lines:[{y:40,c:2,label:'w = 40 °C'}],legend:true};
   P?P.update(spec):(P=S.plot($('#pidPlot'),spec));const yEnd=Y[Y.length-1][1];
-  $('#pidOut').innerHTML=`Maximum ${nf(ymax,1)} °C (překmit ${nf(Math.max(0,(ymax-40)/20*100),1)} % skoku), na konci ${nf(yEnd,2)} °C, odchylka ${nf(40-yEnd,2)} °C.`+(v.ki===0?' Bez I složky zůstává trvalá odchylka.':'')};
+  $('#pidOut').innerHTML=`Maximum ${nv(ymax,1,{w:4})} °C (překmit ${nv(Math.max(0,(ymax-40)/20*100),1,{w:4})} % skoku), na konci ${nv(yEnd,2,{w:5})} °C, odchylka ${nv(40-yEnd,2,{sign:true,w:6})} °C.`+(v.ki===0?' Bez I složky zůstává trvalá odchylka.':'')};
  /* ZN from the step response of the plant (tangent at the inflection point) */
  on('pidZN','click',()=>{const o=PL[v.pl],dt=0.01;let x1=0,x2=0,best=0,tb=0,yb=0;const dn=Math.round(o.d/dt),buf=new Array(dn+1).fill(0);
   for(let k=0;k<40000;k++){buf.push(1);const ud=buf.shift();const y0=o.T.length>1?x2:x1;x1+=dt*(ud-x1)/o.T[0];if(o.T.length>1)x2+=dt*(x1-x2)/o.T[1];const y=o.T.length>1?x2:x1,s=(y-y0)/dt;if(s>best){best=s;tb=k*dt;yb=y}}
   const Tu=Math.max(0.05,tb-yb/best),Tn=1/best,Kk=(Math.PI/2*Tn/Tu+1)/o.K,Tk=4*Tu,K=0.6*Kk,TI=0.5*Tk,TD=0.125*Tk;
-  setCtl({kp:K,ki:K/TI,kd:K*TD});$('#pidOut').innerHTML+=` <br>ZN: T<sub>u</sub> ≈ ${nf(Tu,2)} s, T<sub>n</sub> ≈ ${nf(Tn,2)} s, K<sub>krit</sub> ≈ ${nf(Kk,3)} %/°C, T<sub>krit</sub> ≈ ${nf(Tk,2)} s → K = ${nf(K,3)}, T<sub>I</sub> = ${nf(TI,2)} s, T<sub>D</sub> = ${nf(TD,2)} s. Návrh je jen výchozí bod – dolaď.`});
+  setCtl({kp:K,ki:K/TI,kd:K*TD});$('#pidOut').innerHTML+=` <br>ZN: T<sub>u</sub> ≈ ${nv(Tu,2)} s, T<sub>n</sub> ≈ ${nv(Tn,2)} s, K<sub>krit</sub> ≈ ${nv(Kk,3)} %/°C, T<sub>krit</sub> ≈ ${nv(Tk,2)} s → K = ${nv(K,3)}, T<sub>I</sub> = ${nv(TI,2)} s, T<sub>D</sub> = ${nv(TD,2)} s. Návrh je jen výchozí bod – dolaď.`});
  on('pidInv','click',()=>{const o=PL[v.pl],KR=0.2/o.K;const T=o.T;let kp,ki,kd;if(T.length===1){kp=KR*T[0];ki=KR;kd=0}else{kp=KR*(T[0]+T[1]);ki=KR;kd=KR*T[0]*T[1]}
   setCtl({kp,ki,kd});$('#pidOut').innerHTML+=` <br>Inverzní regulátor: K<sub>R</sub> K<sub>S</sub> = 0,2 → uzavřená smyčka 1/(5p + 1)`+(o.d?'; dopravní zpoždění návrh nezná, proto odezva kmitá – zmenši K_R.':'.')});
  const setCtl=o=>{for(const [id,val] of Object.entries(o)){const lab=[...c.querySelectorAll('label')].find(l=>l.querySelector('input[type=range]')&&l.textContent.startsWith(id==='kp'?'KP':id==='ki'?'KI':'KD'));if(!lab)continue;const r=lab.querySelector('input');

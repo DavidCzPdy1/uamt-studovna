@@ -93,8 +93,8 @@ pyr(3);
 function calc(){const a=+$('#cMin').value,b=+$('#cMax').value,[s0,s1,u]=$('#cSig').value.split(','),R=+$('#cRaw').value,x=+$('#cVal').value;
  if(b===a){$('#cOut').textContent='Rozsah nesmí mít nulovou šířku.';return}
  const n=(x-a)/(b-a),sig=+s0+n*(s1-s0),raw=Math.round(n*R);
- $('#cOut').textContent=`${x} → normováno ${(n*100).toFixed(1)} % → ${sig.toFixed(2)} ${u} → raw ${raw}`;
- const r=+$('#cIn').value,v=a+r*(b-a)/R;$('#cOut2').textContent=`raw ${r} → ${(100*r/R).toFixed(1)} % → ${v.toFixed(2)} (fyzikální jednotky)`}
+ $('#cOut').innerHTML=`${Studovna.nv(+x,2)} → normováno ${Studovna.nv(n*100,1,{w:5})} % → ${Studovna.nv(sig,2,{w:6})} ${u} → raw ${Studovna.nv(raw,0,{w:5})}`;
+ const r=+$('#cIn').value,v=a+r*(b-a)/R;$('#cOut2').innerHTML=`raw ${Studovna.nv(r,0,{w:5})} → ${Studovna.nv(100*r/R,1,{w:5})} % → ${Studovna.nv(v,2,{w:7})} (fyzikální jednotky)`}
 ['cMin','cMax','cSig','cRaw','cVal','cIn'].forEach(id=>$('#'+id).addEventListener('input',calc));calc();
 
 /* ---------- Bubble table ---------- */
@@ -251,10 +251,10 @@ const PIL={'Výroba':[['3.0'],['2.0','4.0'],'<b>Řízení operací výroby</b>: 
 /* ---------- OEE ---------- */
 function oee(){const v=id=>Math.max(0,+$('#'+id).value||0);const S=v('oS'),B=v('oB'),D=v('oD'),C=v('oC'),T=v('oT'),G=v('oG'),K=v('oK');
  const pl=S-B,run=pl-D;if(pl<=0||run<=0||T<=0||K<=0){$('#oeeBars').innerHTML='<p>Zkontroluj zadané časy a kusy.</p>';$('#oeeTxt').textContent='';return}
- const A=run/pl,P=C*T/(run*60),Q=G/T,O=A*P*Q,U=pl/K,TE=O*U,pc=x=>(x*100).toFixed(1)+' %';
+ const A=run/pl,P=C*T/(run*60),Q=G/T,O=A*P*Q,U=pl/K,TE=O*U,pc=x=>Studovna.num(x*100,1)+' %',pcv=x=>Studovna.nv(x*100,1)+' %';
  const rows=[['Dostupnost',A],['Výkon',P],['Kvalita',Q],['OEE',O,1],['Využití',U],['TEEP',TE,1]];
  $('#oeeBars').innerHTML=rows.map(r=>`<div class="${r[2]?'tot':''}"><span>${r[0]}</span><span><i style="width:${Math.min(100,r[1]*100)}%"></i></span><span>${pc(r[1])}</span></div>`).join('');
- $('#oeeTxt').innerHTML=`Plánovaný čas = ${S} − ${B} = <b>${pl} min</b>; provozní čas = ${pl} − ${D} = <b>${run} min</b>.<br>Výkon = ${C} s × ${T} ks / (${run} × 60 s). OEE = ${pc(A)} × ${pc(P)} × ${pc(Q)} = <b>${pc(O)}</b>.<br>TEEP = OEE × (${pl} / ${K}) = <b>${pc(TE)}</b>.`+(P>1?'<br><b style="color:var(--red)">Výkon nad 100 % – ideální takt je zadaný příliš pomalý.</b>':'')}
+ $('#oeeTxt').innerHTML=`Plánovaný čas = ${S} − ${B} = ${Studovna.nv(pl,0)} min; provozní čas = ${pl} − ${D} = ${Studovna.nv(run,0)} min.<br>Výkon = ${C} s × ${T} ks / (${run} × 60 s). OEE = ${pcv(A)} × ${pcv(P)} × ${pcv(Q)} = ${pcv(O)}.<br>TEEP = OEE × (${pl} / ${K}) = ${pcv(TE)}.`+(P>1?'<br><b style="color:var(--red)">Výkon nad 100 % – ideální takt je zadaný příliš pomalý.</b>':'')}
 ['oS','oB','oD','oC','oT','oG','oK'].forEach(id=>$('#'+id).addEventListener('input',oee));oee();
 
 /* ---------- ER diagram ---------- */
