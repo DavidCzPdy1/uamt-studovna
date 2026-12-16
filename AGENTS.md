@@ -79,13 +79,15 @@ Zeptej se najednou, jen na to, co chybí:
 - Penzum označuj vždy (`data-req="1"`, odznak `req`) – student podle toho třídí.
 - Barvy: výchozí paleta je společná (červená VUT, modrá FEKT, namodrale černá). Předmět mění nanejvýš akcenty v `subject.js`, neutrální tóny ne.
 - Vzorce, grafy, kód, obrázky, schémata, simulace **jen přes komponenty** z `engine/components.html` – průběhy funkcí přes `Studovna.plot`, krokování a simulace přes `Studovna.sim` / `Studovna.view3d`, ne ručně skládané SVG. Simulace má vyplnit šířku: dlouhé texty (stav, legenda) patří do HTML pod ni nebo do `A.side`, ne do plátna; čtvercový svět (rovina, shluky, hejno) dostane `side:true`, plochou křivku (krajina) dej do světa s poměrem stran ~2 : 1 a bez pevného `h`. Zkontroluj na šířce 1300 i 390 px. Ovládací prvek, který pro zvolenou metodu nic nedělá, nezobrazuj: v `S.ui.controls` mu dej `when: v => …` (např. práh jen u ruční metody). Žádné vlastní knihovny, žádné pevné barvy (`#hex`) v obsahu, jen tokeny (`var(--acc)`…).
-- **Výsledek nesmí při posunu posuvníku odskakovat.** Výsledkové řádky (`.out`, `.res`, cokoli s `aria-live`) mají pevnou strukturu, mění se jen čísla:
-  - čísla přes `S.num(v, d, {sign, w})` (v předmětech `nf`): vždy stejný počet desetinných míst, česká čárka, pravé minus `−`, nikdy `−0`;
+- **Interaktivní výpočty: text se nesmí rozhazovat ani posouvat.** Když uživatel hýbe posuvníkem, mění se jen hodnoty – slova, jejich pořadí, zalomení i poloha čísel zůstávají. Pravidla pro výsledkové řádky (`.out`, `.res`, cokoli s `aria-live`):
+  - **každé číslo, které se mění s ovládáním, je hodnotový štítek** `S.nv(v, d, {sign, w})` (v předmětech `nv`) – číslo barvou předmětu na jemném podbarvení, pevná šířka číslic; řádek se pak přiřazuje přes `innerHTML` a slova v něm jsou neutrální. Hodnoty, které nejsou číslo (binární zápis, vektor, exponenciální tvar), obal stejně: `<b class="nv">…</b>`;
+  - `nv` / `nf` (= `S.num`, totéž bez štítku – pro plátno, SVG a matice v `<pre>`/`.mx`) mají vždy stejný počet desetinných míst, českou čárku, pravé minus `−`, nikdy `−0`;
   - veličina, která může být kladná i záporná (úhel, odchylka, souřadnice, sklon), dostane `sign:true` → `+3,0` / `−3,0`;
-  - číslo, které mění počet cifer v rozumném rozsahu (kroky, ot/min, mm), dostane `w` (šířka ve znacích) → doplní se mezerou šířky číslice a text za ním stojí na místě;
-  - žádné části věty, které se objevují a mizí podle hodnoty – raději vždy stejná slova (`zmenšený` / `zvětšený`), vysvětlující dovětek dej do samostatného řádku nebo do textu pod widgetem;
-  - engine sám drží číslice stejně široké a výšku výsledku jen zvětšuje (krátké výsledky do ~4 řádků), takže zalomení nepohne stránkou – nespoléhej ale na to místo pevné struktury.
-  Zkontroluj posunem každého posuvníku přes celý rozsah, že se text za čísly nehýbe.
+  - číslo, které v rozumném rozsahu mění počet cifer (kroky, ot/min, mm, pixely), dostane `w` = počet znaků nejdelší hodnoty včetně znaménka → štítek má pořád stejnou šířku a text za ním stojí;
+  - žádné části věty, které se objevují a mizí podle hodnoty – raději vždy stejná slova (`zmenšený` / `zvětšený`); dovětek, který platí jen někdy, patří do samostatného řádku nebo do textu pod widgetem; chybějící hodnotu (`–`) doplň na stejnou šířku jako číslo;
+  - pořadí hodnot drž stejné jako v obrázku nebo vzorci a nepřidávej do řádku nové hodnoty podle stavu;
+  - engine drží číslice, `+`, `−` i mezery doplnění stejně široké a výšku krátkého výsledku jen zvětšuje, takže zalomení stránkou nepohne – nespoléhej ale na to místo pevné struktury.
+  Zkontroluj posunem každého posuvníku přes celý rozsah (s písmem Inter), že se štítky ani text za nimi nehýbou.
 - Typografie: desetinná čárka, jednotky kolmo s mezerou, osy grafů „veličina [jednotka]“.
 - Řízení: obecný přenos **F(p)**, Laplaceova proměnná **p** (ne G(s)): `F(p) = Y(p)/U(p)`, frekvenční přenos F(jω), rovina p. Členy smyčky s indexem (F_R(p) regulátor, F_S(p) soustava). Engine (`ctrl.tex`, osy grafů) to dělá sám.
 
