@@ -85,8 +85,26 @@ const repoPath=t=>{if(/[<>*\s]|&lt;/.test(t))return null;if(ROOTF.has(t))return 
 S.repoLinks=(r=document)=>{r.querySelectorAll('[data-repo-link]').forEach(a=>{a.href=S.repo;a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=GH;a.setAttribute('aria-label','Repozitář na GitHubu');a.title='Repozitář na GitHubu'});
  if(!root.hasAttribute('data-repo-links'))return;
  r.querySelectorAll('code').forEach(c=>{if(c.closest('a,pre'))return;const p=repoPath(c.textContent.trim());if(!p)return;const a=document.createElement('a');a.href=S.repoFile(p);a.className='repo-file';a.title='Otevřít '+p+' na GitHubu';c.replaceWith(a);a.appendChild(c)})};
+/* ---------- report an issue ----------
+   <a data-issue-link></a> becomes a round button that opens a new GitHub issue pre-filled with the page, the section the reader is looking at
+   (in the subject shell: the visible guide/drill frame) and a short template – the reader only describes the problem. */
+const ISS='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.75 1h10.5C14.22 1 15 1.78 15 2.75v7.5c0 .97-.78 1.75-1.75 1.75H8.06l-2.57 2.57A1.46 1.46 0 0 1 3 13.54V12h-.25A1.75 1.75 0 0 1 1 10.25v-7.5C1 1.78 1.78 1 2.75 1Zm0 1.5a.25.25 0 0 0-.25.25v7.5c0 .14.11.25.25.25h1c.41 0 .75.34.75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h5.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/><path d="M8 3.6c.41 0 .75.34.75.75v2.6a.75.75 0 0 1-1.5 0v-2.6c0-.41.34-.75.75-.75Z"/><circle cx="8" cy="8.9" r=".9"/></svg>';
+S.issueUrl=()=>{let w=window;const f=document.querySelector('iframe[role=tabpanel]:not([aria-hidden=true])');try{if(f&&f.contentDocument&&f.contentWindow.location.href!=='about:blank')w=f.contentWindow}catch(e){}
+ const d=w.document,L=w.location,cl=t=>(t||'').replace(/\s+/g,' ').trim(),m=L.pathname.match(/(?:^|\/)((?:subjects|engine)\/.*|[\w-]+\.html)$/);
+ let id=(L.pathname.match(/\/subjects\/([^/]+)\//)||[])[1];if(!id)try{id=new URLSearchParams(location.search).get('p')}catch(e){}
+ /* the section = the last heading that has scrolled to the top of the frame; in the drill the current question */
+ let sec='',anchor=L.hash,q=d.getElementById('q');
+ if(d.documentElement.dataset.page!=='drill'){const H=[...d.querySelectorAll('h2[id],h3[id],h4[id]')].filter(h=>h.offsetParent);let h=H[0];for(const x of H){if(x.getBoundingClientRect().top<=120)h=x;else break}if(h){sec=cl(h.textContent);anchor='#'+h.id}q=null}
+ const web=/^https?:$/.test(L.protocol)&&!/^(localhost|127\.|\[::1\])/.test(L.hostname),page=web?L.origin+L.pathname+L.search+anchor:(m?m[1]:L.pathname)+L.search+anchor;
+ const tag=id?'['+id.toUpperCase()+'] ':'',title=tag+(sec?sec.slice(0,70)+': ':'');
+ const body=`**Stránka:** ${page}\n`+(sec?`**Sekce:** ${sec}\n`:'')+(q?`**Otázka:** ${cl(q.textContent).slice(0,300)}\n`:'')+'\n**Co je špatně:**\n\n\n**Jak by to mělo být (pokud víš):**\n';
+ return S.repo+'/issues/new?'+new URLSearchParams({title,body})};
+S.issueLinks=(r=document)=>r.querySelectorAll('[data-issue-link]').forEach(a=>{a.href=S.repo+'/issues/new';a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=ISS;
+ a.setAttribute('aria-label','Nahlásit chybu nebo nápad (GitHub issue)');a.title='Nahlásit chybu nebo nápad (GitHub issue)';
+ /* filled in at the last moment, so it describes what is on screen now (also for middle click and the context menu) */
+ const up=()=>{try{a.href=S.issueUrl()}catch(e){}};['pointerdown','focus','click'].forEach(ev=>a.addEventListener(ev,up))});
 const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const w=document.createElement('div');w.className='fab-stack';
-  w.innerHTML='<a class="theme-btn" data-repo-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paint();S.repoLinks()};
+  w.innerHTML='<a class="theme-btn" data-issue-link></a><a class="theme-btn" data-repo-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paint();S.repoLinks();S.issueLinks()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
 /* Ctrl+K / ⌘K / "/" opens search: on the page itself (S.openSearch) or via the subject frame */
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),t=e.target,typing=t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable);
