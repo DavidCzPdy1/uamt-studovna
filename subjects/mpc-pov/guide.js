@@ -521,7 +521,7 @@ if($('#stSv')){const sv=$('#stSv');
   $('#stOut').innerHTML=!(in1&&in2)?`Bod není vidět z ${in1?'pravé':in2?'levé':'žádné'} kamery – paralaxu nelze změřit.`:`x′ = ${nv(x1,1,{sign:true,w:6})} px, x″ = ${nv(x2,1,{sign:true,w:6})} px · p = ${nv(p,1,{w:5})} px · Z = f·b/p = ${nv(fpx*b/p,0,{w:5})} mm · chyba 1 px v p ≈ ${nv(Z*Z/(fpx*b),1,{w:5})} mm`}
  draw()}
 /* ---------- Shape descriptors ---------- */
-if($('#shCv')){const N=120,cv=$('#shCv'),g=cv.getContext('2d');
+if($('#shCv')){const N=120,cv=$('#shCv'),g=cv.getContext('2d');/* canvas is N×N: one canvas pixel = one image pixel */
  const SH={circle:(u,v)=>u*u+v*v<1,square:(u,v)=>Math.abs(u)<.8&&Math.abs(v)<.8,rect:(u,v)=>Math.abs(u)<1&&Math.abs(v)<.4,ellipse:(u,v)=>u*u+(v/.5)**2<1,
   star:(u,v)=>{const r=Math.hypot(u,v),a=Math.atan2(v,u);return r<.55+.4*Math.cos(5*a)**2*.0+(.45*Math.max(0,Math.cos(2.5*a))**4)},ring:(u,v)=>{const r=u*u+v*v;return r<1&&r>.3},
   L:(u,v)=>(u>-.8&&u<-.2&&v>-.8&&v<.8)||(u>-.8&&u<.8&&v>-.8&&v<-.2),two:(u,v)=>(u+.5)**2+v*v<.16||(u-.5)**2+v*v<.16};
@@ -544,11 +544,17 @@ if($('#shCv')){const N=120,cv=$('#shCv'),g=cv.getContext('2d');
   const lab=(val,nb)=>{const L=new Int32Array(N*N);let k=0,touch=[];for(let i=0;i<N*N;i++){if((B[i]===val)&&!L[i]){k++;let t=false;const st=[i];L[i]=k;while(st.length){const j=st.pop(),x=j%N,y=(j-x)/N;if(x===0||y===0||x===N-1||y===N-1)t=true;
     for(const[dx,dy]of nb){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const jj=yy*N+xx;if(B[jj]===val&&!L[jj]){L[jj]=k;st.push(jj)}}}touch.push(t)}}return touch};
   const N8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],N4=N8.slice(0,4),comp=lab(1,N8).length,holes=lab(0,N4).filter(t=>!t).length;
-  const css=getComputedStyle(document.documentElement),sc=cv.width/N;g.fillStyle=S.color('pan');g.fillRect(0,0,cv.width,cv.height);g.fillStyle=S.color('ink');
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(B[y*N+x])g.fillRect(x*sc,y*sc,sc+.5,sc+.5);
-  g.strokeStyle=S.color('mut');g.setLineDash([4,3]);g.beginPath();H.forEach((p,i)=>i?g.lineTo(p[0]*sc,p[1]*sc):g.moveTo(p[0]*sc,p[1]*sc));g.closePath();g.stroke();g.setLineDash([]);
-  const red=S.color('red'),R=2*Math.sqrt(L1)*sc;g.strokeStyle=red;g.lineWidth=2.5;g.beginPath();g.moveTo((xt+.5)*sc-R*Math.cos(th),(yt+.5)*sc+R*Math.sin(th));g.lineTo((xt+.5)*sc+R*Math.cos(th),(yt+.5)*sc-R*Math.sin(th));g.stroke();
-  g.fillStyle=red;g.beginPath();g.arc((xt+.5)*sc,(yt+.5)*sc,4,0,7);g.fill();
+  /* pixels stay pixels (canvas N×N, drawn crisp by CSS); everything computed from them is a vector overlay in the same coordinates */
+  g.fillStyle=S.color('pan');g.fillRect(0,0,N,N);g.fillStyle=S.color('ink');for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(B[y*N+x])g.fillRect(x,y,1,1);
+  const cx=xt+.5,cy=yt+.5,A=2*Math.sqrt(L1),Bm=2*Math.sqrt(Math.max(L2,0)),dg=th*180/Math.PI,ux=Math.cos(th),uy=-Math.sin(th),R=Math.max(A,8)+4;
+  const ln=(x1,y1,x2,y2,c,w,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${c})" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''} stroke-linecap="round"/>`;
+  const ar=Math.min(14,A*.8),a0=((dg%180)+180)%180,large=0,ex=cx+ar*Math.cos(a0*Math.PI/180),ey=cy-ar*Math.sin(a0*Math.PI/180);
+  $('#shOv').innerHTML=`<polygon points="${H.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="5 4"/>`+
+   `<ellipse cx="${cx}" cy="${cy}" rx="${A}" ry="${Bm}" transform="rotate(${-dg} ${cx} ${cy})" fill="none" stroke="var(--acc2)" stroke-width="1.8" stroke-dasharray="6 4"/>`+
+   ln(cx,cy,cx+R,cy,'ink',1.2,'1 3')+(a0>1?`<path d="M${cx+ar} ${cy} A${ar} ${ar} 0 ${large} 0 ${ex} ${ey}" fill="none" stroke="var(--acc)" stroke-width="1.6"/><text x="${cx+(ar+5)*Math.cos(a0*Math.PI/360)}" y="${cy-(ar+5)*Math.sin(a0*Math.PI/360)+1.8}" font-size="5.5" font-weight="700" fill="var(--acc)" text-anchor="middle">θ</text>`:'')+
+   ln(cx-Bm*uy*-1,cy-Bm*ux,cx+Bm*uy*-1,cy+Bm*ux,'acc2',2)+
+   ln(cx-A*ux,cy-A*uy,cx+A*ux,cy+A*uy,'acc',2.6)+
+   `<circle cx="${cx}" cy="${cy}" r="1.7" fill="var(--acc)" stroke="var(--bg)" stroke-width="1"/>`;
   const rows=[['Plocha',nf(m00,0)+' px'],['Obvod',nf(P,1)+' px'],['Kompaktnost obvod²/plocha',nf(P*P/m00,2)],['Konvexnost',nf(m00/ha,3)],['Hlavní / vedlejší osa',nf(4*Math.sqrt(L1),1)+' / '+nf(4*Math.sqrt(Math.max(L2,0)),1)+' px'],
    ['Orientace',nf((th*180/Math.PI+180)%180,1)+'°'],['Výstřednost',nf(Math.sqrt(Math.max(0,1-L2/L1)),3)],['Eulerovo číslo',`${comp} − ${holes} = ${comp-holes}`],['Hu φ₁ / φ₂',nf(phi1,4)+' / '+nf(phi2,4)]];
   $('#shTab').innerHTML=`<table class="stack"><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>`}

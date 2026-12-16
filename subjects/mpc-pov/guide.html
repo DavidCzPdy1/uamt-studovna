@@ -52,6 +52,8 @@ canvas.cv,svg.cv{width:100%;height:auto;display:block;border-radius:8px;backgrou
 .cvw .cvt input{display:block;box-sizing:border-box;width:100%;height:34px;min-height:0;margin:0;border:0;border-radius:0;text-align:center;font:600 14px/1 Inter,sans-serif;background:var(--bg);color:var(--ink);padding:0;-moz-appearance:textfield;appearance:textfield}.cvw .cvt input::-webkit-inner-spin-button,.cvw .cvt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #fiG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}#fiG figure{margin:0}#fiG figcaption{font-size:13px;color:var(--mut);margin-bottom:4px}#fiG .cv{width:100%;height:auto}
 .thCtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;align-items:start;margin-bottom:14px}.thCtl .sim-ctl{grid-template-columns:1fr;margin-top:4px}.thH{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.shWrap{position:relative}.shWrap canvas{image-rendering:pixelated}#shOv{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none;overflow:visible}#shOv *{vector-effect:non-scaling-stroke}
+.shLeg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:8px 0 4px}.shLeg span{display:inline-flex;align-items:center;gap:6px}.shLeg i{display:inline-block;width:22px}
 </style>
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
@@ -1226,7 +1228,8 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 <tr><td>Eulerovo číslo</td><td>počet souvislých částí − počet děr</td><td>topologicky invariantní</td></tr>
 <tr><td>Vektor tvaru</td><td>délky paprsků z těžiště k hranici</td><td>cyklický posun → rotace, normalizace → měřítko</td></tr>
 </tbody></table></div>
-<div class="card"><h4>Interaktivně: spočítej příznaky</h4><div id="shCtl"></div><canvas class="cv" id="shCv" width="240" height="240" aria-label="Objekt s těžištěm a hlavní osou"></canvas><div id="shTab"></div></div>
+<div class="card"><h4>Interaktivně: spočítej příznaky</h4><div id="shCtl"></div><div class="shWrap"><canvas class="cv" id="shCv" width="120" height="120" aria-label="Binární objekt (pixely)"></canvas><svg id="shOv" viewBox="0 0 120 120" aria-label="Těžiště, hlavní a vedlejší osa, ekvivalentní elipsa a konvexní obal"></svg></div>
+<div class="shLeg"><span><i style="border-top:2.5px solid var(--acc)"></i>hlavní osa a těžiště</span><span><i style="border-top:2px solid var(--acc2)"></i>vedlejší osa</span><span><i style="border-top:2px dashed var(--acc2)"></i>elipsa se stejnými momenty 2. řádu</span><span><i style="border-top:2px dashed var(--mut)"></i>konvexní obal</span><span><i style="border-top:1.5px dotted var(--ink)"></i>osa x, od ní úhel orientace θ</span></div><div id="shTab"></div></div>
 </div>
 <p class="src">Otoč a zvětši objekt: plocha a obvod se mění s měřítkem, kompaktnost, konvexnost, výstřednost, Eulerovo číslo a Huovy invarianty skoro ne (drobné změny způsobuje rastr). Orientace se mění s otočením.</p>
 
