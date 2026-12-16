@@ -688,25 +688,27 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
 /* ---------- Motion detection ---------- */
 if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut');
  const BG=IMG.make(W,H,(x,y)=>{let v=y<18?.75:.38;if(y>=18&&Math.abs(y-39)<1&&(x%16)<9)v=.9;if((x-20)**2+(y-8)**2<36)v=.3;return v});
- const V=S.ui.controls($('#mvCtl'),[{id:'m',label:'Metoda',value:'dyn',options:[['two','oboustranný rozdíl f(t) − f(t−1)'],['one','jednostranný rozdíl'],['cum','kumulovaný (5 snímků)'],['stat','rozdíl s modelem – statický (1. snímek)'],['dyn','rozdíl s modelem – dynamický']]},
-  {id:'e',label:'Práh ε',min:.02,max:.3,step:.01,value:.08,digits:2},{id:'a',label:'α (zapomínání)',min:.005,max:.3,step:.005,value:.05,digits:3},{id:'v',label:'Rychlost auta',min:0,max:4,step:.5,value:2,unit:'px/snímek',digits:2}],()=>render());
+ const V=S.ui.controls($('#mvCtl'),[{id:'m',label:'Metoda',value:'dyn',options:[['two','oboustranný rozdíl f(t) − f(t−1)'],['one','jednostranný rozdíl'],['cum','kumulovaný (paměť N snímků)'],['stat','rozdíl s modelem – statický (1. snímek)'],['dyn','rozdíl s modelem – dynamický']]},
+  {id:'n',label:'Paměť N (snímků)',min:2,max:60,step:1,value:30,digits:2,when:v=>v.m==='cum'},{id:'e',label:'Práh ε',min:.02,max:.3,step:.01,value:.08,digits:2},{id:'a',label:'α (zapomínání)',min:.005,max:.3,step:.005,value:.1,digits:3},{id:'v',label:'Rychlost auta',min:0,max:4,step:.5,value:2,unit:'px/snímek',digits:2}],()=>render());
  let t=0,x=-40,light=1,lightT=1,F=[],b=null,b0=null,hist=[],timer=null,lastStatic=false,upd=false,park=0;
  const frame=()=>{const r=rng(1000+t),g=gn(r);return IMG.make(W,H,(px,py)=>{let v=BG.a[py*W+px];const cx=px-x;if(cx>=0&&cx<36&&py>=26&&py<38){v=.62;if(py<30&&cx>8&&cx<26)v=.85}return Math.max(0,Math.min(1,v*light+.015*g()))})};
- function step(){t++;light+=(lightT-light)*.25;if(Math.abs(lightT-light)<.01)light=lightT;x+=V.v;if(x>W+20){x=-40;park=0}
-  const f=frame();F.push(f);if(F.length>6)F.shift();if(!b){b=new Float32Array(f.a);b0=new Float32Array(f.a)}
+ function step(){t++;light+=(lightT-light)*.4;if(Math.abs(lightT-light)<.01)light=lightT;x+=V.v;if(x>W+20){x=-40;park=0}
+  const f=frame();F.push(f);if(F.length>61)F.shift();if(!b){b=new Float32Array(f.a);b0=new Float32Array(f.a)}
   /* dynamic model update rule from the lab */
   upd=false;if(F.length>1){const p=F[F.length-2];let n1=0;for(let i=0;i<f.a.length;i++)if(Math.abs(f.a[i]-p.a[i])>=V.e)n1++;lastStatic=n1<20;
    if(lastStatic){let n2=0;for(let i=0;i<f.a.length;i++)if(Math.abs(f.a[i]-b[i])>=V.e)n2++;if(n2<W*H*.6||true){/* update even with differences spread over the scene (light change) but not a local object */
-     let loc=0;for(let i=0;i<f.a.length;i++)if(Math.abs(f.a[i]-b[i])>=V.e)loc++;const global=loc>W*H*.5;if(loc<20||global){for(let i=0;i<f.a.length;i++)b[i]=V.a*f.a[i]+(1-V.a)*b[i];upd=true}}}}
+     /* differences spread over the whole frame (light change, also while the model is half adapted) = global → update; a small compact blob (a stopped object) is not absorbed */
+     let loc=0,x0=W,x1=-1,y0=H,y1=-1;for(let i=0;i<f.a.length;i++)if(Math.abs(f.a[i]-b[i])>=V.e){loc++;const xx=i%W,yy=(i-xx)/W;x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy)}const global=(x1-x0+1)*(y1-y0+1)>W*H*.5;if(loc<20||global){for(let i=0;i<f.a.length;i++)b[i]=V.a*f.a[i]+(1-V.a)*b[i];upd=true}}}}
   render()}
  function render(){if(!F.length)return;const f=F[F.length-1],p=F.length>1?F[F.length-2]:f;let o;
   switch(V.m){case'two':o=IMG.map(f,(v,i)=>Math.abs(v-p.a[i])>=V.e?1:0);break;case'one':o=IMG.map(f,(v,i)=>v-p.a[i]>=V.e?1:0);break;
-   case'cum':{const n=F.length-1;o=IMG.map(f,(_,i)=>{let s=0;for(let k=1;k<=n;k++)if(Math.abs(F[k].a[i]-F[k-1].a[i])>=V.e)s+=k/n;return Math.min(1,s/1.5)});break}
+   case'cum':{/* last N differences, newer ones weigh more → a fading trail that outlives the car leaving the frame */const n=Math.min(V.n,F.length-1),k0=F.length-1-n;o=IMG.map(f,(_,i)=>{let s=0;for(let k=1;k<=n;k++)if(Math.abs(F[k0+k].a[i]-F[k0+k-1].a[i])>=V.e)s+=k/n;return Math.min(1,s)});break}
    case'stat':o=IMG.map(f,(v,i)=>Math.abs(v-b0[i])>=V.e?1:0);break;default:o=IMG.map(f,(v,i)=>Math.abs(v-b[i])>=V.e?1:0)}
   IMG.draw(ci,f);IMG.draw(co,o);const n=o.a.reduce((a,c)=>a+(c>.5),0);
   $('#mvOut2').innerHTML=`snímek ${nv(t,0,{w:3})} · pixelů s pohybem ${nv(n,0,{w:5})}`+(V.m==='dyn'?` · scéna ${lastStatic?'statická':'dynamická'} · model ${upd?'aktualizován':'beze změny'}`:'')}
  const play=()=>{if(timer){clearInterval(timer);timer=null;$('#mvPlay').textContent='▶ Přehrát'}else{timer=setInterval(step,90);$('#mvPlay').textContent='❚❚ Pozastavit'}};
- $('#mvPlay').addEventListener('click',play);$('#mvStep').addEventListener('click',()=>{if(timer)play();step()});$('#mvLight').addEventListener('click',()=>{lightT=lightT===1?.7:1;if(!timer)step()});
+ $('#mvPlay').addEventListener('click',play);$('#mvStep').addEventListener('click',()=>{if(timer)play();step()});/* dim to 40 % (fades in ~4 frames while playing; when paused it switches at once so one click is visible) */
+ $('#mvLight').addEventListener('click',e=>{lightT=lightT===1?.4:1;e.currentTarget.textContent=lightT===1?'Zhasnout scénu':'Rozsvítit scénu';if(!timer){light=lightT;step()}});
  for(let i=0;i<12;i++)step()}
 /* ---------- Section speed ---------- */
 {const f=()=>{const d=num('vD'),T=num('vT'),fps=num('vF');if(!(T>0&&d>0))return;const v=d/T,dt=1/fps,vmin=d/(T+dt),vmax=d/Math.max(T-dt,1e-6);

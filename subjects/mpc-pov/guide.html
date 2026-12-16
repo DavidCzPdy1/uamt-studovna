@@ -1404,9 +1404,9 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 <div class="card">
 <div id="mvCtl"></div>
 <div class="g2"><canvas class="cv" id="mvIn" width="320" height="120" aria-label="Vstupní snímek"></canvas><canvas class="cv" id="mvOut" width="320" height="120" aria-label="Detekovaný pohyb"></canvas></div>
-<p><button type="button" id="mvPlay">▶ Přehrát</button> <button type="button" id="mvStep">Krok</button> <button type="button" id="mvLight">Rozsvítit / zhasnout scénu</button></p>
+<p><button type="button" id="mvPlay">▶ Přehrát</button> <button type="button" id="mvStep">Krok</button> <button type="button" id="mvLight">Zhasnout scénu</button></p>
 <p class="out" id="mvOut2" aria-live="polite"></p>
-<p class="src">Auto má jednolitou karoserii: rozdíl sousedních snímků najde jen přední a zadní okraj, rozdíl s modelem pozadí celé auto. Po změně osvětlení statický model „vidí pohyb“ všude; dynamický se během klidné scény přizpůsobí.</p>
+<p class="src">Auto má jednolitou karoserii: rozdíl sousedních snímků najde jen přední a zadní okraj, rozdíl s modelem pozadí celé auto. Kumulovaný rozdíl si pamatuje posledních N snímků (novější váží víc), takže za autem zůstává slábnoucí stopa i potom, co odjede ze záběru. Po zhasnutí (scéna ztmavne na 40 %) statický model „vidí pohyb“ všude a už se z toho nevzpamatuje. Dynamický se přizpůsobí, jakmile je scéna klidná – když auto odjede ze záběru nebo když nastavíš rychlost 0.</p>
 </div>
 
 <h3 id="optickytok">Optický tok</h3>
