@@ -126,7 +126,7 @@ Každá kapitola má stejnou kostru (viz šablona):
 
 Pravidla:
 
-- **Příručka je pro pochopení, ne pro nasprtání zkoušky.** Vysvětluj vlastními slovy, proč a jak věci fungují, na vlastních příkladech. Nekopíruj definice ze slajdů. Každý **algoritmus nebo postup** (prohledávání, učení, filtr, optimalizace, transformace…) dostane **interaktivní ukázku**, kterou jde krokovat nebo měnit posuvníky (`Studovna.sim`, `Studovna.view3d`, `Studovna.plot`).
+- **Příručka je hlavně pro pochopení učiva.** Vysvětluj vlastními slovy, proč a jak věci fungují, na vlastních příkladech. Nekopíruj definice ze slajdů. Každý **algoritmus nebo postup** (prohledávání, učení, filtr, optimalizace, transformace…) dostane **interaktivní ukázku**, kterou jde krokovat nebo měnit posuvníky (`Studovna.sim`, `Studovna.view3d`, `Studovna.plot`).
 - **Interaktivní ukázka musí být názorná a aktuální:** zvýrazni aktuální stav (právě zpracovaný prvek, aktivní uzel, otevřené / uzavřené), u kroku napiš, co se změnilo a proč, legendou vysvětli barvy a po každé změně ovládání překresli i text. Výchozí stav musí dávat smysl ještě před prvním klepnutím.
 - **Žádné ukázkové ani zkušební testy.** Do předmětu nepatří přepsané písemky, „ukázková zkouška“, originální znění zkouškových otázek ani režim „zkušební test“ – je to cizí autorský obsah a vede k učení nazpaměť. Ke zkoušce stačí věcné informace (forma, body) a oficiální okruhy; procvičování obstarává drill.
 - **Kotvy jsou API.** `id` sekcí, podnadpisů a `<details>` používají odkazy z drillu, penza i otázek ke zkoušce. Piš je ASCII bez diakritiky (`id="fyz"`), unikátní a po zveřejnění je neměň. Odkaz na `<details>` ho sám rozbalí.
