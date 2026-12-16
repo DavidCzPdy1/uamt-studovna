@@ -301,6 +301,43 @@ if($('#adaW')){const D=[[1,1,0],[2,1,0],[1,2,0],[2.5,2,0],[3,1,0],[4,4,1],[5,3,1
  const row=btnRow($('#adaW'),[['s','Další bod'],['e','Celá epocha'],['t','20 epoch'],['r','Znovu']],A.side);hd=statLine(null,A.side);const o=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Plné body = třída 1 (t = +1), prázdné = třída 0 (t = −1), červený okraj = špatně zařazený, kroužek = naposledy zpracovaný bod.';
  row.onclick=x=>{const k=x.target.closest('button')?.dataset.k;if(!k)return;if(k==='r')reset();else if(k==='s')step();else{const e0=ep+(k==='t'?20:1);while(ep<e0)step();msg=`Dokončena epocha ${ep}. Chyba klesá stále pomaleji a ustálí se, na nulu se nedostane: přímka nemůže dát všem bodům přesně −1 nebo +1.`}A.paint();o.innerHTML=msg};A.paint();o.innerHTML=msg}
 
+/* ===== RBF network in 1D: fit measured points with a weighted sum of three bumps ===== */
+if($('#rbfW')){const C=[2,5,8],P=[[.6,.6],[1.3,1.2],[2.1,1.5],[3,1],[3.9,-.1],[4.9,-.9],[5.9,-.5],[6.9,.7],[7.8,1.3],[8.7,1],[9.5,.4]],START=[1,.5,.5,.5];let st=null,msg='',auto=false;
+ const phi=(x,j,s)=>Math.exp(-((x-C[j])**2)/(2*s*s)),net=(x,p)=>[p.w1,p.w2,p.w3].reduce((a,w,j)=>a+w*phi(x,j,p.s),0),mse=p=>P.reduce((a,[x,y])=>a+(net(x,p)-y)**2,0)/P.length;
+ /* least squares for a fixed width: normal equations, Cramer's rule */
+ const best=s=>{const M=C.map((_,i)=>C.map((_,j)=>P.reduce((a,[x])=>a+phi(x,i,s)*phi(x,j,s),0))),r=C.map((_,i)=>P.reduce((a,[x,y])=>a+phi(x,i,s)*y,0)),det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]),d=det(M);return C.map((_,k)=>det(M.map((q,i)=>q.map((v,j)=>j===k?r[i]:v)))/d)};
+ const A=S.sim($('#rbfW'),{world:[0,10,-2.2,2.4],side:true,alt:'Naměřené body a výstup RBF sítě se třemi neurony',controls:[{id:'s',label:'šířka σ',min:.3,max:2,step:.1,value:START[0]},...[1,2,3].map(i=>({id:'w'+i,label:'váha w'+'₁₂₃'[i-1],min:-2.5,max:2.5,step:.05,value:START[i]}))],onControl:()=>{if(!auto)msg=''},
+  draw(g,_,p){const W=[p.w1,p.w2,p.w3],xs=Array.from({length:201},(_,i)=>i/20);g.grid(1);g.line(0,0,10,0,{c:'mut',w:1.5});
+   C.forEach((c,j)=>{g.path(xs.map(x=>[x,W[j]*phi(x,j,p.s)]),{c:['c1','c3','c4'][j],w:2,dash:[5,4]});g.dot(c,0,{c:['c1','c3','c4'][j],size:5});g.text(c,0,'c'+'₁₂₃'[j],{c:'mut',size:12,align:'center',dy:14})});
+   P.forEach(([x,y])=>g.line(x,y,x,net(x,p),{c:'c2',w:2}));g.path(xs.map(x=>[x,net(x,p)]),{c:'acc',w:3.5});P.forEach(([x,y])=>g.dot(x,y,{c:'ink',size:5}));
+   if(st){const e=mse(p);st.innerHTML=`Průměrná kvadratická chyba: <b>${F(e,3)}</b><br>${msg||(e<.03?'<b>Hotovo:</b> křivka prochází blízko všech bodů.':p.s<.6?'<b>Malá σ:</b> úzké kopečky. Mezi středy je výstup téměř nulový a body tam nelze trefit.':'Uprav váhy tak, aby se křivka přiblížila bodům.')}`}}});
+ const set=v=>{auto=true;A.side.querySelectorAll('input[type=range]').forEach((r,i)=>{r.value=v[i];r.dispatchEvent(new Event('input'))});auto=false;A.paint()};
+ const row=btnRow($('#rbfW'),[['b','Najít nejlepší váhy'],['r','Znovu']],A.side);st=statLine(null,A.side);{const l=statLine(null,A.cv.parentElement,'mut');l.innerHTML='Tečky = naměřené hodnoty, svislé úsečky = chyba v nich, plná čára = výstup sítě, čárkovaně = odezvy neuronů násobené vahou. Středy c₁ až c₃ jsou pevné.'}
+ row.onclick=x=>{const k=x.target.closest('button')?.dataset.k;if(!k)return;if(k==='r'){msg='';set(START)}else{msg=`Nejlepší váhy pro σ = ${fmt(A.p.s)}, spočítané metodou nejmenších čtverců. Zkus jinou σ a spočítej je znovu.`;set([A.p.s,...best(A.p.s)])}};A.paint()}
+
+/* ===== self-organizing map: a lattice of neurons adapts to 2D data; the flat map next to it is the result ===== */
+if($('#somW')){const N=6,MAX=2000,FR=[['třešeň','c2',1.3,4.7],['jablko','c3',4.6,4.3],['citron','c5',3.2,1.2]];let D,W,n,last,bmu,mv=null,st=null,map=null;
+ const gs=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+ const data=t=>{const r=Math.random;return Array.from({length:220},(_,q)=>{if(t==='ring'){const a=r()*2*Math.PI,k=1.7+r()*.9;return[3+k*Math.cos(a),3+k*Math.sin(a),-1]}if(t==='fruit'){const f=FR[q%3],c=v=>Math.min(5.8,Math.max(.2,v));return[c(f[2]+.33*gs()),c(f[3]+.33*gs()),q%3]}return[.5+r()*5,.5+r()*5,-1]})};
+ const reset=t=>{D=data(t);W=Array.from({length:N*N},()=>[2.6+Math.random()*.8,2.6+Math.random()*.8]);n=0;last=null;bmu=-1;mv=null};reset('fruit');
+ const al=()=>.5*Math.pow(.02/.5,Math.min(1,n/MAX)),ra=()=>3*Math.pow(.4/3,Math.min(1,n/MAX)),near=p=>{let b=1e9,k=0;W.forEach((w,q)=>{const d=(w[0]-p[0])**2+(w[1]-p[1])**2;if(d<b){b=d;k=q}});return k};
+ /* one cell per neuron: how many inputs it wins, coloured by the prevailing kind */
+ const drawMap=()=>{const H=W.map(()=>[0,0,0,0]);D.forEach(p=>H[near(p)][p[2]<0?3:p[2]]++);
+  map.innerHTML=H.map((h,q)=>{const k=h.reduce((a,b)=>a+b),m=h.indexOf(Math.max(...h)),f=FR[m];return`<span style="display:grid;place-items:center;aspect-ratio:1;border-radius:4px;border:${q===bmu?'2px solid var(--c4)':'1px solid var(--line)'};font-size:13px;font-weight:600;${k?`background:color-mix(in srgb,var(--${f?f[1]:'c1'}) ${Math.min(65,22+4*k)}%,transparent)`:''}">${k?(f?f[0][0].toUpperCase():k):''}</span>`}).join('')};
+ const A=S.sim($('#somW'),{world:[0,6,0,6],side:true,alt:'Data a mřížka neuronů samoorganizační mapy',controls:[{id:'d',label:'data',options:[['fruit','ovoce (tři druhy)'],['sq','čtverec'],['ring','prstenec']],value:'fruit'}],onControl:(s,v)=>reset(v.d),
+  draw(g,_,p){D.forEach(q=>g.dot(q[0],q[1],{c:q[2]<0?'mut':FR[q[2]][1],size:3}));for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=W[i*N+j];if(j<N-1)g.line(...a,...W[i*N+j+1],{c:'c1',w:1.5});if(i<N-1)g.line(...a,...W[(i+1)*N+j],{c:'c1',w:1.5})}
+   if(mv)mv.old.forEach((o,q)=>{const w=W[q];if(Math.hypot(w[0]-o[0],w[1]-o[1])>.12)g.line(...o,...w,{c:'c4',w:1.5,dash:[3,3]})});
+   W.forEach((w,q)=>g.dot(w[0],w[1],{c:q===bmu?'c4':'c1',size:q===bmu?8:4}));if(last)g.circle(last[0],last[1],.14,{c:'ink',w:2.5});
+   if(p.d==='fruit'){g.text(5.9,.15,'velikost →',{c:'mut',size:12,align:'right'});g.text(.1,5.85,'↑ sladkost',{c:'mut',size:12})}
+   if(map)drawMap();
+   if(st)st.innerHTML=`<b>Vstupů: ${n}</b> · α = ${fmt(al())} · poloměr okolí ${fmt(ra(),1)}`+(n>=MAX?'<br>Učení skončilo.'+(p.d==='fruit'?' Na mapě leží každý druh ovoce pohromadě.':''):!n?'<br>Mapa je zatím neuspořádaná. Zkus nejdřív několikrát Jeden vstup.':mv?`<br><b>1.</b> Předložen vstup${last[2]<0?'':' '+FR[last[2]][0]} (${fmt(last[0])}; ${fmt(last[1])}).<br><b>2.</b> Vítěz je neuron v řádku ${Math.floor(bmu/N)+1}, sloupci ${bmu%N+1}, ležel nejblíž.<br><b>3.</b> Vítěz se posunul o ${Math.round(100*mv.a)} % cesty ke vstupu, jeho sousedé na mřížce o ${Math.round(100*mv.a*Math.exp(-1/(2*mv.r*mv.r)))} %.`:'')}});
+ const step=()=>{if(n>=MAX)return;mv={old:W.map(w=>[...w]),a:al(),r:ra()};last=D[Math.floor(Math.random()*D.length)];bmu=near(last);const a=al(),r=ra(),bi=Math.floor(bmu/N),bj=bmu%N;
+  W.forEach((w,q)=>{const d=(Math.floor(q/N)-bi)**2+(q%N-bj)**2,h=Math.exp(-d/(2*r*r));w[0]+=a*h*(last[0]-w[0]);w[1]+=a*h*(last[1]-w[1])});n++};
+ const row=btnRow(null,[['1','Jeden vstup'],['100','100 vstupů'],['2000','Celé učení'],['r','Znovu']],A.side);st=statLine(null,A.side);
+ statLine(null,A.side).innerHTML='<b>Mapa</b> (jedno políčko = jeden neuron)<div id="somM" role="img" aria-label="Mapa 6 krát 6 neuronů obarvená podle dat, která k nim patří" style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px;max-width:230px;margin-top:8px"></div>';map=$('#somM');
+ statLine(null,A.cv.parentElement,'mut').innerHTML='V grafu jsou body data a modrá mřížka neurony. Kroužek je právě předložený vstup, oranžově vítěz a čárkovaně posun neuronů. Na mapě písmeno značí druh, který u neuronu převažuje (T třešeň, J jablko, C citron), prázdné políčko nemá žádná data. U čtverce a prstence je na mapě počet dat.';
+ row.onclick=e=>{const q=e.target.closest('button')?.dataset.k;if(!q)return;if(q==='r')reset(A.p.d);else{for(let i=0;i<+q;i++)step();if(q!=='1')mv=null}A.paint()};A.paint()}
+
 /* backpropagation on the 2-2-1 example (x1, x2 → h → y*): forward values above the edges, gradients below, one stage per click */
 if($('#bpW')){const X=[.5,1],P0={w1:.6,w2:-.2,b:.3,v:.5,c:.1},sg=z=>1/(1+Math.exp(-z));let P,k,it,V,hist,bpSt=null,bpTx=null;
  const N={x1:[1.1,5.3],x2:[1.1,3.3],b1:[1.1,1.3],h:[5.2,3.3],b2:[5.2,.8],o:[8.7,3.3]};
