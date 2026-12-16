@@ -303,7 +303,7 @@ if($('#adaW')){const D=[[1,1,0],[2,1,0],[1,2,0],[2.5,2,0],[3,1,0],[4,4,1],[5,3,1
 
 /* backpropagation on the 2-2-1 example (x1, x2 → h → y*): forward values above the edges, gradients below, one stage per click */
 if($('#bpW')){const X=[.5,1],P0={w1:.6,w2:-.2,b:.3,v:.5,c:.1},sg=z=>1/(1+Math.exp(-z));let P,k,it,V,hist,bpSt=null,bpTx=null;
- const N={x1:[1,3.9],x2:[1,2.5],b1:[1,1.1],h:[4.6,2.5],b2:[4.6,.6],o:[8,2.5]};
+ const N={x1:[1.1,5.3],x2:[1.1,3.3],b1:[1.1,1.3],h:[5.2,3.3],b2:[5.2,.8],o:[8.7,3.3]};
  const reset=()=>{P={...P0};k=0;it=1;V={};hist=[]};reset();
  const STAGES=['start','zh','h','zo','y','E','do','gvc','dh','gw','upd'];
  const calc=t=>{const y=A.p.t,eta=A.p.eta;
@@ -311,26 +311,26 @@ if($('#bpW')){const X=[.5,1],P0={w1:.6,w2:-.2,b:.3,v:.5,c:.1},sg=z=>1/(1+Math.ex
   if(t==='do')V.do=(V.y-y)*V.y*(1-V.y);if(t==='gvc'){V.gv=V.do*V.h;V.gc=V.do}if(t==='dh')V.dh=V.do*P.v*V.h*(1-V.h);if(t==='gw'){V.gw1=V.dh*X[0];V.gw2=V.dh*X[1];V.gb=V.dh}
   if(t==='upd'){V.old={...P};P={w1:P.w1-eta*V.gw1,w2:P.w2-eta*V.gw2,b:P.b-eta*V.gb,v:P.v-eta*V.gv,c:P.c-eta*V.gc};hist.push(V.E)}};
  const has=t=>STAGES.indexOf(t)<=k;
- const A=S.sim($('#bpW'),{world:[0,10,0,5],side:true,controls:[{id:'t',label:'požadovaný výstup y',min:0,max:1,step:.1,value:0},{id:'eta',label:'rychlost učení η',min:.1,max:3,step:.1,value:1}],
+ const A=S.sim($('#bpW'),{world:[0,10,0,6.2],side:true,controls:[{id:'t',label:'požadovaný výstup y',min:0,max:1,step:.1,value:0},{id:'eta',label:'rychlost učení η',min:.1,max:3,step:.1,value:1}],
   onControl(){reset()},
   draw(g,s,p){const st=STAGES[k],hot=(...a)=>a.includes(st);
    const edge=(a,b,lab,val,grad,on,gon)=>{const [x1,y1]=N[a],[x2,y2]=N[b],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),u=[dx/L,dy/L],r=.42;
     g.arrow(x1+u[0]*r,y1+u[1]*r,x2-u[0]*r,y2-u[1]*r,{c:on||gon?'acc':'mut',w:on||gon?3:1.6});
-    const mx=x1+dx*.45,my=y1+dy*.45;g.text(mx,my,lab,{c:'ink',bold:true,size:13,align:'center',dy:-14});
+    const mx=x1+dx*.5,my=y1+dy*.5;g.text(mx,my,lab,{c:'ink',bold:true,size:13,align:'center',dy:-14});
     if(val!=null)g.text(mx,my,val,{c:'acc2',size:12,align:'center',dy:2});if(grad!=null)g.text(mx,my,grad,{c:'c2',size:12,align:'center',dy:17})};
-   const node=(n,t,sub,on)=>{const [x,y]=N[n];g.circle(x,y,.42,{c:on?'acc':'ink',fill:'pan',w:on?3:1.8});g.text(x,y,t,{c:'ink',bold:true,align:'center',size:14});if(sub)g.text(x,y-.42,sub,{c:'mut',size:12,align:'center',dy:12})};
+   const node=(n,t,sub,on,side,up)=>{const [x,y]=N[n];g.circle(x,y,.42,{c:on?'acc':'ink',fill:'pan',w:on?3:1.8});g.text(x,y,t,{c:'ink',bold:true,align:'center',size:14});if(side)g.text(x-.5,y,side,{c:'ink',size:13,align:'right'});if(sub)g.text(x,up?y+.42:y-.42,sub,{c:'acc2',size:12,align:'center',dy:up?-12:12})};
    const f=v=>v==null?null:F(v,4);
    edge('x1','h',`w₁ = ${F(P.w1,4)}`,has('zh')?`${F(X[0])}·w₁`:null,has('gw')?`∂E/∂w₁ = ${f(V.gw1)}`:null,hot('zh'),hot('gw','upd'));
    edge('x2','h',`w₂ = ${F(P.w2,4)}`,has('zh')?`${F(X[1])}·w₂`:null,has('gw')?`∂E/∂w₂ = ${f(V.gw2)}`:null,hot('zh'),hot('gw','upd'));
    edge('b1','h',`b = ${F(P.b,4)}`,null,has('gw')?`∂E/∂b = ${f(V.gb)}`:null,hot('zh'),hot('gw','upd'));
    edge('h','o',`v = ${F(P.v,4)}`,has('zo')?`h·v`:null,has('gvc')?`∂E/∂v = ${f(V.gv)}`:null,hot('zo'),hot('gvc','dh','upd'));
    edge('b2','o',`c = ${F(P.c,4)}`,null,has('gvc')?`∂E/∂c = ${f(V.gc)}`:null,hot('zo'),hot('gvc','upd'));
-   node('x1',`x₁ = ${F(X[0])}`,null,false);node('x2',`x₂ = ${F(X[1])}`,null,false);node('b1','1',null,false);node('b2','1',null,false);
+   node('x1','x₁',null,false,F(X[0]));node('x2','x₂',null,false,F(X[1]));node('b1','1',null,false);node('b2','1',null,false);
    node('h','h',has('h')?`z = ${f(V.zh)}, h = ${f(V.h)}`:has('zh')?`z = ${f(V.zh)}`:null,hot('zh','h','dh'));
-   node('o','y*',has('y')?`z = ${f(V.zo)}, y* = ${f(V.y)}`:has('zo')?`z = ${f(V.zo)}`:null,hot('zo','y','do'));
+   node('o','y*',has('y')?`z = ${f(V.zo)}, y* = ${f(V.y)}`:has('zo')?`z = ${f(V.zo)}`:null,hot('zo','y','do'),null,true);
    if(has('dh'))g.text(N.h[0],N.h[1]+.42,`δₕ = ${f(V.dh)}`,{c:'c2',bold:true,size:13,align:'center',dy:-12});
-   if(has('do'))g.text(N.o[0],N.o[1]+.42,`δₒ = ${f(V.do)}`,{c:'c2',bold:true,size:13,align:'center',dy:-12});
-   if(has('E'))g.text(9.95,N.o[1],`E = ${f(V.E)}`,{c:hot('E')?'acc':'ink',bold:true,size:13,align:'right',dy:-40});
+   if(has('do'))g.text(N.o[0],N.o[1]-.42,`δₒ = ${f(V.do)}`,{c:'c2',bold:true,size:13,align:'center',dy:14});
+   if(has('E'))g.text(N.o[0],N.o[1]+1.15,`E = ${f(V.E)}`,{c:hot('E')?'acc':'ink',bold:true,size:14,align:'center'});
    const T=[`Iterace ${it}. Parametry jsou na hranách, vstupy x₁ = 0,5 a x₂ = 1, požadovaný výstup y = ${F(p.t)}. Začni dopředným průchodem.`,
     `Součet skrytého neuronu: z = w₁x₁ + w₂x₂ + b = ${F(P.w1,4)}·0,5 + ${F(P.w2,4)}·1 + ${F(P.b,4)} = <b>${f(V.zh)}</b>`,
     `Výstup skrytého neuronu: h = σ(z) = σ(${f(V.zh)}) = <b>${f(V.h)}</b>`,
@@ -344,7 +344,7 @@ if($('#bpW')){const X=[.5,1],P0={w1:.6,w2:-.2,b:.3,v:.5,c:.1},sg=z=>1/(1+Math.ex
     V.old?`Úprava všech parametrů najednou: w ← w − η·∂E/∂w (η = ${F(p.eta)}). Např. v: ${F(V.old.v,4)} − ${F(p.eta)}·${f(V.gv)} = <b>${F(P.v,4)}</b>, w₁: ${F(V.old.w1,4)} → <b>${F(P.w1,4)}</b>.`:''][k];
    if(bpTx)bpTx.innerHTML=T;if(bpSt)bpSt.innerHTML=`<b>Krok ${k} z ${STAGES.length-1}</b>`+(hist.length?` · E po iteracích: ${hist.map(e=>F(e,4)).join(' → ')}`:'')}});
  const row=btnRow($('#bpW'),[['s','Další krok'],['i','Celá iterace'],['r','Znovu']],A.side);bpSt=statLine(null,A.side);bpTx=statLine(null,A.side);
- statLine(null,A.side,'mut').innerHTML='Modře hodnoty dopředného průchodu, červeně gradienty zpětného. Zvýrazněné hrany a uzly se právě počítají. Když změníš y nebo η, výpočet začne znovu.';
+ statLine(null,A.side,'mut').innerHTML='<span style="color:var(--acc2)">Touto barvou</span> hodnoty dopředného průchodu, <span style="color:var(--c2)">touto</span> gradienty zpětného. Zvýrazněné hrany a uzly se právě počítají. Když změníš y nebo η, výpočet začne znovu.';
  const next=()=>{if(k===STAGES.length-1){k=0;it++;V={}}else{k++;calc(STAGES[k])}};
  row.onclick=e=>{const t=e.target.closest('button')?.dataset.k;if(!t)return;if(t==='r')reset();else if(t==='s')next();else{if(k===STAGES.length-1)next();while(k<STAGES.length-1)next()}A.paint()};A.paint()}
 
