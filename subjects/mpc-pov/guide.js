@@ -389,8 +389,11 @@ if($('#fiIn')){
  draw()}
 /* ---------- Threshold / Otsu ---------- */
 if($('#thIn')){const W=128,H=96;
- const V=S.ui.controls($('#thCtl'),[{id:'m',label:'Metoda',value:'otsu',options:[['man','ruční práh'],['otsu','Otsu'],['pct','procentní'],['ad','adaptivní (lokální průměr)']]},{id:'t',label:'Práh T',min:0,max:255,step:1,value:120,digits:3,when:v=>v.m==='man'},
-  {id:'p',label:'Plocha objektu',min:5,max:60,step:1,value:25,unit:'%',digits:3,when:v=>v.m==='pct'},{id:'g',label:'Nerovnoměrné osvětlení',type:'check',value:false},{id:'n',label:'Šum σ',min:0,max:.15,step:.01,value:.05,digits:2}],()=>draw());
+ /* left: the method and its own settings, right: properties of the image (above the input / output pictures) */
+ const VL=S.ui.controls($('#thCtlL'),[{id:'m',label:'Metoda',value:'otsu',options:[['man','ruční práh'],['otsu','Otsu'],['pct','procentní'],['ad','adaptivní (lokální průměr)']]},{id:'t',label:'Práh T',min:0,max:255,step:1,value:120,digits:3,when:v=>v.m==='man'},
+  {id:'p',label:'Plocha objektu',min:5,max:60,step:1,value:25,unit:'%',digits:3,when:v=>v.m==='pct'}],()=>draw());
+ const VR=S.ui.controls($('#thCtlR'),[{id:'n',label:'Šum σ',min:0,max:.15,step:.01,value:.05,digits:2},{id:'g',label:'Nerovnoměrné osvětlení',type:'check',value:false}],()=>draw());
+ const V=new Proxy({},{get:(_,k)=>k in VL?VL[k]:VR[k]});
  const P=S.plot($('#thPlot'),{h:200,x:{label:'jas [0–255]',min:0,max:255},y:{label:'četnost [–]',min:0},series:[]});
  function draw(){const r=rng(5),g=gn(r);
   let nObj=0;const im=IMG.make(W,H,(x,y)=>{let o=((x-36)**2+(y-40)**2<17**2)||(x>70&&x<112&&y>22&&y<48)||(x>62&&x<104&&y>60&&y<84&&(x-62)<(y-60)*1.7);if(o)nObj++;let v=o?.62:.32;

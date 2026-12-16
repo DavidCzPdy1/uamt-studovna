@@ -51,6 +51,7 @@ canvas.cv,svg.cv{width:100%;height:auto;display:block;border-radius:8px;backgrou
 .cvw .cvt td{border:1px solid var(--line);width:46px;height:34px;text-align:center;vertical-align:middle;font:600 14px/1 Inter,sans-serif;padding:0;font-variant-numeric:tabular-nums}
 .cvw .cvt input{display:block;box-sizing:border-box;width:100%;height:34px;min-height:0;margin:0;border:0;border-radius:0;text-align:center;font:600 14px/1 Inter,sans-serif;background:var(--bg);color:var(--ink);padding:0;-moz-appearance:textfield;appearance:textfield}.cvw .cvt input::-webkit-inner-spin-button,.cvw .cvt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #fiG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}#fiG figure{margin:0}#fiG figcaption{font-size:13px;color:var(--mut);margin-bottom:4px}#fiG .cv{width:100%;height:auto}
+.thCtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;align-items:start;margin-bottom:14px}.thCtl .sim-ctl{grid-template-columns:1fr;margin-top:4px}.thH{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 </style>
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
@@ -828,7 +829,7 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 
 <h3 id="prah-lab">Interaktivně: histogram, práh a Otsu</h3>
 <div class="card">
-<div id="thCtl"></div>
+<div class="thCtl"><div><div class="thH">Metoda prahování</div><div id="thCtlL"></div></div><div><div class="thH">Vlastnosti snímku</div><div id="thCtlR"></div></div></div>
 <div class="g2"><canvas class="cv" id="thIn" width="256" height="192" aria-label="Vstupní obraz"></canvas><canvas class="cv" id="thOut" width="256" height="192" aria-label="Binární obraz"></canvas></div>
 <div id="thPlot"></div>
 <p class="out" id="thOut2" aria-live="polite"></p>
