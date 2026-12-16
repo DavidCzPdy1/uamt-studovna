@@ -8,7 +8,7 @@
 :root{color-scheme:dark;
 --bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mut:light-dark(#55626b,#9fb0ba);
 --pan:light-dark(#e3ecf0,#182831);--pan2:light-dark(#f3f7f9,#14222a);--line:light-dark(#c3d0d6,#2c3e48);
---ok:light-dark(#16794a,#5fd08f);--okb:light-dark(#e3f4ea,#15382a);--bad:light-dark(#fde3e6,#3f1a20);--hi:light-dark(#fff1c2,#4a3f12);
+--ok:light-dark(#16794a,#5fd08f);--no:light-dark(#c4142e,#ff6b7d);--okb:light-dark(#e3f4ea,#15382a);--bad:light-dark(#fde3e6,#3f1a20);--hi:light-dark(#fff1c2,#4a3f12);
 --vut:#e4002b;--fekt:#003da5;
 --acc:light-dark(#e4002b,#f0263f);--acc2:light-dark(#003da5,#3f74ea);
 --on-acc:light-dark(#fff,#10191e);--on-acc2:#fff;

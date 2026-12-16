@@ -553,7 +553,7 @@ ol.err>li{margin:.45em 0}
 <p>Místo analytické inverze se použije iterace s derivací \( \tilde f \). Derivace vícerozměrné funkce je matice parciálních derivací – <b>Jakobián</b> \( \mat{J}(\vb{q},\theta) \). Říká, jak malé změny kloubů změní polohu a orientaci efektoru:</p>
 \[ \dot{\vb{P}} = \mat{J}(\vb{q},\theta)\,\dot{\vb{q}}, \qquad \Delta\vb{q} \approx \mat{J}^{-1}\Delta\vb{P} \]
 <div class="g3">
-<div class="card"><h4>Výhody</h4><ul><li>matice čísel → běžná inverze,</li><li>singularitu poznám hned: J je singulární (det J = 0) a iteraci zastavím,</li><li>„zadarmo“ kartézské rychlosti a z inverze žádané rychlosti kloubů.</li></ul></div>
+<div class="card"><h4>Výhody</h4><ul class="pros"><li>matice čísel → běžná inverze,</li><li>singularitu poznám hned: J je singulární (det J = 0) a iteraci zastavím,</li><li>„zadarmo“ kartézské rychlosti a z inverze žádané rychlosti kloubů.</li></ul></div>
 <div class="card"><h4>Pozor</h4><p>Je to lokální linearizace – stabilní jen pro <b>malá ΔP</b>. Pro velký krok iterace nemusí konvergovat; proto se jde po malých krocích.</p></div>
 <div class="card"><h4>2R ramen (doplněno)</h4>\[ \mat{J} = \begin{bmatrix} -l_1s_1-l_2s_{12} & -l_2s_{12}\\ l_1c_1+l_2c_{12} & l_2c_{12}\end{bmatrix} \]<p>\( \det\mat{J} = l_1l_2\sin\theta_2 \).</p></div>
 </div>
