@@ -97,7 +97,7 @@ Studovna.defineSubject({
 | jiný graf (průběh funkce, body, model) | `Studovna.plot` – ne ručně kreslené SVG křivky |
 | 2D simulace, robotika v rovině, krokování algoritmů (graf, mřížka, populace, hejno, shluky) | `Studovna.sim` (stav v proměnných, `A.paint()` po kroku; čtvercový svět s `side:true` = kresba vlevo, ovládání a texty vpravo v `A.side`) |
 | 3D, manipulátory, souřadné systémy | `Studovna.view3d` + `Studovna.m3` (DH) |
-| posuvníky a kalkulačky | `Studovna.ui.controls`, čísla `Studovna.fmt` |
+| posuvníky a kalkulačky | `Studovna.ui.controls`, čísla ve výsledcích `Studovna.num(v, d, {sign, w})` (pevný počet míst, nic neodskakuje), jinde `Studovna.fmt` |
 
 Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\unit{rad/s}`), osy grafů „veličina [jednotka]“, vektory `\vb{x}`, matice `\mat{A}`, imaginární jednotka `\j`. Barvy jen přes tokeny (`var(--ink)`, `var(--c1)`…`var(--c6)`), souřadné osy x/y/z = červená/zelená/modrá. Obrázky jen vlastní nebo s vhodnou licencí, vždy `alt` a zdroj. Animace se spouští tlačítkem, nikdy sama.
 
