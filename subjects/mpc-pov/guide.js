@@ -681,16 +681,24 @@ if($('#alPlot')){const V=S.ui.controls($('#alCtl'),[{id:'f',label:'Frekvence vzo
    marks:n.map(i=>({x:i,y:Math.sin(2*Math.PI*f*i),shape:'dot',c:2}))});
   $('#alOut').textContent=f<=.5?`f = ${nf(f,2)} cyklu/px ≤ 0,5 (Nyquist): vzorky vzor věrně zachytí.`:`f = ${nf(f,2)} > 0,5: aliasing – vzorky vypadají jako vzor s frekvencí ${nf(Math.abs(fa),2)} cyklu/px${fa<0?' (a obrácenou fází)':''}.`}
  draw()}
-/* ---------- Manual 3×3 convolution ---------- */
+/* ---------- Manual convolution: 5×5 image, 3×3 mask, 3×3 (valid) result; one output cell explained ---------- */
 if($('#cvGrid')){const MK={sh:[[-1,-2,-1],[0,0,0],[1,2,1]],sv:[[-1,0,1],[-2,0,2],[-1,0,1]],lap:[[0,1,0],[1,-4,1],[0,1,0]],avg:[[1,1,1],[1,1,1],[1,1,1]],gau:[[1,2,1],[2,4,2],[1,2,1]]},DV={avg:9,gau:16};
- let F=[[10,20,10],[30,30,30],[60,70,60]];
- const V=S.ui.controls($('#cvCtl'),[{id:'m',label:'Maska',value:'sh',options:[['sh','Sobel – horizontální hrana'],['sv','Sobel – vertikální hrana'],['lap','Laplacián h₄'],['avg','průměr (÷ 9)'],['gau','Gauss (÷ 16)']]},{id:'p',label:'Výřez',value:'h',options:[['h','vodorovná hrana (balíček)'],['v','svislá hrana'],['r','náhodný']]}],(v,id)=>{if(id==='p'){F=v.p==='h'?[[10,20,10],[30,30,30],[60,70,60]]:v.p==='v'?[[10,40,80],[10,40,80],[10,40,80]]:[...Array(3)].map(()=>[...Array(3)].map(()=>Math.round(Math.random()*25)*10))}draw()});
- const tb=(A,cls,edit)=>`<table class="cvt">${A.map((r,i)=>`<tr>${r.map((v,j)=>`<td>${edit?`<input type="number" data-i="${i}" data-j="${j}" value="${v}" aria-label="pixel ${i+1},${j+1}">`:String(v).replace('-','−')}</td>`).join('')}</tr>`).join('')}</table>`;
- function draw(){const h=MK[V.m],d=DV[V.m]||1,Pc=F.map((r,i)=>r.map((v,j)=>v*h[i][j])),Pv=F.map((r,i)=>r.map((v,j)=>v*h[2-i][2-j]));
-  const sc=Pc.flat().reduce((a,b)=>a+b,0)/d,sv=Pv.flat().reduce((a,b)=>a+b,0)/d;
-  $('#cvGrid').innerHTML=`<div class="cvw"><div><b>výřez f</b>${tb(F,'',true)}</div><div><b>maska h</b>${tb(h)}</div><div><b>f · h (korelace)</b>${tb(Pc)}</div></div>`;
+ const PRE={h:[[10,10,10,10,10],[10,10,20,10,10],[30,30,30,30,30],[60,60,70,60,60],[60,60,60,60,60]],v:[...Array(5)].map(()=>[10,10,40,80,80])};
+ let F=PRE.h.map(r=>[...r]),sel=[1,1];
+ const V=S.ui.controls($('#cvCtl'),[{id:'m',label:'Maska',value:'sh',options:[['sh','Sobel – horizontální hrana'],['sv','Sobel – vertikální hrana'],['lap','Laplacián h₄'],['avg','průměr (÷ 9)'],['gau','Gauss (÷ 16)']]},{id:'p',label:'Obraz',value:'h',options:[['h','vodorovná hrana (balíček)'],['v','svislá hrana'],['r','náhodný']]}],(v,id)=>{if(id==='p')F=PRE[v.p]?PRE[v.p].map(r=>[...r]):[...Array(5)].map(()=>[...Array(5)].map(()=>Math.round(Math.random()*25)*10));draw()});
+ const m=v=>{const r=Math.round(v*100)/100;return String(r).replace('.',',').replace('-','−')};
+ const tb=(A,o={})=>`<table class="cvt${o.out?' out':''}">${A.map((r,i)=>`<tr>${r.map((v,j)=>{const c=[o.win&&o.win(i,j)?'win':'',o.sel&&o.sel(i,j)?'sel':''].join(' ').trim();
+  return `<td${c?` class="${c}"`:''}${o.out?` data-i="${i}" data-j="${j}" tabindex="0" role="button" aria-label="výsledek ${i+1},${j+1}"`:''}>${o.edit?`<input type="number" data-i="${i}" data-j="${j}" value="${v}" aria-label="pixel ${i+1},${j+1}">`:m(v)}</td>`}).join('')}</tr>`).join('')}</table>`;
+ const res=(h,flip)=>[0,1,2].map(a=>[0,1,2].map(b=>{let t=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)t+=F[a+i][b+j]*(flip?h[2-i][2-j]:h[i][j]);return t/(DV[V.m]||1)}));
+ function draw(){const h=MK[V.m],d=DV[V.m]||1,[a,b]=sel,C=res(h,false),K=res(h,true),P=[0,1,2].map(i=>[0,1,2].map(j=>F[a+i][b+j]*h[i][j]));
+  const inWin=(i,j)=>i>=a&&i<a+3&&j>=b&&j<b+3;
+  $('#cvGrid').innerHTML=`<div class="cvw"><div><b>obraz f (5 × 5)</b>${tb(F,{edit:true,win:inWin})}</div><div class="op">⊗</div><div><b>maska h${d>1?` (÷ ${d})`:''}</b>${tb(h)}</div><div class="op">=</div>
+   <div><b>korelace (3 × 3)</b>${tb(C,{out:true,sel:(i,j)=>i===a&&j===b})}</div><div><b>konvoluce (3 × 3)</b>${tb(K,{sel:(i,j)=>i===a&&j===b})}</div></div>
+   <div class="cvw"><div><b>součiny ve zvýrazněném okně</b>${tb(P,{win:()=>true})}</div></div>`;
   $('#cvGrid').querySelectorAll('input').forEach(e=>e.addEventListener('change',()=>{F[+e.dataset.i][+e.dataset.j]=+e.value||0;draw()}));
-  $('#cvOut').textContent=`korelace: součet ${d>1?'/ '+d+' ':''}= ${nf(sc,2)} · konvoluce (maska otočená o 180°) = ${nf(sv,2)}`+(sc!==sv?' – liší se jen znaménkem':'')}
+  $('#cvGrid').querySelectorAll('.out td').forEach(e=>{const go=()=>{sel=[+e.dataset.i,+e.dataset.j];draw()};e.addEventListener('click',go);e.addEventListener('keydown',x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();go()}})});
+  const sum=P.flat().map(m).join(' + ').replace(/\+ −/g,'− ');
+  $('#cvOut').innerHTML=`Pozice (${a+1}, ${b+1}) výsledku = okno řádků ${a+1}–${a+3} a sloupců ${b+1}–${b+3} obrazu: ${d>1?'(':''}${sum}${d>1?`) / ${d}`:''} = <b>${m(C[a][b])}</b>`+(C[a][b]!==K[a][b]?` · konvoluce (maska otočená o 180°) = <b>${m(K[a][b])}</b>`:' · konvoluce dá totéž (symetrická maska)')}
  draw()}
 /* ---------- Histogram descriptors ---------- */
 {const f=()=>{const h=$('#hdIn').value.split(/[\s,;]+/).filter(x=>x!=='').map(Number).filter(x=>x>=0);const N=h.reduce((a,b)=>a+b,0);if(!N){$('#hdOut').textContent='Zadej aspoň jednu nenulovou četnost.';return}

@@ -45,9 +45,11 @@ canvas.cv,svg.cv{width:100%;height:auto;display:block;border-radius:8px;backgrou
 .g2+.vs,.vs+.g2,.g2+.g2{margin-top:14px}
 .lensG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 22px;align-items:start;margin-top:8px}.lensG>svg{grid-column:span 2;min-width:0}@media(max-width:820px){.lensG>svg{grid-column:auto}}
 #lensStep p{margin:.4em 0}.lu{color:var(--c1);font-weight:700}.lv{color:var(--c4);font-weight:700}.lf{color:var(--sl);font-weight:700}.lg{color:var(--c3);font-weight:700}
-.cvw{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:8px 0}.cvw b{display:block;font-size:13px;margin-bottom:4px}
-.cvt{border-collapse:collapse}.cvt td{border:1px solid var(--line);width:46px;height:34px;text-align:center;font:600 14px/1 Inter,sans-serif;padding:0}
-.cvt input{width:44px;height:32px;min-height:0;border:0;text-align:center;font:600 14px/1 Inter,sans-serif;background:var(--bg);color:var(--ink);padding:0}
+/* matrices of different size share one vertical centre; ⊗ and = sit in the middle (labels above have equal height) */
+.cvw{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}.cvw .op{padding-top:18px}.cvw b{display:block;font-size:13px;margin-bottom:4px}
+.cvt{border-collapse:collapse}.cvw .cvt td.win{background:color-mix(in srgb,var(--acc) 22%,transparent)}.cvw .cvt td.win input{background:color-mix(in srgb,var(--acc) 22%,var(--bg))}.cvw .cvt td.sel{outline:3px solid var(--acc);outline-offset:-3px}.cvw .cvt.out td{cursor:pointer}.cvw .op{font-size:22px;color:var(--mut)}
+.cvw .cvt td{border:1px solid var(--line);width:46px;height:34px;text-align:center;vertical-align:middle;font:600 14px/1 Inter,sans-serif;padding:0;font-variant-numeric:tabular-nums}
+.cvw .cvt input{display:block;box-sizing:border-box;width:100%;height:34px;min-height:0;margin:0;border:0;border-radius:0;text-align:center;font:600 14px/1 Inter,sans-serif;background:var(--bg);color:var(--ink);padding:0;-moz-appearance:textfield;appearance:textfield}.cvw .cvt input::-webkit-inner-spin-button,.cvw .cvt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #fiG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}#fiG figure{margin:0}#fiG figcaption{font-size:13px;color:var(--mut);margin-bottom:4px}#fiG .cv{width:100%;height:auto}
 </style>
 <header id="top" class="band" style="padding-top:0">
@@ -710,9 +712,11 @@ Velikost říká, jak moc je pík nesouměrný, znaménko na kterou stranu.</li>
 <p><b>Pozor na název směru:</b> <b>horizontální (vodorovná) hrana</b> = jas se mění ve <b>svislém</b> směru y → maska s řádky [−1 −2 −1], [0 0 0], [1 2 1]. <b>Vertikální (svislá) hrana</b> = jas se mění ve vodorovném směru x → transponovaná maska (Sobel<sub>x</sub> výše).</p>
 \[h_{horiz}=\begin{bmatrix}-1&-2&-1\\0&0&0\\1&2&1\end{bmatrix}\qquad h_{vert}=\begin{bmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{bmatrix}\]
 <p>Okrajové pixely nemají celé okolí: doplní se nulami, zrcadlením, nebo se vynechají.</p></div>
-<div class="card"><h4>Kalkulačka: výřez 3 × 3 a maska</h4><div id="cvCtl"></div><div id="cvGrid"></div><p class="out" id="cvOut" aria-live="polite"></p>
-<p class="src">Výchozí výřez je příklad z balíčku (vodorovná hrana): korelace se Sobelem pro horizontální hranu dá +200, konvoluce −200.</p></div>
+<div class="card"><h4>Rozměr výsledku</h4><p>Maska 3 × 3 se dá celá přiložit jen tam, kde má pixel všech 8 sousedů. Z obrazu 5 × 5 tak bez doplňování okrajů vznikne výsledek <b>3 × 3</b> (obecně N − 2 na každé straně, tzv. <i>valid</i>). Každá buňka výsledku je jeden součet devíti součinů.</p>
+<p>Když se okraje doplní (nulami, zrcadlením), má výsledek stejný rozměr jako vstup (<i>same</i>).</p></div>
 </div>
+<div class="card" style="margin-top:14px"><h4>Kalkulačka: obraz 5 × 5, maska 3 × 3 → výsledek 3 × 3</h4><div id="cvCtl"></div><div id="cvGrid"></div><p class="out" id="cvOut" aria-live="polite"></p>
+<p class="src">Klikni na buňku výsledku a uvidíš, ze kterého okna 3 × 3 vznikla a jak. Čísla v obraze se dají přepsat. Výchozí obraz je příklad z balíčku (vodorovná hrana): ve středu dá korelace se Sobelem pro horizontální hranu +200, konvoluce −200.</p></div>
 
 <h3 id="harris">Detekce rohů: Harrisův operátor</h3>
 <div class="g2">
