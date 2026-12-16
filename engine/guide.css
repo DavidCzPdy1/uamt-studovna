@@ -98,6 +98,6 @@ html.in-frame{scroll-padding-top:20px}
 html :is(.out,.res,.sim-t,[aria-live]){font-variant-numeric:tabular-nums}
 /* (`html` raises specificity: a subject's own `.out{font:…}` shorthand would otherwise reset it to normal) */
 /* value chip (S.nv): number that changes with a control – subject colour on a light tint, fixed digit width */
-.nv{display:inline-block;font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:5px;padding:0 .28em;line-height:1.25;white-space:pre}
+.nv{display:inline-block;text-align:right;box-sizing:content-box;font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:5px;padding:0 .28em;line-height:1.25;white-space:pre}
 /* a result line with chips: the words are neutral, only the values carry the colour */
 html :is(.out,.res):has(.nv){color:var(--ink);font-weight:500}

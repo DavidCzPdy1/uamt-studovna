@@ -45,7 +45,9 @@ S.num=(v,d=2,o={})=>{if(typeof v!=='number'||!isFinite(v))return S.fmt(v);let r=
  return o.w&&s.length<o.w?'\u2007'.repeat(o.w-s.length)+s:s};
 /* The same number as a value chip for result lines (HTML; assign with innerHTML): every number that changes with a control
    is shown this way, so the eye finds it and it stays at the same place. Never inside canvas/SVG text. */
-S.nv=(v,d=2,o={})=>`<b class="nv">${S.num(v,d,o)}</b>`;
+S.nv=(v,d=2,o={})=>{const t=S.num(v,d,o);return `<b class="nv" style="min-width:${t.length}ch">${t}</b>`};
+/* the box is at least as wide as its characters (in ch, right-aligned): even if a font draws some glyph narrower, the words around stay put */
+S.nvNone=(w=4)=>`<b class="nv" style="min-width:${w}ch">\u2012</b>`;
 /* Live results ([aria-live]) only grow: their height is kept at the largest seen until the width changes,
    so a line that wraps differently does not make the page below jump. */
 (()=>{if(typeof MutationObserver==='undefined')return;const grow=el=>{if(!el||el.id==='toast')return;const h=el.offsetHeight;if(h>160)return;if(h>(+el.dataset.mh||0)){el.dataset.mh=h;el.style.minHeight=h+'px'}};

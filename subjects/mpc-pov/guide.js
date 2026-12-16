@@ -437,7 +437,7 @@ if($('#spxPlot')){const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061
   let c50=null;for(let i=1;i<21;i++)if(I[i-1]<.5&&I[i]>=.5){c50=i-.5+(.5-I[i-1])/(I[i]-I[i-1]);break}
   P.update({h:220,x:{label:'pixel [px]',min:4,max:16},y:{label:'jas [–]',min:-.1,max:1.1},series:[{data:xs.map(i=>[i+.5,I[i]]),c:1,step:false},{data:D.map((v,i)=>[i+1,v]),c:3,dash:'dot',label:'derivace'}],
    marks:xs.map(i=>({x:i+.5,y:I[i],shape:'dot',c:1})),lines:[{x:V.e,c:2,label:'skutečná'},{x:par,c:4}]});
-  $('#spxOut').innerHTML=`celý pixel: ${nv(p0,0,{w:5})} (chyba ${nv(Math.abs(p0-V.e),2,{w:4})} px) · parabola: ${nv(par,2,{w:5})} (chyba ${nv(Math.abs(par-V.e),2,{w:4})}) · 50 % jasu: ${c50==null?'\u2007\u2007–\u2007\u2007 (chyba \u2007\u2007–\u2007)':nv(c50,2,{w:5})+' (chyba '+nv(Math.abs(c50-V.e),2,{w:4})+')'}`}
+  $('#spxOut').innerHTML=`celý pixel: ${nv(p0,0,{w:5})} (chyba ${nv(Math.abs(p0-V.e),2,{w:4})} px) · parabola: ${nv(par,2,{w:5})} (chyba ${nv(Math.abs(par-V.e),2,{w:4})}) · 50 % jasu: ${c50==null?S.nvNone(5)+' (chyba '+S.nvNone(4)+')':nv(c50,2,{w:5})+' (chyba '+nv(Math.abs(c50-V.e),2,{w:4})+')'}`}
  draw()}
 /* ---------- Two-pass labelling ---------- */
 if($('#lbSv')){const sv=$('#lbSv'),C=12,R=8,c=26,ox=8,oy=8;
