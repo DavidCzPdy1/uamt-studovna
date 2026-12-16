@@ -7,7 +7,7 @@ cardTopics:{hledani:'Prohledávání',meta:'Metaheuristiky',site:'Neuronové sí
 cards:[
  ['hledani',1,'Kdy existuje otevřený eulerovský tah?','Když jsou v souvislém grafu právě dva uzly lichého stupně. V jednom začíná, ve druhém končí.'],
  ['hledani',0,'Euler, nebo Hamilton: co prochází hrany?','Euler hrany (snadné), Hamilton uzly (NP-úplné).'],
- ['hledani',0,'Co znamená NP-úplné?','Řešení se snadno ověří, ale nikdo nezná rychlý postup, jak ho vždy najít.'],
+ ['hledani',0,'Co znamená NP-úplné?','Řešení se dá ověřit v polynomiálním čase, ale polynomiální algoritmus, který ho vždy najde, není znám. Každou úlohu z NP lze na ni převést.'],
  ['hledani',0,'Co je kostra grafu?','Podgraf se všemi uzly, který je souvislý a nemá kružnice. Má n − 1 hran.'],
  ['hledani',0,'Kolik hran a hamiltonovských kružnic má Kₙ?','n(n − 1)/2 hran a (n − 1)!/2 kružnic.'],
  ['hledani',1,'Co si pamatuje BFS a co IDS?','BFS celé patro, O(b^d). IDS jen aktuální větev, lineárně v hloubce.'],
@@ -270,7 +270,7 @@ if($('#nW')){const f=(v,d=2)=>{const s=String(+(+v).toFixed(d));return s.replace
  const clip=()=>{const c=[[lo,lo],[hi,lo],[hi,hi],[lo,hi]],o=[];c.forEach((p,i)=>{const n=c[(i+1)%4],a=z(...p),b=z(...n);if(a>=0)o.push(p);if((a>=0)!==(b>=0)){const t=a/(a-b);o.push([p[0]+t*(n[0]-p[0]),p[1]+t*(n[1]-p[1])])}});return o};
  const edge=()=>{const c=[[lo,lo],[hi,lo],[hi,hi],[lo,hi]],o=[];c.forEach((p,i)=>{const n=c[(i+1)%4],a=z(...p),b=z(...n);if((a>=0)!==(b>=0)){const t=a/(a-b);o.push([p[0]+t*(n[0]-p[0]),p[1]+t*(n[1]-p[1])])}});return o};
  let G=null;const spec={world:[0,1,0,1],alt:'Body, dělicí přímka a vybarvená oblast s výstupem 1',draw(g){G=g;const st=hi-lo>3?1:.5,A=clip(),E=edge();
-  if(A.length>2){g.ctx.globalAlpha=.18;g.poly(A,{fill:'c6',stroke:false});g.ctx.globalAlpha=1}g.grid(st);g.line(lo,0,hi,0,{c:'mut',w:1});g.line(0,lo,0,hi,{c:'mut',w:1});
+  if(A.length>2)g.poly(A,{fill:'c6',stroke:false,alpha:.18});g.grid(st);g.line(lo,0,hi,0,{c:'mut',w:1});g.line(0,lo,0,hi,{c:'mut',w:1});
   for(let v=Math.ceil(lo/st)*st+st;v<hi-1e-9;v+=st){g.text(v,0,f(v),{c:'mut',size:11,align:'center',dy:10});if(Math.abs(v)>1e-9)g.text(0,v,f(v),{c:'mut',size:11,align:'right',dx:-5})}
   g.text(hi,0,'x₁',{c:'mut',size:13,align:'right',dx:-4,dy:-10});g.text(0,hi,'x₂',{c:'mut',size:13,dx:6,dy:10});
   if(E.length===2)g.line(...E[0],...E[1],{c:'acc',w:3});
@@ -300,6 +300,53 @@ if($('#adaW')){const D=[[1,1,0],[2,1,0],[1,2,0],[2.5,2,0],[3,1,0],[4,4,1],[5,3,1
  const step=()=>{const p=D[i],n=net(p),t=tg(p),e=t-n,d=A.p.eta*e,ok=!bad(p);w=[w[0]+d*p[0],w[1]+d*p[1]];b+=d;msg=`Bod (${fmt(p[0])}; ${fmt(p[1])}), t = ${fmt(t)}: net = ${fmt(n)}, chyba t − net = ${fmt(e)}. Bod byl zařazen ${ok?'<b>správně</b>, váhy se přesto upraví':'<b>špatně</b>, váhy se upraví'} o η · chyba · vstup.`;i=(i+1)%D.length;if(!i)ep++};
  const row=btnRow($('#adaW'),[['s','Další bod'],['e','Celá epocha'],['t','20 epoch'],['r','Znovu']],A.side);hd=statLine(null,A.side);const o=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Plné body = třída 1 (t = +1), prázdné = třída 0 (t = −1), červený okraj = špatně zařazený, kroužek = naposledy zpracovaný bod.';
  row.onclick=x=>{const k=x.target.closest('button')?.dataset.k;if(!k)return;if(k==='r')reset();else if(k==='s')step();else{const e0=ep+(k==='t'?20:1);while(ep<e0)step();msg=`Dokončena epocha ${ep}. Chyba klesá stále pomaleji a ustálí se, na nulu se nedostane: přímka nemůže dát všem bodům přesně −1 nebo +1.`}A.paint();o.innerHTML=msg};A.paint();o.innerHTML=msg}
+
+/* backpropagation on the 2-2-1 example (x1, x2 → h → y*): forward values above the edges, gradients below, one stage per click */
+if($('#bpW')){const X=[.5,1],P0={w1:.6,w2:-.2,b:.3,v:.5,c:.1},sg=z=>1/(1+Math.exp(-z));let P,k,it,V,hist,bpSt=null,bpTx=null;
+ const N={x1:[1,3.9],x2:[1,2.5],b1:[1,1.1],h:[4.6,2.5],b2:[4.6,.6],o:[8,2.5]};
+ const reset=()=>{P={...P0};k=0;it=1;V={};hist=[]};reset();
+ const STAGES=['start','zh','h','zo','y','E','do','gvc','dh','gw','upd'];
+ const calc=t=>{const y=A.p.t,eta=A.p.eta;
+  if(t==='zh')V.zh=P.w1*X[0]+P.w2*X[1]+P.b;if(t==='h')V.h=sg(V.zh);if(t==='zo')V.zo=P.v*V.h+P.c;if(t==='y')V.y=sg(V.zo);if(t==='E')V.E=.5*(V.y-y)**2;
+  if(t==='do')V.do=(V.y-y)*V.y*(1-V.y);if(t==='gvc'){V.gv=V.do*V.h;V.gc=V.do}if(t==='dh')V.dh=V.do*P.v*V.h*(1-V.h);if(t==='gw'){V.gw1=V.dh*X[0];V.gw2=V.dh*X[1];V.gb=V.dh}
+  if(t==='upd'){V.old={...P};P={w1:P.w1-eta*V.gw1,w2:P.w2-eta*V.gw2,b:P.b-eta*V.gb,v:P.v-eta*V.gv,c:P.c-eta*V.gc};hist.push(V.E)}};
+ const has=t=>STAGES.indexOf(t)<=k;
+ const A=S.sim($('#bpW'),{world:[0,10,0,5],side:true,controls:[{id:'t',label:'požadovaný výstup y',min:0,max:1,step:.1,value:0},{id:'eta',label:'rychlost učení η',min:.1,max:3,step:.1,value:1}],
+  onControl(){reset()},
+  draw(g,s,p){const st=STAGES[k],hot=(...a)=>a.includes(st);
+   const edge=(a,b,lab,val,grad,on,gon)=>{const [x1,y1]=N[a],[x2,y2]=N[b],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),u=[dx/L,dy/L],r=.42;
+    g.arrow(x1+u[0]*r,y1+u[1]*r,x2-u[0]*r,y2-u[1]*r,{c:on||gon?'acc':'mut',w:on||gon?3:1.6});
+    const mx=x1+dx*.45,my=y1+dy*.45;g.text(mx,my,lab,{c:'ink',bold:true,size:13,align:'center',dy:-14});
+    if(val!=null)g.text(mx,my,val,{c:'acc2',size:12,align:'center',dy:2});if(grad!=null)g.text(mx,my,grad,{c:'c2',size:12,align:'center',dy:17})};
+   const node=(n,t,sub,on)=>{const [x,y]=N[n];g.circle(x,y,.42,{c:on?'acc':'ink',fill:'pan',w:on?3:1.8});g.text(x,y,t,{c:'ink',bold:true,align:'center',size:14});if(sub)g.text(x,y-.42,sub,{c:'mut',size:12,align:'center',dy:12})};
+   const f=v=>v==null?null:F(v,4);
+   edge('x1','h',`w₁ = ${F(P.w1,4)}`,has('zh')?`${F(X[0])}·w₁`:null,has('gw')?`∂E/∂w₁ = ${f(V.gw1)}`:null,hot('zh'),hot('gw','upd'));
+   edge('x2','h',`w₂ = ${F(P.w2,4)}`,has('zh')?`${F(X[1])}·w₂`:null,has('gw')?`∂E/∂w₂ = ${f(V.gw2)}`:null,hot('zh'),hot('gw','upd'));
+   edge('b1','h',`b = ${F(P.b,4)}`,null,has('gw')?`∂E/∂b = ${f(V.gb)}`:null,hot('zh'),hot('gw','upd'));
+   edge('h','o',`v = ${F(P.v,4)}`,has('zo')?`h·v`:null,has('gvc')?`∂E/∂v = ${f(V.gv)}`:null,hot('zo'),hot('gvc','dh','upd'));
+   edge('b2','o',`c = ${F(P.c,4)}`,null,has('gvc')?`∂E/∂c = ${f(V.gc)}`:null,hot('zo'),hot('gvc','upd'));
+   node('x1',`x₁ = ${F(X[0])}`,null,false);node('x2',`x₂ = ${F(X[1])}`,null,false);node('b1','1',null,false);node('b2','1',null,false);
+   node('h','h',has('h')?`z = ${f(V.zh)}, h = ${f(V.h)}`:has('zh')?`z = ${f(V.zh)}`:null,hot('zh','h','dh'));
+   node('o','y*',has('y')?`z = ${f(V.zo)}, y* = ${f(V.y)}`:has('zo')?`z = ${f(V.zo)}`:null,hot('zo','y','do'));
+   if(has('dh'))g.text(N.h[0],N.h[1]+.42,`δₕ = ${f(V.dh)}`,{c:'c2',bold:true,size:13,align:'center',dy:-12});
+   if(has('do'))g.text(N.o[0],N.o[1]+.42,`δₒ = ${f(V.do)}`,{c:'c2',bold:true,size:13,align:'center',dy:-12});
+   if(has('E'))g.text(9.95,N.o[1],`E = ${f(V.E)}`,{c:hot('E')?'acc':'ink',bold:true,size:13,align:'right',dy:-40});
+   const T=[`Iterace ${it}. Parametry jsou na hranách, vstupy x₁ = 0,5 a x₂ = 1, požadovaný výstup y = ${F(p.t)}. Začni dopředným průchodem.`,
+    `Součet skrytého neuronu: z = w₁x₁ + w₂x₂ + b = ${F(P.w1,4)}·0,5 + ${F(P.w2,4)}·1 + ${F(P.b,4)} = <b>${f(V.zh)}</b>`,
+    `Výstup skrytého neuronu: h = σ(z) = σ(${f(V.zh)}) = <b>${f(V.h)}</b>`,
+    `Součet výstupního neuronu: z = v·h + c = ${F(P.v,4)}·${f(V.h)} + ${F(P.c,4)} = <b>${f(V.zo)}</b>`,
+    `Výstup sítě: y* = σ(${f(V.zo)}) = <b>${f(V.y)}</b>. Dopředný průchod je hotový.`,
+    `Chyba: E = ½(y* − y)² = ½(${f(V.y)} − ${F(p.t)})² = <b>${f(V.E)}</b>. Teď zpětný průchod.`,
+    `Chyba výstupního neuronu: δₒ = (y* − y) · y*(1 − y*) = ${f(V.y-p.t)} · ${f(V.y*(1-V.y))} = <b>${f(V.do)}</b>`,
+    `Gradienty vah do výstupu: ∂E/∂v = δₒ · h = <b>${f(V.gv)}</b>, ∂E/∂c = δₒ · 1 = <b>${f(V.gc)}</b>`,
+    `Chyba se vrací přes váhu v: δₕ = δₒ · v · h(1 − h) = ${f(V.do)} · ${F(P.v,4)} · ${f(V.h*(1-V.h))} = <b>${f(V.dh)}</b>. Použije se <b>původní</b> v.`,
+    `Gradienty vah do skrytého neuronu: ∂E/∂w₁ = δₕ·x₁ = <b>${f(V.gw1)}</b>, ∂E/∂w₂ = δₕ·x₂ = <b>${f(V.gw2)}</b>, ∂E/∂b = δₕ = <b>${f(V.gb)}</b>`,
+    V.old?`Úprava všech parametrů najednou: w ← w − η·∂E/∂w (η = ${F(p.eta)}). Např. v: ${F(V.old.v,4)} − ${F(p.eta)}·${f(V.gv)} = <b>${F(P.v,4)}</b>, w₁: ${F(V.old.w1,4)} → <b>${F(P.w1,4)}</b>.`:''][k];
+   if(bpTx)bpTx.innerHTML=T;if(bpSt)bpSt.innerHTML=`<b>Krok ${k} z ${STAGES.length-1}</b>`+(hist.length?` · E po iteracích: ${hist.map(e=>F(e,4)).join(' → ')}`:'')}});
+ const row=btnRow($('#bpW'),[['s','Další krok'],['i','Celá iterace'],['r','Znovu']],A.side);bpSt=statLine(null,A.side);bpTx=statLine(null,A.side);
+ statLine(null,A.side,'mut').innerHTML='Modře hodnoty dopředného průchodu, červeně gradienty zpětného. Zvýrazněné hrany a uzly se právě počítají. Když změníš y nebo η, výpočet začne znovu.';
+ const next=()=>{if(k===STAGES.length-1){k=0;it++;V={}}else{k++;calc(STAGES[k])}};
+ row.onclick=e=>{const t=e.target.closest('button')?.dataset.k;if(!t)return;if(t==='r')reset();else if(t==='s')next();else{if(k===STAGES.length-1)next();while(k<STAGES.length-1)next()}A.paint()};A.paint()}
 
 /* ===== k-means and k-NN in 2D ===== */
 if($('#kmW')){const r0=rng(5),PTS=[];for(const [cx,cy] of [[1.5,1.5],[4.5,2],[3,4.6]])for(let i=0;i<12;i++)PTS.push([cx+gauss(r0)*.55,cy+gauss(r0)*.55]);

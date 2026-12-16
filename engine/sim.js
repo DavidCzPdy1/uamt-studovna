@@ -14,7 +14,7 @@
        right pane, append own buttons and status text there (good for square worlds, which would leave the sides empty)
      Without step = static drawing, redrawn whenever a control changes.
      g (world coordinates, y up): line, poly, circle, rect, arrow, text, frame, spring, ground, grid, dot
-       style: {c:'ink'|'mut'|'acc'|'acc2'|'c1'…'c6'|'x'|'y'|'z', w:width, fill, dash:[…], size, align}
+       style: {c:'ink'|'mut'|'acc'|'acc2'|'c1'…'c6'|'x'|'y'|'z', w:width, fill, dash:[…], size, align, alpha:0–1 (opacity)}
 
    Studovna.view3d(el, spec) – 3D view rotated by mouse / finger (z axis up)
      spec = { controls, draw(g, p, state, t), init, step (optional animation), view:{az, el, zoom, dist (perspective)},
@@ -95,7 +95,7 @@ function core(host,spec,mode){host.classList.add('sim');if(mode==='3d')host.clas
 S.sim=(host,spec)=>{spec.world=spec.world||[-1,1,-1,1];const A=core(host,spec,'2d'),ctx=A.ctx;
  const view=()=>{const [x0,x1,y0,y1]=spec.world,k=Math.min(A.W/(x1-x0),A.H/(y1-y0)),ox=(A.W-(x1-x0)*k)/2,oy=(A.H-(y1-y0)*k)/2;return {k,X:x=>ox+(x-x0)*k,Y:y=>A.H-oy-(y-y0)*k}};
  let V=null;
- const sty=(o={})=>{ctx.strokeStyle=col(o.c);ctx.fillStyle=o.fill===true?col(o.c):o.fill?col(o.fill):'transparent';ctx.lineWidth=o.w||2;ctx.setLineDash(o.dash||[]);ctx.lineJoin='round';ctx.lineCap='round'};
+ const sty=(o={})=>{ctx.globalAlpha=o.alpha!=null?o.alpha:1;ctx.strokeStyle=col(o.c);ctx.fillStyle=o.fill===true?col(o.c):o.fill?col(o.fill):'transparent';ctx.lineWidth=o.w||2;ctx.setLineDash(o.dash||[]);ctx.lineJoin='round';ctx.lineCap='round'};
  const g={
   get k(){return V.k},px:x=>V.X(x),py:y=>V.Y(y),ctx,
   line(x1,y1,x2,y2,o){sty(o);ctx.beginPath();ctx.moveTo(V.X(x1),V.Y(y1));ctx.lineTo(V.X(x2),V.Y(y2));ctx.stroke()},
