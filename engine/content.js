@@ -38,9 +38,10 @@ D.addEventListener('studovna:theme',()=>{cCache={}});
 /* ---------- numbers in Czech format ---------- */
 /* Stable numbers for live results: always d decimals, Czech comma, true minus, never "−0".
    o.sign:true → explicit "+" for positive values (for quantities that are naturally ±, e.g. an error or an angle);
-   o.w → pad to at least w characters with figure spaces, so the text after the number does not move. */
+   o.w → pad to at least w characters with figure spaces, so the text after the number does not move.
+   Thousands are grouped only from 10 000, with a figure space (as wide as a digit), so padding stays exact. */
 S.num=(v,d=2,o={})=>{if(typeof v!=='number'||!isFinite(v))return S.fmt(v);let r=+v.toFixed(d);if(Object.is(r,-0)||r===0)r=0;
- let s=Math.abs(r).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});s=(r<0?'−':o.sign&&r>0?'+':o.sign?'\u2007':'')+s;
+ let s=Math.abs(r).toFixed(d).replace('.',',');const [ip,fp]=s.split(',');s=(ip.length>4?ip.replace(/\B(?=(\d{3})+(?!\d))/g,'\u2007'):ip)+(fp!=null?','+fp:'');s=(r<0?'−':o.sign&&r>0?'+':o.sign?'\u2007':'')+s;
  return o.w&&s.length<o.w?'\u2007'.repeat(o.w-s.length)+s:s};
 /* Live results ([aria-live]) only grow: their height is kept at the largest seen until the width changes,
    so a line that wraps differently does not make the page below jump. */

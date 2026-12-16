@@ -95,4 +95,5 @@ html.in-frame nav.sec{display:none}
 html.in-frame{scroll-padding-top:20px}
 
 /* results that change while you drag a slider: digits of equal width */
-.out,.res,.sim-t,[aria-live]{font-variant-numeric:tabular-nums}
+html :is(.out,.res,.sim-t,[aria-live]){font-variant-numeric:tabular-nums}
+/* (`html` raises specificity: a subject's own `.out{font:…}` shorthand would otherwise reset it to normal) */

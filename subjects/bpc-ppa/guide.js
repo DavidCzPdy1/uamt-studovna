@@ -311,7 +311,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
   const mz=v.mz;let info,mark=[];
   if(mz>=Mk){info=`Zátěž je větší než moment zvratu – motor se nerozběhne (n_s = ${nf(ns,0)} ot/min).`}
   else{const r=Mk/Math.max(mz,1e-6),s=mz<1e-6?0:sk*(r-Math.sqrt(r*r-1)),n=ns*(1-s);mark=[{x:n,y:mz,shape:'o',c:1,label:'pracovní bod'}];
-   info=`n_s = 60 · ${f} / ${p} = ${nf(ns,0)} ot/min, pracovní bod n ≈ ${nf(n,0,{w:5})} ot/min, skluz s ≈ ${nf(s*100,1,{w:4})} %.`}
+   info=`n_s = 60 · ${nf(+f,0,{w:3})} / ${nf(+p,0)} = ${nf(ns,0,{w:5})} ot/min, pracovní bod n ≈ ${nf(n,0,{w:5})} ot/min, skluz s ≈ ${nf(s*100,1,{w:4})} %.`}
   const spec={h:230,x:{label:'n [ot/min]',min:0,max:nmax*1.05},y:{label:'M / M_k [–]',min:0,max:1.3},series:[{data:pts,c:1,label:'moment motoru'},{data:[[0,mz],[nmax,mz]],c:3,dash:'dash',label:'zátěž'}],lines:[{x:ns,c:2,label:'n_s'}],marks:mark,legend:true};
   P?P.update(spec):(P=S.plot($('#imPlot'),spec));$('#imOut').textContent=info};draw();D.addEventListener('studovna:theme',draw)}}
 
@@ -447,7 +447,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
  const draw=()=>{const o=PL[v.pl],{Y,U}=sim(o,v.kp,v.ki,v.kd,v.aw);const ymax=Math.max(...Y.map(p=>p[1]));
   const spec={h:250,x:{label:'t [s]',min:0,max:240},y:{label:'y [°C], u [%]',min:0,max:105},series:[{data:Y,c:1,label:'teplota y'},{data:U,c:3,thin:true,label:'akční zásah u'}],lines:[{y:40,c:2,label:'w = 40 °C'}],legend:true};
   P?P.update(spec):(P=S.plot($('#pidPlot'),spec));const yEnd=Y[Y.length-1][1];
-  $('#pidOut').innerHTML=`Maximum ${nf(ymax,1,{w:4})} °C (překmit ${nf(Math.max(0,(ymax-40)/20*100),1,{w:4})} % skoku), na konci ${nf(yEnd,2,{w:5})} °C, odchylka ${nf(40-yEnd,2,{sign:true})} °C.`+(v.ki===0?' Bez I složky zůstává trvalá odchylka.':'')};
+  $('#pidOut').innerHTML=`Maximum ${nf(ymax,1,{w:4})} °C (překmit ${nf(Math.max(0,(ymax-40)/20*100),1,{w:4})} % skoku), na konci ${nf(yEnd,2,{w:5})} °C, odchylka ${nf(40-yEnd,2,{sign:true,w:6})} °C.`+(v.ki===0?' Bez I složky zůstává trvalá odchylka.':'')};
  /* ZN from the step response of the plant (tangent at the inflection point) */
  on('pidZN','click',()=>{const o=PL[v.pl],dt=0.01;let x1=0,x2=0,best=0,tb=0,yb=0;const dn=Math.round(o.d/dt),buf=new Array(dn+1).fill(0);
   for(let k=0;k<40000;k++){buf.push(1);const ud=buf.shift();const y0=o.T.length>1?x2:x1;x1+=dt*(ud-x1)/o.T[0];if(o.T.length>1)x2+=dt*(x1-x2)/o.T[1];const y=o.T.length>1?x2:x1,s=(y-y0)/dt;if(s>best){best=s;tb=k*dt;yb=y}}
