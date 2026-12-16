@@ -1,0 +1,34 @@
+# Labels a new issue by the type chosen in the report form (.github/ISSUE_TEMPLATE/report.yml).
+# Reporters cannot set labels themselves; this runs with the repository's token, so it works for anyone.
+name: Label reported issues
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body || '';
+            const m = body.match(/###\s*Co hlásíš\?\s*\n+\s*([^\n]+)/);
+            if (!m) return;
+            const types = [
+              [/Chyba/, 'bug', 'd73a4a', 'Něco nefunguje'],
+              [/Oprava obsahu/, 'content', '0e8a16', 'Oprava vzorce, textu nebo odpovědi'],
+              [/Nápad/, 'feature', 'a2eeef', 'Nápad nebo vylepšení'],
+              [/Ostatní/, 'other', 'cfd3d7', 'Ostatní hlášení'],
+            ];
+            const hit = types.find(([re]) => re.test(m[1]));
+            if (!hit) return;
+            const [, name, color, description] = hit;
+            try {
+              await github.rest.issues.getLabel({ ...context.repo, name });
+            } catch (e) {
+              if (e.status !== 404) throw e;
+              await github.rest.issues.createLabel({ ...context.repo, name, color, description });
+            }
+            await github.rest.issues.addLabels({ ...context.repo, issue_number: context.issue.number, labels: [name] });

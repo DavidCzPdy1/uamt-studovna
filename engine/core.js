@@ -113,9 +113,10 @@ S.issueUrl=()=>{let w=window;const f=document.querySelector('iframe[role=tabpane
   where=[kind+(path.length?'':' › úvod'),...path.map(x=>x.t)].join(' › ')}
  const web=/^https?:$/.test(L.protocol)&&!/^(localhost|127\.|\[::1\])/.test(L.hostname),link=(web?L.origin+L.pathname:(m?m[1]:L.pathname))+L.search+anchor;
  const last=where.split(' › ').filter(x=>x!=='úvod').pop().replace(/ › úvod$/,''),title=(code?'['+code+'] ':'')+cut(last,70)+': ';
- const body=(subj?`**Předmět:** ${subj}\n`:'')+`**Kde:** ${where}\n`+(lines.length?lines.join('\n')+'\n':'')+`**Odkaz:** ${link}\n\n**Co je špatně:**\n\n\n**Jak by to mělo být:**\n`;
- return S.repo+'/issues/new?'+new URLSearchParams({title,body})};
-S.issueLinks=(r=document)=>r.querySelectorAll('[data-issue-link]').forEach(a=>{a.href=S.repo+'/issues/new';a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=ISS;
+ /* the form .github/ISSUE_TEMPLATE/report.yml: fields are prefilled by their id; the type stays empty on purpose (required, the reporter picks it) */
+ const ctx=(subj?`**Předmět:** ${subj}\n`:'')+`**Kde:** ${where}\n`+(lines.length?lines.join('\n')+'\n':'')+`**Odkaz:** ${link}`;
+ return S.repo+'/issues/new?'+new URLSearchParams({template:'report.yml',title,where:ctx})};
+S.issueLinks=(r=document)=>r.querySelectorAll('[data-issue-link]').forEach(a=>{a.href=S.repo+'/issues/new?template=report.yml';a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=ISS;
  a.setAttribute('aria-label','Nahlásit chybu nebo nápad (GitHub issue)');a.title='Nahlásit chybu nebo nápad (GitHub issue)';
  /* filled in at the last moment, so it describes what is on screen now (also for middle click and the context menu) */
  const up=()=>{try{a.href=S.issueUrl()}catch(e){}};['pointerdown','focus','click'].forEach(ev=>a.addEventListener(ev,up))});

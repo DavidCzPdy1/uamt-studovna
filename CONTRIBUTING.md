@@ -2,7 +2,7 @@
 
 Hotový vzor se vším, co studovna umí, je `subjects/mpc-aup/`. Když si nevíš rady, podívej se, jak je to udělané tam.
 
-Chybu nebo nápad nemusíš opravovat sám: tlačítko s bublinou a vykřičníkem (vedle ikony GitHubu) otevře nové issue, ve kterém je už vyplněná stránka a kapitola (v drillu otázka), na kterou se zrovna díváš. Stačí dopsat, co je špatně.
+Chybu nebo nápad nemusíš opravovat sám: tlačítko s bublinou a vykřičníkem (vedle ikony GitHubu) otevře na GitHubu formulář, ve kterém je už vyplněná stránka a kapitola (v drillu otázka), na kterou se zrovna díváš. Stačí vybrat, co hlásíš (chyba, oprava obsahu, nápad, ostatní), a dopsat, co je špatně – štítek se podle typu přidá sám (`.github/workflows/label-issue.yml`).
 
 ## Jazyk projektu
 

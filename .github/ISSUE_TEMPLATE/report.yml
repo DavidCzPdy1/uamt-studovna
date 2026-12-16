@@ -1,0 +1,33 @@
+name: Nahlásit chybu nebo nápad
+description: Chyba, oprava obsahu, nápad nebo cokoli jiného ke studovně.
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Co hlásíš?
+      description: Podle toho se hlášení samo označí štítkem.
+      options:
+        - "🐞 Chyba – něco nefunguje (ukázka, drill, stránka)"
+        - "✏️ Oprava obsahu – vzorec, text, odpověď v drillu"
+        - "💡 Nápad / vylepšení"
+        - "💬 Ostatní"
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Kde
+      description: Vyplní se samo, když hlášení otevřeš tlačítkem s bublinou na stránce studovny. Jinak napiš předmět a kapitolu, nebo otázku z drillu.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Co je špatně
+      description: Co jsi čekal/a a co se stalo. U interaktivní ukázky napiš i nastavení.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Jak by to mělo být

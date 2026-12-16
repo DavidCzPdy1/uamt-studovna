@@ -1,0 +1,2 @@
+# every report goes through the form, so it always has a type (and gets a label)
+blank_issues_enabled: false
