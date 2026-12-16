@@ -29,8 +29,10 @@ const S=window.Studovna,D=document,fmt=S.fmt;
 
 /* ---------- controls ---------- */
 S.ui=S.ui||{};
-S.ui.controls=(host,defs,onChange)=>{const v={};host.classList.add('sim-ctl');host.replaceChildren();
- for(const d of defs){const lab=D.createElement('label');v[d.id]=d.value;
+/* a control with when:(values)=>bool is shown only while it applies (e.g. a threshold slider only for the manual method) */
+S.ui.controls=(host,defs,onChange0)=>{const v={},labs=[];host.classList.add('sim-ctl');host.replaceChildren();
+ const vis=()=>{for(const [d,l] of labs)if(d.when)l.style.display=d.when(v)?'':'none'},onChange=(vv,id)=>{vis();onChange0&&onChange0(vv,id)};
+ for(const d of defs){const lab=D.createElement('label');labs.push([d,lab]);v[d.id]=d.value;
   if(d.options){lab.innerHTML=`<span>${d.label}</span>`;const s=D.createElement('select');s.innerHTML=d.options.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');s.value=d.value;
    s.addEventListener('change',()=>{const o=d.options.find(x=>String(x[0])===s.value);v[d.id]=o?o[0]:s.value;onChange&&onChange(v,d.id)});lab.appendChild(s)}
   else if(d.type==='check'){lab.className='chk';const c=D.createElement('input');c.type='checkbox';c.checked=!!d.value;lab.append(c);lab.insertAdjacentHTML('beforeend',`<span>${d.label}</span>`);
@@ -39,7 +41,7 @@ S.ui.controls=(host,defs,onChange)=>{const v={};host.classList.add('sim-ctl');ho
    const out=lab.querySelector('output'),show=()=>out.textContent=fmt(v[d.id],d.digits||3)+(d.unit?' '+d.unit:'');show();
    r.addEventListener('input',()=>{v[d.id]=+r.value;show();onChange&&onChange(v,d.id)});lab.appendChild(r)}
   host.appendChild(lab)}
- S.typeset&&S.typeset(host);return v};
+ vis();S.typeset&&S.typeset(host);return v};
 
 /* ---------- shared core: canvas, loop, buttons ---------- */
 const col=n=>S.color(n==='x'?'ax-x':n==='y'?'ax-y':n==='z'?'ax-z':n||'ink');

@@ -389,8 +389,8 @@ if($('#fiIn')){
  draw()}
 /* ---------- Threshold / Otsu ---------- */
 if($('#thIn')){const W=128,H=96;
- const V=S.ui.controls($('#thCtl'),[{id:'m',label:'Metoda',value:'otsu',options:[['man','ruční práh'],['otsu','Otsu'],['pct','procentní'],['ad','adaptivní (lokální průměr)']]},{id:'t',label:'Práh T (ruční)',min:0,max:255,step:1,value:120,digits:3},
-  {id:'p',label:'Plocha objektu (procentní)',min:5,max:60,step:1,value:25,unit:'%',digits:3},{id:'g',label:'Nerovnoměrné osvětlení',type:'check',value:false},{id:'n',label:'Šum σ',min:0,max:.15,step:.01,value:.05,digits:2}],()=>draw());
+ const V=S.ui.controls($('#thCtl'),[{id:'m',label:'Metoda',value:'otsu',options:[['man','ruční práh'],['otsu','Otsu'],['pct','procentní'],['ad','adaptivní (lokální průměr)']]},{id:'t',label:'Práh T',min:0,max:255,step:1,value:120,digits:3,when:v=>v.m==='man'},
+  {id:'p',label:'Plocha objektu',min:5,max:60,step:1,value:25,unit:'%',digits:3,when:v=>v.m==='pct'},{id:'g',label:'Nerovnoměrné osvětlení',type:'check',value:false},{id:'n',label:'Šum σ',min:0,max:.15,step:.01,value:.05,digits:2}],()=>draw());
  const P=S.plot($('#thPlot'),{h:200,x:{label:'jas [0–255]',min:0,max:255},y:{label:'četnost [–]',min:0},series:[]});
  function draw(){const r=rng(5),g=gn(r);
   let nObj=0;const im=IMG.make(W,H,(x,y)=>{let o=((x-36)**2+(y-40)**2<17**2)||(x>70&&x<112&&y>22&&y<48)||(x>62&&x<104&&y>60&&y<84&&(x-62)<(y-60)*1.7);if(o)nObj++;let v=o?.62:.32;
@@ -404,7 +404,7 @@ if($('#thIn')){const W=128,H=96;
   else out=IMG.map(im,v=>Math.round(v*255)>T?1:0);
   IMG.draw($('#thIn'),im);IMG.draw($('#thOut'),out);
   const hm=Math.max(...h),bm=Math.max(...sb.map(p=>p[1]));
-  P.update({h:200,x:{label:'jas [0–255]',min:0,max:255},y:{label:'četnost [–]',min:0,max:hm*1.08},series:[{data:h.map((v,i)=>[i,v]),c:1,step:true,area:true},{data:sb.map(([t,v])=>[t,v/bm*hm]),c:6,thin:true}],lines:T==null?[]:[{x:T,c:2,label:'T'}]});
+  P.update({h:200,x:{label:'jas [0–255]',min:0,max:255},y:{label:'četnost [–]',min:0,max:hm*1.08},legend:true,series:[{data:h.map((v,i)=>[i,v]),c:1,step:true,area:true,label:'histogram (počet pixelů s daným jasem)'},{data:sb.map(([t,v])=>[t,v/bm*hm]),c:6,thin:true,label:'rozptyl mezi třídami pro každý práh T (Otsu, v měřítku) – jeho maximum je Otsuův práh'}],marks:[{x:bT,y:hm,c:6,shape:'dot',size:5}],lines:T==null?[]:[{x:T,c:2,label:'T'}]});
   const obj=out.a.reduce((a,b)=>a+b,0)/N;$('#thOut2').textContent=`${lbl} · objekt ${nf(100*obj,0)} % plochy (skutečně ${nf(100*nObj/N,0)} %)`}
  draw()}
 /* ---------- Scale ---------- */
