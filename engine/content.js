@@ -36,6 +36,17 @@ S.color=name=>{if(cCache[name])return cCache[name];
 D.addEventListener('studovna:theme',()=>{cCache={}});
 
 /* ---------- numbers in Czech format ---------- */
+/* Stable numbers for live results: always d decimals, Czech comma, true minus, never "−0".
+   o.sign:true → explicit "+" for positive values (for quantities that are naturally ±, e.g. an error or an angle);
+   o.w → pad to at least w characters with figure spaces, so the text after the number does not move. */
+S.num=(v,d=2,o={})=>{if(typeof v!=='number'||!isFinite(v))return S.fmt(v);let r=+v.toFixed(d);if(Object.is(r,-0)||r===0)r=0;
+ let s=Math.abs(r).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});s=(r<0?'−':o.sign&&r>0?'+':o.sign?'\u2007':'')+s;
+ return o.w&&s.length<o.w?'\u2007'.repeat(o.w-s.length)+s:s};
+/* Live results ([aria-live]) only grow: their height is kept at the largest seen until the width changes,
+   so a line that wraps differently does not make the page below jump. */
+(()=>{if(typeof MutationObserver==='undefined')return;const grow=el=>{if(!el||el.id==='toast')return;const h=el.offsetHeight;if(h>160)return;if(h>(+el.dataset.mh||0)){el.dataset.mh=h;el.style.minHeight=h+'px'}};
+ new MutationObserver(ms=>{for(const m of ms){const t=m.target.nodeType===1?m.target:m.target.parentElement;grow(t&&t.closest('[aria-live]'))}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+ let w=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-w)<4)return;w=innerWidth;document.querySelectorAll('[aria-live][data-mh]').forEach(el=>{el.style.minHeight='';el.dataset.mh=0;grow(el)})})})();
 S.fmt=(v,dig=3)=>{if(typeof v!=='number'||isNaN(v))return '–';if(!isFinite(v))return (v<0?'−':'')+'∞';
  const a=Math.abs(v);let s;
  if(a!==0&&(a>=1e6||a<1e-3)){const e=Math.floor(Math.log10(a));let m=+(v/10**e).toPrecision(dig);s=String(m).replace('.',',')+' · 10^'+e}

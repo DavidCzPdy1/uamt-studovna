@@ -93,3 +93,6 @@ dialog.srch::backdrop{background:rgba(0,0,0,.55)}
 html.in-frame nav.sec{display:none}
 /* no sticky ribbon in the frame, so anchors need only a small gap above */
 html.in-frame{scroll-padding-top:20px}
+
+/* results that change while you drag a slider: digits of equal width */
+.out,.res,.sim-t,[aria-live]{font-variant-numeric:tabular-nums}
