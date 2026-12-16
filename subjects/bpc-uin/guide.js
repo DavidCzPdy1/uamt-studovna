@@ -31,6 +31,7 @@ cards:[
  ['meta',0,'Tři náhradní modely?','Polynomiální plocha odezvy, kriging, RBF.'],
  ['site',1,'Váhy z přímky přes (p; 0) a (0; q)?','w₁ = q, w₂ = p, b = −p·q. Pak zkontroluj stranu bodem.'],
  ['site',1,'Čím se liší ADALINE od perceptronu?','Chybu bere ze součtu před prahem, ne z výstupu 0/1.'],
+ ['site',0,'Jak spolu souvisí ADALINE, LMS a Widrow–Hoffovo pravidlo?','ADALINE je model neuronu. LMS je pravidlo, kterým se učí, a Widrow–Hoffovo (delta) pravidlo je jeho jiný název.'],
  ['site',1,'δ výstupního neuronu se sigmoidou?','(y* − y) · y*(1 − y*).'],
  ['site',1,'δ skrytého neuronu?','Součet δ následujících neuronů krát váhy k nim, krát h(1 − h).'],
  ['site',1,'Gradient podle váhy?','δ neuronu krát vstup, který do váhy přichází.'],
@@ -256,6 +257,49 @@ if($('#percW')){const D=[[1,1,0],[2,1,0],[1,2,0],[2.5,2,0],[3,1,0],[4,4,1],[5,3,
  const step=()=>{const p=D[i],y=w[0]*p[0]+w[1]*p[1]+b>=0?1:0,e=p[2]-y,eta=A.p.eta;if(e){w=[w[0]+eta*e*p[0],w[1]+eta*e*p[1]];b+=eta*e;msg=`Bod (${p[0]}; ${p[1]}) třídy ${p[2]}: výstup ${y} – <b>chyba</b> t − y = ${e}, w ← w + η(t − y)x = (${fmt(w[0])}; ${fmt(w[1])}), b = ${fmt(b)}.`}else msg=`Bod (${p[0]}; ${p[1]}) třídy ${p[2]}: výstup ${y} – správně, nic se nemění.`;i=(i+1)%D.length;if(!i)ep++};
  const row=btnRow($('#percW'),[['s','Další bod'],['e','Celá epocha'],['r','Znovu']],A.side);hd=statLine(null,A.side);const out=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Plné body = třída 1, prázdné = třída 0, červený okraj = zatím špatně zařazený, kroužek = naposledy zpracovaný bod. Přímka je hranice w₁x₁ + w₂x₂ + b = 0.';
  row.onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k==='r')reset();else if(k==='s')step();else{const e0=ep;do step();while(ep===e0)}A.paint();out.innerHTML=msg};reset();A.paint();out.innerHTML=msg}
+
+/* one neuron: type weights and bias, watch the decision line move */
+if($('#nW')){const f=(v,d=2)=>{const s=String(+(+v).toFixed(d));return s.replace('.',',').replace('-','−')},pr=v=>v<0?`(${f(v)})`:f(v),num=s=>{const v=parseFloat(String(s).replace(/−/g,'-').replace(',','.'));return Number.isFinite(v)?v:null};
+ const ids=[['#nW1','#nR1'],['#nW2','#nR2'],['#nB','#nR3']],LOG={and:[[0,0,0,1],[1,1,-1.5]],or:[[0,1,1,1],[1,1,-.5]],nand:[[1,1,1,0],[-1,-1,1.5]],xor:[[0,1,1,0],null]};
+ let w=[1,1,-2],pts=[],sol=null,lo=0,hi=1,q=null,msg='';
+ const z=(x,y)=>w[0]*x+w[1]*y+w[2],out=(x,y)=>z(x,y)>=-1e-9?1:0;
+ /* points [x, y, wanted output]; the line task keeps a margin around its hidden line */
+ const task=()=>{const t=$('#nTask').value;q=null;msg='';if(LOG[t]){lo=-.5;hi=1.5;pts=[[0,0],[0,1],[1,0],[1,1]].map((p,i)=>[...p,LOG[t][0][i]]);sol=LOG[t][1]}
+  else{lo=-1;hi=6;const a=ri(3,6),c=ri(2,5),s=pick([1,1,-1]);sol=[s*c,s*a,-s*a*c];pts=[];for(let i=0;i<900&&pts.length<12;i++){const x=ri(0,11)/2,y=ri(0,11)/2,v=sol[0]*x+sol[1]*y+sol[2],k=v>0?1:0;if(Math.abs(v)<a*c*.15||pts.filter(p=>p[2]===k).length>5||pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<.8))continue;pts.push([x,y,k])}}
+  $('#nNew').disabled=!!LOG[t]};
+ const clip=()=>{const c=[[lo,lo],[hi,lo],[hi,hi],[lo,hi]],o=[];c.forEach((p,i)=>{const n=c[(i+1)%4],a=z(...p),b=z(...n);if(a>=0)o.push(p);if((a>=0)!==(b>=0)){const t=a/(a-b);o.push([p[0]+t*(n[0]-p[0]),p[1]+t*(n[1]-p[1])])}});return o};
+ const edge=()=>{const c=[[lo,lo],[hi,lo],[hi,hi],[lo,hi]],o=[];c.forEach((p,i)=>{const n=c[(i+1)%4],a=z(...p),b=z(...n);if((a>=0)!==(b>=0)){const t=a/(a-b);o.push([p[0]+t*(n[0]-p[0]),p[1]+t*(n[1]-p[1])])}});return o};
+ let G=null;const spec={world:[0,1,0,1],alt:'Body, dělicí přímka a vybarvená oblast s výstupem 1',draw(g){G=g;const st=hi-lo>3?1:.5,A=clip(),E=edge();
+  if(A.length>2){g.ctx.globalAlpha=.18;g.poly(A,{fill:'c6',stroke:false});g.ctx.globalAlpha=1}g.grid(st);g.line(lo,0,hi,0,{c:'mut',w:1});g.line(0,lo,0,hi,{c:'mut',w:1});
+  for(let v=Math.ceil(lo/st)*st+st;v<hi-1e-9;v+=st){g.text(v,0,f(v),{c:'mut',size:11,align:'center',dy:10});if(Math.abs(v)>1e-9)g.text(0,v,f(v),{c:'mut',size:11,align:'right',dx:-5})}
+  g.text(hi,0,'x₁',{c:'mut',size:13,align:'right',dx:-4,dy:-10});g.text(0,hi,'x₂',{c:'mut',size:13,dx:6,dy:10});
+  if(E.length===2)g.line(...E[0],...E[1],{c:'acc',w:3});
+  pts.forEach(([x,y,t])=>{if(out(x,y)!==t)g.circle(x,y,14/g.k,{c:'acc',w:3});if(t)g.dot(x,y,{c:'c6',size:7});else{const r=8/g.k;g.poly([[x,y+r],[x+r,y-.75*r],[x-r,y-.75*r]],{c:'c4',fill:'c4',w:1})}});
+  if(q){const r=7/g.k,[x,y]=q;g.path([[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r],[x-r,y-r]],{c:'ink',w:2.5})}}};
+ let SM=null;const draw=()=>{spec.world=[lo,hi,lo,hi];if(SM)SM.paint();const ok=pts.filter(([x,y,t])=>out(x,y)===t).length;
+  $('#nOk').textContent=ok===pts.length?`Všechny body jsou správně.`:`Správně ${ok} z ${pts.length} bodů.`;
+  const [a,c,b]=w;$('#nEq').innerHTML=a||c?`<b>Přímka:</b> ${pr(a)}·x₁ + ${pr(c)}·x₂ + ${pr(b)} = 0<br>${a?`osu x₁ protíná v ${f(-b/a)}`:'osu x₁ neprotíná'}, ${c?`osu x₂ v ${f(-b/c)}`:'osu x₂ neprotíná'}`:`Obě váhy jsou 0, přímka neexistuje. Výstup je všude ${b>=0?1:0}.`;
+  $('#nPt').innerHTML=q?`<b>Bod (${f(q[0])}; ${f(q[1])}):</b> z = ${pr(a)}·${pr(q[0])} + ${pr(c)}·${pr(q[1])} + ${pr(b)} = ${f(z(...q))} → výstup <b>${out(...q)}</b>`:'<span class="gn">● má dát 1</span>, <span class="or">▲ má dát 0</span>. Špatně zařazené body jsou v kroužku.';
+  $('#nMsg').innerHTML=msg};
+ const put=(n,skip)=>{w=n;ids.forEach(([t,r],i)=>{if(skip!==t)$(t).value=f(w[i]);$(r).value=w[i]});draw()};
+ ids.forEach(([t,r],i)=>{$(t).oninput=()=>{const v=num($(t).value);$(t).setAttribute('aria-invalid',v===null);if(v===null)return;msg='';const n=[...w];n[i]=v;put(n,t)};$(r).oninput=()=>{msg='';const n=[...w];n[i]=+$(r).value;put(n)}});
+ $('#nTask').onchange=()=>{task();draw()};$('#nNew').onclick=()=>{task();draw()};
+ $('#nSol').onclick=()=>{if(sol){msg='Správný je i každý kladný násobek těchto čísel.';put([...sol])}else{msg='Řešení neexistuje, funkce XOR není lineárně separabilní.';draw()}};
+ task();spec.world=[lo,hi,lo,hi];SM=S.sim($('#nW'),spec);SM.cv.style.cursor='crosshair';
+ SM.cv.onclick=e=>{const r=SM.cv.getBoundingClientRect(),g=hi-lo>3?10:20,c=v=>Math.round(Math.min(hi,Math.max(lo,v))*g)/g;q=[c((e.clientX-r.left-G.px(0))/G.k),c((G.py(0)-(e.clientY-r.top))/G.k)];draw()};
+ put(w)}
+
+
+/* ADALINE on the same data: LMS, targets -1 / +1 so that net = 0 is the boundary */
+if($('#adaW')){const D=[[1,1,0],[2,1,0],[1,2,0],[2.5,2,0],[3,1,0],[4,4,1],[5,3,1],[4,5,1],[5,5,1],[3.5,4.5,1]];let w,b,i,ep,msg,hd=null;const net=p=>w[0]*p[0]+w[1]*p[1]+b,tg=p=>p[2]?1:-1,mse=()=>D.reduce((s,p)=>s+(tg(p)-net(p))**2,0)/D.length,bad=p=>(net(p)>=0?1:0)!==p[2];
+ const reset=()=>{w=[-.5,.5];b=0;i=0;ep=0;msg='Start: w = (−0,5; 0,5), b = 0, stejně jako u perceptronu. Požadovaný výstup t je −1 a +1.'};reset();
+ const A=S.sim($('#adaW'),{world:[0,6,0,6],side:true,controls:[{id:'eta',label:'krok učení η',min:.005,max:.04,step:.005,value:.02}],
+  draw(g){g.grid(1);if(Math.abs(w[1])>1e-6)g.line(0,-b/w[1],6,-(b+6*w[0])/w[1],{c:'acc',w:3});else if(Math.abs(w[0])>1e-6)g.line(-b/w[0],0,-b/w[0],6,{c:'acc',w:3});
+   D.forEach((p,k)=>{const e=bad(p);g.circle(p[0],p[1],.16,{fill:p[2]?'c1':'bg',c:e?'c2':'c1',w:e?3.5:2});if(k===(i+D.length-1)%D.length&&(i||ep))g.circle(p[0],p[1],.3,{c:'acc2',w:2})});
+   if(hd)hd.innerHTML=`<b>Epocha ${ep}</b> · w = (${fmt(w[0])}; ${fmt(w[1])}), b = ${fmt(b)}<br>průměrná kvadratická chyba: <b>${F(mse(),3)}</b> · špatně zařazených: ${D.filter(bad).length}`}});
+ const step=()=>{const p=D[i],n=net(p),t=tg(p),e=t-n,d=A.p.eta*e,ok=!bad(p);w=[w[0]+d*p[0],w[1]+d*p[1]];b+=d;msg=`Bod (${fmt(p[0])}; ${fmt(p[1])}), t = ${fmt(t)}: net = ${fmt(n)}, chyba t − net = ${fmt(e)}. Bod byl zařazen ${ok?'<b>správně</b>, váhy se přesto upraví':'<b>špatně</b>, váhy se upraví'} o η · chyba · vstup.`;i=(i+1)%D.length;if(!i)ep++};
+ const row=btnRow($('#adaW'),[['s','Další bod'],['e','Celá epocha'],['t','20 epoch'],['r','Znovu']],A.side);hd=statLine(null,A.side);const o=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Plné body = třída 1 (t = +1), prázdné = třída 0 (t = −1), červený okraj = špatně zařazený, kroužek = naposledy zpracovaný bod.';
+ row.onclick=x=>{const k=x.target.closest('button')?.dataset.k;if(!k)return;if(k==='r')reset();else if(k==='s')step();else{const e0=ep+(k==='t'?20:1);while(ep<e0)step();msg=`Dokončena epocha ${ep}. Chyba klesá stále pomaleji a ustálí se, na nulu se nedostane: přímka nemůže dát všem bodům přesně −1 nebo +1.`}A.paint();o.innerHTML=msg};A.paint();o.innerHTML=msg}
 
 /* ===== k-means and k-NN in 2D ===== */
 if($('#kmW')){const r0=rng(5),PTS=[];for(const [cx,cy] of [[1.5,1.5],[4.5,2],[3,4.6]])for(let i=0;i<12;i++)PTS.push([cx+gauss(r0)*.55,cy+gauss(r0)*.55]);
