@@ -69,17 +69,9 @@ Viz [CONTRIBUTING.md](CONTRIBUTING.md). Zkráceně: `python tools/new_subject.py
 
 ### Podklady pro agenta (slajdy, skripta, otázky)
 
-Dej je do složky `materials/<id>/` v kořeni repozitáře, např. `materials/mpc-pov/`. Git ji (i všechna PDF) ignoruje, takže se nikdy nedostane do commitu. Doporučené členění:
+Dej je do složky `materials/<id>/` v kořeni repozitáře, např. `materials/mpc-pov/` – stačí tam soubory nahrát, žádné podsložky nejsou potřeba. Git ji (i všechna PDF) ignoruje, takže se nikdy nedostane do commitu.
 
-```
-materials/<id>/
-  prednasky/      slajdy z přednášek
-  cviceni/        zadání a návody
-  zkouska/        otázky ke zkoušce, vzorové písemky, penzum
-  poznamky.md     tvoje priority: co je penzum, co vyučující zdůrazňoval, co vynechat
-```
-
-Nejvíc pomůžou `poznamky.md` a otázky ke zkoušce – podle nich agent ví, čemu dát váhu. PDF si agent sám jednou převede na text (`python tools/pdf_to_text.py <id>` → `materials/<id>/text/`) a dál čte jen ten, což šetří limity. Velký předmět dělá po kapitolách podle plánu v `materials/<id>/plan.md`.
+Nejvíc pomůžou otázky ke zkoušce a krátký `poznamky.md` s tvými prioritami (co je penzum, co vyučující zdůrazňoval, co vynechat) – podle nich agent ví, čemu dát váhu. PDF si agent sám jednou převede na text (`python tools/pdf_to_text.py <id>` → `materials/<id>/text/`) a dál čte jen ten, což šetří limity. Velký předmět dělá po kapitolách podle plánu v `materials/<id>/plan.md`.
 
 ## Předměty
 

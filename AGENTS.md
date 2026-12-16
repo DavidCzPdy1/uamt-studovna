@@ -52,7 +52,7 @@ Zeptej se najednou, jen na to, co chybí:
 - celé soubory MPC-AUP (`guide.html` má 120 kB, `questions.js` 80 kB) a celou `components.html`.
 
 ### Podklady a velký předmět
-- **Kde:** `materials/<id>/` (git ji ignoruje, nic odtud necommituj). Doporučené členění: `prednasky/`, `cviceni/`, `zkouska/` (otázky, vzorové písemky, penzum) a `poznamky.md` – priority uživatele (co je penzum, co vyučující zdůrazňoval, co vynechat). Když podklady nejsou rozdělené, nepřesouvej je – jen si je projdi.
+- **Kde:** `materials/<id>/` (git ji ignoruje, nic odtud necommituj). Soubory jsou tam volně, bez podsložek – nepřesouvej je ani netřiď, jen si je projdi. Případný `poznamky.md` = priority uživatele (co je penzum, co vyučující zdůrazňoval, co vynechat).
 - **PDF převeď na text jednou, hned na začátku:** `python tools/pdf_to_text.py <id>` → `materials/<id>/text/…md` se značkami `=== strana N ===` (na strany se dá odkazovat). Dál pracuj **jen s textem**; PDF (obrázek strany) otevírej jen kvůli obrázku nebo schématu, které text nepopíše. Strany, které skript ohlásí „bez textu (sken?)“, uživateli vyjmenuj a zeptej se, jestli je potřeba je číst. Skript potřebuje `pdftotext` nebo `pip install pypdf`.
 - **Velký předmět rozděl:** osnovu (kapitoly, kotvy, penzum, které podklady ke které kapitole) ulož do `materials/<id>/plan.md` a nech ji schválit. Pak **jedna kapitola = jedna konverzace**: přečti `plan.md`, podklady jen k té kapitole a příslušné místo v `guide.html`; po dokončení v `plan.md` odškrtni kapitolu a zapiš, co zbývá (otázky do drillu, slovníček, otevřené věci). Další agent tak naváže bez předchozí konverzace.
 - Šetři kontext: nečti všechny podklady najednou, nečti znovu, co už je v textu příručky, a velké soubory prohledávej (grep), místo abys je četl celé.
