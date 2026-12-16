@@ -90,14 +90,30 @@ S.repoLinks=(r=document)=>{r.querySelectorAll('[data-repo-link]').forEach(a=>{a.
    (in the subject shell: the visible guide/drill frame) and a short template – the reader only describes the problem. */
 const ISS='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.75 1h10.5C14.22 1 15 1.78 15 2.75v7.5c0 .97-.78 1.75-1.75 1.75H8.06l-2.57 2.57A1.46 1.46 0 0 1 3 13.54V12h-.25A1.75 1.75 0 0 1 1 10.25v-7.5C1 1.78 1.78 1 2.75 1Zm0 1.5a.25.25 0 0 0-.25.25v7.5c0 .14.11.25.25.25h1c.41 0 .75.34.75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h5.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/><path d="M8 3.6c.41 0 .75.34.75.75v2.6a.75.75 0 0 1-1.5 0v-2.6c0-.41.34-.75.75-.75Z"/><circle cx="8" cy="8.9" r=".9"/></svg>';
 S.issueUrl=()=>{let w=window;const f=document.querySelector('iframe[role=tabpanel]:not([aria-hidden=true])');try{if(f&&f.contentDocument&&f.contentWindow.location.href!=='about:blank')w=f.contentWindow}catch(e){}
- const d=w.document,L=w.location,cl=t=>(t||'').replace(/\s+/g,' ').trim(),m=L.pathname.match(/(?:^|\/)((?:subjects|engine)\/.*|[\w-]+\.html)$/);
- let id=(L.pathname.match(/\/subjects\/([^/]+)\//)||[])[1];if(!id)try{id=new URLSearchParams(location.search).get('p')}catch(e){}
- /* the section = the last heading that has scrolled to the top of the frame; in the drill the current question */
- let sec='',anchor=L.hash,q=d.getElementById('q');
- if(d.documentElement.dataset.page!=='drill'){const H=[...d.querySelectorAll('h2[id],h3[id],h4[id]')].filter(h=>h.offsetParent);let h=H[0];for(const x of H){if(x.getBoundingClientRect().top<=120)h=x;else break}if(h){sec=cl(h.textContent);anchor='#'+h.id}q=null}
- const web=/^https?:$/.test(L.protocol)&&!/^(localhost|127\.|\[::1\])/.test(L.hostname),page=web?L.origin+L.pathname+L.search+anchor:(m?m[1]:L.pathname)+L.search+anchor;
- const tag=id?'['+id.toUpperCase()+'] ':'',title=tag+(sec?sec.slice(0,70)+': ':'');
- const body=`**Stránka:** ${page}\n`+(sec?`**Sekce:** ${sec}\n`:'')+(q?`**Otázka:** ${cl(q.textContent).slice(0,300)}\n`:'')+'\n**Co je špatně:**\n\n\n**Jak by to mělo být (pokud víš):**\n';
+ const d=w.document,L=w.location,cl=t=>(t||'').replace(/\s+/g,' ').trim(),cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t,pg=d.documentElement.dataset.page||'',m=L.pathname.match(/(?:^|\/)((?:subjects|engine)\/.*|[\w-]+\.html)$/);
+ const WS=w.Studovna||S,meta=WS.meta||(WS.subjects||{})[WS.subject]||null;let id=meta&&meta.id||(L.pathname.match(/\/subjects\/([^/]+)\//)||[])[1];if(!id)try{id=new URLSearchParams(location.search).get('p')}catch(e){}
+ const code=meta&&meta.code||(id?id.toUpperCase():''),subj=code?code+(meta&&meta.name?' – '+meta.name:''):'';
+ let where='',anchor=L.hash,lines=[];
+ if(pg==='drill'){
+  /* the drill: topic, type, the question as shown (also generated numbers), its options and, if answered, the feedback */
+  const c=w.__drill&&w.__drill.cur,mt=[...d.querySelectorAll('#meta span')].map(x=>cl(x.textContent)),q=d.getElementById('q'),ans=d.getElementById('ans'),fb=d.getElementById('fb');
+  where='Drill'+(mt[0]?' › '+mt[0]:'');anchor='';
+  lines.push(`**Otázka:** ${cut(cl(q&&q.textContent),400)}`);
+  const op=ans?[...ans.querySelectorAll('.opt,.mrow,.orow')].map((o,i)=>{const t=o.classList.contains('opt')?o.lastElementChild:o.querySelector(':scope>div,:scope>span');return `${i+1}) ${cut(cl(t?t.textContent:o.textContent),120)}`}):[];if(op.length)lines.push('**Možnosti:** '+op.join(' · '));
+  if(mt[1])lines.push(`**Typ:** ${mt.slice(1).join(', ')}`);
+  const ni=d.getElementById('numIn');if(ni&&ni.value)lines.push(`**Moje odpověď:** ${cut(ni.value,40)}`);
+  if(fb&&cl(fb.textContent))lines.push(`**Vyhodnocení:** ${cut(cl(fb.innerText),300)}`);
+  if(c)lines.push(`**ID:** téma \`${c.t}\`, otázka č. ${c.gi} v questions.js`)}
+ else{
+  /* the guide or another page: the heading path (h2 › h3 › h4) above the top edge of the view; above the first chapter = the intro */
+  const H=[...d.querySelectorAll('h1,h2,h3,h4')].filter(h=>h.offsetParent&&!h.closest('nav,aside,header.band .corner'));let path=[],idh=null;
+  for(const h of H){if(h.getBoundingClientRect().top>120)break;const lv=+h.tagName[1];path=path.filter(x=>x.lv<lv);const sc=h.closest('section[id]');path.push({lv,t:cut(cl(h.textContent),80),id:h.id||(lv===2&&sc?sc.id:'')})}
+  if(path.length&&path[path.length-1].lv>1){path=path.filter(x=>x.lv>1);for(const x of path)if(x.id)idh=x;anchor=idh?'#'+idh.id:''}else{path=[];anchor=''}
+  const kind=pg==='hub'?'Rozcestník':/guide\.html$/.test(L.pathname)?'Příručka':pg==='components'?'Komponenty':cl(d.title);
+  where=[kind+(path.length?'':' › úvod'),...path.map(x=>x.t)].join(' › ')}
+ const web=/^https?:$/.test(L.protocol)&&!/^(localhost|127\.|\[::1\])/.test(L.hostname),link=(web?L.origin+L.pathname:(m?m[1]:L.pathname))+L.search+anchor;
+ const last=where.split(' › ').filter(x=>x!=='úvod').pop().replace(/ › úvod$/,''),title=(code?'['+code+'] ':'')+cut(last,70)+': ';
+ const body=(subj?`**Předmět:** ${subj}\n`:'')+`**Kde:** ${where}\n`+(lines.length?lines.join('\n')+'\n':'')+`**Odkaz:** ${link}\n\n**Co je špatně:**\n\n\n**Jak by to mělo být (pokud víš):**\n`;
  return S.repo+'/issues/new?'+new URLSearchParams({title,body})};
 S.issueLinks=(r=document)=>r.querySelectorAll('[data-issue-link]').forEach(a=>{a.href=S.repo+'/issues/new';a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=ISS;
  a.setAttribute('aria-label','Nahlásit chybu nebo nápad (GitHub issue)');a.title='Nahlásit chybu nebo nápad (GitHub issue)';
