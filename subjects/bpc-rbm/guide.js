@@ -148,12 +148,12 @@ cards:[
 {
 const S=Studovna,D=document,$=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)],M=S.m3,r2d=180/Math.PI,d2r=Math.PI/180;
 /* fixed number of decimals everywhere (results must not jump while a slider moves) */
-const nf=(v,d=2,o)=>S.num(+v,d,o);
+const nf=(v,d=2,o)=>S.num(+v,d,o),nv=(v,d=2,o)=>S.nv(+v,d,o);
 const on=(id,ev,f)=>{const e=D.getElementById(id);if(e)e.addEventListener(ev,f);return e};
 const pad=(s,n)=>{s=String(s);return s.length>=n?s:' '.repeat(n-s.length)+s};
 /* matrix as monospace text (row-major array, n×n) */
 const mtx=(T,n=4,d=3)=>{const R=[];for(let i=0;i<n;i++){const row=[];for(let j=0;j<n;j++)row.push(pad(nf(T[i*n+j],d),8));R.push('│'+row.join(' ')+' │')}return R.join('\n')};
-const vec=(v,d=3)=>'['+v.map(x=>nf(x,d)).join('; ')+']';
+const vecv=(v,d=3)=>'<b class="nv">'+vec(v,d)+'</b>',vec=(v,d=3)=>'['+v.map(x=>nf(x,d)).join('; ')+']';
 const rot3=T=>[T[0],T[1],T[2],T[4],T[5],T[6],T[8],T[9],T[10]];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 /* deterministic pseudo-random numbers (same picture after every redraw) */
@@ -186,8 +186,8 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
    const ph=Math.atan2(p.y,p.x),rr=Math.hypot(p.x,p.y),arc=[];for(let i=0;i<=20;i++){const a=ph*i/20;arc.push([.35*Math.cos(a),.35*Math.sin(a),0])}
    for(let i=0;i<20;i++)g.line(arc[i],arc[i+1],{c:'acc2',w:2});g.text(arc[10],'φ',{c:'acc2',dx:4,dy:-4});
    g.point(P,{c:'acc',size:6});g.point(Q,{c:'acc2',size:4});g.text(P,'P',{c:'acc',bold:true,dx:8,dy:-6});
-   const r=Math.hypot(p.x,p.y,p.z),th=r?Math.acos(p.z/r):0,deg=a=>nf(a*r2d,1)+' °',ok=rr>1e-9;
-   if(out)out.innerHTML=`<b>kartézské</b> (x; y; z) = (${nf(p.x,2,{sign:true})}; ${nf(p.y,2,{sign:true})}; ${nf(p.z,2,{sign:true})})<br><b>polární</b> průmětu do xy: r = ${nf(rr,3)}, φ = ${ok?deg(ph):'nedefinováno'}<br><b>válcové</b> (r; φ; z) = (${nf(rr,3)}; ${ok?deg(ph):'?'}; ${nf(p.z,2,{sign:true})})<br><b>sférické</b> (r; θ; φ) = (${nf(r,3)}; ${deg(th)}; ${ok?deg(ph):'?'}) – θ od osy z, elevace = ${deg(Math.PI/2-th)}`}})}}
+   const r=Math.hypot(p.x,p.y,p.z),th=r?Math.acos(p.z/r):0,deg=a=>nv(a*r2d,1,{w:6})+'°',ok=rr>1e-9;
+   if(out)out.innerHTML=`<b>kartézské</b> (x; y; z) = (${nv(p.x,2,{sign:true})}; ${nv(p.y,2,{sign:true})}; ${nv(p.z,2,{sign:true})})<br><b>polární</b> průmětu do xy: r = ${nv(rr,3)}, φ = ${ok?deg(ph):'nedefinováno'}<br><b>válcové</b> (r; φ; z) = (${nv(rr,3)}; ${ok?deg(ph):'?'}; ${nv(p.z,2,{sign:true})})<br><b>sférické</b> (r; θ; φ) = (${nv(r,3)}; ${deg(th)}; ${ok?deg(ph):'?'}) – θ od osy z, elevace = ${deg(Math.PI/2-th)}`}})}}
 
 /* ===== right- or left-handed? ===== */
 {const host=$('#handW'),out=$('#handOut');if(host){
@@ -201,7 +201,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
    const a=v(o[0]),b=v(o[1]),c=v(o[2]),arc=[];for(let i=0;i<=16;i++){const t=Math.PI/2*i/16;arc.push(a.map((x,j)=>.55*(x*Math.cos(t)+b[j]*Math.sin(t))))}
    for(let i=0;i<15;i++)g.line(arc[i],arc[i+1],{c:'acc',w:2.5});g.arrow(arc[14],arc[16],{c:'acc',w:2.5});
    const s=dot(cross(a,b),c);
-   if(out)out.innerHTML=`Prsty od 1. osy (<b>${o[0]}</b>) ke 2. (<b>${o[1]}</b>) – zvýrazněný oblouk. Palec ukazuje (${o[0]} × ${o[1]}) = ${vec(cross(a,b),0)}. Třetí osa <b>${o[2]}</b> = ${vec(c,0)}.<br>(${o[0]} × ${o[1]}) · ${o[2]} = <b>${nf(s,0)}</b> → báze je <b>${s>0?'pravotočivá':'levotočivá'}</b>${p.f?' (otočené znaménko jedné osy mění smysl)':''}.`}})}}
+   if(out)out.innerHTML=`Prsty od 1. osy (<b>${o[0]}</b>) ke 2. (<b>${o[1]}</b>) – zvýrazněný oblouk. Palec ukazuje (${o[0]} × ${o[1]}) = ${vecv(cross(a,b),0)}. Třetí osa <b>${o[2]}</b> = ${vecv(c,0)}.<br>(${o[0]} × ${o[1]}) · ${o[2]} = <b>${nv(s,0)}</b> → báze je <b>${s>0?'pravotočivá':'levotočivá'}</b>${p.f?' (otočené znaménko jedné osy mění smysl)':''}.`}})}}
 
 /* ===== rotation + translation in 2D ===== */
 {const host=$('#rotW'),out=$('#rotOut');if(host){
@@ -325,7 +325,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
     if(!A){txt=`Cíl (${nf(p.x)}; ${nf(p.y)}) je <b>mimo dosah</b> (|cos θ₂| &gt; 1) – inverzní úloha nemá řešení.`;a=0;b=0}
     else{arm(B[0],B[1],{w:4,c:'mut',dash:[6,5]});arm(A[0],A[1],{w:8,c:'acc2'});[a,b]=A;txt=`Řešení: θ₁ = ${nf(A[0]*r2d,1)}°, θ₂ = ${nf(A[1]*r2d,1)}° · druhé (čárkovaně): θ₁ = ${nf(B[0]*r2d,1)}°, θ₂ = ${nf(B[1]*r2d,1)}°`}}
    const dj=l1*l2*Math.sin(b),sing=Math.abs(dj)<.08;g.text(-2,1.95,`det J = ${nf(dj,3)}`,{c:sing?'acc':'ink',bold:true,size:14});if(sing)g.text(-2,1.75,'blízko singularity',{c:'acc',size:13});
-   if(out)out.innerHTML=txt+`<br>det J = l₁ l₂ sin θ₂ = ${nf(dj,3)}${sing?' – rameno je skoro natažené nebo složené: pohyb ve směru ramene by vyžadoval obrovské rychlosti kloubů.':''}`}})}}
+   if(out)out.innerHTML=txt+`<br>det J = l₁ l₂ sin θ₂ = ${nv(dj,3)}${sing?' – rameno je skoro natažené nebo složené: pohyb ve směru ramene by vyžadoval obrovské rychlosti kloubů.':''}`}})}}
 
 /* ===== joint vs. linear interpolation ===== */
 {const host=$('#interpW');if(host){
@@ -351,7 +351,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
    for(let k=1;k<=p.n;k++){x+=Math.cos(th);y+=Math.sin(th);X+=(1+p.e/100)*Math.cos(TH);Y+=(1+p.e/100)*Math.sin(TH);TH+=p.b*d2r;if(k%2===0){th+=Math.PI/2;TH+=Math.PI/2}A.push([x,y]);B.push([X,Y])}
    g.path(A,{c:'c3',w:3});g.path(B,{c:'acc',w:2.5,dash:[6,4]});A.forEach(q=>g.dot(...q,{c:'c3',size:3}));B.forEach(q=>g.dot(...q,{c:'acc',size:3}));
    const err=Math.hypot(X-x,Y-y);g.text(-1.1,3.05,`chyba po ${p.n} s: ${nf(err,2)} m`,{c:'acc',bold:true,size:14});
-   if(out)out.innerHTML=`Skutečná poloha (${nf(x)}; ${nf(y)}), vypočtená (${nf(X)}; ${nf(Y)}); úhlová chyba ${nf(p.b*p.n,0)}°. Vzdálenost ${nf(err,2)} m – s každým dalším krokem roste.`}})}}
+   if(out)out.innerHTML=`Skutečná poloha (${nv(x)}; ${nv(y)}), vypočtená (${nv(X)}; ${nv(Y)}); úhlová chyba ${nv(p.b*p.n,0)}°. Vzdálenost ${nv(err,2)} m – s každým dalším krokem roste.`}})}}
 
 /* ===== 1D Kalman fusion ===== */
 {const host=$('#kf1W'),ch=$('#kf1Ctl');if(host&&ch){
@@ -360,7 +360,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
  const upd=v=>{const K=v.s1**2/(v.s1**2+v.s2**2),m=v.m+K*(v.z-v.m),s=Math.sqrt((1-K)*v.s1**2);
   S.plot(pl,{h:230,x:{label:'poloha [m]',min:2,max:20},y:{label:'hustota',min:0},legend:true,
    series:[{fn:gs(v.m,v.s1),c:1,label:'predikce'},{fn:gs(v.z,v.s2),c:3,label:'měření'},{fn:gs(m,s),c:2,label:'fúze',area:true}]});
-  res.textContent=`K = ${nf(K,3)} · odhad ${nf(m,2)} m · σ = ${nf(s,2)} m`};
+  res.innerHTML=`K = ${nv(K,3)} · odhad ${nv(m,2)} m · σ = ${nv(s,2)} m`};
  const v=S.ui.controls(ch,[{id:'m',label:'predikce μ',min:4,max:18,step:.1,value:10,unit:'m'},{id:'s1',label:'σ predikce',min:.2,max:4,step:.1,value:2,unit:'m'},{id:'z',label:'měření z',min:4,max:18,step:.1,value:12,unit:'m'},{id:'s2',label:'σ měření',min:.2,max:4,step:.1,value:1,unit:'m'}],v=>upd(v));upd(v)}}
 
 /* ===== differential drive ===== */
@@ -393,7 +393,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
 /* ===== ADC divider and quantization ===== */
 {const ch=$('#adcCtl'),out=$('#adcOut');if(ch&&out){
  const upd=v=>{const ua=v.u*v.r2/(v.r1+v.r2),fsr=+v.fsr,lsb=fsr/2**v.bits,res=lsb*(v.r1+v.r2)/v.r2;
-  out.innerHTML=`U<sub>ADC</sub> = ${nf(ua,3,{w:6})} V ${ua>fsr?'<span style="color:var(--c2)">– přes rozsah!</span>':''}<br><span style="font-size:15px;color:var(--ink)">LSB = ${nf(lsb*1e6,1)} µV, Q = ±${nf(lsb*5e5,1)} µV → na baterii ±${nf(res*500,3)} mV</span>`};
+  out.innerHTML=`U<sub>ADC</sub> = ${nv(ua,3,{w:6})} V ${ua>fsr?'<span style="color:var(--c2)">– přes rozsah!</span>':''}<br><span style="font-size:15px;color:var(--ink)">LSB = ${nv(lsb*1e6,1)} µV, Q = ±${nv(lsb*5e5,1)} µV → na baterii ±${nv(res*500,3)} mV</span>`};
  const v=S.ui.controls(ch,[{id:'u',label:'napětí baterie',min:30,max:45,step:.5,value:42,unit:'V'},{id:'r1',label:'R₁',min:10,max:200,step:1,value:100,unit:'kΩ'},{id:'r2',label:'R₂',min:1,max:50,step:.5,value:10,unit:'kΩ'},
   {id:'fsr',label:'rozsah ADC',options:[['6.144','0–6,144 V'],['4.096','0–4,096 V'],['2.048','0–2,048 V']],value:'4.096'},{id:'bits',label:'bitů B',min:8,max:16,step:1,value:15}],v=>upd(v));upd(v)}}
 
@@ -406,12 +406,12 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
 
 /* ===== encoder increments → angle ===== */
 {const ch=$('#encCtl'),out=$('#encOut');if(ch&&out){
- const upd=v=>{const a=2*Math.PI*(v.R+v.P/v.res)/v.g,w=2*Math.PI*v.S/(60*v.g);out.innerHTML=`α = ${nf(a,4,{w:7})} rad = ${nf(a*r2d,2,{w:8})}°<br>ω = ${nf(w,3,{w:7})} rad/s`};
+ const upd=v=>{const a=2*Math.PI*(v.R+v.P/v.res)/v.g,w=2*Math.PI*v.S/(60*v.g);out.innerHTML=`α = ${nv(a,4,{w:7})} rad = ${nv(a*r2d,2,{w:8})}°<br>ω = ${nv(w,3,{w:7})} rad/s`};
  const v=S.ui.controls(ch,[{id:'P',label:'inkrementy P',min:0,max:4095,step:1,value:1024},{id:'R',label:'celé otáčky R',min:0,max:50,step:1,value:3},{id:'res',label:'rozlišení',options:[[512,'512'],[1024,'1024'],[2048,'2048'],[4096,'4096']],value:4096},{id:'g',label:'převod',min:1,max:100,step:1,value:10},{id:'S',label:'otáčky motoru S',min:0,max:6000,step:50,value:3000,unit:'ot/min'}],v=>upd(v));upd(v)}}
 
 /* ===== stereo depth ===== */
 {const ch=$('#stCtl'),out=$('#stOut');if(ch&&out){
- const upd=v=>{const z=v.f*v.b/v.d,z2=v.f*v.b/(v.d-1);out.innerHTML=`z = ${nf(z,3)} m<br><span style="font-size:15px;color:var(--ink)">disparita o 1 px menší → ${nf(z2,3)} m (rozdíl ${nf(z2-z,3)} m)</span>`};
+ const upd=v=>{const z=v.f*v.b/v.d,z2=v.f*v.b/(v.d-1);out.innerHTML=`z = ${nv(z,3)} m<br><span style="font-size:15px;color:var(--ink)">disparita o 1 px menší → ${nv(z2,3)} m (rozdíl ${nv(z2-z,3)} m)</span>`};
  const v=S.ui.controls(ch,[{id:'f',label:'ohnisko f',min:300,max:1500,step:10,value:700,unit:'px'},{id:'b',label:'základna b',min:.03,max:.5,step:.01,value:.12,unit:'m'},{id:'d',label:'disparita d',min:2,max:120,step:1,value:30,unit:'px'}],v=>upd(v));upd(v)}}
 
 /* ===== lidar scan → map ===== */
@@ -433,7 +433,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
  ch.innerHTML=`<label>vyšší bajt (hex) <input id="tcH" value="FF" maxlength="2" style="width:5em"></label><label>nižší bajt (hex) <input id="tcL" value="38" maxlength="2" style="width:5em"></label><label>rozsah <select id="tcR"><option value="a2">±2 g</option><option value="a4" selected>±4 g</option><option value="a8">±8 g</option><option value="a16">±16 g</option><option value="g250">±250 °/s</option><option value="g2000">±2000 °/s</option></select></label>`;
  const upd=()=>{const h=parseInt($('#tcH').value,16),l=parseInt($('#tcL').value,16);if(isNaN(h)||isNaN(l)||h>255||l>255){out.textContent='Zadej dva bajty 00–FF.';return}
   const u=h*256+l,sgn=u>=32768?u-65536:u,k=$('#tcR').value,fs=+k.slice(1),acc=k[0]==='a',val=sgn*fs/32768;
-  out.innerHTML=`0x${$('#tcH').value.toUpperCase().padStart(2,'0')}${$('#tcL').value.toUpperCase().padStart(2,'0')} = ${u} bez znaménka${u>=32768?` → bit 15 = 1, záporné: ${u} − 65536 = <b>${nf(sgn,0)}</b>`:` → kladné: <b>${nf(sgn,0)}</b>`}<br>${nf(sgn,0)} × ${fs} ${acc?'g':'°/s'} / 32768 = <b>${nf(val,4)} ${acc?'g':'°/s'}</b> = ${acc?nf(val*9.80665,3)+' m/s²':nf(val*d2r,4)+' rad/s'}`};
+  out.innerHTML=`0x${$('#tcH').value.toUpperCase().padStart(2,'0')}${$('#tcL').value.toUpperCase().padStart(2,'0')} = ${u} bez znaménka${u>=32768?` → bit 15 = 1, záporné: ${u} − 65536 = <b>${nv(sgn,0)}</b>`:` → kladné: <b>${nv(sgn,0)}</b>`}<br>${nv(sgn,0)} × ${fs} ${acc?'g':'°/s'} / 32768 = <b>${nv(val,4)} ${acc?'g':'°/s'}</b> = ${acc?nv(val*9.80665,3)+' m/s²':nv(val*d2r,4)+' rad/s'}`};
  ch.addEventListener('input',upd);ch.addEventListener('change',upd);upd()}}
 
 /* ===== UART frame ===== */
@@ -465,7 +465,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
    const fr=(T,l,len)=>g.frame(T[2],T[5],Math.atan2(T[3],T[0]),len,{label:l});fr([1,0,0,0,1,0],'map',.6);fr(Tmo,'odom',.5);fr(Tmb,'base_link',.45);fr(Tml,'laser',.3);
    g.line(0,0,Tmo[2],Tmo[5],{c:'mut',w:1,dash:[4,4]});g.line(Tmo[2],Tmo[5],Tmb[2],Tmb[5],{c:'mut',w:1,dash:[4,4]});
    const pl=[1.5*Math.cos(p.b*d2r),1.5*Math.sin(p.b*d2r)],pm=ap(Tml,pl),pb=ap(Tbl,pl),po=ap(Tob,pb);g.line(Tml[2],Tml[5],...pm,{c:'acc',w:1.5});g.dot(...pm,{c:'acc',size:5});g.text(...pm,'P',{c:'acc',bold:true,dx:8});
-   if(out)out.innerHTML=`p<sub>laser</sub> = ${vec(pl,2)} → p<sub>base_link</sub> = T<sub>base,laser</sub> p = ${vec(pb,2)} → p<sub>odom</sub> = ${vec(po,2)} → <b>p<sub>map</sub> = ${vec(pm,2)}</b><br>T<sub>map,laser</sub> = T<sub>map,odom</sub> · T<sub>odom,base_link</sub> · T<sub>base_link,laser</sub>: první publikuje lokalizace, druhou odometrie, třetí je statická z URDF.`}})}}
+   if(out)out.innerHTML=`p<sub>laser</sub> = ${vecv(pl,2)} → p<sub>base_link</sub> = T<sub>base,laser</sub> p = ${vecv(pb,2)} → p<sub>odom</sub> = ${vecv(po,2)} → <b>p<sub>map</sub> = ${vecv(pm,2)}</b><br>T<sub>map,laser</sub> = T<sub>map,odom</sub> · T<sub>odom,base_link</sub> · T<sub>base_link,laser</sub>: první publikuje lokalizace, druhou odometrie, třetí je statická z URDF.`}})}}
 
 /* ===== particle filter in a corridor ===== */
 {const host=$('#pfW'),out=$('#pfOut');if(host){
@@ -505,7 +505,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
     if(shown>=res.order.length&&res.path.length)gr.path(res.path.map(([x,y])=>[x+.5,y+.5]),{c:'acc',w:4})}
    gr.circle(S0[0]+.5,S0[1]+.5,.4,{fill:'c3',c:'c3'});gr.circle(G0[0]+.5,G0[1]+.5,.4,{fill:'acc',c:'acc'});gr.text(S0[0]+.5,S0[1]+1.4,'start',{c:'c3',size:12,align:'center'});gr.text(G0[0]+.5,G0[1]+1.4,'cíl',{c:'acc',size:12,align:'center'})}});
  const NAME={dij:'Dijkstra',astar:'A*',greedy:'hladový (jen h)'};
- const go=()=>{cancelAnimationFrame(raf);res=run();shown=0;const tick=()=>{shown+=Math.max(2,Math.round(res.order.length/60));A.paint();if(shown<res.order.length)raf=requestAnimationFrame(tick);else if(out)out.innerHTML=`<b>${NAME[alg]}</b>: prozkoumáno ${res.order.length} buněk, ${res.path.length?`cena cesty ${nf(res.cost,2)}`:'cesta neexistuje'}.${alg==='greedy'?' Hladový algoritmus je rychlý, ale cena nemusí být optimální (h není doplněné o g).':''}`};tick()};
+ const go=()=>{cancelAnimationFrame(raf);res=run();shown=0;const tick=()=>{shown+=Math.max(2,Math.round(res.order.length/60));A.paint();if(shown<res.order.length)raf=requestAnimationFrame(tick);else if(out)out.innerHTML=`<b>${NAME[alg]}</b>: prozkoumáno ${res.order.length} buněk, ${res.path.length?`cena cesty ${nv(res.cost,2)}`:'cesta neexistuje'}.${alg==='greedy'?' Hladový algoritmus je rychlý, ale cena nemusí být optimální (h není doplněné o g).':''}`};tick()};
  host.querySelector('canvas').addEventListener('click',e=>{if(!geo)return;const rc=e.target.getBoundingClientRect(),x=Math.floor((e.clientX-rc.left-geo.x0)/geo.k),y=Math.floor((geo.y0-(e.clientY-rc.top))/geo.k);
   if(x<0||y<0||x>=CW||y>=CH||(x===S0[0]&&y===S0[1])||(x===G0[0]&&y===G0[1]))return;const k=x+','+y;wall.has(k)?wall.delete(k):wall.add(k);cancelAnimationFrame(raf);res=null;A.paint();if(out)out.textContent='Mapa změněna – spusť hledání znovu.'});
  on('planBtns','click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;if(m==='run')go();else if(m==='clear'){cancelAnimationFrame(raf);wall.clear();res=null;A.paint();if(out)out.textContent='Mapa vyčištěna – spusť hledání znovu.'}else{alg=m;$$('#planBtns button[data-m="dij"],#planBtns button[data-m="astar"],#planBtns button[data-m="greedy"]').forEach(x=>x.classList.toggle('on',x===b));go()}});

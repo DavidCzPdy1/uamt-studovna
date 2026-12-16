@@ -141,7 +141,7 @@ const S=Studovna,$=s=>document.querySelector(s),fmt=S.fmt;
 const on=(id,f)=>{const e=document.getElementById(id);if(e){e.addEventListener('input',f);e.addEventListener('change',f)}};
 const num=id=>+document.getElementById(id).value;
 /* fixed number of decimals everywhere (results must not jump while a slider moves) */
-const nf=(v,d=2,o)=>S.num(+v,d,o);
+const nf=(v,d=2,o)=>S.num(+v,d,o),nv=(v,d=2,o)=>S.nv(+v,d,o);
 
 /* ---------- Processing chain (header) ---------- */
 {const sv=$('#chain'),info=$('#chainInfo');
@@ -162,8 +162,8 @@ const nf=(v,d=2,o)=>S.num(+v,d,o);
  show(0)}
 
 /* ---------- Data rate ---------- */
-{const f=()=>{const B=num('dW')*num('dH')*num('dC')*num('dB')/8,fps=num('dF');const u=b=>b>=1048576?nf(b/1048576)+' MB':nf(b/1024)+' kB';
-  $('#dOut').textContent=`snímek ${u(B)}`+(fps>0?` · tok ${u(B*fps)}/s`:'')};['dW','dH','dB','dC','dF'].forEach(i=>on(i,f));f()}
+{const f=()=>{const B=num('dW')*num('dH')*num('dC')*num('dB')/8,fps=num('dF');const u=b=>b>=1048576?nv(b/1048576)+' MB':nv(b/1024)+' kB';
+  $('#dOut').innerHTML=`snímek ${u(B)}`+(fps>0?` · tok ${u(B*fps)}/s`:'')};['dW','dH','dB','dC','dF'].forEach(i=>on(i,f));f()}
 
 /* ---------- Spectra ---------- */
 const LAM=S.linspace(350,1000,651);
@@ -200,13 +200,13 @@ if($('#spPlot')){
    areas:[{x0:380,x1:780,y0:0,y1:1.05,c:6}],
    series:[{data:LAM.map((l,i)=>[l,s[i]]),c:3,label:'zdroj',thin:true},{data:LAM.map((l,i)=>[l,t[i]]),c:2,dash:'dash',label:'propustnost filtru'},{data:LAM.map((l,i)=>[l,o[i]]),c:1,area:true,label:'na snímač'}],
    marks:r?[{x:r.dom,y:Math.max(...o),shape:'o',c:1}]:[]});
-  bpUi();$('#spOut').textContent=r?`dominantní λ ${nf(r.dom,0,{w:5})} nm · FWHM ${nf(r.fw,0,{w:5})} nm · asymetrie ${r.edge?'– (pík sahá mimo rozsah)':nf(r.as,2,{sign:true})}`:'Filtr nepropustí nic z tohoto zdroje.'}
+  bpUi();$('#spOut').innerHTML=r?`dominantní λ ${nv(r.dom,0,{w:5})} nm · FWHM ${nv(r.fw,0,{w:5})} nm · asymetrie ${r.edge?'– (pík sahá mimo rozsah)':nv(r.as,2,{sign:true})}`:'Filtr nepropustí nic z tohoto zdroje.'}
  draw()}
 /* Wien */
-{const f=()=>{const T=num('wT');if(!(T>0))return;const l=2.898e-3/T;$('#wOut').textContent=`λmax = ${l>=1e-6?nf(l*1e6,2)+' µm':nf(l*1e9,0)+' nm'}`};on('wT',f);f()}
+{const f=()=>{const T=num('wT');if(!(T>0))return;const l=2.898e-3/T;$('#wOut').innerHTML=`λmax = ${l>=1e-6?nv(l*1e6,2)+' µm':nv(l*1e9,0)+' nm'}`};on('wT',f);f()}
 /* cd → lm → lx */
 {const f=()=>{const I=num('lI'),b=num('lB')*Math.PI/180,r=num('lR');const sr=2*Math.PI*(1-Math.cos(b/2)),lm=I*sr;
-  $('#lOut').textContent=`prostorový úhel ${nf(sr,3)} sr · tok ${nf(lm,1)} lm · osvětlení ${nf(I/(r*r),1)} lx`};['lI','lB','lR'].forEach(i=>on(i,f));f()}
+  $('#lOut').innerHTML=`prostorový úhel ${nv(sr,3)} sr · tok ${nv(lm,1)} lm · osvětlení ${nv(I/(r*r),1)} lx`};['lI','lB','lR'].forEach(i=>on(i,f));f()}
 /* eye vs silicon */
 if($('#eyePlot')){const L=S.linspace(350,1100,300);
  S.plot($('#eyePlot'),{h:250,legend:true,x:{label:'λ [nm]',min:350,max:1100},y:{label:'relativní citlivost [–]',min:0,max:1.05},
@@ -214,12 +214,12 @@ if($('#eyePlot')){const L=S.linspace(350,1100,300);
 /* ---------- Emissivity ---------- */
 {const f=()=>{const sg=5.670e-8,T=num('eT')+273.15,er=Math.min(1,Math.max(.01,num('eR'))),es=Math.min(1,Math.max(.01,num('eS'))),Ta=num('eA')+273.15;
   const W=er*sg*T**4+(1-er)*sg*Ta**4,x=(W-(1-es)*sg*Ta**4)/(es*sg);
-  $('#eOut').textContent=x>0?`kamera ukáže ${nf(x**.25-273.15,1)} °C (skutečně ${nf(T-273.15,1)} °C)`:'nastavená emisivita dává nesmyslný výsledek'};
+  $('#eOut').innerHTML=x>0?`kamera ukáže ${nv(x**.25-273.15,1)} °C (skutečně ${nv(T-273.15,1)} °C)`:'nastavená emisivita dává nesmyslný výsledek'};
  ['eT','eR','eS','eA'].forEach(i=>on(i,f));f()}
 /* ---------- Skin colour YCbCr ---------- */
 {const f=()=>{const h=$('#skC').value,R=parseInt(h.slice(1,3),16),G=parseInt(h.slice(3,5),16),B=parseInt(h.slice(5,7),16);
   const Y=.299*R+.587*G+.114*B,Cb=128-.1687*R-.3313*G+.5*B,Cr=128+.5*R-.4187*G-.0813*B,ok=Cb>=77&&Cb<=127&&Cr>=133&&Cr<=173;
-  $('#skSw').style.background=h;$('#skOut').innerHTML=`Y ${nf(Y,0)} · Cb ${nf(Cb,0)} · Cr ${nf(Cr,0)} → ${ok?'<b>kůže</b>':'není kůže'}`};on('skC',f);f()}
+  $('#skSw').style.background=h;$('#skOut').innerHTML=`Y ${nv(Y,0)} · Cb ${nv(Cb,0)} · Cr ${nv(Cr,0)} → ${ok?'<b>kůže</b>':'není kůže'}`};on('skC',f);f()}
 /* ---------- Lighting geometry ---------- */
 if($('#litSv')){const sv=$('#litSv');
  const cam=`<rect x="172" y="8" width="56" height="34" rx="5" fill="var(--sl)"/><path d="M184 42h32l-6 14h-20z" fill="var(--sl)"/><text x="200" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">kamera</text>`;
@@ -295,7 +295,7 @@ if($('#lensSv')){const sv=$('#lensSv');let step=0;
     \\[\\boxed{\\frac1u+\\frac1v=\\frac1f}\\]
     <p>Kontrola s hodnotami z obrázku: 1/${nf(u,0)} + 1/${nf(v,1)} = ${q4(1/u)} + ${q4(1/v)} = ${q4(1/u+1/v)} = 1/${nf(f,0)} ✓ (vše v mm⁻¹)</p>`][step];
   $('#lensStep').innerHTML=st;S.typeset&&S.typeset($('#lensStep'));
-  $('#lensOut').textContent=`v = ${nf(v,1,{w:7})} mm · zvětšení Z = v/u = ${nf(Z,3,{w:6})} · obraz převrácený, ${Z<1?'zmenšený':'zvětšený'}`}
+  $('#lensOut').innerHTML=`v = ${nv(v,1,{w:7})} mm · zvětšení Z = v/u = ${nv(Z,3,{w:6})} · obraz převrácený, ${Z<1?'zmenšený':'zvětšený'}`}
  draw();if(window.ResizeObserver){let w0=0;new ResizeObserver(()=>{const w=sv.getBoundingClientRect().width;if(w&&Math.abs(w-w0)>20){w0=w;draw()}}).observe(sv)}}
 /* ---------- Autofocus sweep ---------- */
 if($('#afPlot')){
@@ -315,7 +315,7 @@ if($('#afPlot')){
   P.update({h:220,x:{label:'poloha ostření [lfp]',min:0,max:400},y:{label:'kritérium [–]',min:0,max:1.05},
    series:[{data:xs.map((x,i)=>[x,yn[i]]),c:3,thin:true}],marks:[...st.map((x,i)=>({x,y:sy[i],shape:'dot',c:2})),{x:st[bi],y:sy[bi],shape:'o',c:1}],lines:[{x:V.p,c:4,label:'teď'},{x:p0,c:6}]});
   const y=blur(sg(V.p)),w=cv.width/N;for(let i=0;i<N;i++){const l=Math.round(255*Math.max(0,Math.min(1,y[i])));g.fillStyle=`rgb(${l},${l},${l})`;g.fillRect(i*w,0,w+1,cv.height)}
-  $('#afOut').textContent=`projetí ${V.n} kroky vybere lfp ${nf(st[bi],0)}, skutečné maximum ${nf(p0,0)} (chyba ${nf(Math.abs(st[bi]-p0),0)}) · aktuální kritérium ${nf(c(blur(sg(V.p)))/m,2)}`}
+  $('#afOut').innerHTML=`projetí ${nv(V.n,0,{w:2})} kroky vybere lfp ${nv(st[bi],0)}, skutečné maximum ${nv(p0,0)} (chyba ${nv(Math.abs(st[bi]-p0),0)}) · aktuální kritérium ${nv(c(blur(sg(V.p)))/m,2)}`}
  draw()}
 /* ---------- Rolling shutter (vector) ---------- */
 if($('#rsSv')){const sv=$('#rsSv'),W=560,H=200,ROWS=10;
@@ -383,7 +383,7 @@ if($('#fiIn')){
    case'harris':{const a=IMG.conv(im,...K.sx),b=IMG.conv(im,...K.sy),xx=IMG.conv({W,H,a:a.a.map(v=>v*v)},...K.gauss),yy=IMG.conv({W,H,a:b.a.map(v=>v*v)},...K.gauss),xy=IMG.conv({W,H,a:a.a.map((v,k)=>v*b.a[k])},...K.gauss);
     const R=xx.a.map((v,k)=>v*yy.a[k]-xy.a[k]**2-.05*(v+yy.a[k])**2);let m=1e-9;for(const v of R)if(v>m)m=v;o={W,H,a:R.map(v=>Math.max(0,v)/m)};sc=1.6;break}
    case'ero':o=IMG.rank(bin(im),3,mn);break;case'dil':o=IMG.rank(bin(im),3,mx);break;case'open':o=IMG.rank(IMG.rank(bin(im),3,mn),3,mx);break;case'close':o=IMG.rank(IMG.rank(bin(im),3,mx),3,mn);break}
-  IMG.draw($('#fiIn'),im);IMG.draw($('#fiOut'),o,sc);$('#fiInfo').textContent=INFO[V.f].replace('0,5',nf(V.t,2));
+  IMG.draw($('#fiIn'),im);IMG.draw($('#fiOut'),o,sc);$('#fiInfo').innerHTML=INFO[V.f].replace('0,5',nv(V.t,2));
   /* binary operations: show the thresholded image the operation really works on */
   $('#fiBinF').hidden=!BIN;if(BIN){IMG.draw($('#fiBin'),bin(im));$('#fiBinC').textContent=`Po prahování: bílá, kde jas > T = ${nf(V.t,2)}`}
   $('#fiInC').textContent=V.n==='none'?'Vstup':'Vstup (se šumem)';$('#fiOutC').textContent=BIN?'Výsledek (z binárního obrazu)':'Výsledek'}
@@ -403,17 +403,17 @@ if($('#thIn')){const W=128,H=96;
   const sb=[];let best=0,bT=0;for(let T=1;T<256;T++){let n0=0,s0=0;for(let i=0;i<T;i++){n0+=h[i];s0+=i*h[i]}const n1=N-n0;let s1=0;for(let i=T;i<256;i++)s1+=i*h[i];
    const v=n0&&n1?(n0/N)*(n1/N)*(s0/n0-s1/n1)**2:0;sb.push([T,v]);if(v>best){best=v;bT=T}}
   let T=V.t,out,lbl;
-  if(V.m==='otsu'){T=bT;lbl=`Otsu: T = ${nf(bT,0,{w:3})}`}else if(V.m==='pct'){let c=0,k=255;for(;k>0;k--){c+=h[k];if(c>=N*V.p/100)break}T=k;lbl=`procentní (${nf(V.p,0,{w:2})} % nejjasnějších): T = ${nf(k,0,{w:3})}`}else lbl=`ruční: T = ${nf(T,0,{w:3})}`;
+  if(V.m==='otsu'){T=bT;lbl=`Otsu: T = ${nv(bT,0,{w:3})}`}else if(V.m==='pct'){let c=0,k=255;for(;k>0;k--){c+=h[k];if(c>=N*V.p/100)break}T=k;lbl=`procentní (${nv(V.p,0,{w:2})} % nejjasnějších): T = ${nv(k,0,{w:3})}`}else lbl=`ruční: T = ${nv(T,0,{w:3})}`;
   if(V.m==='ad'){const R=7,m=IMG.conv(im,new Array((2*R+1)**2).fill(1/(2*R+1)**2),2*R+1);out=IMG.map(im,(v,i)=>v>m.a[i]+.04?1:0);lbl='adaptivní: pixel > průměr okna 15×15 + 10';T=null}
   else out=IMG.map(im,v=>Math.round(v*255)>T?1:0);
   IMG.draw($('#thIn'),im);IMG.draw($('#thOut'),out);
   const hm=Math.max(...h),bm=Math.max(...sb.map(p=>p[1]));
   P.update({h:200,x:{label:'jas [0–255]',min:0,max:255},y:{label:'četnost [–]',min:0,max:hm*1.08},legend:true,series:[{data:h.map((v,i)=>[i,v]),c:1,step:true,area:true,label:'histogram (počet pixelů s daným jasem)'},{data:sb.map(([t,v])=>[t,v/bm*hm]),c:6,thin:true,label:'rozptyl mezi třídami pro každý práh T (Otsu, v měřítku) – jeho maximum je Otsuův práh'}],marks:[{x:bT,y:hm,c:6,shape:'dot',size:5}],lines:T==null?[]:[{x:T,c:2,label:'T'}]});
-  const obj=out.a.reduce((a,b)=>a+b,0)/N;$('#thOut2').textContent=`${lbl} · objekt ${nf(100*obj,0,{w:2})} % plochy (skutečně ${nf(100*nObj/N,0,{w:2})} %)`}
+  const obj=out.a.reduce((a,b)=>a+b,0)/N;$('#thOut2').innerHTML=`${lbl} · objekt ${nv(100*obj,0,{w:2})} % plochy (skutečně ${nv(100*nObj/N,0,{w:2})} %)`}
  draw()}
 /* ---------- Scale ---------- */
 {const f=()=>{const lp=num('mLp'),px=num('mPx'),n=num('mN');if(!(lp>0&&px>0))return;const s=1000/(lp*px);
-  $('#mOut').textContent=`měřítko ${nf(s,3)} µm/px (${nf(1/s*1000,1)} px/mm) · objekt ${nf(n*s/1000,3)} mm`};['mLp','mPx','mN'].forEach(i=>on(i,f));f()}
+  $('#mOut').innerHTML=`měřítko ${nv(s,3)} µm/px (${nv(1/s*1000,1)} px/mm) · objekt ${nv(n*s/1000,3)} mm`};['mLp','mPx','mN'].forEach(i=>on(i,f));f()}
 /* ---------- Radial distortion grid ---------- */
 if($('#dsSv')){const sv=$('#dsSv');
  const V=S.ui.controls($('#dsCtl'),[{id:'k1',label:'k₁',min:-.35,max:.35,step:.01,value:-.2,digits:2},{id:'k2',label:'k₂',min:-.2,max:.2,step:.01,value:0,digits:2},{id:'o',label:'Ukázat nezkreslenou mřížku',type:'check',value:true}],()=>draw());
@@ -437,7 +437,7 @@ if($('#spxPlot')){const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061
   let c50=null;for(let i=1;i<21;i++)if(I[i-1]<.5&&I[i]>=.5){c50=i-.5+(.5-I[i-1])/(I[i]-I[i-1]);break}
   P.update({h:220,x:{label:'pixel [px]',min:4,max:16},y:{label:'jas [–]',min:-.1,max:1.1},series:[{data:xs.map(i=>[i+.5,I[i]]),c:1,step:false},{data:D.map((v,i)=>[i+1,v]),c:3,dash:'dot',label:'derivace'}],
    marks:xs.map(i=>({x:i+.5,y:I[i],shape:'dot',c:1})),lines:[{x:V.e,c:2,label:'skutečná'},{x:par,c:4}]});
-  $('#spxOut').textContent=`celý pixel: ${p0} (chyba ${nf(Math.abs(p0-V.e),2)} px) · parabola: ${nf(par,2)} (chyba ${nf(Math.abs(par-V.e),2)}) · 50 % jasu: ${c50==null?'–':nf(c50,2)+' (chyba '+nf(Math.abs(c50-V.e),2)+')'}`}
+  $('#spxOut').innerHTML=`celý pixel: ${nv(p0,0,{w:5})} (chyba ${nv(Math.abs(p0-V.e),2,{w:4})} px) · parabola: ${nv(par,2,{w:5})} (chyba ${nv(Math.abs(par-V.e),2,{w:4})}) · 50 % jasu: ${c50==null?'\u2007\u2007–\u2007\u2007 (chyba \u2007\u2007–\u2007)':nv(c50,2,{w:5})+' (chyba '+nv(Math.abs(c50-V.e),2,{w:4})+')'}`}
  draw()}
 /* ---------- Two-pass labelling ---------- */
 if($('#lbSv')){const sv=$('#lbSv'),C=12,R=8,c=26,ox=8,oy=8;
@@ -453,7 +453,7 @@ if($('#lbSv')){const sv=$('#lbSv'),C=12,R=8,c=26,ox=8,oy=8;
   const second=L.map(r=>r.map(v=>v?col[find(v)]:0));const coll=[];for(let i=1;i<=n;i++)if(find(i)!==i)coll.push(`${i}→${find(i)}`);return {first,second,n,k,coll}}
  function draw(){const r=label(),M=+V.p===1?r.first:r.second;let h='';
   for(let y=0;y<R;y++)for(let x=0;x<C;x++){const v=M[y][x];h+=`<g data-x="${x}" data-y="${y}" style="cursor:pointer"><rect x="${ox+x*c}" y="${oy+y*c}" width="${c-2}" height="${c-2}" rx="3" fill="${v?PAL[(v-1)%PAL.length]:'var(--pan)'}" stroke="var(--line)"/>${v?`<text x="${ox+x*c+12}" y="${oy+y*c+17}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${v}</text>`:''}</g>`}
-  sv.innerHTML=h;$('#lbOut').textContent=+V.p===1?`1. průchod: ${r.n} barev · kolize: ${r.coll.length?r.coll.join(', '):'žádné'}`:`2. průchod: ${r.k} objektů (${V.n}-okolí)`}
+  sv.innerHTML=h;$('#lbOut').innerHTML=+V.p===1?`1. průchod: ${nv(r.n,0,{w:2})} barev · kolize: ${r.coll.length?r.coll.join(', '):'žádné'}`:`2. průchod: ${nv(r.k,0,{w:2})} objektů (${V.n}-okolí)`}
  sv.addEventListener('click',e=>{const q=e.target.closest('g[data-x]');if(q){B[+q.dataset.y][+q.dataset.x]^=1;draw()}});draw()}
 /* ---------- Hough accumulator (image space as vector, accumulator as heat map) ---------- */
 if($('#hgIm')){const si=$('#hgIm'),ca=$('#hgAcc'),ga=ca.getContext('2d'),W=120,H=90,K=4,RM=Math.ceil(Math.hypot(W,H));let pts=[];
@@ -479,7 +479,7 @@ if($('#hgIm')){const si=$('#hgIm'),ca=$('#hgAcc'),ga=ca.getContext('2d'),W=120,H
   const tmp=document.createElement('canvas');tmp.width=360;tmp.height=RM;tmp.getContext('2d').putImageData(img,0,0);ga.imageSmoothingEnabled=false;ga.drawImage(tmp,0,0,ca.width,ca.height);
   const red=S.color('red'),ky=ca.height/RM;ga.font='12px Inter,sans-serif';ga.lineWidth=3;ga.strokeStyle='#000';ga.strokeText('θ →',ca.width-34,ca.height-6);ga.fillStyle='#fff';ga.fillText('θ →',ca.width-34,ca.height-6);ga.strokeText('r ↓',4,14);ga.fillText('r ↓',4,14);
   ga.strokeStyle=red;ga.lineWidth=2;for(const[t,r]of peaks){ga.beginPath();ga.arc(t,r*ky,7,0,7);ga.stroke()}
-  $('#hgOut').textContent=peaks.length?peaks.map(([t,r,m],i)=>`přímka ${i+1}: θ = ${nf(t,0,{w:3})}°, r = ${nf(r,0,{w:3})} px (${nf(m,0,{w:2})} hlasů)`).join(' · '):'Akumulátor nemá výrazné maximum – přidej body.'}
+  $('#hgOut').innerHTML=peaks.length?peaks.map(([t,r,m],i)=>`přímka ${i+1}: θ = ${nv(t,0,{w:3})}°, r = ${nv(r,0,{w:3})} px (${nv(m,0,{w:2})} hlasů)`).join(' · '):'Akumulátor nemá výrazné maximum – přidej body.'}
  si.addEventListener('click',e=>{const p=si.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(si.getScreenCTM().inverse());pts.push([q.x/K,q.y/K]);draw()});
  draw();document.addEventListener('studovna:theme',draw)}
 /* ---------- Active triangulation ---------- */
@@ -490,8 +490,8 @@ if($('#trPlot')){
  function draw(){const p={b:V.b,f:V.f,pxl:V.pxl,c:V.pxl*.014,al:60};const ks=S.linspace(0,p.pxl,300),d=ks.map(k=>[k,triL(k,p)]).filter(q=>q[1]>0&&q[1]<4000);
   let k0=null;for(let i=1;i<d.length;i++)if((d[i-1][1]-V.l)*(d[i][1]-V.l)<=0){k0=d[i-1][0]+(V.l-d[i-1][1])/(d[i][1]-d[i-1][1])*(d[i][0]-d[i-1][0]);break}
   P.update({h:240,x:{label:'pixel k [–]',min:0,max:p.pxl},y:{label:'vzdálenost l [mm]',min:0,max:Math.min(4000,Math.max(...d.map(q=>q[1]))*1.05)},series:[{data:d,c:1}],lines:[{y:V.l,c:2}],marks:k0!=null?[{x:k0,y:V.l,shape:'o',c:2}]:[]});
-  if(k0==null){$('#trOut').textContent=`Vzdálenost ${V.l} mm je mimo měřicí rozsah (${nf(Math.min(...d.map(q=>q[1])),0)}–${nf(Math.max(...d.map(q=>q[1])),0)} mm).`;return}
-  const dl=Math.abs(triL(k0+.5,p)-triL(k0-.5,p));$('#trOut').textContent=`bod padne na pixel ${nf(k0,1,{w:7})} · 1 pixel ≈ ${nf(dl,3,{w:5})} mm (rozlišení v této vzdálenosti)`}
+  if(k0==null){$('#trOut').innerHTML=`Vzdálenost ${nv(V.l,0)} mm je mimo měřicí rozsah (${nv(Math.min(...d.map(q=>q[1])),0)}–${nv(Math.max(...d.map(q=>q[1])),0)} mm).`;return}
+  const dl=Math.abs(triL(k0+.5,p)-triL(k0-.5,p));$('#trOut').innerHTML=`bod padne na pixel ${nv(k0,1,{w:7})} · 1 pixel ≈ ${nv(dl,3,{w:5})} mm (rozlišení v této vzdálenosti)`}
  draw()}
 if($('#clPlot')){
  const V=S.ui.controls($('#clCtl'),[{id:'n',label:'Kalibračních bodů',min:3,max:15,step:1,value:6,digits:2},{id:'s',label:'Šum určení pixelu σ',min:0,max:10,step:.5,value:2,unit:'px',digits:2}],()=>draw());
@@ -503,7 +503,7 @@ if($('#clPlot')){
   const t=sol(A,y),fit=k=>(k*t[0]+t[1])/(k*t[2]+1);const ks=S.linspace(Math.min(...pts.map(q=>q[0]))-80,Math.max(...pts.map(q=>q[0]))+80,120);
   const rms=Math.sqrt(pts.reduce((a,[k,l])=>a+(fit(k)-l)**2,0)/pts.length);const tk=S.linspace(0,p.pxl,200).map(k=>[k,triL(k,p)]).filter(q=>q[1]>100&&q[1]<360);
   P.update({h:220,legend:true,x:{label:'pixel k [–]',min:0,max:p.pxl},y:{label:'l [mm]',min:100,max:360},series:[{data:tk,c:6,dash:'dash',label:'skutečnost'},{data:ks.map(k=>[k,fit(k)]).filter(q=>q[1]>100&&q[1]<360),c:1,label:'kalibrační model'}],marks:pts.map(([k,l])=>({x:k,y:l,shape:'x',c:2}))});
-  $('#clOut').textContent=`t₁ = ${nf(t[0],4)}, t₂ = ${nf(t[1],1)}, t₃ = ${t[2].toExponential(2).replace('.',',')} · RMS odchylka ${nf(rms,2)} mm`}
+  $('#clOut').innerHTML=`t₁ = ${nv(t[0],4)}, t₂ = ${nv(t[1],1)}, t₃ = <b class="nv">${t[2].toExponential(2).replace('.',',').replace('-','−')}</b> · RMS odchylka ${nv(rms,2)} mm`}
  draw()}
 /* ---------- Stereo top view ---------- */
 if($('#stSv')){const sv=$('#stSv');
@@ -518,7 +518,7 @@ if($('#stSv')){const sv=$('#stSv');
   for(const[x,c,l]of [[xl,'var(--red)','L'],[xr,'var(--sl)','P']])h+=`<rect x="${cx+x*s-9}" y="${cy-2}" width="18" height="14" rx="2" fill="${c}"/><text x="${cx+x*s}" y="${cy+9}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${l}</text>`;
   h+=`<path d="M${cx+xl*s} ${cy+22}H${cx+xr*s}" stroke="var(--ink)"/><path d="M${cx+xl*s} ${cy+18}v8M${cx+xr*s} ${cy+18}v8" stroke="var(--ink)"/><text x="${cx}" y="${cy+40}" text-anchor="middle" font-size="12" fill="var(--ink)" class="halo">bₓ = ${b} mm</text>`;
   sv.innerHTML=h;
-  $('#stOut').textContent=!(in1&&in2)?`Bod není vidět z ${in1?'pravé':in2?'levé':'žádné'} kamery – paralaxu nelze změřit.`:`x′ = ${nf(x1,1,{sign:true,w:6})} px, x″ = ${nf(x2,1,{sign:true,w:6})} px · p = ${nf(p,1,{w:5})} px · Z = f·b/p = ${nf(fpx*b/p,0,{w:5})} mm · chyba 1 px v p ≈ ${nf(Z*Z/(fpx*b),1,{w:5})} mm`}
+  $('#stOut').innerHTML=!(in1&&in2)?`Bod není vidět z ${in1?'pravé':in2?'levé':'žádné'} kamery – paralaxu nelze změřit.`:`x′ = ${nv(x1,1,{sign:true,w:6})} px, x″ = ${nv(x2,1,{sign:true,w:6})} px · p = ${nv(p,1,{w:5})} px · Z = f·b/p = ${nv(fpx*b/p,0,{w:5})} mm · chyba 1 px v p ≈ ${nv(Z*Z/(fpx*b),1,{w:5})} mm`}
  draw()}
 /* ---------- Shape descriptors ---------- */
 if($('#shCv')){const N=120,cv=$('#shCv'),g=cv.getContext('2d');
@@ -593,7 +593,7 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
   for(const u of U){const c=CL[classify(u)][1],X=px(u[0]),Y=py(u[1]);h+=`<path d="M${X-7} ${Y-7}L${X+7} ${Y+7}M${X+7} ${Y-7}L${X-7} ${Y+7}" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="M${X-7} ${Y-7}L${X+7} ${Y+7}M${X+7} ${Y-7}L${X-7} ${Y+7}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`}
   h+=`<g transform="translate(${PR-104} ${PT+8})"><rect x="-8" y="-6" width="104" height="${CL.length*20+22}" rx="6" fill="var(--bg)" opacity=".9" stroke="var(--line)"/>${CL.map((c,i)=>`<circle cx="4" cy="${8+i*20}" r="5" fill="${c[1]}"/><text x="16" y="${12+i*20}" font-size="12" fill="var(--ink)">${c[0]}</text>`).join('')}<path d="M-1 ${CL.length*20+3}l8 8m0 -8l-8 8" stroke="var(--ink)" stroke-width="2"/><text x="16" y="${CL.length*20+12}" font-size="12" fill="var(--ink)">nový vzor</text></g>`;
   sv.innerHTML=h;
-  const ok=T.filter(t=>classify(t)===t[2]).length;$('#clsOut').textContent=`úspěšnost na trénovacích vzorech ${nf(100*ok/T.length,0)} % · poslední vzor → ${CL[classify(U[U.length-1])][0]}`+(V.m!=='rule'&&V.z==='eu'?' · Eukleidovsky rozhoduje skoro jen kompaktnost (má větší rozsah čísel) – hranice jsou skoro svislé.':V.m!=='rule'&&V.z==='mah'?' · Mahalanobis zohlední rozptyl i korelaci příznaků uvnitř tříd.':'')}
+  const ok=T.filter(t=>classify(t)===t[2]).length;$('#clsOut').innerHTML=`úspěšnost na trénovacích vzorech ${nv(100*ok/T.length,0)} % · poslední vzor → ${CL[classify(U[U.length-1])][0]}`+(V.m!=='rule'&&V.z==='eu'?' · Eukleidovsky rozhoduje skoro jen kompaktnost (má větší rozsah čísel) – hranice jsou skoro svislé.':V.m!=='rule'&&V.z==='mah'?' · Mahalanobis zohlední rozptyl i korelaci příznaků uvnitř tříd.':'')}
  sv.addEventListener('click',e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());if(q.x<PL||q.x>PR||q.y<PT||q.y>PB)return;
   U.push([X0+(q.x-PL)/(PR-PL)*(X1-X0),Y0+(PB-q.y)/(PB-PT)*(Y1-Y0)]);if(U.length>8)U.shift();draw()});
  draw()}
@@ -601,10 +601,10 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
 {const f=()=>{const N={P:[4,2],W:[3,1],C:[4,1],D:[3,2]},Ti=[7,3],T=10,M=+$('#bM').value,b=$('#bB').value,k=$('#bK').value;
   const pc=i=>M?(Ti[i]+1)/(T+M):Ti[i]/T,pcv=(i,v)=>{const n=N[v][i],tj=N[v][0]+N[v][1];return M?(n+M*pc(i))/(tj+M):n/tj};
   const p=[0,1].map(i=>pc(i)*pcv(i,b)/pc(i)*pcv(i,k)/pc(i));
-  $('#bOut').textContent=`P(+ | ${b}, ${k}) = ${nf(100*p[0],1)} % · P(− | ${b}, ${k}) = ${nf(100*p[1],1)} % → ${p[0]>p[1]?'nastartuje':'nenastartuje'}`};if($('#bB')){['bB','bK','bM'].forEach(i=>on(i,f));f()}}
+  $('#bOut').innerHTML=`P(+ | ${b}, ${k}) = ${nv(100*p[0],1)} % · P(− | ${b}, ${k}) = ${nv(100*p[1],1)} % → ${p[0]>p[1]?'nastartuje':'nenastartuje'}`};if($('#bB')){['bB','bK','bM'].forEach(i=>on(i,f));f()}}
 /* ---------- Markov chain ---------- */
 {const A={D:{D:.4,Z:.3,S:.3},Z:{D:.2,Z:.6,S:.2},S:{D:.1,Z:.1,S:.8}};const f=()=>{const s=$('#mkS').value.toUpperCase().replace(/[^DZS]/g,'');if(s.length<2){$('#mkOut').textContent='Zadej aspoň dva dny.';return}
-  let p=1;const parts=[];for(let i=1;i<s.length;i++){const a=A[s[i-1]][s[i]];p*=a;parts.push(String(a).replace('.',','))}$('#mkOut').textContent=`P = ${parts.join(' · ')} = ${p.toExponential(3).replace('.',',')}`};if($('#mkS')){on('mkS',f);f()}}
+  let p=1;const parts=[];for(let i=1;i<s.length;i++){const a=A[s[i-1]][s[i]];p*=a;parts.push(String(a).replace('.',','))}$('#mkOut').innerHTML=`P = ${parts.join(' · ')} = <b class="nv">${p.toExponential(3).replace('.',',').replace('-','−')}</b>`};if($('#mkS')){on('mkS',f);f()}}
 /* ---------- Motion detection ---------- */
 if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut');
  const BG=IMG.make(W,H,(x,y)=>{let v=y<18?.75:.38;if(y>=18&&Math.abs(y-39)<1&&(x%16)<9)v=.9;if((x-20)**2+(y-8)**2<36)v=.3;return v});
@@ -624,13 +624,13 @@ if($('#mvIn')){const W=160,H=60,ci=$('#mvIn'),co=$('#mvOut');
    case'cum':{const n=F.length-1;o=IMG.map(f,(_,i)=>{let s=0;for(let k=1;k<=n;k++)if(Math.abs(F[k].a[i]-F[k-1].a[i])>=V.e)s+=k/n;return Math.min(1,s/1.5)});break}
    case'stat':o=IMG.map(f,(v,i)=>Math.abs(v-b0[i])>=V.e?1:0);break;default:o=IMG.map(f,(v,i)=>Math.abs(v-b[i])>=V.e?1:0)}
   IMG.draw(ci,f);IMG.draw(co,o);const n=o.a.reduce((a,c)=>a+(c>.5),0);
-  $('#mvOut2').textContent=`snímek ${nf(t,0,{w:3})} · pixelů s pohybem ${nf(n,0,{w:5})}`+(V.m==='dyn'?` · scéna ${lastStatic?'statická':'dynamická'} · model ${upd?'aktualizován':'beze změny'}`:'')}
+  $('#mvOut2').innerHTML=`snímek ${nv(t,0,{w:3})} · pixelů s pohybem ${nv(n,0,{w:5})}`+(V.m==='dyn'?` · scéna ${lastStatic?'statická':'dynamická'} · model ${upd?'aktualizován':'beze změny'}`:'')}
  const play=()=>{if(timer){clearInterval(timer);timer=null;$('#mvPlay').textContent='▶ Přehrát'}else{timer=setInterval(step,90);$('#mvPlay').textContent='❚❚ Pozastavit'}};
  $('#mvPlay').addEventListener('click',play);$('#mvStep').addEventListener('click',()=>{if(timer)play();step()});$('#mvLight').addEventListener('click',()=>{lightT=lightT===1?.7:1;if(!timer)step()});
  for(let i=0;i<12;i++)step()}
 /* ---------- Section speed ---------- */
 {const f=()=>{const d=num('vD'),T=num('vT'),fps=num('vF');if(!(T>0&&d>0))return;const v=d/T,dt=1/fps,vmin=d/(T+dt),vmax=d/Math.max(T-dt,1e-6);
-  $('#vOut').textContent=`v = ${nf(v,3)} m/s (${nf(v*3.6,2)} km/h) · s nejistotou ±1 snímek: ${nf(vmin,3)} až ${nf(vmax,3)} m/s`};if($('#vD')){['vD','vT','vF'].forEach(i=>on(i,f));f()}}
+  $('#vOut').innerHTML=`v = ${nv(v,3)} m/s (${nv(v*3.6,2)} km/h) · s nejistotou ±1 snímek: ${nv(vmin,3)} až ${nv(vmax,3)} m/s`};if($('#vD')){['vD','vT','vF'].forEach(i=>on(i,f));f()}}
 /* ---------- OCR template matching ---------- */
 if($('#ocSv')){const F={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],
   '3':['11110','00001','00001','01110','00001','00001','11110'],'5':['11111','10000','11110','00001','00001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'B':['11110','10001','10001','11110','10001','10001','11110']};
@@ -657,7 +657,7 @@ if($('#sgPlot')){const V=S.ui.controls($('#sgCtl'),[{id:'v',label:'Rychlost',min
  const dv=(s,v)=>{const t=s/v;return (V.ds/t+s/(t*t)*(V.dt+sig*t))*3.6};
  function draw(){const v=V.v/3.6,xs=S.linspace(50,5000,200),ys=xs.map(s=>dv(s,v)),cur=dv(V.s,v);
   P.update({h:220,x:{label:'délka úseku s [m]',min:50,max:5000,ticks:[1000,2000,3000,4000]},y:{label:'Δv [km/h]',min:0,max:Math.min(30,Math.max(...ys))*1.05},series:[{data:xs.map((s,i)=>[s,Math.min(ys[i],40)]),c:1}],marks:[{x:V.s,y:Math.min(cur,40),shape:'o',c:2}]});
-  $('#sgOut').textContent=`úsek ${nf(V.s,0,{w:5})} m projede za ${nf(V.s/v,2,{w:6})} s · nejistota ±${nf(cur,2,{w:4})} km/h (${nf(100*cur/V.v,2,{w:5})} %)`}
+  $('#sgOut').innerHTML=`úsek ${nv(V.s,0,{w:5})} m projede za ${nv(V.s/v,2,{w:6})} s · nejistota ±${nv(cur,2,{w:4})} km/h (${nv(100*cur/V.v,2,{w:5})} %)`}
  draw()}
 /* ---------- Bottle axis ---------- */
 if($('#dfCv')){const W=160,H=85,cv=$('#dfCv'),g=cv.getContext('2d');
@@ -673,7 +673,7 @@ if($('#dfCv')){const W=160,H=85,cv=$('#dfCv'),g=cv.getContext('2d');
   g.strokeStyle='#36c3d1';g.lineWidth=1;g.setLineDash([3,3]);for(const x of [xmin,xmax]){g.beginPath();g.moveTo(x*sc,0);g.lineTo(x*sc,cv.height);g.stroke()}g.setLineDash([]);
   g.fillStyle='#3a9b4a';pts.forEach(p=>{g.fillRect(p[0]*sc-3,p[1]*sc-3,6,6);g.fillRect(p[0]*sc-3,p[2]*sc-3,6,6)});g.fillStyle=red;C.forEach(p=>{g.beginPath();g.arc(p[0]*sc,p[1]*sc,3,0,7);g.fill()});
   g.strokeStyle=red;g.lineWidth=2;g.beginPath();g.moveTo(0,q*sc);g.lineTo(cv.width,(k*W+q)*sc);g.stroke();
-  $('#dfOut').textContent=`${nf(n,0,{w:2})} kroků · osa y = ${nf(k,3,{sign:true})}·x ${q<0?'−':'+'} ${nf(Math.abs(q),1,{w:5})} → úhel ${nf(Math.atan(k)*180/Math.PI,1,{sign:true,w:5})}° (skutečně ${nf(+V.a,0,{sign:true,w:3})}°)`}
+  $('#dfOut').innerHTML=`${nv(n,0,{w:2})} kroků · osa y = ${nv(k,3,{sign:true})}·x ${q<0?'−':'+'} ${nv(Math.abs(q),1,{w:5})} → úhel ${nv(Math.atan(k)*180/Math.PI,1,{sign:true,w:5})}° (skutečně ${nv(+V.a,0,{sign:true,w:3})}°)`}
  draw()}
 
 /* ---------- Aliasing ---------- */
@@ -683,7 +683,7 @@ if($('#alPlot')){const V=S.ui.controls($('#alCtl'),[{id:'f',label:'Frekvence vzo
   P.update({h:220,legend:true,x:{label:'poloha [px]',min:0,max:24},y:{label:'jas [–]',min:-1.2,max:1.2},
    series:[{data:xs.map(x=>[x,Math.sin(2*Math.PI*f*x)]),c:3,thin:true,label:'skutečný vzor'},{data:xs.map(x=>[x,Math.sin(2*Math.PI*fa*x)]),c:1,dash:'dash',label:'co vidí kamera'}],
    marks:n.map(i=>({x:i,y:Math.sin(2*Math.PI*f*i),shape:'dot',c:2}))});
-  $('#alOut').textContent=f<=.5?`f = ${nf(f,2)} cyklu/px ≤ 0,5 (Nyquist): vzorky vzor věrně zachytí.`:`f = ${nf(f,2)} > 0,5: aliasing – vzorky vypadají jako vzor s frekvencí ${nf(Math.abs(fa),2)} cyklu/px${fa<0?' (a obrácenou fází)':''}.`}
+  $('#alOut').innerHTML=f<=.5?`f = ${nv(f,2)} cyklu/px ≤ 0,5 (Nyquist): vzorky vzor věrně zachytí.`:`f = ${nv(f,2)} > 0,5: aliasing – vzorky vypadají jako vzor s frekvencí ${nv(Math.abs(fa),2)} cyklu/px${fa<0?' (a obrácenou fází)':''}.`}
  draw()}
 /* ---------- Manual convolution: 5×5 image, 3×3 mask, 3×3 (valid) result; one output cell explained ---------- */
 if($('#cvGrid')){const MK={sh:[[-1,-2,-1],[0,0,0],[1,2,1]],sv:[[-1,0,1],[-2,0,2],[-1,0,1]],lap:[[0,1,0],[1,-4,1],[0,1,0]],avg:[[1,1,1],[1,1,1],[1,1,1]],gau:[[1,2,1],[2,4,2],[1,2,1]]},DV={avg:9,gau:16};
@@ -702,10 +702,10 @@ if($('#cvGrid')){const MK={sh:[[-1,-2,-1],[0,0,0],[1,2,1]],sv:[[-1,0,1],[-2,0,2]
   $('#cvGrid').querySelectorAll('input').forEach(e=>e.addEventListener('change',()=>{F[+e.dataset.i][+e.dataset.j]=+e.value||0;draw()}));
   $('#cvGrid').querySelectorAll('.out td').forEach(e=>{const go=()=>{sel=[+e.dataset.i,+e.dataset.j];draw()};e.addEventListener('click',go);e.addEventListener('keydown',x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();go()}})});
   const sum=P.flat().map(m).join(' + ').replace(/\+ −/g,'− ');
-  $('#cvOut').innerHTML=`Pozice (${a+1}, ${b+1}) výsledku = okno řádků ${a+1}–${a+3} a sloupců ${b+1}–${b+3} obrazu: ${d>1?'(':''}${sum}${d>1?`) / ${d}`:''} = <b>${m(C[a][b])}</b>`+(C[a][b]!==K[a][b]?` · konvoluce (maska otočená o 180°) = <b>${m(K[a][b])}</b>`:' · konvoluce dá totéž (symetrická maska)')}
+  $('#cvOut').innerHTML=`Pozice (${nv(a+1,0)}, ${nv(b+1,0)}) výsledku = okno řádků ${a+1}–${a+3} a sloupců ${b+1}–${b+3} obrazu: ${d>1?'(':''}${sum}${d>1?`) / ${d}`:''} = <b class="nv">${m(C[a][b])}</b>`+(C[a][b]!==K[a][b]?` · konvoluce (maska otočená o 180°) = <b class="nv">${m(K[a][b])}</b>`:' · konvoluce dá totéž (symetrická maska)')}
  draw()}
 /* ---------- Histogram descriptors ---------- */
 {const f=()=>{const h=$('#hdIn').value.split(/[\s,;]+/).filter(x=>x!=='').map(Number).filter(x=>x>=0);const N=h.reduce((a,b)=>a+b,0);if(!N){$('#hdOut').textContent='Zadej aspoň jednu nenulovou četnost.';return}
   const p=h.map(v=>v/N),m=p.reduce((a,v,q)=>a+q*v,0),con=p.reduce((a,v,q)=>a+(q-m)**2*v,0),en=p.reduce((a,v)=>a+v*v,0),et=-p.reduce((a,v)=>a+(v>0?v*Math.log2(v):0),0);
-  $('#hdOut').textContent=`N = ${N} · průměr ${nf(m,3)} · kontrast ${nf(con,3)} · energie ${nf(en,3)} · entropie ${nf(et,3)} bit (max ${nf(Math.log2(h.length),2)})`};if($('#hdIn')){on('hdIn',f);f()}}
+  $('#hdOut').innerHTML=`N = ${nv(N,0)} · průměr ${nv(m,3)} · kontrast ${nv(con,3)} · energie ${nv(en,3)} · entropie ${nv(et,3)} bit (max ${nv(Math.log2(h.length),2)})`};if($('#hdIn')){on('hdIn',f);f()}}
 }
