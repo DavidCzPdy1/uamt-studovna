@@ -301,6 +301,28 @@ if($('#adaW')){const D=[[1,1,0],[2,1,0],[1,2,0],[2.5,2,0],[3,1,0],[4,4,1],[5,3,1
  const row=btnRow($('#adaW'),[['s','Další bod'],['e','Celá epocha'],['t','20 epoch'],['r','Znovu']],A.side);hd=statLine(null,A.side);const o=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Plné body = třída 1 (t = +1), prázdné = třída 0 (t = −1), červený okraj = špatně zařazený, kroužek = naposledy zpracovaný bod.';
  row.onclick=x=>{const k=x.target.closest('button')?.dataset.k;if(!k)return;if(k==='r')reset();else if(k==='s')step();else{const e0=ep+(k==='t'?20:1);while(ep<e0)step();msg=`Dokončena epocha ${ep}. Chyba klesá stále pomaleji a ustálí se, na nulu se nedostane: přímka nemůže dát všem bodům přesně −1 nebo +1.`}A.paint();o.innerHTML=msg};A.paint();o.innerHTML=msg}
 
+/* ===== RBF network in 1D: three bumps and their weighted sum ===== */
+if($('#rbfW')){const C=[2,5,8];let st=null;const A=S.sim($('#rbfW'),{world:[0,10,-2,3.5],side:true,alt:'Tři RBF funkce a jejich vážený součet',controls:[{id:'s',label:'šířka σ',min:.3,max:3,step:.1,value:1},{id:'w1',label:'váha w₁',min:-1.5,max:1.5,step:.1,value:1},{id:'w2',label:'váha w₂',min:-1.5,max:1.5,step:.1,value:-.6},{id:'w3',label:'váha w₃',min:-1.5,max:1.5,step:.1,value:1.4}],
+  draw(g,_,p){const W=[p.w1,p.w2,p.w3],f=(x,j)=>Math.exp(-((x-C[j])**2)/(2*p.s*p.s)),xs=Array.from({length:201},(_,i)=>i/20);g.grid(1);g.line(0,0,10,0,{c:'mut',w:1.5});
+   C.forEach((c,j)=>{g.path(xs.map(x=>[x,W[j]*f(x,j)]),{c:['c1','c3','c4'][j],w:2,dash:[5,4]});g.dot(c,0,{c:['c1','c3','c4'][j],size:5});g.text(c,0,'c'+'₁₂₃'[j],{c:'mut',size:12,align:'center',dy:14})});
+   g.path(xs.map(x=>[x,W.reduce((s,w,j)=>s+w*f(x,j),0)]),{c:'acc',w:3.5});
+   if(st)st.innerHTML=p.s<.7?'<b>Malá σ:</b> úzké kopečky. Mezi středy je výstup téměř nulový, síť tam neví nic.':p.s>1.8?'<b>Velká σ:</b> kopečky se překrývají a jednotlivé neurony nelze rozlišit.':'<b>Vhodná σ:</b> sousední kopečky se mírně překrývají a součet je hladký.'}});
+ st=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Čárkovaně odezvy jednotlivých neuronů násobené vahou, plnou čarou výstup sítě (jejich součet). Středy c₁ až c₃ jsou pevné.';A.paint()}
+
+/* ===== self-organizing map: a lattice of neurons adapts to 2D data ===== */
+if($('#somW')){const N=6,MAX=2000;let D,W,n,last,bmu,st=null;
+ const data=t=>{const r=Math.random;return Array.from({length:220},()=>{if(t==='ring'){const a=r()*2*Math.PI,q=1.7+r()*.9;return[3+q*Math.cos(a),3+q*Math.sin(a)]}if(t==='two')return r()<.5?[1.5+r()*1.4-.7,1.5+r()*1.4-.7]:[4.5+r()*1.4-.7,4.5+r()*1.4-.7];return[.5+r()*5,.5+r()*5]})};
+ const reset=t=>{D=data(t);W=Array.from({length:N*N},()=>[2.6+Math.random()*.8,2.6+Math.random()*.8]);n=0;last=null;bmu=-1};reset('sq');
+ const al=()=>.5*Math.pow(.02/.5,Math.min(1,n/MAX)),ra=()=>3*Math.pow(.4/3,Math.min(1,n/MAX));
+ const A=S.sim($('#somW'),{world:[0,6,0,6],side:true,alt:'Data a mřížka neuronů samoorganizační mapy',controls:[{id:'d',label:'tvar dat',options:[['sq','čtverec'],['ring','prstenec'],['two','dva shluky']],value:'sq'}],onControl:(s,v)=>reset(v.d),
+  draw(g){D.forEach(p=>g.dot(p[0],p[1],{c:'mut',size:2.5}));for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=W[i*N+j];if(j<N-1)g.line(...a,...W[i*N+j+1],{c:'c1',w:1.5});if(i<N-1)g.line(...a,...W[(i+1)*N+j],{c:'c1',w:1.5})}
+   W.forEach((w,q)=>g.dot(w[0],w[1],{c:q===bmu?'c4':'c1',size:q===bmu?8:4}));if(last)g.circle(last[0],last[1],.14,{c:'ink',w:2.5});
+   if(st)st.innerHTML=`<b>Vstupů: ${n}</b><br>rychlost učení α = ${fmt(al())}, poloměr okolí ${fmt(ra(),1)}`+(n>=MAX?'<br>Učení skončilo, mřížka pokrývá data.':'')}});
+ const step=()=>{if(n>=MAX)return;last=D[Math.floor(Math.random()*D.length)];let b=1e9;W.forEach((w,q)=>{const d=(w[0]-last[0])**2+(w[1]-last[1])**2;if(d<b){b=d;bmu=q}});const a=al(),r=ra(),bi=Math.floor(bmu/N),bj=bmu%N;
+  W.forEach((w,q)=>{const d=(Math.floor(q/N)-bi)**2+(q%N-bj)**2,h=Math.exp(-d/(2*r*r));w[0]+=a*h*(last[0]-w[0]);w[1]+=a*h*(last[1]-w[1])});n++};
+ const row=btnRow(null,[['1','Jeden vstup'],['100','100 vstupů'],['2000','Celé učení'],['r','Znovu']],A.side);st=statLine(null,A.side);statLine(null,A.side,'mut').innerHTML='Šedé body jsou data, modré neurony spojené do mřížky 6 × 6. Kroužek = právě předložený vstup, oranžový neuron = vítěz. Na začátku se posouvá velká část mřížky, ke konci už jen vítěz s nejbližšími sousedy.';
+ row.onclick=e=>{const q=e.target.closest('button')?.dataset.k;if(!q)return;if(q==='r')reset(A.p.d);else for(let i=0;i<+q;i++)step();A.paint()};A.paint()}
+
 /* backpropagation on the 2-2-1 example (x1, x2 → h → y*): forward values above the edges, gradients below, one stage per click */
 if($('#bpW')){const X=[.5,1],P0={w1:.6,w2:-.2,b:.3,v:.5,c:.1},sg=z=>1/(1+Math.exp(-z));let P,k,it,V,hist,bpSt=null,bpTx=null;
  const N={x1:[1.1,5.3],x2:[1.1,3.3],b1:[1.1,1.3],h:[5.2,3.3],b2:[5.2,.8],o:[8.7,3.3]};
