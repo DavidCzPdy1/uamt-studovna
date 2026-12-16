@@ -54,7 +54,7 @@ canvas.cv,svg.cv{width:100%;height:auto;display:block;border-radius:8px;backgrou
 .thCtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;align-items:start;margin-bottom:14px}.thCtl .sim-ctl{grid-template-columns:1fr;margin-top:4px}.thH{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 .shWrap{position:relative}.shWrap canvas{image-rendering:pixelated}#shOv{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none;overflow:visible}#shOv *{vector-effect:non-scaling-stroke}
 .shLeg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:8px 0 4px}.shLeg span{display:inline-flex;align-items:center;gap:6px}.shLeg i{display:inline-block;width:22px}
-#hdSv{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none;margin:4px 0 6px}#hdB{margin:2px 0 6px;gap:6px}#hdB button{padding:6px 10px;font-size:14px;min-height:36px}
+#hdSv{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none;margin:4px 0 6px}#hdB{margin:2px 0 6px;gap:6px}#hdB button{padding:6px 10px;font-size:14px;min-height:36px}#clsB{margin:8px 0 2px}#clsB button{padding:6px 10px;font-size:14px;min-height:36px}#clsB button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 </style>
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
@@ -1300,11 +1300,13 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 </div>
 
 <h3 id="klas-lab">Interaktivně: příznakový prostor a hranice tříd</h3>
-<p>Tři třídy objektů ve 2D příznakovém prostoru. Klikni a přidej neznámý vzor – barva pozadí ukazuje, kam by ho klasifikátor zařadil. Porovnej minimální vzdálenost od etalonu (hranice jsou přímky – osy mezi etalony), nejbližšího souseda (paměťový, hranice poskládaná z os mezi trénovacími vzory) a ručně nastavená pravidla (rozhodovací strom jako v úloze 9).</p>
+<p>Tři třídy objektů ve 2D příznakovém prostoru. Barva pozadí ukazuje, kam klasifikátor zařadí vzor v daném místě. Křížek je testovaný vzor – klikni nebo ho táhni a čáry ukážou, <b>proč</b> dostal svou třídu (vzdálenosti k etalonům, hlasy <i>k</i> nejbližších sousedů v jejich okolí, nebo cesta pravidly). Porovnej minimální vzdálenost od etalonu (hranice jsou přímky – osy mezi etalony), <i>k</i>-NN (paměťový; pro <i>k</i> = 1 hranice poskládaná z os mezi trénovacími vzory, větší <i>k</i> ji vyhladí a odolá odlehlým vzorům) a ručně nastavená pravidla (rozhodovací strom jako v úloze 9; list dostane třídu, která v něm má většinu trénovacích vzorů). Tlačítka nad grafem mění trénovací data – každé další kliknutí na náhodnou sadu rozhází shluky znovu.</p>
 <div class="card">
 <div id="clsCtl"></div>
-<svg class="cv" id="clsSv" viewBox="0 0 560 340" width="100%" role="img" aria-label="Příznakový prostor – kliknutím přidej vzor" style="cursor:crosshair"></svg>
-<p class="out" id="clsOut" aria-live="polite"></p>
+<div class="qf" id="clsB" role="group" aria-label="Trénovací data"><button type="button" data-k="def">tvary z úlohy</button><button type="button" data-k="rnd">náhodné shluky</button><button type="button" data-k="ovl">překrývající se</button><button type="button" data-k="cor">protáhlé (korelace)</button></div>
+<svg class="cv" id="clsSv" viewBox="0 0 560 340" width="100%" role="img" aria-label="Příznakový prostor – kliknutím nebo tažením posuň testovaný vzor" style="cursor:crosshair;touch-action:none"></svg>
+<p class="out" id="clsOut" aria-live="polite"></p><p class="out" id="clsWhy" aria-live="polite" style="font-size:16px"></p>
+<p class="src">Eukleidovská metrika sčítá příznaky v jejich vlastních jednotkách: kompaktnost má mnohem větší rozsah čísel než konvexnost, takže rozhoduje skoro jen ona a hranice jsou skoro svislé. Normalizace (÷ σ) dá oběma příznakům stejnou váhu, Mahalanobis navíc zohlední rozptyl a korelaci příznaků uvnitř tříd.</p>
 </div>
 
 <h3 id="linearni">Lineární klasifikátor a minimální vzdálenost</h3>
