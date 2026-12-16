@@ -71,7 +71,22 @@ S.fsToggle=async()=>{const v=calm()?null:veil();if(v){v.style.transition='opacit
  fsPaint();if(v){await new Promise(r=>setTimeout(r,90));await frames(2);v.style.transition='opacity 220ms ease-out';v.classList.remove('on')}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs-toggle]');if(!b)return;
  if(fsViaHub()){S.post('fs');return}S.fsToggle()});
-const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const b=document.createElement('button');b.type='button';b.className='theme-btn theme-fab';b.setAttribute('data-theme-toggle','');document.body.appendChild(b)}paint()};
+/* ---------- link to the repository ----------
+   <a data-repo-link></a> becomes a round GitHub button (next to the theme switch);
+   on pages with <html data-repo-links>, <code> naming a repo file (CONTRIBUTING.md, engine/sim.js, …) links to it on GitHub. */
+S.repo='https://github.com/uamt-studenti/uamt-studovna';
+S.repoFile=p=>S.repo+(/\/$/.test(p)?'/tree/main/'+p.replace(/\/$/,''):'/blob/main/'+p);
+const GH='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
+const ROOTF=new Set(['README.md','CONTRIBUTING.md','AGENTS.md','CLAUDE.md','index.html','subject.html']);
+const ENGF=new Set(['core.js','content.js','content.css','plot.js','sim.js','guide.css','drill.js','drill-api.js','drill.html','glossary.js','search.js','tokens.css','check.html','components.html']);
+const repoPath=t=>{if(/[<>*\s]|&lt;/.test(t))return null;if(ROOTF.has(t))return t;
+ if(/^(engine|subjects|templates|tools)(\/[\w.-]+)*\/?$/.test(t))return t;
+ if(root.dataset.page==='components'&&ENGF.has(t))return 'engine/'+t;return null};
+S.repoLinks=(r=document)=>{r.querySelectorAll('[data-repo-link]').forEach(a=>{a.href=S.repo;a.target='_blank';a.rel='noopener';if(!a.innerHTML.trim())a.innerHTML=GH;a.setAttribute('aria-label','Repozitář na GitHubu');a.title='Repozitář na GitHubu'});
+ if(!root.hasAttribute('data-repo-links'))return;
+ r.querySelectorAll('code').forEach(c=>{if(c.closest('a,pre'))return;const p=repoPath(c.textContent.trim());if(!p)return;const a=document.createElement('a');a.href=S.repoFile(p);a.target='_blank';a.rel='noopener';a.className='repo-file';a.title='Otevřít '+p+' na GitHubu';c.replaceWith(a);a.appendChild(c)})};
+const fab=()=>{fsPaint();if(!S.inFrame&&!document.querySelector('[data-theme-toggle]')&&root.dataset.page!=='check'){const w=document.createElement('div');w.className='fab-stack';
+  w.innerHTML='<a class="theme-btn" data-repo-link></a><button type="button" class="theme-btn" data-theme-toggle></button>';document.body.appendChild(w)}paint();S.repoLinks()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fab);else fab();
 /* Ctrl+K / ⌘K / "/" opens search: on the page itself (S.openSearch) or via the subject frame */
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),t=e.target,typing=t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable);
