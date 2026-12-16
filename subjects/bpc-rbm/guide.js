@@ -141,7 +141,7 @@ cards:[
  ['alg',0,'Princip MPPI?','Mnoho predikcí budoucích stavů s mírně jinými povely, posun posloupnosti k nejlevnější, vykonat jen první povel.'],
  ['alg',0,'Pure Pursuit?','Najít bod trasy ve vzdálenosti L a jet po oblouku κ = 2y / L².'],
  ['alg',0,'Q, V a výhoda v RL?','Q – očekávaná návratnost ze stavu a akce, V – ze stavu, A = Q − V.'],
- ['alg',0,'On-policy vs. off-policy?','On-policy (PPO) učí jen z dat aktuální politiky – stabilní, méně efektivní; off-policy (Q-learning, SAC) z jakýchkoli dat.']
+ ['alg',0,'On-policy vs. off-policy?','On-policy (PPO) učí jen z dat aktuální politiky – stabilní, méně efektivní; off-policy (Q-learning, SAC) i ze starších dat v replay bufferu, nasbíraných dřívějšími verzemi politiky. Že SAC politiku má a používá, na tom nic nemění.']
 ]};
 
 /* ---------- interactive widgets ---------- */
