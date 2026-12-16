@@ -103,6 +103,8 @@ Typografie: desetinná čárka (ve vzorci `0{,}5`), jednotky kolmo s mezerou (`\
 
 **Řízení:** obecný přenos značíme `F(p)` s Laplaceovou proměnnou `p` (ne `G(s)`): `F(p) = Y(p)/U(p)`, frekvenční přenos `F(jω)`, póly a nuly v rovině `p`. Členy smyčky rozliš indexem – `F_R(p)` regulátor, `F_S(p)` soustava. `Studovna.ctrl.tex()` i osy grafů (Bode, Nyquist, póly a nuly) to dodrží samy; u `tf` v Pythonu a MATLABu pojmenuj proměnnou `F`.
 
+**Časy v řízení:** časová konstanta `T` (`T₁`, `T₂`…, setrvačný člen `K/(Tp + 1)`), dopravní zpoždění `τ` (`e^(−τp)`, u dopravníku `τ = l/v`), časové konstanty regulátoru `T_I`, `T_D`. Písmeno `τ` jinak pro čas nepoužívej (doba letu, integrační proměnná → `t`, `t′`); výjimkou je jiná veličina téhož písmene v oboru (moment v robotice, trajektorie v RL).
+
 `engine/check.html` hlásí i chybné vzorce (v otázkách i v příručce), obrázky bez `alt`, kód bez jazyka a popisky v obrázcích, které se překrývají nebo vyčnívají z `viewBox`.
 
 **Elektrická schémata** kresli vždy ze sdílené knihovny (přehled značek je na stránce komponent v části Schémata), ne vlastními čarami a lokálním CSS: `<svg class="sch">`, vodiče `sch-w` (PE `sch-w pe`), uzly `sch-n`, přístroje a karty PLC `sch-f`, značky `<use href="#sch-…" x y>` – každá svisle, horní vývod v `x, y`, spodní o 40 níž. Označení podle EN 81346 (`-KM1`, `-F2`) třídou `sch-tag` vpravo od značky, svorky `sch-note`, křížové odkazy `sch-ref`, čísla sloupců `sch-col`. Napájení nahoře, návrat dole, kontakty v klidovém stavu. Chybějící značku přidej do `SCH` v `engine/content.js`, ne do předmětu.

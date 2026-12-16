@@ -153,7 +153,7 @@ const el=(n,a,p)=>{const e=D.createElementNS(NS,n);for(const k in a||{})if(a[k]!
 /* text with simple notation: F_R(p), x^2, \omega_n, K_{p} */
 const GREEK={alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',lambda:'λ',mu:'μ',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',Sigma:'Σ',tau:'τ',phi:'φ',varphi:'φ',psi:'ψ',omega:'ω',Omega:'Ω'};
 function stext(parent,str,attrs){const t=el('text',attrs,parent);str=String(str).replace(/\\([A-Za-z]+)/g,(m,g)=>GREEK[g]||m);
- /* recursive, so an index inside an exponent works too: e^{-T_d p}, \omega_n^2 */
+ /* recursive, so an index inside an exponent works too: e^{-\tau p}, \omega_n^2 */
  const put=(host,s)=>{let i=0;while(i<s.length){const c=s[i];
    if((c==='_'||c==='^')&&i+1<s.length){let v,j;if(s[i+1]==='{'){let d=1;j=i+2;while(j<s.length&&d){if(s[j]==='{')d++;else if(s[j]==='}')d--;j++}v=s.slice(i+2,j-1)}else{v=s[i+1];j=i+2}
     put(el('tspan',{'baseline-shift':c==='_'?'sub':'super','font-size':'72%'},host),v);i=j;continue}

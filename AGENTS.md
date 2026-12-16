@@ -90,6 +90,7 @@ Zeptej se najednou, jen na to, co chybí:
   Zkontroluj posunem každého posuvníku přes celý rozsah (s písmem Inter), že se štítky ani text za nimi nehýbou.
 - Typografie: desetinná čárka, jednotky kolmo s mezerou, osy grafů „veličina [jednotka]“.
 - Řízení: obecný přenos **F(p)**, Laplaceova proměnná **p** (ne G(s)): `F(p) = Y(p)/U(p)`, frekvenční přenos F(jω), rovina p. Členy smyčky s indexem (F_R(p) regulátor, F_S(p) soustava). Engine (`ctrl.tex`, osy grafů) to dělá sám.
+- Časy v řízení: **časová konstanta T** (T₁, T₂…, setrvačný člen \( \frac{K}{Tp+1} \)), **dopravní zpoždění τ** (\( \mathrm{e}^{-\tau p} \), u dopravníku τ = l/v). Časové konstanty regulátoru T_I, T_D. Písmeno τ nepoužívej pro jiný čas (doba letu, integrační proměnná → t, t′); výjimky jen tam, kde je τ oborově jiná veličina (moment v robotice, trajektorie v RL).
 
 **Obrázky a schémata** (vlastní SVG, generované diagramy, popisky v grafech a simulacích)
 - **Text se vejde do tvaru.** Box nebo elipsu dimenzuj podle nejdelšího popisku (v generátoru z délky textu, např. `rx = max(84, délka·3,7 + 14)`), s okrajem aspoň 5 px; poslední řádek se nesmí dotýkat spodní hrany.
