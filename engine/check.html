@@ -51,7 +51,7 @@ async function run(){
  let K=null;try{await S.need('katex');K=window.katex}catch(e){note+=(note?'<br>':'')+'KaTeX se nenačetl – vzorce nešly ověřit.'}
  const TEXRE=/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]|\$\$([\s\S]+?)\$\$/g;
  const macros=Object.assign({},S.texMacros,(S.meta&&S.meta.texMacros)||{});
- const texErr=str=>{if(!K)return null;for(const m of str.matchAll(TEXRE)){const t=m[1]||m[2]||m[3];try{K.renderToString(t,{throwOnError:true,strict:'ignore',macros:Object.assign({},macros)})}catch(e){return String(e.message||e).replace(/^KaTeX parse error: /,'')+' – „'+t.slice(0,50)+'“'}}return null};
+ const texErr=str=>{if(!K)return null;for(const m of str.matchAll(TEXRE)){const t=m[1]||m[2]||m[3];try{K.renderToString(t,{throwOnError:true,strict:'ignore',macros:Object.assign({},macros),trust:S.texTrust})}catch(e){return String(e.message||e).replace(/^KaTeX parse error: /,'')+' – „'+t.slice(0,50)+'“'}}return null};
  const strs=(o,out=[])=>{if(typeof o==='string')out.push(o);else if(Array.isArray(o))o.forEach(x=>strs(x,out));else if(o&&typeof o==='object')for(const [k,v] of Object.entries(o))if(k!=='fig')strs(v,out);return out};
  /* guide: formulas and images without alt */
  let gnote='';
@@ -61,6 +61,10 @@ async function run(){
   for(const c of doc.querySelectorAll('pre>code:not([class*="language-"])'))ge.push('kód bez třídy language-… (začíná „'+esc(c.textContent.trim().slice(0,30))+'…“)');
   doc.querySelectorAll('script,style,pre,code,textarea').forEach(e=>e.remove());
   if(K)for(const m of doc.body.textContent.matchAll(TEXRE)){const e=texErr(m[0]);if(e)ge.push('vzorec: '+esc(e))}
+  /* links to derivations: every \odv{id}{…} and <a class="odv" href="#id"> must point to an existing id */
+  const ids=new Set([...new DOMParser().parseFromString(gtxt,'text/html').querySelectorAll('[id]')].map(e=>e.id));
+  for(const m of gtxt.matchAll(/\\odv\{([^}]+)\}/g))if(!ids.has(m[1]))ge.push('odkaz na odvození \\odv{'+esc(m[1])+'} – v příručce není prvek s tímto id');
+  for(const m of gtxt.matchAll(/class="odv"[^>]*href="#([^"]+)"|href="#([^"]+)"[^>]*class="odv"/g)){const id=m[1]||m[2];if(!ids.has(id))ge.push('odkaz na odvození #'+esc(id)+' – v příručce není prvek s tímto id')}
   gnote=ge.length?`<span class="bad">Příručka: ${ge.length} problém(ů)</span><ul>${ge.slice(0,30).map(x=>'<li>'+x+'</li>').join('')}</ul>`:'<span class="ok">Příručka: vzorce a obrázky v pořádku.</span>'}
  const rows=[];let bad=0;
  G.forEach((g,gi)=>{const errs=new Set();const types={};

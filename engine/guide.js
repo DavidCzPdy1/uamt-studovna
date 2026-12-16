@@ -74,6 +74,25 @@ const go=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;
 addEventListener('hashchange',go);
 S.goto=a=>{if(!a)return;if(location.hash==='#'+a)go();else location.hash=a};
 S.onMessage('goto',d=>S.goto(d.a));
+/* links to derivations: \odv{id}{symbol} in a formula or <a class="odv" href="#id"> in text.
+   Hover shows where the value comes from, click jumps there (S.goto) and leaves a "back" button to the formula. */
+{const doc=document,tip=doc.createElement('div');tip.id='odvTip';tip.setAttribute('role','tooltip');doc.body.appendChild(tip);
+ const bk=doc.createElement('button');bk.type='button';bk.id='odvBack';bk.textContent='↩ Zpět k rovnici';bk.hidden=true;doc.body.appendChild(bk);
+ let back=null,cur=null,tm=null;
+ const src=e=>e&&e.closest?e.closest('[data-odv],a.odv'):null;
+ const tid=el=>el.dataset.odv||(el.getAttribute('href')||'').replace(/^#/,'');
+ const head=t=>{for(let n=t;n&&n!==doc.body;n=n.previousElementSibling||n.parentElement){if(/^H[23]$/.test(n.tagName))return n.textContent.trim();
+   const h=n.querySelector&&n!==t?[...n.querySelectorAll('h2,h3')].pop():null;if(h)return h.textContent.trim()}return ''};
+ const prev=t=>(t.dataset.odvText||(t.querySelector('h4')||{}).textContent||t.textContent).replace(/\s+/g,' ').trim().slice(0,160);
+ const show=el=>{const t=doc.getElementById(tid(el));if(!t){tip.classList.remove('on');return}cur=el;const c=t.closest('.card,details'),h4=c&&c!==t&&c.querySelector('h4,summary'),h=[head(t),h4&&h4.textContent.trim()].filter(Boolean).join(' › ');
+  tip.innerHTML=(h?'<b>Odvozeno v části „'+h.replace(/</g,'&lt;')+'“</b><br>':'<b>Odvozeno jinde v příručce</b><br>')+prev(t).replace(/</g,'&lt;')+'… <i>klikni pro přechod</i>';tip.classList.add('on');
+  const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-tw/2),innerWidth-tw-8),y=r.top-th-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'};
+ const hide=()=>{clearTimeout(tm);cur=null;tip.classList.remove('on')};
+ doc.addEventListener('mouseover',e=>{const el=src(e.target);clearTimeout(tm);if(el){if(el!==cur)tm=setTimeout(()=>show(el),120)}else if(cur)hide()});
+ doc.addEventListener('click',e=>{const el=src(e.target);if(!el)return;const id=tid(el);if(!doc.getElementById(id))return;e.preventDefault();hide();
+  back={y:scrollY,el};bk.hidden=false;S.goto(id)});
+ bk.addEventListener('click',()=>{if(!back)return;const {y,el}=back;back=null;bk.hidden=true;scrollTo({top:y,behavior:'instant'});const t=el.closest('.katex-display,.katex,p,li')||el;t.classList.remove('hlx');void t.offsetWidth;t.classList.add('hlx')});
+ doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bk.hidden){bk.hidden=true;back=null}})}
 /* remember the scroll position */
 let syT=null;addEventListener('scroll',()=>{clearTimeout(syT);syT=setTimeout(()=>S.store.set('scroll',Math.round(scrollY)),250)},{passive:true});
 const start=()=>{if(location.hash)go();else{const y=+S.store.get('scroll',0)||0;if(y)setTimeout(()=>scrollTo({top:y,behavior:'instant'}),60)}};

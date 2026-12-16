@@ -63,7 +63,10 @@ S.fmt=(v,dig=3)=>{if(typeof v!=='number'||isNaN(v))return '–';if(!isFinite(v))
    In text:  \( … \) inline,  \[ … \] or $$ … $$ on a line of its own.
    Elements: <span class="tex">x^2</span>, <div class="tex d">…</div> (d = display).
    Macros:   shared ones below + Studovna.meta.texMacros from the subject's subject.js. */
-S.texMacros={
+/* \odv{id}{symbol}: a symbol derived elsewhere – dotted, hover shows where it comes from, click jumps there (with a way back).
+   Only these two KaTeX commands are trusted; nothing else in a formula can add HTML. */
+S.texTrust=c=>c.command==='\\htmlData'||c.command==='\\htmlClass';
+S.texMacros={'\\odv':'\\htmlClass{odv}{\\htmlData{odv=#1}{#2}}',
  '\\R':'\\mathbb{R}','\\C':'\\mathbb{C}','\\N':'\\mathbb{N}','\\Z':'\\mathbb{Z}',
  '\\e':'\\mathrm{e}','\\j':'\\mathrm{j}','\\dd':'\\mathrm{d}','\\diff':'\\,\\mathrm{d}',
  '\\Lap':'\\mathcal{L}','\\Ztr':'\\mathcal{Z}','\\Fou':'\\mathcal{F}',
@@ -92,7 +95,7 @@ function renderMath(root){
  for(const el of els)if(!el.dataset.tex)el.dataset.tex=el.textContent;
  S.need('katex').then(()=>{const macros=Object.assign({},S.texMacros,(S.meta&&S.meta.texMacros)||{});
   for(const el of els){if(el.dataset.done)continue;
-   try{katex.render(el.dataset.tex,el,{displayMode:el.classList.contains('d'),throwOnError:false,strict:'ignore',macros:Object.assign({},macros),trust:false})}catch(e){el.textContent=el.dataset.tex}
+   try{katex.render(el.dataset.tex,el,{displayMode:el.classList.contains('d'),throwOnError:false,strict:'ignore',macros:Object.assign({},macros),trust:S.texTrust})}catch(e){el.textContent=el.dataset.tex}
    el.dataset.done='1';const err=el.querySelector('.katex-error');if(err){el.classList.add('tex-err');console.warn('Chyba v matematice:',el.dataset.tex,'–',err.title)}}
  }).catch(()=>{for(const el of els)el.classList.add('tex-raw')});
 }
