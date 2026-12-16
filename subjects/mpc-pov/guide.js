@@ -710,8 +710,28 @@ if($('#cvGrid')){const MK={sh:[[-1,-2,-1],[0,0,0],[1,2,1]],sv:[[-1,0,1],[-2,0,2]
   const sum=P.flat().map(m).join(' + ').replace(/\+ −/g,'− ');
   $('#cvOut').innerHTML=`Pozice (${nv(a+1,0)}, ${nv(b+1,0)}) výsledku = okno řádků ${a+1}–${a+3} a sloupců ${b+1}–${b+3} obrazu: ${d>1?'(':''}${sum}${d>1?`) / ${d}`:''} = <b class="nv">${m(C[a][b])}</b>`+(C[a][b]!==K[a][b]?` · konvoluce (maska otočená o 180°) = <b class="nv">${m(K[a][b])}</b>`:' · konvoluce dá totéž (symetrická maska)')}
  draw()}
-/* ---------- Histogram descriptors ---------- */
-{const f=()=>{const h=$('#hdIn').value.split(/[\s,;]+/).filter(x=>x!=='').map(Number).filter(x=>x>=0);const N=h.reduce((a,b)=>a+b,0);if(!N){$('#hdOut').textContent='Zadej aspoň jednu nenulovou četnost.';return}
-  const p=h.map(v=>v/N),m=p.reduce((a,v,q)=>a+q*v,0),con=p.reduce((a,v,q)=>a+(q-m)**2*v,0),en=p.reduce((a,v)=>a+v*v,0),et=-p.reduce((a,v)=>a+(v>0?v*Math.log2(v):0),0);
-  $('#hdOut').innerHTML=`N = ${nv(N,0)} · průměr ${nv(m,3)} · kontrast ${nv(con,3)} · energie ${nv(en,3)} · entropie ${nv(et,3)} bit (max ${nv(Math.log2(h.length),2)})`};if($('#hdIn')){on('hdIn',f);f()}}
+/* ---------- Histogram descriptors: draw h(q) with the mouse (16 levels), descriptors update live ---------- */
+if($('#hdSv')){const L=16,HM=20,sv=$('#hdSv'),X0=34,X1=332,Y0=146,Y1=24,bw=(X1-X0)/L,yv=v=>Y0-(Y0-Y1)*v/HM;
+ let h=[0,0,1,2,4,7,10,12,10,7,4,2,1,0,0,0],last=null;
+ const PRE={one:()=>h.map((_,q)=>q===9?HM:0),uni:()=>h.map(()=>6),zero:()=>h.map(()=>0),
+  gau:(m=7.5,sd=2.2,a=18)=>h.map((_,q)=>Math.round(a*Math.exp(-((q-m)**2)/(2*sd*sd)))),
+  bi:(m1=4,m2=11,sd=1.4,a=16,b=11)=>h.map((_,q)=>Math.min(HM,Math.round(a*Math.exp(-((q-m1)**2)/(2*sd*sd))+b*Math.exp(-((q-m2)**2)/(2*sd*sd)))))};
+ const rnd=()=>{const r=Math.random,k=Math.floor(r()*4);if(k===0)return PRE.gau(3+r()*9,.8+r()*3,8+r()*12);if(k===1)return PRE.bi(2+r()*4,9+r()*5,.8+r()*1.6,6+r()*14,6+r()*14);
+  if(k===2)return h.map((_,q)=>Math.round(Math.max(0,(r()*.4+.8)*(q<4+r()*6?2+r()*4:12-q*.6))));return h.map((_,q)=>Math.min(HM,Math.round(HM*Math.exp(-q/(1+r()*4)))))};
+ function draw(){const N=h.reduce((a,b)=>a+b,0),p=N?h.map(v=>v/N):h,m=N?p.reduce((a,v,q)=>a+q*v,0):0,con=N?p.reduce((a,v,q)=>a+(q-m)**2*v,0):0,en=N?p.reduce((a,v)=>a+v*v,0):0,et=N?-p.reduce((a,v)=>a+(v>0?v*Math.log2(v):0),0):0,sd=Math.sqrt(con);
+  let t='';for(let v=0;v<=HM;v+=5)t+=`<line x1="${X0}" x2="${X1}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--line)" stroke-width="1"/><text x="${X0-5}" y="${yv(v)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${v}</text>`;
+  if(N){const xm=X0+(m+.5)*bw;t+=`<rect x="${Math.max(X0,xm-sd*bw)}" y="${Y1}" width="${Math.min(X1,xm+sd*bw)-Math.max(X0,xm-sd*bw)}" height="${Y0-Y1}" fill="var(--acc2)" opacity=".12"/>`}
+  h.forEach((v,q)=>{t+=`<rect x="${X0+q*bw+1.5}" y="${yv(v)}" width="${bw-3}" height="${Y0-yv(v)}" rx="2" fill="var(--acc)" opacity=".85"/><text x="${X0+(q+.5)*bw}" y="${Y0+14}" font-size="10.5" text-anchor="middle" fill="var(--mut)">${q}</text>`});
+  t+=`<line x1="${X0}" x2="${X1}" y1="${Y0}" y2="${Y0}" stroke="var(--ink)" stroke-width="1.2"/><text x="${X1}" y="${Y0+27}" font-size="11" text-anchor="end" fill="var(--mut)">jas q</text><text x="4" y="11" font-size="11" fill="var(--mut)">h(q)</text>`;
+  if(N){const xm=X0+(m+.5)*bw;t+=`<line x1="${xm}" x2="${xm}" y1="${Y1}" y2="${Y0}" stroke="var(--acc2)" stroke-width="2" stroke-dasharray="4 3"/><text x="${xm+4}" y="${Y1+10}" font-size="11" font-weight="700" fill="var(--acc2)">průměr ± σ</text>`}
+  sv.innerHTML=t;
+  $('#hdOut').innerHTML=N?`N = ${nv(N,0,{w:3})} · průměr ${nv(m,2,{w:5})} · kontrast ${nv(con,2,{w:5})} · energie ${nv(en,3)} · entropie ${nv(et,2)} bit (max ${nv(Math.log2(L),0)})`:`N = ${nv(0,0,{w:3})} · histogram je prázdný – nakresli sloupce`}
+ /* pointer → (bin, level); while the button is held, every bin between the last and the current one is set (drawing) */
+ const at=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*340,y=(e.clientY-r.top)/r.height*176;return [Math.max(0,Math.min(L-1,Math.floor((x-X0)/bw))),Math.max(0,Math.min(HM,Math.round((Y0-y)/(Y0-Y1)*HM)))]};
+ const set=e=>{const [q,v]=at(e);if(last){const [q0,v0]=last,n=Math.abs(q-q0);for(let k=1;k<=n;k++){const qq=q0+Math.sign(q-q0)*k;h[qq]=Math.round(v0+(v-v0)*k/n)}}h[q]=v;last=[q,v];draw()};
+ sv.addEventListener('pointerdown',e=>{e.preventDefault();sv.setPointerCapture(e.pointerId);last=null;set(e)});
+ sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))set(e)});
+ const up=e=>{last=null;if(sv.hasPointerCapture(e.pointerId))sv.releasePointerCapture(e.pointerId)};sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+ $('#hdB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;h=k==='rnd'?rnd():PRE[k]();draw()});
+ draw()}
 }

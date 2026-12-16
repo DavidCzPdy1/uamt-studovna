@@ -54,6 +54,7 @@ canvas.cv,svg.cv{width:100%;height:auto;display:block;border-radius:8px;backgrou
 .thCtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;align-items:start;margin-bottom:14px}.thCtl .sim-ctl{grid-template-columns:1fr;margin-top:4px}.thH{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 .shWrap{position:relative}.shWrap canvas{image-rendering:pixelated}#shOv{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none;overflow:visible}#shOv *{vector-effect:non-scaling-stroke}
 .shLeg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:8px 0 4px}.shLeg span{display:inline-flex;align-items:center;gap:6px}.shLeg i{display:inline-block;width:22px}
+#hdSv{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none;margin:4px 0 6px}#hdB{margin:2px 0 6px;gap:6px}#hdB button{padding:6px 10px;font-size:14px;min-height:36px}
 </style>
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
@@ -1261,8 +1262,11 @@ n₀, n₁ = podíl pixelů pozadí a popředí, μ₀, μ₁ jejich střední j
 \[H_{energy}=\frac1{N^2}\sum_q h(q)^2=\sum_q p(q)^2\qquad H_{entropy}=-\sum_q p(q)\log_2 p(q)\]
 <ul><li><b>průměr</b> = střední jas</li><li><b>kontrast</b> = rozptyl jasů kolem průměru</li><li><b>energie</b> (uniformita) – velká, když je jas jednolitý (jedna úroveň → 1)</li><li><b>entropie</b> – míra neuspořádanosti; velká pro rovnoměrný histogram (max log₂ L pro L úrovní)</li></ul>
 <p class="src">Na slajdu jsou energie a entropie zapsané s faktorem 1/N a entropie bez minus. Zde jsou zapsané přes pravděpodobnosti p(q) = h(q)/N; s minus je entropie kladná.</p></div>
-<div class="card"><h4>Kalkulačka</h4><div class="calc"><div><label for="hdIn">Četnosti h(q) pro úrovně q = 0, 1, 2, … (odděl čárkou nebo mezerou)</label><input id="hdIn" type="text" value="0 2 6 10 6 2 0 0"></div></div><p class="out" id="hdOut" aria-live="polite"></p>
-<p class="src">Zkus jednolitý histogram (např. „0 0 30 0“) a rovnoměrný („5 5 5 5 5 5 5 5“): energie a entropie jdou proti sobě.</p></div>
+<div class="card"><h4>Interaktivně: nakresli histogram</h4>
+<svg id="hdSv" viewBox="0 0 340 176" role="img" aria-label="Histogram 16 jasových úrovní – klikni nebo táhni myší pro nastavení četností"></svg>
+<div class="qf" id="hdB" role="group" aria-label="Typické histogramy"><button type="button" data-k="one">jednolitý</button><button type="button" data-k="uni">rovnoměrný</button><button type="button" data-k="gau">normální</button><button type="button" data-k="bi">dvouvrcholový</button><button type="button" data-k="rnd">náhodný</button><button type="button" data-k="zero">smazat</button></div>
+<p class="out" id="hdOut" aria-live="polite"></p>
+<p class="src">Klikni do grafu nebo táhni myší a sloupce se nastaví do výšky kurzoru. Porovnej jednolitý a rovnoměrný histogram: energie a entropie jdou proti sobě.</p></div>
 </div>
 
 <div class="lab"><h4>Laboratoř 9 – segmentace, popis a klasifikace v MATLABu</h4><ol>
