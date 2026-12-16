@@ -575,14 +575,31 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
   /* pooled within-class covariance Σ = C·Cᵀ (Cholesky); Mahalanobis distance = |C⁻¹(x − v)| */
   let a=0,b=0,c=0;T.forEach(t=>{const m=mean[t[2]],dx=t[0]-m[0],dy=t[1]-m[1];a+=dx*dx;b+=dx*dy;c+=dy*dy});const n=T.length-3;a/=n;b/=n;c/=n;
   const l11=Math.sqrt(a),l21=b/l11,l22=Math.sqrt(Math.max(1e-12,c-l21*l21));CH=[[1/l11,0],[-l21/(l11*l22),1/l22]];ver++};
- gen('def',17);
- const V=S.ui.controls($('#clsCtl'),[{id:'m',label:'Klasifikátor',value:'md',options:[['md','minimální vzdálenost (etalon = průměr)'],['nn','k nejbližších sousedů (k-NN, paměťový)'],['rule','pravidla (rozhodovací strom)']]},
-  {id:'k',label:'Počet sousedů k',when:v=>v.m==='nn',value:3,options:[[1,'1 (1-NN)'],[3,'3'],[5,'5'],[7,'7']]},
-  {id:'z',label:'Metrika',when:v=>v.m!=='rule',value:'norm',options:[['eu','Eukleidovská'],['norm','normalizovaná (÷ směrodatná odchylka)'],['mah','Mahalanobisova (společná kovariance tříd)']]},
-  {id:'a',label:'Pravidlo: kompaktnost <',min:X0,max:X1,step:.1,value:14.8,digits:3,when:v=>v.m==='rule'},{id:'b',label:'Pravidlo: konvexnost <',min:.5,max:1,step:.01,value:.85,digits:2,when:v=>v.m==='rule'}],()=>draw());
+ /* depth-2 decision tree with 3 leaves: node 1 splits feature f at t, node 2 splits one branch (sd: 0 = yes, 1 = no) by feature g at s;
+    fitted to the data by exhaustive search over midpoints (max. training accuracy, then the widest gap), the sliders then let the user move both thresholds */
+ const FN=['kompaktnost','konvexnost'],ST=[.1,.01],FR=[[X0,X1],[.5,1]],TR={f:1,t:.85,sd:1,g:0,s:14.8};
+ const leafOf=(p,tr)=>((p[tr.f]<tr.t)?0:1)!==tr.sd?0:p[tr.g]<tr.s?1:2,
+  labs=tr=>[0,1,2].map(l=>{const vo=[0,0,0];T.forEach(t=>{if(leafOf(t,tr)===l)vo[t[2]]++});const mx=Math.max(...vo);return mx?vo.indexOf(mx):l}),
+  score=tr=>{const L=labs(tr);return T.filter(t=>L[leafOf(t,tr)]===t[2]).length};
+ const cand=(j,P)=>{const v=[...new Set(P.map(t=>t[j]))].sort((a,b)=>a-b),o=[];for(let i=1;i<v.length;i++)o.push([(v[i-1]+v[i])/2,(v[i]-v[i-1])/(FR[j][1]-FR[j][0])]);return o};
+ /* the task's shapes keep the task's tree (convexity first, then compactness on the 'no' branch), only the thresholds are fitted */
+ const fit=()=>{let best=null;const fix=kind==='def';for(const f of fix?[1]:[0,1])for(const [t,gt] of cand(f,T))for(const sd of fix?[1]:[0,1]){const P=T.filter(p=>((p[f]<t)?0:1)===sd);
+   for(const g of fix?[0]:[0,1])for(const [s0,gs] of cand(g,P.length>1?P:T)){const tr={f,t,sd,g,s:s0},sc=score(tr)+.01*(gt+gs);if(!best||sc>best.sc)best={...tr,sc}}}
+  const rd=(v,j)=>Math.round(v/ST[j])*ST[j];Object.assign(TR,{f:best.f,t:rd(best.t,best.f),sd:best.sd,g:best.g,s:rd(best.s,best.g)});TR.L=labs(TR)};
+ let V={m:'md',k:3,z:'eu',n:true};
+ const sl=(id,j,v,lab)=>({id,label:lab,min:FR[j][0],max:FR[j][1],step:ST[j],value:v,digits:j?2:3,when:v=>v.m==='rule'});
+ const build=()=>{V=S.ui.controls($('#clsCtl'),[{id:'m',label:'Klasifikátor',value:V.m,options:[['md','minimální vzdálenost (etalon = průměr)'],['nn','k nejbližších sousedů (k-NN)'],['rule','pravidla (rozhodovací strom)']]},
+  {id:'k',label:'Počet sousedů k',when:v=>v.m==='nn',value:V.k,options:[[1,'1 (1-NN)'],[3,'3'],[5,'5'],[7,'7']]},
+  {id:'z',label:'Metrika',when:v=>v.m!=='rule',value:V.z,options:[['eu','Eukleidovská'],['l1','Manhattan (městské bloky)'],['linf','Čebyševova (maximum)'],['mah','Mahalanobisova (společná kovariance tříd)']]},
+  {id:'n',type:'check',label:'normalizovat příznaky (÷ σ)',value:V.n,when:v=>v.m!=='rule'&&v.z!=='mah'},
+  sl('a',TR.f,TR.t,`Uzel 1: ${FN[TR.f]} <`),sl('b',TR.g,TR.s,`Uzel 2 (větev ${TR.sd?'ne':'ano'}): ${FN[TR.g]} <`)],()=>draw())};
+ gen('def',17);fit();build();
+ const tree=()=>({f:TR.f,t:V.a,sd:TR.sd,g:TR.g,s:V.b});
  const px=x=>PL+(x-X0)/(X1-X0)*(PR-PL),py=y=>PB-(y-Y0)/(Y1-Y0)*(PB-PT),ix=X=>X0+(X-PL)/(PR-PL)*(X1-X0),iy=Y=>Y0+(PB-Y)/(PB-PT)*(Y1-Y0),f1=v=>v.toFixed(1);
  /* distance space: raw units, each feature divided by its standard deviation, or whitened by the pooled covariance */
- const MX=()=>V.z==='mah'?CH:V.z==='norm'?[[1/sd[0],0],[0,1/sd[1]]]:[[1,0],[0,1]];
+ const MX=()=>V.z==='mah'?CH:V.n?[[1/sd[0],0],[0,1/sd[1]]]:[[1,0],[0,1]];
+ /* the norm in that space: L2, L1 (Manhattan) or L∞ (Chebyshev); Mahalanobis = L2 after whitening */
+ const nrm=d=>V.z==='l1'?Math.abs(d[0])+Math.abs(d[1]):V.z==='linf'?Math.max(Math.abs(d[0]),Math.abs(d[1])):Math.hypot(d[0],d[1]),lin=()=>V.z==='eu'||V.z==='mah';
  const fw=(M,x,y)=>[M[0][0]*x+M[0][1]*y,M[1][0]*x+M[1][1]*y],inv=M=>{const d=M[0][0]*M[1][1]-M[0][1]*M[1][0];return [[M[1][1]/d,-M[0][1]/d],[-M[1][0]/d,M[0][0]/d]]};
  /* Sutherland–Hodgman clip of a polygon by a·u + b·v ≤ c; every vertex remembers which constraint made the edge that starts at it */
  const clip=(P,a,b,c,id)=>{const O=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=a*p.u+b*p.v-c,fq=a*q.u+b*q.v-c,pin=fp<=0,qin=fq<=0;
@@ -591,13 +608,14 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
   return sites.map((s,i)=>{const si=fw(M,s[0],s[1]);let P=box;sites.forEach((t,j)=>{if(j===i||!P.length)return;const sj=fw(M,t[0],t[1]);
     P=clip(P,2*(sj[0]-si[0]),2*(sj[1]-si[1]),sj[0]**2+sj[1]**2-si[0]**2-si[1]**2,j)});return P.map(p=>{const[x,y]=fw(Mi,p.u,p.v);return {x,y,e:p.e}})})};
  /* k-NN vote; a tie goes to the tied class with the nearest member */
- const knn=(p,M)=>{const d=T.map((t,i)=>[Math.hypot(...fw(M,t[0]-p[0],t[1]-p[1])),i]).sort((a,b)=>a[0]-b[0]).slice(0,V.k),vo=[0,0,0];d.forEach(([,i])=>vo[T[i][2]]++);
+ const knn=(p,M)=>{const d=T.map((t,i)=>[nrm(fw(M,t[0]-p[0],t[1]-p[1])),i]).sort((a,b)=>a[0]-b[0]).slice(0,V.k),vo=[0,0,0];d.forEach(([,i])=>vo[T[i][2]]++);
   const mx=Math.max(...vo),tie=vo.filter(v=>v===mx).length>1,c=T[d.find(([,i])=>vo[T[i][2]]===mx)[1]][2];return {c,d,vo,tie}};
  /* rule leaves take the majority class of the training samples that fall into them (an empty leaf keeps the task's default) */
- const leaf=p=>p[1]<V.b?0:p[0]<V.a?1:2,leafLab=()=>[0,1,2].map(l=>{const vo=[0,0,0];T.forEach(t=>{if(leaf(t)===l)vo[t[2]]++});const mx=Math.max(...vo);return mx?vo.indexOf(mx):[2,0,1][l]});
- const classify=(p,LL)=>{if(V.m==='rule')return (LL||leafLab())[leaf(p)];const M=MX();if(V.m==='nn')return knn(p,M).c;let b=0,bd=1e9;mean.forEach(s=>{const d=Math.hypot(...fw(M,s[0]-p[0],s[1]-p[1]));if(d<bd){bd=d;b=s[2]}});return b};
- /* k-NN regions: class labels on a 4-unit grid, every grid edge with a label change bisected to the true boundary, cells cut along those points (shared edges → watertight) */
- const grid=()=>{const s=4,nx=(PR-PL)/s,ny=(PB-PT)/s,M=MX(),lab=(X,Y)=>knn([ix(X),iy(Y)],M).c,G=[];
+ /* leaf classes are set when the tree is learned; the sliders then move only the thresholds (no colour flips while dragging) */
+ const leafLab=()=>TR.L;
+ const classify=(p,LL)=>{if(V.m==='rule')return (LL||leafLab())[leafOf(p,tree())];const M=MX();if(V.m==='nn')return knn(p,M).c;let b=0,bd=1e9;mean.forEach(s=>{const d=nrm(fw(M,s[0]-p[0],s[1]-p[1]));if(d<bd){bd=d;b=s[2]}});return b};
+ /* regions without straight bisectors (k-NN with k > 1, Manhattan, Chebyshev): class labels on a 4-unit grid, every grid edge with a label change bisected to the true boundary, cells cut along those points (shared edges → watertight) */
+ const grid=()=>{const s=4,nx=(PR-PL)/s,ny=(PB-PT)/s,lab=(X,Y)=>classify([ix(X),iy(Y)]),G=[];
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)G.push(lab(PL+i*s,PT+j*s));const g=(i,j)=>G[j*(nx+1)+i],E=new Map(),F=[[],[],[]];let B='';
   const cr=(key,a,b,la)=>{if(E.has(key))return E.get(key);for(let n=0;n<10;n++){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(lab(m[0],m[1])===la)a=m;else b=m}const p=[(a[0]+b[0])/2,(a[1]+b[1])/2];E.set(key,p);return p};
   const poly=P=>'M'+P.map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z';
@@ -612,11 +630,16 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
      if(cen)P.push(cen);if(l>=0)F[l].push(poly(P))}
     if(n===2)B+=`M${f1(per[xi[0]].p[0])} ${f1(per[xi[0]].p[1])}L${f1(per[xi[1]].p[0])} ${f1(per[xi[1]].p[1])}`;else xi.forEach(k=>B+=`M${f1(per[k].p[0])} ${f1(per[k].p[1])}L${f1(cen[0])} ${f1(cen[1])}`)}fl()}
   return {reg:F.map((d,c)=>d.length?`<path d="${d.join('')}" fill="${COL[c]}" stroke="${COL[c]}" stroke-width=".8" stroke-linejoin="round"/>`:'').join(''),bnd:`<path d="${B}" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" fill="none"/>`}};
- const regions=LL=>{const key=[ver,V.m,V.k,V.z,V.a,V.b].join('|');if(cache.key===key)return cache;let reg='',bnd='';const pts=P=>P.map(q=>`${f1(px(q.x))},${f1(py(q.y))}`).join(' ');
-  if(V.m==='rule'){const a=Math.max(X0,Math.min(X1,V.a)),b=Math.max(Y0,Math.min(Y1,V.b));
-   reg=`<rect x="${PL}" y="${py(b)}" width="${PR-PL}" height="${PB-py(b)}" fill="${COL[LL[0]]}"/><rect x="${PL}" y="${PT}" width="${px(a)-PL}" height="${py(b)-PT}" fill="${COL[LL[1]]}"/><rect x="${px(a)}" y="${PT}" width="${PR-px(a)}" height="${py(b)-PT}" fill="${COL[LL[2]]}"/>`;
-   bnd=`<path d="M${PL} ${py(b)}H${PR}M${px(a)} ${py(b)}V${PT}" stroke="var(--ink)" stroke-width="1.6"/>`}
-  else if(V.m==='nn'&&V.k>1)({reg,bnd}=grid());
+ const regions=LL=>{const key=[ver,V.m,V.k,V.z,V.n,V.a,V.b].join('|');if(cache.key===key)return cache;let reg='',bnd='';const pts=P=>P.map(q=>`${f1(px(q.x))},${f1(py(q.y))}`).join(' ');
+  if(V.m==='rule'){const tr=tree(),B=[[X0,X1],[Y0,Y1]],cl=(j,v)=>Math.max(B[j][0],Math.min(B[j][1],v)),
+    rect=(b,c)=>`<rect x="${f1(px(b[0][0]))}" y="${f1(py(b[1][1]))}" width="${f1(px(b[0][1])-px(b[0][0]))}" height="${f1(py(b[1][0])-py(b[1][1]))}" fill="${COL[c]}"/>`,
+    cut=(b,j,v,lo)=>b.map((r,k)=>k!==j?r:lo?[r[0],cl(j,v)]:[cl(j,v),r[1]]),
+    line=(b,j,v)=>j?`M${f1(px(b[0][0]))} ${f1(py(cl(1,v)))}H${f1(px(b[0][1]))}`:`M${f1(px(cl(0,v)))} ${f1(py(b[1][0]))}V${f1(py(b[1][1]))}`;
+   /* node 1 splits the box, node 2 splits only its branch */
+   const yes=cut(B,tr.f,tr.t,1),no=cut(B,tr.f,tr.t,0),sp=tr.sd?no:yes,keep=tr.sd?yes:no;
+   reg=rect(keep,LL[0])+rect(cut(sp,tr.g,tr.s,1),LL[1])+rect(cut(sp,tr.g,tr.s,0),LL[2]);
+   bnd=`<path d="${line(B,tr.f,tr.t)}${line(sp,tr.g,tr.s)}" stroke="var(--ink)" stroke-width="1.6" fill="none"/>`}
+  else if(V.m==='nn'&&V.k>1||!lin())({reg,bnd}=grid());
   else{const S0=V.m==='md'?mean:T,C=cells(S0);C.forEach((P,i)=>{if(P.length<3)return;reg+=`<polygon points="${pts(P)}" fill="${COL[S0[i][2]]}" stroke="${COL[S0[i][2]]}" stroke-width="1" stroke-linejoin="round"/>`;
     P.forEach((q,k)=>{const j=q.e;if(j>i&&S0[j][2]!==S0[i][2]){const n=P[(k+1)%P.length];bnd+=`<path d="M${f1(px(q.x))} ${f1(py(q.y))}L${f1(px(n.x))} ${f1(py(n.y))}"/>`}})});
    bnd=`<g stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" fill="none">${bnd}</g>`}
@@ -631,23 +654,25 @@ if($('#clsSv')){const sv=$('#clsSv'),X0=10,X1=32,Y0=.5,Y1=1.02,PL=56,PR=548,PT=1
   h+=T.map(t=>`<circle cx="${f1(px(t[0]))}" cy="${f1(py(t[1]))}" r="4.5" fill="${COL[t[2]]}" stroke="var(--bg)" stroke-width="1.2"/>`).join('');
   if(V.m==='md')h+=mean.map(m=>`<circle cx="${px(m[0])}" cy="${py(m[1])}" r="9" fill="none" stroke="${COL[m[2]]}" stroke-width="3"/><circle cx="${px(m[0])}" cy="${py(m[1])}" r="9" fill="none" stroke="var(--bg)" stroke-width="1" opacity=".8"/>`).join('');
   /* the test point and WHY it got its class: distances to the etalons, the k nearest samples inside their neighbourhood (a circle in the chosen metric), or the path through the rules */
-  const u=U,cu=classify(u,LL),X=px(u[0]),Y=py(u[1]),M=MX(),dist=s0=>Math.hypot(...fw(M,s0[0]-u[0],s0[1]-u[1]));let why='';
+  const u=U,cu=classify(u,LL),X=px(u[0]),Y=py(u[1]),M=MX(),dist=s0=>nrm(fw(M,s0[0]-u[0],s0[1]-u[1]));let why='';
   if(V.m==='md'){const D=mean.map(dist);mean.forEach((m,i)=>{const best=i===cu;h+=`<path d="M${X} ${Y}L${px(m[0])} ${py(m[1])}" stroke="${COL[i]}" stroke-width="${best?3:1.6}" stroke-dasharray="${best?'':'5 4'}" opacity="${best?1:.8}"/>`});
    why=`vzdálenost k etalonům: ${mean.map((m,i)=>`${NM[i]} ${nv(D[i],2,{w:5})}`).join(' · ')} → nejmenší má <b>${NM[cu]}</b>`}
   else if(V.m==='nn'){const K=knn(u,M),rk=K.d[K.d.length-1][0],Mi=inv(M);
-   h+=`<path clip-path="url(#clsClip)" d="M${Array.from({length:73},(_,k)=>{const a=k/72*2*Math.PI,[dx,dy]=fw(Mi,rk*Math.cos(a),rk*Math.sin(a));return f1(px(u[0]+dx))+' '+f1(py(u[1]+dy))}).join('L')}Z" fill="var(--ink)" fill-opacity=".05" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+   h+=`<path clip-path="url(#clsClip)" d="M${Array.from({length:73},(_,k)=>{const a=k/72*2*Math.PI,c=Math.cos(a),s0=Math.sin(a),e=rk/nrm([c,s0]),[dx,dy]=fw(Mi,e*c,e*s0);return f1(px(u[0]+dx))+' '+f1(py(u[1]+dy))}).join('L')}Z" fill="var(--ink)" fill-opacity=".05" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 4"/>`;
    K.d.forEach(([,i])=>{const t=T[i];h+=`<path d="M${X} ${Y}L${f1(px(t[0]))} ${f1(py(t[1]))}" stroke="${COL[t[2]]}" stroke-width="2.2"/><circle cx="${f1(px(t[0]))}" cy="${f1(py(t[1]))}" r="8" fill="none" stroke="${COL[t[2]]}" stroke-width="2.5"/>`});
    why=V.k===1?`nejbližší trénovací vzor je ${NM[cu]} ve vzdálenosti ${nv(rk,2,{w:5})} → <b>${NM[cu]}</b>`
     :`hlasy ${V.k} nejbližších: ${NM.map((n,i)=>`${n} ${nv(K.vo[i],0)}`).join(' · ')} → ${K.tie?'remíza, rozhodne nejbližší':'většina'} <b>${NM[cu]}</b>`}
-  else{const c1=u[1]<V.b,c2=u[0]<V.a;h+=`<path d="M${X} ${Y}H${px(Math.max(X0,Math.min(X1,V.a)))}M${X} ${Y}V${py(Math.max(Y0,Math.min(Y1,V.b)))}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="2 3"/>`;
-   why=`konvexnost ${nv(u[1],2)} < ${nv(V.b,2)}? ${c1?`ano → <b>${NM[LL[0]]}</b>`:'ne → kompaktnost '+nv(u[0],1,{w:4})+' < '+nv(V.a,1,{w:4})+'? '+(c2?`ano → <b>${NM[LL[1]]}</b>`:`ne → <b>${NM[LL[2]]}</b>`)}`}
+  else{const tr=tree(),c1=u[tr.f]<tr.t,two=(c1?0:1)===tr.sd,c2=u[tr.g]<tr.s,q=(j,v)=>j?nv(v,2):nv(v,1,{w:4}),
+    hit=(j,v)=>j?`M${X} ${Y}V${py(Math.max(Y0,Math.min(Y1,v)))}`:`M${X} ${Y}H${px(Math.max(X0,Math.min(X1,v)))}`;
+   h+=`<path d="${hit(tr.f,tr.t)}${two?hit(tr.g,tr.s):''}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="2 3"/>`;
+   why=`${FN[tr.f]} ${q(tr.f,u[tr.f])} < ${q(tr.f,tr.t)}? ${c1?'ano':'ne'} → `+(two?`${FN[tr.g]} ${q(tr.g,u[tr.g])} < ${q(tr.g,tr.s)}? ${c2?'ano':'ne'} → <b>${NM[cu]}</b>`:`<b>${NM[cu]}</b>`)}
   h+=`<path d="M${X-7} ${Y-7}L${X+7} ${Y+7}M${X+7} ${Y-7}L${X-7} ${Y+7}" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="M${X-7} ${Y-7}L${X+7} ${Y+7}M${X+7} ${Y-7}L${X-7} ${Y+7}" stroke="${COL[cu]}" stroke-width="3" stroke-linecap="round"/>`;
   h+=`<g transform="translate(${PR-104} ${PT+8})"><rect x="-8" y="-6" width="104" height="${NM.length*20+22}" rx="6" fill="var(--bg)" opacity=".9" stroke="var(--line)"/>${NM.map((c,i)=>`<circle cx="4" cy="${8+i*20}" r="5" fill="${COL[i]}"/><text x="16" y="${12+i*20}" font-size="12" fill="var(--ink)">${c}</text>`).join('')}<path d="M-1 ${NM.length*20+3}l8 8m0 -8l-8 8" stroke="var(--ink)" stroke-width="2"/><text x="16" y="${NM.length*20+12}" font-size="12" fill="var(--ink)">testovaný vzor</text></g>`;
   sv.innerHTML=h;
   const ok=T.filter(t=>classify(t,LL)===t[2]).length;$('#clsOut').innerHTML=`úspěšnost na trénovacích vzorech ${nv(100*ok/T.length,0,{w:3})} % · testovaný vzor (${nv(u[0],1,{w:4})}; ${nv(u[1],2)}) → <b>${NM[cu]}</b>`;$('#clsWhy').innerHTML=why}
  /* data buttons: every click on a random set draws new clusters */
  const btn=[...$('#clsB').querySelectorAll('button')],mark=()=>btn.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));mark();
- $('#clsB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;gen(kind,kind==='def'?17:1+Math.floor(Math.random()*2147483646));mark();draw()});
+ $('#clsB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;gen(kind,kind==='def'?17:1+Math.floor(Math.random()*2147483646));fit();build();mark();draw()});
  /* click or drag moves the test point */
  const mv=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());U=[ix(Math.max(PL,Math.min(PR,q.x))),iy(Math.max(PT,Math.min(PB,q.y)))];draw()};
  sv.addEventListener('pointerdown',e=>{e.preventDefault();sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)});
