@@ -88,7 +88,7 @@ cards:[
 ['tri',1,'Jak ovlivní báze stereo měření?','Větší báze = větší paralaxa = přesnější hloubka, ale menší společně viditelný prostor. Volí se největší, při které obě kamery vidí celý objekt.'],
 ['tri',1,'Jak roste chyba hloubky se vzdáleností ve stereu?','ΔZ ≈ Z²/(f·b)·Δp – s kvadrátem vzdálenosti.'],
 ['tri',0,'Co je epipolární přímka?','Průmět paprsku z jedné kamery do druhé; korespondující bod leží na ní → hledání z 2D na 1D. Popisuje ji fundamentální matice.'],
-['tri',0,'dToF vs. iToF?','dToF měří dobu letu pulzu (d = cτ/2), velký dosah, drahá elektronika. iToF měří fázový posun modulovaného světla, vysoké rozlišení na krátkou vzdálenost, fázová nejednoznačnost.'],
+['tri',0,'dToF vs. iToF?','dToF měří dobu letu pulzu (d = c·t/2, t = doba letu tam a zpět), velký dosah, drahá elektronika. iToF měří fázový posun modulovaného světla, vysoké rozlišení na krátkou vzdálenost, fázová nejednoznačnost.'],
 ['popis',1,'Jaké jsou požadavky na příznaky?','Invariantnost, spolehlivost, diskriminabilita, efektivita výpočtu, časová invariance.'],
 ['popis',1,'Co je kompaktnost a konvexnost?','Kompaktnost = obvod²/plocha (minimum má kruh, 4π). Konvexnost = plocha/plocha konvexního obalu (1 = konvexní).'],
 ['popis',1,'Jak se z momentů dosáhne invariance na posun, měřítko a rotaci?','Posun: centrální momenty vůči těžišti. Měřítko: normalizace m00. Rotace: momentové invarianty (Hu).'],

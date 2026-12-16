@@ -434,7 +434,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
 
 /* ===== PID loop simulation ===== */
 {const c=$('#pidCtl');if(c){let P;
- const PL={p1:{n:'1. řád: K = 0,6 °C/%, T = 20 s',K:0.6,T:[20],d:0},p2:{n:'2. řád: K = 0,6 °C/%, T₁ = 20 s, T₂ = 5 s',K:0.6,T:[20,5],d:0},p3:{n:'2. řád + dopravní zpoždění 3 s',K:0.6,T:[20,5],d:3}};
+ const PL={p1:{n:'1. řád: K = 0,6 °C/%, T = 20 s',K:0.6,T:[20],d:0},p2:{n:'2. řád: K = 0,6 °C/%, T₁ = 20 s, T₂ = 5 s',K:0.6,T:[20,5],d:0},p3:{n:'2. řád + dopravní zpoždění τ = 3 s',K:0.6,T:[20,5],d:3}};
  const v=S.ui.controls(c,[{id:'pl',label:'Soustava',options:Object.entries(PL).map(([k,o])=>[k,o.n]),value:'p2'},{id:'kp',label:'K<sub>P</sub> [%/°C]',min:0,max:30,step:0.1,value:3,digits:3},{id:'ki',label:'K<sub>I</sub> [%/(°C·s)]',min:0,max:5,step:0.005,value:0.12,digits:3},{id:'kd',label:'K<sub>D</sub> [%·s/°C]',min:0,max:60,step:0.5,value:0,digits:3},{id:'aw',label:'omezení integrace (anti-windup)',type:'check',value:false}],()=>draw());
  const sim=(o,kp,ki,kd,aw,tEnd=240,dt=0.05)=>{const n=Math.round(tEnd/dt),dn=Math.round(o.d/dt),buf=new Array(dn+1).fill(0);let x1=0,x2=0,I=0,yPrev=20;const Y=[],U=[];
   for(let k=0;k<=n;k++){const t=k*dt,y=20+(o.T.length>1?x2:x1),e=40-y,dy=(y-yPrev)/dt;yPrev=y;

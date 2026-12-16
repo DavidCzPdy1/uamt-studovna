@@ -1186,8 +1186,8 @@ IF bStop OR bFaultActive THEN eState := E_CellState.FAULT; END_IF</code></pre>
 <div class="card"><h4>Signály smyčky</h4><ul><li><b>w</b> – žádaná hodnota (setpoint),</li><li><b>e = w − y</b> – regulační odchylka,</li><li><b>u</b> – akční zásah (manipulated variable),</li><li><b>y</b> – regulovaná veličina (process value),</li><li><b>v</b> – porucha (disturbance).</li></ul><p>Ve skutečné smyčce je navíc <b>akční člen</b> s přívodem energie a <b>senzor</b> – PLC k tomu potřebuje AD převod a standardizaci, DA převod a destandardizaci.</p></div>
 <div class="card"><h4>Vlastnosti systémů</h4><ul><li>lineární (platí superpozice) × nelineární – linearizace v pracovním bodě (Taylorova řada),</li><li>statické (bez paměti) × dynamické (akumulátory energie),</li><li>kauzální, časově invariantní, stabilní (BIBO: omezený vstup → omezený výstup),</li><li>SISO, MIMO; sériové, paralelní a zpětnovazební spojení.</li></ul></div>
 <div class="card"><h4>PID regulátor</h4>
-\[ u(t) = K\Big[e(t) + \frac{1}{T_I}\!\int_0^t\! e(\tau)\,\dd\tau + T_D\frac{\dd e}{\dd t}\Big] \]
-\[ u(t) = K_P\,e + K_I\!\int e\,\dd\tau + K_D\frac{\dd e}{\dd t} \]
+\[ u(t) = K\Big[e(t) + \frac{1}{T_I}\!\int_0^t\! e(t')\,\dd t' + T_D\frac{\dd e}{\dd t}\Big] \]
+\[ u(t) = K_P\,e + K_I\!\int e\,\dd t + K_D\frac{\dd e}{\dd t} \]
 <p>Převod: \( K_P = K,\ K_I = K/T_I,\ K_D = K\,T_D \). V přenosech: \( F_R(p) = K_P + K_I/p + K_D\,p \).</p></div>
 </div>
 
