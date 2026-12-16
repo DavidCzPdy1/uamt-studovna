@@ -48,6 +48,7 @@ canvas.cv,svg.cv{width:100%;height:auto;display:block;border-radius:8px;backgrou
 .cvw{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:8px 0}.cvw b{display:block;font-size:13px;margin-bottom:4px}
 .cvt{border-collapse:collapse}.cvt td{border:1px solid var(--line);width:46px;height:34px;text-align:center;font:600 14px/1 Inter,sans-serif;padding:0}
 .cvt input{width:44px;height:32px;min-height:0;border:0;text-align:center;font:600 14px/1 Inter,sans-serif;background:var(--bg);color:var(--ink);padding:0}
+#fiG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}#fiG figure{margin:0}#fiG figcaption{font-size:13px;color:var(--mut);margin-bottom:4px}#fiG .cv{width:100%;height:auto}
 </style>
 <header id="top" class="band" style="padding-top:0">
 <div class="in">
@@ -662,10 +663,12 @@ Velikost říká, jak moc je pík nesouměrný, znaménko na kterou stranu.</li>
 </div>
 
 <h3 id="filtrace">Interaktivně: filtry a hrany</h3>
-<p>Vlevo testovací obraz se šumem, vpravo výsledek. Zkus pepř a sůl s průměrem a s mediánem, a pak hrany se šumem a bez něj.</p>
+<p>Vlevo testovací obraz se šumem, vpravo výsledek. Zkus pepř a sůl s průměrem a s mediánem, a pak hrany se šumem a bez něj. Morfologie (eroze, dilatace, otevření, uzavření) a kostra pracují s <b>binárním</b> obrazem, proto se u nich mezi vstup a výsledek vloží krok <b>prahování</b> s nastavitelným prahem T.</p>
 <div class="card">
 <div id="fiCtl"></div>
-<div class="g2"><canvas class="cv" id="fiIn" width="256" height="192" aria-label="Vstupní obraz"></canvas><canvas class="cv" id="fiOut" width="256" height="192" aria-label="Výstupní obraz"></canvas></div>
+<div class="fiG" id="fiG"><figure><figcaption id="fiInC">Vstup</figcaption><canvas class="cv" id="fiIn" width="256" height="192" aria-label="Vstupní obraz"></canvas></figure>
+<figure id="fiBinF" hidden><figcaption id="fiBinC">Po prahování</figcaption><canvas class="cv" id="fiBin" width="256" height="192" aria-label="Binární obraz po prahování"></canvas></figure>
+<figure><figcaption id="fiOutC">Výsledek</figcaption><canvas class="cv" id="fiOut" width="256" height="192" aria-label="Výstupní obraz"></canvas></figure></div>
 <p class="src" id="fiInfo" aria-live="polite"></p>
 </div>
 
