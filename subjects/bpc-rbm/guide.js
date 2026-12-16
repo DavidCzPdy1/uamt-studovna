@@ -147,7 +147,8 @@ cards:[
 /* ---------- interactive widgets ---------- */
 {
 const S=Studovna,D=document,$=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)],M=S.m3,r2d=180/Math.PI,d2r=Math.PI/180;
-const nf=(v,d=2)=>{v=+(+v).toFixed(d);if(Object.is(v,-0))v=0;return S.fmt(v,12)};
+/* fixed number of decimals everywhere (results must not jump while a slider moves) */
+const nf=(v,d=2,o)=>S.num(+v,d,o);
 const on=(id,ev,f)=>{const e=D.getElementById(id);if(e)e.addEventListener(ev,f);return e};
 const pad=(s,n)=>{s=String(s);return s.length>=n?s:' '.repeat(n-s.length)+s};
 /* matrix as monospace text (row-major array, n×n) */
@@ -186,7 +187,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
    for(let i=0;i<20;i++)g.line(arc[i],arc[i+1],{c:'acc2',w:2});g.text(arc[10],'φ',{c:'acc2',dx:4,dy:-4});
    g.point(P,{c:'acc',size:6});g.point(Q,{c:'acc2',size:4});g.text(P,'P',{c:'acc',bold:true,dx:8,dy:-6});
    const r=Math.hypot(p.x,p.y,p.z),th=r?Math.acos(p.z/r):0,deg=a=>nf(a*r2d,1)+' °',ok=rr>1e-9;
-   if(out)out.innerHTML=`<b>kartézské</b> (x; y; z) = (${nf(p.x)}; ${nf(p.y)}; ${nf(p.z)})<br><b>polární</b> průmětu do xy: r = ${nf(rr,3)}, φ = ${ok?deg(ph):'nedefinováno'}<br><b>válcové</b> (r; φ; z) = (${nf(rr,3)}; ${ok?deg(ph):'?'}; ${nf(p.z)})<br><b>sférické</b> (r; θ; φ) = (${nf(r,3)}; ${deg(th)}; ${ok?deg(ph):'?'}) – θ od osy z, elevace = ${deg(Math.PI/2-th)}`}})}}
+   if(out)out.innerHTML=`<b>kartézské</b> (x; y; z) = (${nf(p.x,2,{sign:true})}; ${nf(p.y,2,{sign:true})}; ${nf(p.z,2,{sign:true})})<br><b>polární</b> průmětu do xy: r = ${nf(rr,3)}, φ = ${ok?deg(ph):'nedefinováno'}<br><b>válcové</b> (r; φ; z) = (${nf(rr,3)}; ${ok?deg(ph):'?'}; ${nf(p.z,2,{sign:true})})<br><b>sférické</b> (r; θ; φ) = (${nf(r,3)}; ${deg(th)}; ${ok?deg(ph):'?'}) – θ od osy z, elevace = ${deg(Math.PI/2-th)}`}})}}
 
 /* ===== right- or left-handed? ===== */
 {const host=$('#handW'),out=$('#handOut');if(host){
@@ -392,7 +393,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
 /* ===== ADC divider and quantization ===== */
 {const ch=$('#adcCtl'),out=$('#adcOut');if(ch&&out){
  const upd=v=>{const ua=v.u*v.r2/(v.r1+v.r2),fsr=+v.fsr,lsb=fsr/2**v.bits,res=lsb*(v.r1+v.r2)/v.r2;
-  out.innerHTML=`U<sub>ADC</sub> = ${nf(ua,3)} V ${ua>fsr?'<span style="color:var(--c2)">– přes rozsah!</span>':''}<br><span style="font-size:15px;color:var(--ink)">LSB = ${nf(lsb*1e6,1)} µV, Q = ±${nf(lsb*5e5,1)} µV → na baterii ±${nf(res*500,3)} mV</span>`};
+  out.innerHTML=`U<sub>ADC</sub> = ${nf(ua,3,{w:6})} V ${ua>fsr?'<span style="color:var(--c2)">– přes rozsah!</span>':''}<br><span style="font-size:15px;color:var(--ink)">LSB = ${nf(lsb*1e6,1)} µV, Q = ±${nf(lsb*5e5,1)} µV → na baterii ±${nf(res*500,3)} mV</span>`};
  const v=S.ui.controls(ch,[{id:'u',label:'napětí baterie',min:30,max:45,step:.5,value:42,unit:'V'},{id:'r1',label:'R₁',min:10,max:200,step:1,value:100,unit:'kΩ'},{id:'r2',label:'R₂',min:1,max:50,step:.5,value:10,unit:'kΩ'},
   {id:'fsr',label:'rozsah ADC',options:[['6.144','0–6,144 V'],['4.096','0–4,096 V'],['2.048','0–2,048 V']],value:'4.096'},{id:'bits',label:'bitů B',min:8,max:16,step:1,value:15}],v=>upd(v));upd(v)}}
 
@@ -405,7 +406,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
 
 /* ===== encoder increments → angle ===== */
 {const ch=$('#encCtl'),out=$('#encOut');if(ch&&out){
- const upd=v=>{const a=2*Math.PI*(v.R+v.P/v.res)/v.g,w=2*Math.PI*v.S/(60*v.g);out.innerHTML=`α = ${nf(a,4)} rad = ${nf(a*r2d,2)}°<br>ω = ${nf(w,3)} rad/s`};
+ const upd=v=>{const a=2*Math.PI*(v.R+v.P/v.res)/v.g,w=2*Math.PI*v.S/(60*v.g);out.innerHTML=`α = ${nf(a,4,{w:7})} rad = ${nf(a*r2d,2,{w:8})}°<br>ω = ${nf(w,3,{w:7})} rad/s`};
  const v=S.ui.controls(ch,[{id:'P',label:'inkrementy P',min:0,max:4095,step:1,value:1024},{id:'R',label:'celé otáčky R',min:0,max:50,step:1,value:3},{id:'res',label:'rozlišení',options:[[512,'512'],[1024,'1024'],[2048,'2048'],[4096,'4096']],value:4096},{id:'g',label:'převod',min:1,max:100,step:1,value:10},{id:'S',label:'otáčky motoru S',min:0,max:6000,step:50,value:3000,unit:'ot/min'}],v=>upd(v));upd(v)}}
 
 /* ===== stereo depth ===== */
@@ -432,7 +433,7 @@ const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('
  ch.innerHTML=`<label>vyšší bajt (hex) <input id="tcH" value="FF" maxlength="2" style="width:5em"></label><label>nižší bajt (hex) <input id="tcL" value="38" maxlength="2" style="width:5em"></label><label>rozsah <select id="tcR"><option value="a2">±2 g</option><option value="a4" selected>±4 g</option><option value="a8">±8 g</option><option value="a16">±16 g</option><option value="g250">±250 °/s</option><option value="g2000">±2000 °/s</option></select></label>`;
  const upd=()=>{const h=parseInt($('#tcH').value,16),l=parseInt($('#tcL').value,16);if(isNaN(h)||isNaN(l)||h>255||l>255){out.textContent='Zadej dva bajty 00–FF.';return}
   const u=h*256+l,sgn=u>=32768?u-65536:u,k=$('#tcR').value,fs=+k.slice(1),acc=k[0]==='a',val=sgn*fs/32768;
-  out.innerHTML=`0x${$('#tcH').value.toUpperCase().padStart(2,'0')}${$('#tcL').value.toUpperCase().padStart(2,'0')} = ${u} bez znaménka${u>=32768?` → bit 15 = 1, záporné: ${u} − 65536 = <b>${sgn}</b>`:` → kladné: <b>${sgn}</b>`}<br>${sgn} × ${fs} ${acc?'g':'°/s'} / 32768 = <b>${nf(val,4)} ${acc?'g':'°/s'}</b> = ${acc?nf(val*9.80665,3)+' m/s²':nf(val*d2r,4)+' rad/s'}`};
+  out.innerHTML=`0x${$('#tcH').value.toUpperCase().padStart(2,'0')}${$('#tcL').value.toUpperCase().padStart(2,'0')} = ${u} bez znaménka${u>=32768?` → bit 15 = 1, záporné: ${u} − 65536 = <b>${nf(sgn,0)}</b>`:` → kladné: <b>${nf(sgn,0)}</b>`}<br>${nf(sgn,0)} × ${fs} ${acc?'g':'°/s'} / 32768 = <b>${nf(val,4)} ${acc?'g':'°/s'}</b> = ${acc?nf(val*9.80665,3)+' m/s²':nf(val*d2r,4)+' rad/s'}`};
  ch.addEventListener('input',upd);ch.addEventListener('change',upd);upd()}}
 
 /* ===== UART frame ===== */

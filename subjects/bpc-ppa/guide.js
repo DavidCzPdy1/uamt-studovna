@@ -163,7 +163,8 @@ cards:[
 /* ---------- interactive widgets ---------- */
 {
 const S=Studovna,D=document,$=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)];
-const nf=(v,d=2)=>S.fmt(+(+v).toFixed(d),12);
+/* fixed number of decimals everywhere (results must not jump while a slider moves) */
+const nf=(v,d=2,o)=>S.num(+v,d,o);
 const on=(id,ev,f)=>{const e=D.getElementById(id);if(e)e.addEventListener(ev,f);return e};
 /* button group: sets .on and calls cb(value) */
 const group=(sel,cb)=>{const host=$(sel);if(!host)return;host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!host.contains(b))return;
@@ -253,7 +254,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
  const draw=()=>{const D=v.d/100,U=v.u,pts=[[0,0]];for(let k=0;k<3;k++){const t1=k+D;pts.push([k,U],[t1,U],[t1,0],[k+1,0])}
   const spec={h:200,x:{label:'t [T]',min:0,max:3,step:1},y:{label:'u [V]',min:0,max:26},series:[{data:pts,c:1,label:'PWM'},{data:[[0,D*U],[3,D*U]],c:2,dash:'dash',label:'střední hodnota'}],legend:true};
   S.plot($('#pwmPlot'),spec);
-  $('#pwmOut').innerHTML=`U<sub>s</sub> = D · U = ${nf(D,2)} · ${U} V = ${nf(D*U,2)} V → otáčky ≈ ${nf(D*U*K,0)} ot/min <span class="src">(motor ${K} ot/min na volt)</span>`};
+  $('#pwmOut').innerHTML=`U<sub>s</sub> = D · U = ${nf(D,2)} · ${U} V = ${nf(D*U,2,{w:5})} V → otáčky ≈ ${nf(D*U*K,0,{w:5})} ot/min <span class="src">(motor ${K} ot/min na volt)</span>`};
  const v=S.ui.controls(c,[{id:'d',label:'Střída D',min:0,max:100,step:1,value:40,unit:'%'},{id:'u',label:'Napájení U',min:5,max:24,step:1,value:12,unit:'V'}],()=>draw());
  c.addEventListener('change',()=>draw());draw();D.addEventListener('studovna:theme',draw)}}
 
@@ -310,7 +311,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
   const mz=v.mz;let info,mark=[];
   if(mz>=Mk){info=`Zátěž je větší než moment zvratu – motor se nerozběhne (n_s = ${nf(ns,0)} ot/min).`}
   else{const r=Mk/Math.max(mz,1e-6),s=mz<1e-6?0:sk*(r-Math.sqrt(r*r-1)),n=ns*(1-s);mark=[{x:n,y:mz,shape:'o',c:1,label:'pracovní bod'}];
-   info=`n_s = 60 · ${f} / ${p} = ${nf(ns,0)} ot/min, pracovní bod n ≈ ${nf(n,0)} ot/min, skluz s ≈ ${nf(s*100,1)} %.`}
+   info=`n_s = 60 · ${f} / ${p} = ${nf(ns,0)} ot/min, pracovní bod n ≈ ${nf(n,0,{w:5})} ot/min, skluz s ≈ ${nf(s*100,1,{w:4})} %.`}
   const spec={h:230,x:{label:'n [ot/min]',min:0,max:nmax*1.05},y:{label:'M / M_k [–]',min:0,max:1.3},series:[{data:pts,c:1,label:'moment motoru'},{data:[[0,mz],[nmax,mz]],c:3,dash:'dash',label:'zátěž'}],lines:[{x:ns,c:2,label:'n_s'}],marks:mark,legend:true};
   P?P.update(spec):(P=S.plot($('#imPlot'),spec));$('#imOut').textContent=info};draw();D.addEventListener('studovna:theme',draw)}}
 
@@ -446,7 +447,7 @@ const W=(d,hot,extra='')=>`<path class="sch-w${hot?' hot':''}${extra}" d="${d}"/
  const draw=()=>{const o=PL[v.pl],{Y,U}=sim(o,v.kp,v.ki,v.kd,v.aw);const ymax=Math.max(...Y.map(p=>p[1]));
   const spec={h:250,x:{label:'t [s]',min:0,max:240},y:{label:'y [°C], u [%]',min:0,max:105},series:[{data:Y,c:1,label:'teplota y'},{data:U,c:3,thin:true,label:'akční zásah u'}],lines:[{y:40,c:2,label:'w = 40 °C'}],legend:true};
   P?P.update(spec):(P=S.plot($('#pidPlot'),spec));const yEnd=Y[Y.length-1][1];
-  $('#pidOut').innerHTML=`Maximum ${nf(ymax,1)} °C (překmit ${nf(Math.max(0,(ymax-40)/20*100),1)} % skoku), na konci ${nf(yEnd,2)} °C, odchylka ${nf(40-yEnd,2)} °C.`+(v.ki===0?' Bez I složky zůstává trvalá odchylka.':'')};
+  $('#pidOut').innerHTML=`Maximum ${nf(ymax,1,{w:4})} °C (překmit ${nf(Math.max(0,(ymax-40)/20*100),1,{w:4})} % skoku), na konci ${nf(yEnd,2,{w:5})} °C, odchylka ${nf(40-yEnd,2,{sign:true})} °C.`+(v.ki===0?' Bez I složky zůstává trvalá odchylka.':'')};
  /* ZN from the step response of the plant (tangent at the inflection point) */
  on('pidZN','click',()=>{const o=PL[v.pl],dt=0.01;let x1=0,x2=0,best=0,tb=0,yb=0;const dn=Math.round(o.d/dt),buf=new Array(dn+1).fill(0);
   for(let k=0;k<40000;k++){buf.push(1);const ud=buf.shift();const y0=o.T.length>1?x2:x1;x1+=dt*(ud-x1)/o.T[0];if(o.T.length>1)x2+=dt*(x1-x2)/o.T[1];const y=o.T.length>1?x2:x1,s=(y-y0)/dt;if(s>best){best=s;tb=k*dt;yb=y}}
